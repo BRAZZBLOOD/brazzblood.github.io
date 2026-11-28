@@ -230,6 +230,14 @@
                    background: linear-gradient(180deg, transparent 62%, rgba(13,12,10,.85)); box-shadow: inset 0 0 80px rgba(0,0,0,.55); }
   .banner .cap { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .banner.short img { aspect-ratio: 16 / 5; object-fit: cover; object-position: center 40%; }
+  .headrow { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 24px; align-items: center; margin-bottom: 18px; }
+  .headrow .pagehead { margin: 0; }
+  .banner.side { margin: 0; }
+  .banner.side img { height: 250px; width: auto; max-width: 520px; object-fit: contain; }
+  @media (max-width: 900px) {
+    .headrow { grid-template-columns: 1fr; gap: 14px; }
+    .banner.side img { height: auto; width: 100%; max-width: none; }
+  }
   .tips { position: relative; overflow: hidden; }
   .tips .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
   .tips .head h3 { margin: 0; }
@@ -307,6 +315,50 @@
     .mrow .svs { grid-column: 1; grid-row: 2; }
     .mrow .when { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
   }
+  /* ---------- Quest list ---------- */
+  .givers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .giver { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; }
+  .giver:hover { border-color: var(--brass-dim); }
+  .giver.on { border-color: var(--brass); background: rgba(201,162,76,.12); }
+  .giver b { display: block; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 15px; font-weight: 600; }
+  .giver span { color: var(--muted); font-size: 12.5px; }
+  .giver .c { float: right; color: var(--brass); font-family: Oswald, sans-serif; font-size: 18px; line-height: 1; }
+  .qtools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .qtools input { flex: 1 1 260px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font: inherit; color: var(--text); outline: none; }
+  .qtools input:focus { border-color: var(--brass-dim); }
+  .qf { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--text); }
+  .qf:hover { border-color: var(--brass-dim); }
+  .qf.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
+  .qcount { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .qlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .quest { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; scroll-margin-top: 80px; }
+  .quest:hover { border-color: var(--brass-dim); }
+  .quest.flash { border-color: var(--brass); box-shadow: 0 0 0 2px rgba(201,162,76,.35); }
+  .quest h4 { margin: 0 0 6px; font-size: 17px; line-height: 1.2; }
+  .qb { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .qb span { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .qb .wk { border-color: var(--brass-dim); color: var(--brass); }
+  .qb .gr { border-color: #4a5a33; color: #a9c487; }
+  .qb .dd { border-color: var(--blood); color: #f0a49e; }
+  .qb .ch { border-color: #5a4a7a; color: #c7b3ee; }
+  .qwho { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .qwho b { color: var(--text); font-weight: 600; }
+  .qwho a { color: var(--brass); }
+  .qobj { margin: 0 0 8px; padding: 0; list-style: none; }
+  .qobj li { padding: 5px 0 5px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+  .qobj .ot { display: inline-block; min-width: 66px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; color: var(--brass); }
+  .ichips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .ichip { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-size: 12.5px; color: var(--text); text-decoration: none; }
+  a.ichip:hover { border-color: var(--brass); color: var(--brass); }
+  .ichip i { font-style: normal; color: var(--brass); margin-right: 3px; }
+  .qrew { background: #12100c; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+  .qrew .money { font-family: Oswald, sans-serif; color: var(--brass); font-size: 18px; letter-spacing: .02em; }
+  .qrew .lab { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+  .quest details { margin-top: 8px; }
+  .quest summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .quest summary:hover { color: var(--brass); }
+  .quest details p { margin: 6px 0 0; color: #cfc8b8; font-size: 13.5px; white-space: pre-line; }
+  @media (max-width: 900px) { .qlist { grid-template-columns: 1fr; } }
   footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 18px 40px; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: .2s; z-index: 60; pointer-events: none; }
@@ -376,7 +428,7 @@
 <!-- ======================= HOME ======================= -->
 <section class="page" id="p-home">
   <div class="banner">
-    <img src="banner-main.jpg" alt="BRAZZ & BLOOD on Deer Isle" width="1800" height="773">
+    <img src="banner-main.jpg" alt="BRAZZ & BLOOD on Deer Isle" width="1800" height="900">
     <div class="cap">
       <button class="copy" data-copy="85.237.203.27:2491">Copy S1 IP · USA</button>
       <button class="copy" data-copy="194.50.234.85:3058">Copy S2 IP · UK</button>
@@ -524,11 +576,13 @@
 
 <!-- ======================= RULES ======================= -->
 <section class="page" id="p-rules">
-  <div class="pagehead">
-    <h2>Server <span>Rules</span></h2>
-    <p>Our goal is a friendly, fair PvE survival experience, free of toxicity, griefing and unfair play. By playing on BRAZZ &amp; BLOOD you agree to follow the in-game rules and the Discord rules.</p>
+  <div class="headrow">
+    <div class="pagehead">
+      <h2>Server <span>Rules</span></h2>
+      <p>Our goal is a friendly, fair PvE survival experience, free of toxicity, griefing and unfair play. By playing on BRAZZ &amp; BLOOD you agree to follow the in-game rules and the Discord rules.</p>
+    </div>
+    <div class="banner side"><img src="banner-rules.jpg" alt="BRAZZ &amp; BLOOD survivor" loading="lazy" width="1536" height="1024"></div>
   </div>
-  <div class="banner short"><img src="banner-rules.jpg" alt="BRAZZ &amp; BLOOD survivor" loading="lazy" width="1536" height="1024" style="object-position:center 72%"></div>
   <div class="jump">
     <a href="#r-community">Community</a><a href="#r-cheat">No cheating</a><a href="#r-base">Base building</a><a href="#r-pve">PvE</a><a href="#r-vehicles">Vehicles</a>
     <a href="#r-team">Players &amp; teams</a><a href="#r-record">Recording</a><a href="#r-discord">Discord rules</a>
@@ -720,11 +774,13 @@
 
 <!-- ======================= MAPS ======================= -->
 <section class="page" id="p-maps">
-  <div class="pagehead">
-    <h2>Maps <span>&amp; DNA</span></h2>
-    <p>Click any map to see it full size.</p>
+  <div class="headrow">
+    <div class="pagehead">
+      <h2>Maps <span>&amp; DNA</span></h2>
+      <p>Click any map to see it full size.</p>
+    </div>
+    <div class="banner side"><img src="banner-deerisle.jpg" alt="Deer Isle at sunset" loading="lazy" width="1600" height="800"></div>
   </div>
-  <div class="banner short"><img src="banner-deerisle.jpg" alt="Deer Isle at sunset" loading="lazy" width="1600" height="800"></div>
   <div class="grid g2">
     <div class="card">
       <h3>BRAZZ &amp; BLOOD loot tier map</h3>
@@ -789,17 +845,19 @@
 
 <!-- ======================= QUESTS ======================= -->
 <section class="page" id="p-quests">
-  <div class="pagehead">
-    <h2>Quests <span>&amp; Secrets</span></h2>
-    <p>Server quests, the Deer Isle quest line, and what's hidden behind the warp door.</p>
+  <div class="headrow">
+    <div class="pagehead">
+      <h2>Quests <span>&amp; Secrets</span></h2>
+      <p>Server quests, the Deer Isle quest line, and what's hidden behind the warp door.</p>
+    </div>
+    <div class="banner side"><img src="g-sniper.jpg" alt="BRAZZ &amp; BLOOD sniper" loading="lazy" width="900" height="900"></div>
   </div>
-  <div class="banner short"><img src="g-sniper.jpg" alt="BRAZZ &amp; BLOOD sniper" loading="lazy" width="900" height="900" style="object-position:center 35%"></div>
 
   <div class="grid g2">
     <div class="card">
       <h3>Server quests</h3>
       <ul class="list">
-        <li>Start at the <b>Main Trader Quest Board</b>.</li>
+        <li>Start at the <b>Main Trader Quest Board</b> and talk to <b>Peter</b>. <a href="#quest-list">See every quest below</a>.</li>
         <li>Finish the <b>100 AI Kill Quest</b> to unlock the progressive quests: more challenges, more goals, more rewards.</li>
         <li>A new NPC near the <b>Drug Trader</b> has his own quest line. He keeps the vending machines stocked... apparently.</li>
       </ul>
@@ -814,6 +872,20 @@
       <p style="margin-top:12px"><a class="btn red" href="https://discord.com/channels/1267206839414816942/1280226301709520997" target="_blank" rel="noopener">Read the riddles in Discord →</a></p>
       <p class="muted small">This link only works if you've already joined our Discord. <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Join here first.</a></p>
     </div>
+  </div>
+
+
+  <h3 style="margin-top:28px" id="quest-list">All server quests</h3>
+  <p class="muted" style="margin-top:-4px">Every quest on the server: who gives it, what to do, and what you get. Pick a quest giver, or search for a quest, an item or a place. Click an item to open it in the Item Database.</p>
+  <div id="q-wait" class="card muted">Loading quests...</div>
+  <div id="q-body" style="display:none">
+    <div class="givers" id="qgivers"></div>
+    <div class="qtools">
+      <input id="qsearch" type="search" placeholder="Search quests, items or places..." aria-label="Search quests">
+      <button class="qf" data-f="weekly">Weekly</button><button class="qf" data-f="daily">Daily</button><button class="qf" data-f="once">One time</button><button class="qf" data-f="group">Group</button><button class="qf" data-f="chain">Quest chains</button>
+    </div>
+    <div class="qcount" id="qcount"></div>
+    <div class="qlist" id="qlist"></div>
   </div>
 
   <h3 style="margin-top:28px">Deer Isle quest walkthrough</h3>
@@ -939,11 +1011,13 @@
 
 <!-- ======================= HELP ======================= -->
 <section class="page" id="p-help">
-  <div class="pagehead">
-    <h2>Help <span>&amp; Tickets</span></h2>
-    <p>Most DayZ problems you can fix yourself in a few seconds. Read this first. Only after that, make a ticket.</p>
+  <div class="headrow">
+    <div class="pagehead">
+      <h2>Help <span>&amp; Tickets</span></h2>
+      <p>Most DayZ problems you can fix yourself in a few seconds. Read this first. Only after that, make a ticket.</p>
+    </div>
+    <div class="banner side"><img src="banner-help.jpg" alt="BRAZZ &amp; BLOOD hooded survivor" loading="lazy" width="600" height="592"></div>
   </div>
-  <div class="banner short"><img src="banner-admin.jpg" alt="Server admin survival mode: on" loading="lazy" width="1600" height="800"></div>
 
   <div class="ask" id="ask-help">
     <h3>Search for your problem first</h3>
@@ -1054,11 +1128,13 @@
 
 <!-- ======================= SUPPORT ======================= -->
 <section class="page" id="p-support">
-  <div class="pagehead">
-    <h2>Support the <span>Server</span></h2>
-    <p>Running BRAZZ &amp; BLOOD takes time, work and real-world cost. Donations help keep the server alive, updated and community-driven. I'm not here to make money; I'm here to build a strong, positive community. Your support simply makes that possible.</p>
+  <div class="headrow">
+    <div class="pagehead">
+      <h2>Support the <span>Server</span></h2>
+      <p>Running BRAZZ &amp; BLOOD takes time, work and real-world cost. Donations help keep the server alive, updated and community-driven. I'm not here to make money; I'm here to build a strong, positive community. Your support simply makes that possible.</p>
+    </div>
+    <div class="banner side"><img src="banner-camp.jpg" alt="BRAZZ & BLOOD camp at night" loading="lazy" width="1600" height="800"></div>
   </div>
-  <div class="banner short"><img src="banner-camp.jpg" alt="BRAZZ & BLOOD camp at night" loading="lazy" width="1600" height="800"></div>
 
   <div class="pay">
     <div style="flex:1;min-width:260px">
@@ -1168,6 +1244,7 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     if (target) setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30);
     else if (scroll) window.scrollTo({ top: 0 });
     if (pg === "home") refreshCards();
+    if (pg === "quests" && typeof qLoad === "function") qLoad();
   }
   window.addEventListener("hashchange", function () { show(location.hash, true); });
 
@@ -1257,6 +1334,7 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     ["Name 'Survivor' not allowed", "Change your player name in the launcher to something unique. The default \"Survivor\" isn't allowed.", "r-community", "name survivor player name change name kicked name"],
     ["Report a cheater or exploit", "Make a ticket with <b>evidence</b> (video or screenshots). Found a bug or exploit yourself? Report it in a ticket, don't use it.", "ticket", "cheater cheating hacker hack dupe duping exploit glitch report bug"],
     ["Mod updates / mods out of date", "See the <b>Mod Updates</b> page for what changed. If the launcher says your mods are out of date, let the DZSA Launcher or Steam finish updating, then join again. Still failing? Unsubscribe and resubscribe the mod that fails, or verify DayZ's files in Steam.", "mods", "mod mods update updated updates out of date outdated mismatch signature download mod list workshop launcher kicked mod"],
+    ["Where do I get quests?", "Most quests are on the <b>Quest Board</b> and with <b>Peter</b> at the Main Trader. Hunting quests are with <b>Hunter Joe</b> at the Hunting Trader, kill contracts with <b>The Vending Machine Guy</b> at the Drug Trader. The full list with rewards is on the Quests page.", "quest-list", "quest quests where get quest board peter hunter joe vending machine guy reward rewards mission missions list"],
     ["Donations and cosmetics", "Optional, no pay-to-win. Cosmetic retextures only. Make a ticket in donation-support-info when you know what you want.", "support", "donate donation paypal cosmetic retexture support pay refund"],
   ];
   var SYN = { car: "vehicle", cars: "vehicle", truck: "vehicle", ride: "vehicle", chopper: "heli", helicopter: "heli", helo: "heli", armor: "armour", gun: "weapon", guns: "weapon",
@@ -1296,7 +1374,7 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
   }
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
-    var names = { mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   function answer(box, q) {
@@ -1390,6 +1468,126 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     $("#mods-wait").style.display = "none"; $("#mods-body").style.display = "";
   }).catch(function () {
     $("#mods-wait").innerHTML = "The mod list isn't available yet. It appears after the first automatic check. In the meantime, the DZSA Launcher shows the full mod list when you select the server.";
+  });
+
+  // ---------- Quest list (reads quests.json, made by update-quests.html) ----------
+  var QD = null, qState = { giver: "", f: "", q: "" }, itemNames = null, qLoaded = false;
+  var OT = { collect: "Collect", kill: "Kill", travel: "Go to", deliver: "Deliver", escort: "Escort", camp: "Clear", patrol: "Patrol", action: "Do", craft: "Craft", treasure: "Find" };
+  function prettyCls(c) {
+    return String(c).replace(/^(CP_|CIA_|SNAFU_?|BRAZZ_|Expansion|jmc_|JMC_|SRP_|GCGN_|AYSA_|DDTB_|ADM_|STAG_|TP_)/i, "").replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+  }
+  function iName(c) { var k = String(c).toLowerCase(); return (itemNames && itemNames[k] && itemNames[k].n) || prettyCls(c); }
+  function iChip(c, n, ch) {
+    var k = String(c).toLowerCase(), hit = itemNames && itemNames[k];
+    var t = (n > 1 ? "<i>" + n.toLocaleString() + "×</i>" : "") + esc(iName(c)) + (ch ? " <span class='muted'>(" + Math.round(ch * 100) + "% chance)</span>" : "");
+    return hit ? "<a class='ichip' href='brazz-items/#item=" + encodeURIComponent(hit.k) + "' target='_blank' rel='noopener' title='" + esc(hit.k) + "'>" + t + "</a>"
+               : "<span class='ichip' title='" + esc(c) + "'>" + t + "</span>";
+  }
+  function gKey(q) { if (q.giver === null || q.giver === undefined) return "auto"; var n = QD.npcs[q.giver]; return n ? n.name : "NPC " + q.giver; }
+  function npcTxt(id) { var n = QD.npcs[id]; return n ? "<b>" + esc(n.name) + "</b>" + (n.at ? " (" + esc(n.at) + ")" : "") : "NPC " + id; }
+  function qPrepare(d) {
+    QD = d;
+    // Same quest from several identical NPCs (the 3 airdrop planes): show once
+    var seen = {}, list = [];
+    d.quests.forEach(function (q) { var k = gKey(q) + "|" + q.title; if (seen[k]) { seen[k].copies++; return; } q.copies = 1; seen[k] = q; list.push(q); });
+    QD.list = list; QD.byId = {}; d.quests.forEach(function (q) { QD.byId[q.id] = q; });
+    // Chains: what each quest unlocks, and its step number
+    list.forEach(function (q) { q.unlocks = []; });
+    d.quests.forEach(function (q) { (q.pre || []).forEach(function (p) { var a = QD.byId[p]; if (a && a.unlocks.indexOf(q.id) < 0) a.unlocks.push(q.id); }); });
+    function depth(q, n) { if (n > 20 || !q.pre || !q.pre.length) return 0; var b = QD.byId[q.pre[0]]; return b ? 1 + depth(b, n + 1) : 0; }
+    list.forEach(function (q) { q.step = depth(q, 0) + 1; q.inChain = (q.pre && q.pre.length) || (q.unlocks && q.unlocks.length); });
+  }
+  function qHay(q) {
+    var s = [q.title, q.story, q.task, gKey(q)];
+    q.obj.forEach(function (o) { s.push(o.x, o.m || "", o.who || ""); (o.items || []).forEach(function (i) { s.push(i[0], iName(i[0])); }); (o.w || []).forEach(function (w) { s.push(w, iName(w)); }); });
+    q.rewards.forEach(function (i) { s.push(i[0], iName(i[0])); });
+    return s.join(" ").toLowerCase();
+  }
+  function qCard(q) {
+    var b = [];
+    b.push(q.repeat === "weekly" ? "<span class='wk'>Weekly</span>" : q.repeat === "daily" ? "<span class='wk'>Daily</span>" : q.repeat ? "<span class='wk'>Repeatable</span>" : "<span>One time</span>");
+    if (q.group) b.push("<span class='gr'>Group quest</span>");
+    if (q.dieFail) b.push("<span class='dd'>Fails if you die</span>");
+    if (q.achievement) b.push("<span>Achievement</span>");
+    if (q.inChain) b.push("<span class='ch'>Chain · step " + q.step + "</span>");
+    var who;
+    if (q.giver === null || q.giver === undefined) who = "Starts automatically" + (q.achievement ? " when you do it" : "");
+    else who = "Get it: " + npcTxt(q.giver) + (q.copies > 1 ? " · " + q.copies + " planes" : "");
+    if (q.turnin !== null && q.turnin !== undefined && q.turnin !== q.giver) who += " · Hand in: " + npcTxt(q.turnin);
+    if (q.pre && q.pre.length) who += "<br>Unlocks after: " + q.pre.map(function (p) { var a = QD.byId[p]; return a ? "<a href='#q-" + a.id + "' data-q='" + a.id + "'>" + esc(a.title) + "</a>" : "quest " + p; }).join(", ");
+    if (q.unlocks && q.unlocks.length) who += "<br>Unlocks: " + q.unlocks.map(function (p) { var a = QD.byId[p]; return a ? "<a href='#q-" + a.id + "' data-q='" + a.id + "'>" + esc(a.title) + "</a>" : ""; }).join(", ");
+    var ob = q.obj.map(function (o) {
+      var x = "<li><span class='ot'>" + (OT[o.t] || "Do") + "</span>" + esc(o.x || o.m || "");
+      if (o.who && o.x.indexOf(o.who) < 0) x += " (" + esc(o.who) + ")";
+      if (o.z) x += " <span class='muted'>· " + esc(o.z.join(", ")) + " shots only</span>";
+      if (o.time) x += " <span class='muted'>· " + o.time + " min limit</span>";
+      if (o.items && o.items.length) x += "<div class='ichips'>" + o.items.map(function (i) { return iChip(i[0], i[1]); }).join("") + "</div>";
+      if (o.w && o.w.length) x += "<div class='ichips'><span class='muted small' style='align-self:center'>With:</span>" + o.w.map(function (w) { return iChip(w, 1); }).join("") + "</div>";
+      return x + "</li>";
+    }).join("");
+    var rw = "";
+    if (q.money) rw += "<div class='money'>" + q.money.toLocaleString() + " <span style='font-size:13px'>Hryvnia</span></div>";
+    if (q.rewards.length) rw += "<div class='ichips'>" + q.rewards.map(function (i) { return iChip(i[0], i[1], i[2]); }).join("") + "</div>";
+    if (q.pick) rw += "<div class='muted small' style='margin-top:4px'>You pick one of these rewards.</div>";
+    if (q.random) rw += "<div class='muted small' style='margin-top:4px'>Random reward from this list.</div>";
+    if (!rw) rw = "<span class='muted'>No item reward</span>";
+    if (q.rep) rw += "<div class='muted small' style='margin-top:4px'>+" + q.rep.toLocaleString() + " reputation</div>";
+    var story = [q.story, q.task, q.done].filter(function (s) { return s; });
+    return "<div class='quest' id='q-" + q.id + "'><h4>" + esc(q.title) + "</h4><div class='qb'>" + b.join("") + "</div><div class='qwho'>" + who + "</div>" +
+      "<ul class='qobj'>" + ob + "</ul><div class='qrew'><div class='lab'>Reward</div>" + rw + "</div>" +
+      (story.length ? "<details><summary>Quest text</summary><p>" + story.map(esc).join("\n\n") + "</p></details>" : "") + "</div>";
+  }
+  function qDraw() {
+    var order = ["Quest Board", "Peter", "Hunter Joe", "The Vending Machine Guy", "Steve", "Cliff McCool", "auto"];
+    var counts = {}; QD.list.forEach(function (q) { var k = gKey(q); counts[k] = (counts[k] || 0) + 1; });
+    var keys = Object.keys(counts).sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 50 : x) - (y < 0 ? 50 : y) || a.localeCompare(b); });
+    var where = {}; Object.keys(QD.npcs).forEach(function (id) { where[QD.npcs[id].name] = QD.npcs[id].at; });
+    $("#qgivers").innerHTML = "<button class='giver" + (qState.giver ? "" : " on") + "' data-g=''><span class='c'>" + QD.list.length + "</span><b>All quests</b><span>Every giver</span></button>" +
+      keys.map(function (k) {
+        return "<button class='giver" + (qState.giver === k ? " on" : "") + "' data-g='" + esc(k) + "'><span class='c'>" + counts[k] + "</span><b>" + esc(k === "auto" ? "Automatic" : k) + "</b><span>" + esc(k === "auto" ? "Achievements & arrivals" : (where[k] || "")) + "</span></button>";
+      }).join("");
+    var f = qState.f, s = qState.q.toLowerCase().trim();
+    var list = QD.list.filter(function (q) {
+      if (qState.giver && gKey(q) !== qState.giver) return false;
+      if (f === "weekly" && q.repeat !== "weekly") return false;
+      if (f === "daily" && q.repeat !== "daily") return false;
+      if (f === "once" && q.repeat) return false;
+      if (f === "group" && !q.group) return false;
+      if (f === "chain" && !q.inChain) return false;
+      if (s && s.split(/\s+/).some(function (w) { return q.hay.indexOf(w) < 0; })) return false;
+      return true;
+    });
+    list.sort(function (a, b) {
+      var x = order.indexOf(gKey(a)), y = order.indexOf(gKey(b));
+      return (x < 0 ? 50 : x) - (y < 0 ? 50 : y) || a.id - b.id;
+    });
+    $("#qcount").textContent = list.length + (list.length === 1 ? " quest" : " quests");
+    $("#qlist").innerHTML = list.map(qCard).join("") || "<p class='muted'>No quests match. Try another word or giver.</p>";
+    $$(".qf").forEach(function (b) { b.classList.toggle("on", b.dataset.f === f); });
+  }
+  function qLoad() {
+    if (qLoaded) return; qLoaded = true;
+    fetch("quests.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      qPrepare(d);
+      QD.list.forEach(function (q) { q.hay = qHay(q); });
+      $("#q-wait").style.display = "none"; $("#q-body").style.display = "";
+      qDraw();
+      // Real item names from the Item Database (optional; class names are tidied up if it can't load)
+      fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (db) {
+        if (!db || !db.items) return;
+        itemNames = {}; db.items.forEach(function (it) { if (it.k) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k }; });
+        QD.list.forEach(function (q) { q.hay = qHay(q); }); qDraw();
+      }).catch(function () {});
+    }).catch(function () { $("#q-wait").textContent = "The quest list isn't online yet. Check the Quest Board at the Main Trader in game."; });
+  }
+  $("#qgivers") && $("#qgivers").addEventListener("click", function (e) { var b = e.target.closest(".giver"); if (!b) return; qState.giver = b.dataset.g; qDraw(); });
+  $$(".qf").forEach(function (b) { b.addEventListener("click", function () { qState.f = qState.f === b.dataset.f ? "" : b.dataset.f; qDraw(); }); });
+  var qt; $("#qsearch") && $("#qsearch").addEventListener("input", function () { var v = this.value; clearTimeout(qt); qt = setTimeout(function () { qState.q = v; qDraw(); }, 150); });
+  $("#qlist") && $("#qlist").addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-q]"); if (!a) return; e.preventDefault();
+    var go = function () { var el = document.getElementById("q-" + a.dataset.q); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1600); } };
+    if (!document.getElementById("q-" + a.dataset.q)) { qState.giver = ""; qState.f = ""; qState.q = ""; $("#qsearch").value = ""; qDraw(); }
+    go();
   });
 
   // Click a map to see it full size

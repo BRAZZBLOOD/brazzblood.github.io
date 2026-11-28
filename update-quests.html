@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update quests · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#6f9a4a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 30px 18px 60px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 34px; margin: 0 0 6px; }
+  h1 span { color: var(--blood-bright); }
+  .muted { color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-top: 16px; }
+  ol { padding-left: 20px; margin: 0; } li { margin: 6px 0; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 28px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .ok { color: #a9c487; } .bad { color: #f0a49e; }
+  pre { white-space: pre-wrap; background: #0f0e0b; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; max-height: 260px; overflow: auto; }
+  a { color: var(--brass); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Update <span>quests</span></h1>
+  <p class="muted">Turns your Expansion quest files into <b>quests.json</b> for the website. Nothing is uploaded anywhere by this page; it all happens in your browser.</p>
+
+  <div class="card">
+    <ol>
+      <li>Get the <b>Quests</b> folder from your server: <code>profiles/ExpansionMod/Quests</code> (the folder that has <b>Quests</b>, <b>Objectives</b> and <b>NPCs</b> inside). Copy it to your PC.</li>
+      <li>Click the box below and pick that <b>Quests</b> folder (or drag the folder onto the box).</li>
+      <li>Click <b>Download quests.json</b>.</li>
+      <li>Upload <b>quests.json</b> to the <a href="https://github.com/BRAZZBLOOD/brazzblood.github.io" target="_blank" rel="noopener">brazzblood.github.io</a> repository (Add file &gt; Upload files &gt; Commit changes).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <label class="drop" id="drop">
+      <b>Pick the Quests folder</b><br><span class="muted">or drag it here</span>
+      <input type="file" id="pick" webkitdirectory directory multiple>
+    </label>
+    <div id="status" style="margin-top:14px" class="muted">No folder picked yet.</div>
+    <div style="margin-top:14px"><button class="btn" id="dl" disabled>Download quests.json</button></div>
+  </div>
+
+  <p class="muted" style="margin-top:20px">Quests that are switched off (<code>"Active": 0</code>) are left out. Who gives a quest and where they stand comes from the NPC files. <a href="./">Back to the home page</a></p>
+</div>
+
+<script src="quest-convert.js"></script>
+<script>
+(function () {
+  var result = null;
+  var status = document.getElementById("status"), dl = document.getElementById("dl");
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+
+  function run(fileList) {
+    var files = Array.prototype.filter.call(fileList, function (f) { return /\.json$/i.test(f.name); });
+    if (!files.length) { status.innerHTML = "<span class='bad'>No .json files found in that folder. Pick the folder called Quests.</span>"; return; }
+    status.textContent = "Reading " + files.length + " files...";
+    var map = {};
+    Promise.all(files.map(function (f) {
+      return f.text().then(function (t) { map[f.webkitRelativePath || f.relPath || f.name] = t; });
+    })).then(function () {
+      var r = BrazzQuestConvert(map);
+      result = r.data;
+      var rep = r.report, h = "";
+      if (!rep.quests) {
+        h = "<span class='bad'>No quests found. Make sure you picked the Quests folder that has Quests, Objectives and NPCs inside.</span>";
+        dl.disabled = true;
+      } else {
+        h = "<span class='ok'>Ready: " + rep.quests + " quests, " + rep.npcs + " quest givers, " + rep.objectives + " objectives.</span>";
+        if (rep.skipped.length) h += "<br><span class='muted'>Switched off, left out: " + esc(rep.skipped.join(", ")) + "</span>";
+        if (rep.errors.length) h += "<br><span class='bad'>Things to check (the rest still works):</span><pre>" + esc(rep.errors.join("\n")) + "</pre>";
+        dl.disabled = false;
+      }
+      status.innerHTML = h;
+    });
+  }
+
+  document.getElementById("pick").addEventListener("change", function () { run(this.files); });
+  dl.addEventListener("click", function () {
+    if (!result) return;
+    var blob = new Blob([JSON.stringify(result)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "quests.json";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  // Drag and drop a folder
+  var drop = document.getElementById("drop");
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    var items = e.dataTransfer.items; if (!items) return;
+    var out = [], pending = 0;
+    function done() { if (--pending === 0) run(out); }
+    function walk(entry, path) {
+      pending++;
+      if (entry.isFile) entry.file(function (f) { f.relPath = path + f.name; out.push(f); done(); }, done);
+      else if (entry.isDirectory) {
+        var rd = entry.createReader(), all = [];
+        (function more() { rd.readEntries(function (ents) { if (ents.length) { all = all.concat(ents); more(); } else { all.forEach(function (en) { walk(en, path + entry.name + "/"); }); done(); } }, done); })();
+      } else done();
+    }
+    for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+  });
+})();
+</script>
+</body>
+</html>
