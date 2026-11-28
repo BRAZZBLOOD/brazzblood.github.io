@@ -1,0 +1,433 @@
+{
+ "generated": 1795906663,
+ "servers": {
+  "S1": {
+   "label": "Server 1 (USA)",
+   "ok": true,
+   "checked": 1795906663,
+   "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
+   "players": 8,
+   "maxPlayers": 40,
+   "modCount": 37
+  },
+  "S2": {
+   "label": "Server 2 (UK)",
+   "ok": true,
+   "checked": 1795906663,
+   "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
+   "players": 9,
+   "maxPlayers": 40,
+   "modCount": 37
+  }
+ },
+ "mods": [
+  {
+   "id": "3503947247",
+   "name": "BRAZZ & BLOOD DONOR PACK",
+   "title": "BRAZZ & BLOOD DONOR PACK",
+   "updated": 1795827283,
+   "size": 1210909987,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1564026768",
+   "name": "Community-Online-Tools",
+   "title": "Community-Online-Tools",
+   "updated": 1795794123,
+   "size": 16743720,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2714183642",
+   "name": "DNA Keycards",
+   "title": "DNA Keycards",
+   "updated": 1795718072,
+   "size": 627793779,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2572331007",
+   "name": "DayZ-Expansion-Bundle",
+   "title": "DayZ-Expansion-Bundle",
+   "updated": 1795192166,
+   "size": 2822352924,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1710977250",
+   "name": "BaseBuildingPlus",
+   "title": "BaseBuildingPlus",
+   "updated": 1795030901,
+   "size": 320475423,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3503948286",
+   "name": "BRAZZ & BLOOD MOD PACK",
+   "title": "BRAZZ & BLOOD MOD PACK",
+   "updated": 1794790395,
+   "size": 572473836,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3503949055",
+   "name": "BRAZZ & BLOOD V PACK",
+   "title": "BRAZZ & BLOOD V PACK",
+   "updated": 1794680603,
+   "size": 2402364819,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2116157322",
+   "name": "DayZ-Expansion-Licensed",
+   "title": "DayZ-Expansion-Licensed",
+   "updated": 1794246265,
+   "size": 699678747,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1940425039",
+   "name": "DayZCasinoV2",
+   "title": "DayZCasinoV2",
+   "updated": 1793544102,
+   "size": 14796068,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3685662612",
+   "name": "DankyMagLoaders",
+   "title": "DankyMagLoaders",
+   "updated": 1793394307,
+   "size": 22022764,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1602372402",
+   "name": "DeerIsle",
+   "title": "DeerIsle",
+   "updated": 1793262041,
+   "size": 11794062900,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3472298147",
+   "name": "Airborne AI",
+   "title": "Airborne AI",
+   "updated": 1793074327,
+   "size": 2742314,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3792984013",
+   "name": "Ninjins-PvP-PvE-Bundle",
+   "title": "Ninjins-PvP-PvE-Bundle",
+   "updated": 1793043672,
+   "size": 26245089,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3210162677",
+   "name": "MMG Base Storage",
+   "title": "MMG Base Storage",
+   "updated": 1793000699,
+   "size": 516133794,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2757509117",
+   "name": "gebsfish",
+   "title": "gebsfish",
+   "updated": 1792819235,
+   "size": 430872283,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2545327648",
+   "name": "Dabs Framework",
+   "title": "Dabs Framework",
+   "updated": 1792592577,
+   "size": 34213716,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2443122116",
+   "name": "SNAFU Weapons",
+   "title": "SNAFU Weapons",
+   "updated": 1792351053,
+   "size": 3657156576,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1832448183",
+   "name": "FlipTransport",
+   "title": "FlipTransport",
+   "updated": 1792281679,
+   "size": 9532367,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3632998823",
+   "name": "Ninjins-Advanced-ItemStats",
+   "title": "Ninjins-Advanced-ItemStats",
+   "updated": 1792251734,
+   "size": 245705,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1646187754",
+   "name": "Code Lock",
+   "title": "Code Lock",
+   "updated": 1792098115,
+   "size": 10314943,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1932611410",
+   "name": "CannabisPlus",
+   "title": "CannabisPlus",
+   "updated": 1792073884,
+   "size": 111816954,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3690289718",
+   "name": "AgricultureCore",
+   "title": "AgricultureCore",
+   "updated": 1792073817,
+   "size": 14353676,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2793893086",
+   "name": "DayZ-Expansion-Animations",
+   "title": "DayZ-Expansion-Animations",
+   "updated": 1792060397,
+   "size": 7293316,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2912241382",
+   "name": "Admirals Parachute Mod",
+   "title": "Admirals Parachute Mod",
+   "updated": 1792040695,
+   "size": 43438996,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "1559212036",
+   "name": "CF",
+   "title": "CF",
+   "updated": 1791897978,
+   "size": 538560,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3413437705",
+   "name": "Mega Collectibles Pack",
+   "title": "Mega Collectibles Pack",
+   "updated": 1781539328,
+   "size": 284376294,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2692979668",
+   "name": "RedFalcon Flight System Heliz",
+   "title": "RedFalcon Flight System Heliz",
+   "updated": 1776355704,
+   "size": 646639382,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2906371600",
+   "name": "RedFalcon Watercraft",
+   "title": "RedFalcon Watercraft",
+   "updated": 1776108179,
+   "size": 112256458,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3422227460",
+   "name": "AutoCarFlip",
+   "title": "AutoCarFlip",
+   "updated": 1768117906,
+   "size": 590251,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3447867663",
+   "name": "Delta Paintball",
+   "title": "Delta Paintball",
+   "updated": 1748876128,
+   "size": 572968799,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3491661516",
+   "name": "DudeWheresMyCar",
+   "title": "DudeWheresMyCar",
+   "updated": 1748801081,
+   "size": 31369,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3477912200",
+   "name": "Crypto Mining Rig",
+   "title": "Crypto Mining Rig",
+   "updated": 1746702591,
+   "size": 109256116,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3047952845",
+   "name": "Paragon Arsenal",
+   "title": "Paragon Arsenal",
+   "updated": 1741432948,
+   "size": 3884839980,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3420700027",
+   "name": "Shooting Range Targets",
+   "title": "Shooting Range Targets",
+   "updated": 1739242790,
+   "size": 48525508,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2663169692",
+   "name": "MMG - Mightys Military Gear",
+   "title": "MMG - Mightys Military Gear",
+   "updated": 1697566243,
+   "size": 1164865476,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2777701910",
+   "name": "BetterVendingMachines_Expansion",
+   "title": "BetterVendingMachines_Expansion",
+   "updated": 1680169733,
+   "size": 156727100,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "2662918673",
+   "name": "TF:Fireworks",
+   "title": "TF:Fireworks",
+   "updated": 1641854370,
+   "size": 7333860,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  }
+ ],
+ "changes": []
+}
