@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRAZZ &amp; BLOOD · DayZ PvE on Deer Isle</title>
+<meta name="description" content="BRAZZ & BLOOD: friendly PvE DayZ on Deer Isle. Two servers (USA and UK), AI paratroopers, quests, Expansion Market traders and a full item database.">
+<meta property="og:title" content="BRAZZ & BLOOD · DayZ PvE on Deer Isle">
+<meta property="og:description" content="Two Deer Isle PvE servers, AI paratroopers, quests, traders and a full item database.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:image" content="https://brazzblood.github.io/logo-badge.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0c0a;
+    --panel: #16140f;
+    --panel2: #1d1a14;
+    --line: #2c271d;
+    --text: #e9e4d8;
+    --muted: #9a917f;
+    --brass: #c9a24c;
+    --brass-dim: #8a6e30;
+    --blood: #a3201c;
+    --blood-bright: #d23a31;
+    --good: #6f9a4a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--brass); }
+  button { font: inherit; color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+
+  /* ---------- Header ---------- */
+  header.top {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(1200px 300px at 15% -40%, rgba(163,32,28,.35), transparent 60%),
+      radial-gradient(900px 260px at 95% -60%, rgba(201,162,76,.22), transparent 60%),
+      linear-gradient(#14110d, var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { padding-top: 26px; padding-bottom: 22px; display: flex; gap: 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+  .brand { font-family: Oswald, Impact, sans-serif; text-transform: uppercase; letter-spacing: .06em; line-height: 1; }
+  .brand .server { color: var(--brass); font-size: 15px; font-weight: 600; letter-spacing: .22em; }
+  .amp { color: var(--blood-bright); }
+  .brand h1 { margin: 8px 0 0; font-size: 52px; font-weight: 700; }
+  .brand h1 span { color: var(--blood-bright); }
+  .brand h1.logo { margin: 10px 0 0 -6px; }
+  .brand h1.logo img { height: 92px; width: auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+  .dimg { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); flex: none; }
+  .fbadge { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 10px; border: 1px solid var(--line); }
+  .tagline { color: var(--muted); margin-top: 12px; font: 14.5px/1.45 Inter, system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+  .tagline b { color: var(--text); font-weight: 600; }
+  .hbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- Buttons ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid var(--brass-dim); color: var(--brass); background: transparent;
+         padding: 9px 16px; border-radius: 999px; font-size: 14px; white-space: nowrap; cursor: pointer; transition: background .15s, transform .15s; }
+  .btn:hover { background: rgba(201,162,76,.1); }
+  .btn.solid { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
+  .btn.solid:hover { background: #d8b25c; }
+  .btn.red { border-color: var(--blood); color: #f0d6d3; background: rgba(163,32,28,.18); }
+  .btn.red:hover { background: rgba(163,32,28,.32); }
+  .btn.big { padding: 13px 24px; font-size: 16px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+  .btn svg { width: 17px; height: 17px; flex: none; }
+
+  /* ---------- Tabs ---------- */
+  nav.tabs { position: sticky; top: 0; z-index: 10; background: rgba(13,12,10,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  nav.tabs .wrap { padding-top: 12px; padding-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: 13.5px; white-space: nowrap; text-decoration: none; color: var(--text); }
+  .tab:hover { border-color: var(--brass-dim); }
+  .tab.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
+  .tab.db { border-color: var(--blood); color: #f0d6d3; background: rgba(163,32,28,.18); margin-left: auto; }
+  .tab.db:hover { background: rgba(163,32,28,.32); }
+
+  /* ---------- Layout ---------- */
+  main .wrap { padding-top: 22px; padding-bottom: 60px; }
+  .page { display: none; animation: fade .25s ease; }
+  .page.on { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .pagehead { margin: 4px 0 18px; }
+  .pagehead h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 34px; margin: 0; line-height: 1.1; }
+  .pagehead h2 span { color: var(--blood-bright); }
+  .pagehead p { color: var(--muted); margin: 8px 0 0; max-width: 760px; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 15px; color: var(--brass); margin: 0 0 10px; font-weight: 600; }
+  h4 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 17px; margin: 0 0 8px; font-weight: 600; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stack { display: grid; gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .card.hov:hover { border-color: var(--brass-dim); }
+  .card p { margin: 0 0 10px; }
+  .card p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .desc { color: #cfc8b8; background: var(--panel); border-left: 3px solid var(--blood); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 0 0 14px; }
+  .desc b { color: var(--text); }
+  ul.list, ol.list { margin: 0; padding-left: 20px; }
+  ul.list li, ol.list li { margin: 4px 0; }
+  ul.list li::marker { color: var(--brass); }
+  ol.list li::marker { color: var(--brass); font-family: Oswald, sans-serif; }
+  .no { color: #e07a72; } .yes { color: #a9c487; }
+  .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: 2px; }
+  .badge.brass { border-color: var(--brass-dim); color: var(--brass); }
+  .badge.red { border-color: var(--blood); color: #f0a49e; }
+  hr.sep { border: 0; border-top: 1px dashed var(--line); margin: 14px 0; }
+
+  /* ---------- Home ---------- */
+  .hero { position: relative; border: 1px solid var(--line); border-radius: 14px; padding: 26px 26px 24px; margin-bottom: 18px; overflow: hidden;
+          background: radial-gradient(700px 260px at 100% 0%, rgba(163,32,28,.28), transparent 70%), radial-gradient(600px 240px at 0% 100%, rgba(201,162,76,.14), transparent 70%), var(--panel); }
+  .hero h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 30px; margin: 0 0 10px; line-height: 1.15; }
+  .hero h2 span { color: var(--blood-bright); }
+  .hero p { max-width: 780px; color: #d6d0c2; margin: 0 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; color: #d6d0c2; }
+
+  .srv { position: relative; padding: 0; overflow: hidden; }
+  .srv .in { padding: 18px 20px; }
+  .srv .lab { display: flex; align-items: center; gap: 8px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--brass); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #5fbf4a; box-shadow: 0 0 0 0 rgba(95,191,74,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(95,191,74,.55); } 70% { box-shadow: 0 0 0 9px rgba(95,191,74,0); } 100% { box-shadow: 0 0 0 0 rgba(95,191,74,0); } }
+  .srv .name { font-family: Oswald, sans-serif; font-size: 23px; text-transform: uppercase; letter-spacing: .04em; margin: 6px 0 2px; line-height: 1.15; }
+  .srv .sub { color: var(--muted); font-size: 13px; }
+  .ipbox { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 14px 0 10px; }
+  .ipbox .ip { font-family: Oswald, sans-serif; font-size: 26px; letter-spacing: .04em; color: var(--text); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ipbox .ip i { font-style: normal; color: var(--brass); }
+  .copy { background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+  .copy.done { background: var(--good); color: #0d150a; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .fact { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .fact .k { color: var(--muted); font-size: 11.5px; }
+  .fact .v { font-weight: 600; font-size: 14px; }
+  .live { border-top: 1px solid var(--line); background: #0f0e0b; padding: 12px 20px 14px; }
+  .live .t { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+  .live img { border-radius: 8px; border: 1px solid var(--line); width: 100%; height: auto; min-height: 60px; background: var(--panel2); }
+  .live .fallback { display: none; padding: 14px; text-align: center; background: var(--panel2); border: 1px dashed var(--line); border-radius: 8px; }
+
+  .dbband { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; margin: 18px 0; padding: 24px 26px; border-radius: 14px;
+            border: 1px solid var(--brass-dim); text-decoration: none; color: var(--text);
+            background: linear-gradient(120deg, rgba(163,32,28,.35), rgba(201,162,76,.12) 55%, rgba(22,20,15,1)), var(--panel); transition: transform .15s, border-color .15s; }
+  .dbband:hover { transform: translateY(-2px); border-color: var(--brass); }
+  .dbband .k { font-family: Oswald, sans-serif; letter-spacing: .22em; color: var(--brass); font-size: 13px; text-transform: uppercase; }
+  .dbband h3x, .dbband .h { font-family: Oswald, sans-serif; font-size: 36px; text-transform: uppercase; letter-spacing: .05em; line-height: 1.05; margin: 4px 0 6px; }
+  .dbband .h span { color: var(--blood-bright); }
+  .dbband p { margin: 0; color: #d6d0c2; max-width: 640px; }
+  .bars { display: grid; gap: 6px; width: 190px; }
+  .bars i { display: block; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  .bars b { display: block; height: 6px; border-radius: 3px; background: #2a251c; overflow: hidden; }
+
+  .discord { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .discord .cnt { font-family: Oswald, sans-serif; font-size: 28px; color: var(--brass); line-height: 1; }
+  .discord .cnt small { font-family: Inter, sans-serif; font-size: 12.5px; color: var(--muted); display: block; margin-top: 4px; }
+
+  .links .card { text-decoration: none; color: var(--text); display: block; cursor: pointer; }
+  .links .card h4 { margin-bottom: 4px; }
+  .links .card p { color: var(--muted); font-size: 13.5px; }
+  .links .card .go { color: var(--brass); font-size: 13px; margin-top: 8px; display: block; }
+
+  .news .date { color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+
+  /* ---------- Rules ---------- */
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .jump a { font-size: 13px; text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; background: var(--panel); }
+  .jump a:hover { color: var(--brass); border-color: var(--brass-dim); }
+  .rule { scroll-margin-top: 80px; }
+  .rule h3 .num { color: var(--blood-bright); margin-right: 8px; }
+  .dist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
+  .dist div { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; }
+  .dist .m { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); line-height: 1.1; }
+  .dist .w { font-size: 12.5px; color: var(--muted); }
+  .bar { height: 6px; background: #2a251c; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  .drules { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .drules div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .drules b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .drules b span { color: var(--blood-bright); font-family: Oswald, sans-serif; margin-right: 6px; }
+  .drules p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- Steps ---------- */
+  .steps { display: grid; gap: 10px; counter-reset: s; }
+  .step { display: grid; grid-template-columns: 46px 1fr; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .step .n { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: Oswald, sans-serif; font-size: 20px; color: #17130a;
+             background: linear-gradient(135deg, var(--brass), #8a6e30); }
+  .step h4 { margin: 2px 0 6px; }
+  .mats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .mats span { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  .mats span b { color: var(--brass); }
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* ---------- Maps ---------- */
+  .map { cursor: zoom-in; border-radius: 8px; border: 1px solid var(--line); }
+  .zoom { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.9); display: none; overflow: auto; cursor: zoom-out; }
+  .zoom.on { display: block; }
+  .zoom img { max-width: none; width: min(2048px, 180vw); margin: 0 auto; }
+  .zoom .x { position: fixed; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); font-size: 22px; cursor: pointer; z-index: 51; }
+
+  /* ---------- Spoiler ---------- */
+  details.spoil { background: var(--panel); border: 1px solid var(--blood); border-radius: var(--radius); }
+  details.spoil > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; gap: 12px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #f0d6d3; }
+  details.spoil > summary::-webkit-details-marker { display: none; }
+  details.spoil > summary .btn { margin-left: auto; font-family: Inter, sans-serif; text-transform: none; letter-spacing: 0; }
+  details.spoil[open] > summary .show { display: none; }
+  details.spoil:not([open]) > summary .hide { display: none; }
+  details.spoil .body { padding: 0 18px 18px; }
+  .route { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+  .route span { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  .route i { color: var(--blood-bright); font-style: normal; }
+
+  /* ---------- Help ---------- */
+  .fix { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .fix:last-child { border-bottom: 0; }
+  .fix .a { color: var(--brass); font-weight: 600; text-align: right; }
+
+  /* ---------- Support ---------- */
+  .pay { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 22px; border-radius: 14px; border: 1px solid var(--brass-dim);
+         background: linear-gradient(120deg, rgba(201,162,76,.16), rgba(163,32,28,.18)), var(--panel); }
+  .pay .h { font-family: Oswald, sans-serif; font-size: 24px; text-transform: uppercase; letter-spacing: .05em; }
+
+  /* ---------- Banners & tips ---------- */
+  .banner { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 18px; background: #000; }
+  .banner img { width: 100%; height: auto; }
+  .banner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                   background: linear-gradient(180deg, transparent 62%, rgba(13,12,10,.85)); box-shadow: inset 0 0 80px rgba(0,0,0,.55); }
+  .banner .cap { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .banner.short img { aspect-ratio: 16 / 5; object-fit: cover; object-position: center 40%; }
+  .tips { position: relative; overflow: hidden; }
+  .tips .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tips .head h3 { margin: 0; }
+  .tips .nav { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12.5px; }
+  .tips .nav button { background: var(--panel2); border: 1px solid var(--line); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
+  .tips .nav button:hover { border-color: var(--brass-dim); color: var(--brass); }
+  .tips .tt { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 19px; margin-bottom: 4px; }
+  .tips .td { color: #d6d0c2; min-height: 48px; }
+  .tips .prog { height: 3px; background: #2a251c; border-radius: 2px; margin-top: 12px; overflow: hidden; }
+  .tips .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  .tips .prog i.run { animation: prog 8s linear forwards; }
+  @keyframes prog { from { width: 0; } to { width: 100%; } }
+  #tipbody { transition: opacity .25s; }
+
+
+  /* ---------- Problem search ---------- */
+  .ask { border: 1px solid var(--brass-dim); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;
+         background: radial-gradient(600px 200px at 0% 0%, rgba(201,162,76,.13), transparent 70%), var(--panel); }
+  .ask .q { position: relative; }
+  .ask input { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 14px 44px; font: inherit; font-size: 16.5px; color: var(--text); outline: none; }
+  .ask input:focus { border-color: var(--brass); }
+  .ask .q svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: .65; }
+  .ask .eg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ask .eg button { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .ask .eg button:hover { color: var(--brass); border-color: var(--brass-dim); }
+  .ans { display: grid; gap: 8px; margin-top: 12px; }
+  .ans .a1 { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 0 8px 8px 0; padding: 11px 14px; }
+  .ans .a1 .t { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 15.5px; margin-bottom: 3px; }
+  .ans .a1 p { margin: 0; color: #d6d0c2; }
+  .ans .a1 .more { display: inline-block; margin-top: 6px; font-size: 13px; }
+  .ans .a1.page { border-left-color: var(--line); }
+  .ans .none { background: rgba(163,32,28,.14); border: 1px solid var(--blood); border-radius: 8px; padding: 12px 14px; }
+  .ans .foot { color: var(--muted); font-size: 13px; }
+  .prices .btn { margin: 4px 6px 0 0; }
+
+  .gallery { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  .gallery figure { margin: 0; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .gallery figure.wide { grid-column: span 2; }
+  .gallery img { width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; cursor: zoom-in; transition: transform .3s; }
+  .gallery figure.wide img { aspect-ratio: 2 / 1; }
+  .gallery figure:hover img { transform: scale(1.04); }
+  .gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; font-size: 12.5px; color: #e9e4d8;
+                        background: linear-gradient(transparent, rgba(0,0,0,.85)); pointer-events: none; }
+  @media (max-width: 760px) { .gallery { grid-template-columns: 1fr 1fr; } }
+  /* ---------- Mod updates ---------- */
+  .mstat { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
+  .mrow { display: grid; grid-template-columns: minmax(0,1.6fr) 130px 110px 90px; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .mrow:last-child { border-bottom: 0; }
+  .mrow.head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--line); }
+  .mrow .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mrow .nm a { color: var(--text); text-decoration: none; }
+  .mrow .nm a:hover { color: var(--brass); }
+  .mrow .when { color: var(--muted); }
+  .mrow .when.new { color: var(--brass); font-weight: 600; }
+  .mrow .sz { color: var(--muted); text-align: right; }
+  .sv { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 3px; }
+  .sv.both { border-color: var(--brass-dim); color: var(--brass); }
+  .recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+  .recent a { display: block; text-decoration: none; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 0 8px 8px 0; padding: 10px 12px; }
+  .recent a:hover { border-color: var(--brass-dim); }
+  .recent .w { color: var(--brass); font-size: 12.5px; }
+  .recent .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clog div { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .clog div:last-child { border-bottom: 0; }
+  .clog .ty { display: inline-block; min-width: 70px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 12.5px; }
+  .clog .ty.added { color: #a9c487; } .clog .ty.removed { color: #e07a72; } .clog .ty.updated { color: var(--brass); }
+  .modgrid { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }
+  .mfilter { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font: inherit; color: var(--text); outline: none; margin-bottom: 8px; }
+  .mfilter:focus { border-color: var(--brass-dim); }
+  @media (max-width: 760px) {
+    .mstat { grid-template-columns: 1fr 1fr; }
+    .modgrid { grid-template-columns: 1fr; }
+    .mrow { grid-template-columns: 1fr auto; }
+    .mrow .sz, .mrow.head .sz { display: none; }
+    .mrow .svs { grid-column: 1; grid-row: 2; }
+    .mrow .when { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+  }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 18px 40px; border-top: 1px solid var(--line); }
+  footer a { color: var(--muted); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: .2s; z-index: 60; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 900px) {
+    .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .brand h1 { font-size: 36px; }
+    .brand h1.logo img { height: 58px; }
+    .g2, .g3 { grid-template-columns: 1fr; }
+    nav.tabs .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav.tabs .wrap::-webkit-scrollbar { display: none; }
+    .tab.db { margin-left: 0; }
+    .pagehead h2 { font-size: 28px; }
+    .hero { padding: 20px; }
+    .hero h2 { font-size: 24px; }
+    .dbband { grid-template-columns: 1fr; padding: 20px; }
+    .dbband .h { font-size: 28px; }
+    .bars { display: none; }
+    .ipbox .ip { font-size: 22px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .step { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+    .banner .cap { position: static; padding: 10px; background: var(--panel); }
+    .banner::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="server">BRAZZ <span class="amp">&amp;</span> BLOOD · DAYZ</div>
+      <h1 class="logo"><img src="logo-title.png" alt="BRAZZ &amp; BLOOD" width="900" height="211"></h1>
+      <div class="tagline"><b>PvE DayZ on Deer Isle</b> · AI Paratroopers · Quests · Expansion Market traders · USA &amp; UK</div>
+    </div>
+    <div class="hbtns">
+      <a class="btn red" href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4a12.8 12.8 0 0 1-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+        Join the Discord</a>
+      <a class="btn solid" href="https://brazzblood.github.io/brazz-items/">Item Database →</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap" id="tabs">
+    <a class="tab" data-p="home" href="#home">Home</a>
+    <a class="tab" data-p="rules" href="#rules">Rules</a>
+    <a class="tab" data-p="building" href="#building">Base Building</a>
+    <a class="tab" data-p="maps" href="#maps">Maps &amp; DNA</a>
+    <a class="tab" data-p="quests" href="#quests">Quests &amp; Secrets</a>
+    <a class="tab" data-p="paintball" href="#paintball">Paintball Arena</a>
+    <a class="tab" data-p="mods" href="#mods">Mod Updates</a>
+    <a class="tab" data-p="help" href="#help">Help &amp; Tickets</a>
+    <a class="tab" data-p="support" href="#support">Support</a>
+    <a class="tab" data-p="terms" href="#terms">Terms</a>
+    <a class="tab db" href="https://brazzblood.github.io/brazz-items/">Item Database</a>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- ======================= HOME ======================= -->
+<section class="page" id="p-home">
+  <div class="banner">
+    <img src="banner-main.jpg" alt="BRAZZ & BLOOD on Deer Isle" width="1800" height="773">
+    <div class="cap">
+      <button class="copy" data-copy="85.237.203.27:2491">Copy S1 IP · USA</button>
+      <button class="copy" data-copy="194.50.234.85:3058">Copy S2 IP · UK</button>
+    </div>
+  </div>
+  <div class="hero">
+    <h2>Welcome to <span>Deer Isle</span></h2>
+    <p>Here we're all about exploration, survival and community. BRAZZ &amp; BLOOD is a friendly, fair PvE server with no toxic PvP, so everyone can enjoy this huge map without interruptions. Fight AI paratroopers, run quests, trade at the Expansion Market, build your base and hunt for the secrets hidden around the island.</p>
+    <div class="chips">
+      <span class="chip">PvE only</span><span class="chip">AI Paratroopers</span><span class="chip">Quests &amp; quest lines</span><span class="chip">Expansion Market traders</span>
+      <span class="chip">Base Building Plus</span><span class="chip">Vehicle recovery</span><span class="chip">DNA SafeRooms</span><span class="chip">Paintball Arena</span><span class="chip">Hidden warp door</span>
+    </div>
+  </div>
+
+  <div class="ask" id="ask-home">
+    <h3>What's your problem?</h3>
+    <p class="muted small" style="margin:-4px 0 10px">Type it in plain words. We'll find the fix on this site, or tell you to make a ticket.</p>
+    <div class="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Type your problem, e.g. under the map, lost my car key, flag won't build..." autocomplete="off" aria-label="Describe your problem"></div>
+    <div class="eg"><button>Stuck under the map</button><button>Can't find my car key</button><button>Flipped my car</button><button>Heli in the water</button><button>How do I build a flag</button><button>Can't see Discord channels</button><button>Someone took my vehicle</button></div>
+    <div class="ans" aria-live="polite"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card srv">
+      <div class="in">
+        <div class="lab"><span class="dot"></span> Server 1 · USA</div>
+        <div class="name">BRAZZ <span class="amp">&amp;</span> BLOOD S1</div>
+        <div class="sub">US · AI Paratroopers · PvE · Quests</div>
+        <div class="ipbox"><div class="ip">85.237.203.27<i>:2491</i></div><button class="copy" data-copy="85.237.203.27:2491">Copy IP</button></div>
+        <div class="facts">
+          <div class="fact"><div class="k">Map</div><div class="v">Deer Isle</div></div>
+          <div class="fact"><div class="k">Slots</div><div class="v">40 players</div></div>
+          <div class="fact"><div class="k">Query port</div><div class="v">2492</div></div>
+        </div>
+        <div class="sub">In the DZSA Launcher search <b>BRAZZ</b>, or add the IP and query port by hand.</div>
+      </div>
+      <div class="live">
+        <div class="t"><span>Live status (from DayzMetrics, refreshes every 2 minutes)</span><a href="https://dayzmetrics.com/server/160197/brazz-blood-s1-north-america-ai-paratroopers-pve-qu" target="_blank" rel="noopener">Details</a></div>
+        <img class="livecard" data-src="https://dayzmetrics.com/server/160197/card.png" alt="Server 1 live status card" loading="lazy">
+        <div class="fallback"><a href="https://dayzmetrics.com/server/160197/brazz-blood-s1-north-america-ai-paratroopers-pve-qu" target="_blank" rel="noopener">Check live player count on DayzMetrics →</a></div>
+      </div>
+    </div>
+
+    <div class="card srv">
+      <div class="in">
+        <div class="lab"><span class="dot"></span> Server 2 · United Kingdom</div>
+        <div class="name">BRAZZ <span class="amp">&amp;</span> BLOOD S2</div>
+        <div class="sub">London · AI Paratroopers · PvE · Quests</div>
+        <div class="ipbox"><div class="ip">194.50.234.85<i>:3058</i></div><button class="copy" data-copy="194.50.234.85:3058">Copy IP</button></div>
+        <div class="facts">
+          <div class="fact"><div class="k">Map</div><div class="v">Deer Isle</div></div>
+          <div class="fact"><div class="k">Slots</div><div class="v">40 players</div></div>
+          <div class="fact"><div class="k">Query port</div><div class="v">3059</div></div>
+        </div>
+        <div class="sub">In the DZSA Launcher search <b>BRAZZ</b>, or add the IP and query port by hand.</div>
+      </div>
+      <div class="live">
+        <div class="t"><span>Live status (from DayzMetrics, refreshes every 2 minutes)</span><a href="https://dayzmetrics.com/server/120199562/brazz-blood-s2-uk-based-ai-paratroopers-pve-quests" target="_blank" rel="noopener">Details</a></div>
+        <img class="livecard" data-src="https://dayzmetrics.com/server/120199562/card.png" alt="Server 2 live status card" loading="lazy">
+        <div class="fallback"><a href="https://dayzmetrics.com/server/120199562/brazz-blood-s2-uk-based-ai-paratroopers-pve-quests" target="_blank" rel="noopener">Check live player count on DayzMetrics →</a></div>
+      </div>
+    </div>
+  </div>
+
+  <a class="dbband" href="https://brazzblood.github.io/brazz-items/">
+    <div>
+      <div class="k">Every item on the server</div>
+      <div class="h">Item <span>Database</span></div>
+      <p>Search every gun, magazine, attachment, piece of clothing, vehicle part and more. Trader prices, loot info, stats and every attachment that fits.</p>
+      <div style="margin-top:14px"><span class="btn solid big">Open the Item Database →</span></div>
+    </div>
+    <div class="bars" aria-hidden="true">
+      <b><i style="width:92%"></i></b><b><i style="width:64%"></i></b><b><i style="width:78%"></i></b><b><i style="width:41%"></i></b><b><i style="width:85%"></i></b>
+    </div>
+  </a>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Discord: the heart of the community</h3>
+      <div class="discord">
+        <img class="dimg" src="hooded.jpg" alt="" loading="lazy">
+        <div class="cnt" id="dcount">Join us<small>Help, tickets, events, riddles and news</small></div>
+        <a class="btn solid" href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Join the Discord</a>
+      </div>
+      <hr class="sep">
+      <p class="muted small">All support goes through <b>Discord tickets</b>, not DMs. Read the <a href="#help">Help page</a> first: most problems are fixed by a relog.</p>
+    </div>
+    <div class="card">
+      <h3>New here? Start with these</h3>
+      <ol class="list">
+        <li>Read the <a href="#rules">server rules</a> (PvE only, no stealing, no underground bases).</li>
+        <li>Make a group first (press <b>B</b>, Party Management) before you build a <a href="#building">territory flag</a>.</li>
+        <li>Check the <a href="#maps">loot tier map</a> so you know where the good stuff is.</li>
+        <li>Keep your vehicle <b>Master Key</b> safe in your Personal Storage at Main Trader.</li>
+        <li>Record your gameplay. It helps a lot if anything goes wrong.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card tips" style="margin-top:14px">
+    <div class="head"><h3>Survivor tips</h3><div class="nav"><button id="tprev" aria-label="Previous tip">‹</button><span id="tnum"></span><button id="tnext" aria-label="Next tip">›</button></div></div>
+    <div id="tipbody"><div class="tt" id="tt"></div><div class="td" id="td"></div></div>
+    <div class="prog"><i id="tprog"></i></div>
+  </div>
+
+  <div class="card prices" style="margin-top:14px">
+    <h3>Trader prices, live in Discord</h3>
+    <p>Every vehicle, weapon and piece of armour you can buy, with the <b>real trader buy and sell prices</b> (vehicles include every part they come with, plus how much they carry). Posted automatically from the server's own trader prices, and updated whenever a price changes.</p>
+    <a class="btn solid" href="https://discord.com/channels/1267206839414816942/1488725600440029354" target="_blank" rel="noopener">Vehicle prices</a><a class="btn solid" href="https://discord.com/channels/1267206839414816942/1575679186608070786" target="_blank" rel="noopener">Weapon prices</a><a class="btn solid" href="https://discord.com/channels/1267206839414816942/1575679057234763879" target="_blank" rel="noopener">Armour prices</a>
+    <p class="muted small" style="margin-top:10px"><b>Links not working or can't see these channels?</b> Join the Discord first. Then on PC, right-click the BRAZZ &amp; BLOOD server icon and tick <b>Show All Channels</b>. On a phone, press and hold the server icon (or tap the server name at the top of the channel list) and turn on <b>Show All Channels</b>.</p>
+  </div>
+
+  <div class="card" id="home-mods" style="margin-top:14px; display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Latest mod updates</h3><a class="btn" href="#mods">All mods →</a></div>
+    <div class="recent" id="hrecent" style="margin-top:10px"></div>
+  </div>
+
+  <h3 style="margin-top:26px">Latest news</h3>
+  <div class="grid g2 news">
+    <div class="card">
+      <div class="date">Server update</div>
+      <h4>New quests and a new quest line</h4>
+      <p>More quests have been added for players who already have everything. Most are progressive and unlock after you finish the <b>100 AI Kill Quest</b>.</p>
+      <p>There's also a new NPC. Check the <b>Main Trader Quest Board</b>: one quest sends you to a certain someone hanging around the <b>Drug Trader</b>. He says he's the poor guy who keeps all the vending machines stocked during the apocalypse. True or not, he definitely needs some help.</p>
+    </div>
+    <div class="card">
+      <div class="date">Server update</div>
+      <h4>Vehicle recovery is here</h4>
+      <p>Flipped your ride? Drove it somewhere it definitely shouldn't be? Dropped your heli in the ocean? Don't panic. Use your <b>paired Expansion key</b>, the new <b>Vehicle Recovery Bollard</b>, the <b>wrench</b> or the <b>F6 method</b>.</p>
+      <p><a href="#help" data-goto="recovery">How vehicle recovery works →</a></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">Explore the site</h3>
+  <div class="grid g3 links">
+    <a class="card hov" href="#rules"><h4>Server rules</h4><p>Base building, PvE, vehicles, teams, cheating and the Discord rules.</p><span class="go">Read the rules →</span></a>
+    <a class="card hov" href="#building"><h4>Base building</h4><p>Base Building Plus video and the step-by-step territory flag guide.</p><span class="go">How to build →</span></a>
+    <a class="card hov" href="#maps"><h4>Maps &amp; DNA</h4><p>Custom loot tier map, Deer Isle map, the bear suit zone and DNA SafeRooms.</p><span class="go">See the maps →</span></a>
+    <a class="card hov" href="#quests"><h4>Quests &amp; secrets</h4><p>Deer Isle quest walkthrough (spoilers), the hidden warp door and new quests.</p><span class="go">Go questing →</span></a>
+    <a class="card hov" href="#paintball"><h4>Paintball Arena</h4><p>Free gear, team corners, automatic scoring. Drop in any time.</p><span class="go">Arena rules →</span></a>
+    <a class="card hov" href="#support"><h4>Support the server</h4><p>Optional donations. No shop, no rewards list and no pay-to-win.</p><span class="go">Support →</span></a>
+  </div>
+</section>
+
+<!-- ======================= RULES ======================= -->
+<section class="page" id="p-rules">
+  <div class="pagehead">
+    <h2>Server <span>Rules</span></h2>
+    <p>Our goal is a friendly, fair PvE survival experience, free of toxicity, griefing and unfair play. By playing on BRAZZ &amp; BLOOD you agree to follow the in-game rules and the Discord rules.</p>
+  </div>
+  <div class="banner short"><img src="banner-rules.jpg" alt="BRAZZ &amp; BLOOD survivor" loading="lazy" width="1536" height="1024" style="object-position:center 72%"></div>
+  <div class="jump">
+    <a href="#r-community">Community</a><a href="#r-cheat">No cheating</a><a href="#r-base">Base building</a><a href="#r-pve">PvE</a><a href="#r-vehicles">Vehicles</a>
+    <a href="#r-team">Players &amp; teams</a><a href="#r-record">Recording</a><a href="#r-discord">Discord rules</a>
+  </div>
+
+  <div class="stack">
+    <div class="card rule" id="r-community">
+      <h3><span class="num">01</span>Community</h3>
+      <ul class="list">
+        <li>Be respectful in chat, voice and gameplay. No harassment, toxicity, bullying, discrimination or personal attacks.</li>
+        <li>Keep interactions friendly. If you have a problem with another player, sort it out respectfully. If you can't, open a Discord ticket for the admin team.</li>
+        <li>Admin decisions are final.</li>
+        <li>Support goes through <b>Discord tickets</b>, not private messages.</li>
+        <li>No advertising other servers, no spam, no disruptive chat.</li>
+        <li>Use a proper player name. The default name <b>"Survivor"</b> is not allowed; choose a unique name.</li>
+      </ul>
+    </div>
+
+    <div class="card rule" id="r-cheat">
+      <h3><span class="num">02</span>No cheating policy: zero tolerance</h3>
+      <div class="desc">Cheating of any kind is strictly prohibited on BRAZZ &amp; BLOOD servers. This includes, but is not limited to, <b>duping, hacking, exploiting glitches, using unauthorized mods</b>, or any action that gives you an unfair advantage over others.</div>
+      <ul class="list">
+        <li>Also banned: scripts, third-party tools, wall exploits (white-walling), under-mapping and bug abuse.</li>
+        <li>Our servers are actively monitored. Cheating results in immediate action: warnings, wipes, kicks or permanent bans depending on how serious it is.</li>
+        <li>Found a bug or an exploit? Report it through a Discord ticket. Don't use it.</li>
+        <li>Accusing someone of cheating needs evidence (video or screenshots). False accusations can be penalized.</li>
+      </ul>
+      <p class="muted small" style="margin-top:10px">We're committed to a fair, immersive and enjoyable PvE experience for everyone. Respect the community, play honestly, and help keep the server fun and balanced for all players.</p>
+    </div>
+
+    <div class="card rule" id="r-base">
+      <h3><span class="num">03</span>Base building</h3>
+      <div class="dist">
+        <div><div class="m">3 × 3 × 2</div><div class="w">Max base size in BBP squares (3 wide, 3 long, 2 tall)</div></div>
+        <div><div class="m">25 m</div><div class="w">Flag radius, in every direction from the flag</div></div>
+        <div><div class="m">1 territory</div><div class="w">Per group. All team members build inside it.</div></div>
+      </div>
+      <h4 style="margin-top:14px">No-build distances</h4>
+      <div class="dist">
+        <div><div class="m">1100 m</div><div class="w">Main Trader</div><div class="bar"><i style="width:100%"></i></div></div>
+        <div><div class="m">1000 m</div><div class="w">Helicopter Trader</div><div class="bar"><i style="width:91%"></i></div></div>
+        <div><div class="m">1000 m</div><div class="w">Boat Traders</div><div class="bar"><i style="width:91%"></i></div></div>
+        <div><div class="m">1000 m</div><div class="w">Hunting Trader</div><div class="bar"><i style="width:91%"></i></div></div>
+        <div><div class="m">1000 m</div><div class="w">Drug Trader</div><div class="bar"><i style="width:91%"></i></div></div>
+        <div><div class="m">1000 m</div><div class="w">Large military zones</div><div class="bar"><i style="width:91%"></i></div></div>
+        <div><div class="m">250 m</div><div class="w">Small military zones</div><div class="bar"><i style="width:23%"></i></div></div>
+      </div>
+      <ul class="list" style="margin-top:12px">
+        <li><b>No underground bases</b>, or bases with underground parts. This causes players to log in under the map. Terrain glitches, clipping and bases hidden below map level all count.</li>
+        <li><b>No floating or sky bases.</b> All bases must look properly grounded.</li>
+        <li>AI quest areas are no-build zones.</li>
+        <li>Both <b>Black Markets (Arctic and North Haven)</b> are strictly off-limits for building.</li>
+        <li>No building in fire departments, police departments, medical facilities or ships.</li>
+        <li>Don't build on roads or block any roads or access points. This includes water wells: access must always stay clear.</li>
+        <li>Some areas won't let you place a flag because of existing no-build zones.</li>
+        <li><b>Base raiding is not allowed</b> under any circumstances.</li>
+        <li>Taking over a base that isn't yours is strictly prohibited. Bases can't be handed over to other players.</li>
+        <li>Don't enter another player's base without permission from the territory owner.</li>
+        <li>If you leave the server, lower your flag and tell the BRAZZ &amp; BLOOD team so the base can be removed.</li>
+      </ul>
+      <p style="margin-top:12px"><a class="btn" href="#building">Territory flag guide &amp; BBP video →</a></p>
+    </div>
+
+    <div class="card rule" id="r-pve">
+      <h3><span class="num">04</span>PvE rules</h3>
+      <div class="desc"><b>All AI wear red armbands.</b> Always confirm your target to make sure it isn't a player. <b>Players are not allowed to wear armbands.</b></div>
+      <ul class="list">
+        <li>No shooting or hurting other players, directly or indirectly. Don't lure zombies or AI onto other players.</li>
+        <li><b>Hands off other people's stuff.</b> Don't steal from another player's base (stay out), and don't take vehicles, loot or parts from vehicles that aren't yours.</li>
+        <li>Grave crosses stay on the map for <b>4 hours</b> after death. Don't loot grave crosses that aren't yours.</li>
+        <li><b>Anyone caught stealing from a base, grave cross or vehicle will be banned.</b></li>
+        <li><b>Taking other players' vehicles without permission is a bannable offence with zero tolerance.</b> You wouldn't want someone taking your stuff either.</li>
+        <li>Shooting gas pumps is not allowed.</li>
+        <li>Keep it friendly. We aim for a toxic-free game. If you can't sort something out by talking, make a Discord ticket.</li>
+      </ul>
+      <h4 style="margin-top:14px">Events are not claimable</h4>
+      <p>Airdrops, heli crashes, DNA rooms, convoys, trains and pretty much anything "fun" or "extra" on the map <b>can't be claimed</b>. Don't claim an event from across the map just because you have a helicopter while a freshie or another team is fighting the AI to finish it.</p>
+      <div class="desc"><b>If more than one team arrives, share the loot.</b> That does NOT mean swooping in at the last second and demanding a split because "you're here now." Use common sense. If players are already working the event, often the better move is to leave it to them and go to the next one.</div>
+      <h4 style="margin-top:14px">About the AI</h4>
+      <p class="muted">AI upgrade their gear. If an AI knocks you out or kills you, you drop whatever is in your hands, and the AI will probably take it. AI don't loot grave crosses, only bodies (until the body turns into a cross).</p>
+    </div>
+
+    <div class="card rule" id="r-vehicles">
+      <h3><span class="num">05</span>Vehicles</h3>
+      <ul class="list">
+        <li><b>There are no free vehicles on the map.</b> Don't touch or use a vehicle that isn't yours without the owner's permission.</li>
+        <li>Maximum <b>10 vehicles per team</b>.</li>
+        <li>One parking meter per base/territory. Use your parking garage and keep it inside your base.</li>
+        <li>Vehicles left out for <b>3 days</b> despawn. Use a parking garage.</li>
+        <li>Vehicles are used at your own risk. The server isn't responsible for despawns, bugs, lost keys, lost gear or flips.</li>
+        <li>Don't use recovery to get vehicles into restricted areas (Area 42, Stag Island, Alcatraz). Those vehicles get deleted without warning. <a href="#help" data-goto="recovery">Recovery rules →</a></li>
+      </ul>
+    </div>
+
+    <div class="card rule" id="r-team">
+      <h3><span class="num">06</span>Players &amp; teams</h3>
+      <ol class="list">
+        <li><b>Team size:</b> there's no maximum number of players in a group.</li>
+        <li><b>Vehicle limit:</b> maximum 10 vehicles per team.</li>
+        <li><b>Territory:</b> each group gets one territory.</li>
+        <li><b>Parking meter:</b> one per base/territory. Keep your parking garage inside your base.</li>
+        <li><b>Group cooldown:</b> there's a cooldown on creating, deleting and leaving groups. It stops constant team switching, which messes up quests.</li>
+        <li><b>Player names:</b> don't use the default name "Survivor". Pick a unique name.</li>
+      </ol>
+    </div>
+
+    <div class="card rule" id="r-record">
+      <h3><span class="num">07</span>Recording &amp; donations</h3>
+      <p><b>Recording your gameplay is strongly recommended</b>, especially when leaving a base, recovering a vehicle, at events, and for disputes, theft or suspected cheating. Video is the best evidence for a ticket.</p>
+      <p>Donations are pay-to-support only. No shop, no pay-to-win. <a href="#support">See Support the Server →</a></p>
+    </div>
+
+    <div class="card rule" id="r-discord">
+      <h3><span class="num">08</span>Discord rules</h3>
+      <div class="drules">
+        <div><b><span>1</span>No spam or advertising</b><p>Don't spam or advertise anything without permission. Keep the community clean and enjoyable.</p></div>
+        <div><b><span>2</span>Be respectful</b><p>We're a friendly community playing a killing game. Be civil and respectful to everyone. Rudeness won't be tolerated.</p></div>
+        <div><b><span>3</span>No arguments</b><p>Don't argue with other members or admins. We're here to enjoy the game; keep it positive.</p></div>
+        <div><b><span>4</span>Chat trolling</b><p>Light-hearted trolling is fine. Excessive trolling that disrupts the community isn't.</p></div>
+        <div><b><span>5</span>Inappropriate content</b><p>No inappropriate behaviour, avatars or nicknames. Keep it family-friendly.</p></div>
+        <div><b><span>6</span>Harmful material</b><p>Sending viruses, IP grabbers or malware means an immediate, permanent ban.</p></div>
+        <div><b><span>7</span>No server raids</b><p>Don't try to raid our server. Respect other players' experience.</p></div>
+        <div><b><span>8</span>No threats</b><p>Threats of any kind aren't allowed and will be taken seriously.</p></div>
+        <div><b><span>9</span>NSFW content</b><p>Don't post anything NSFW. We keep the community appropriate for all.</p></div>
+        <div><b><span>10</span>No discrimination or racism</b><p>Discrimination or racism of any kind is strictly prohibited.</p></div>
+        <div><b><span>11</span>DDoS or malicious threats</b><p>Threats of DDoS, death or any malicious activity mean an instant permanent ban.</p></div>
+        <div><b><span>12</span>No bots for leveling</b><p>Third-party software or bots for leveling aren't allowed.</p></div>
+        <div><b><span>13</span>No impersonation</b><p>Don't impersonate staff. Be yourself and respect others' roles.</p></div>
+        <div><b><span>14</span>No mass tagging</b><p>Tagging everyone isn't allowed. Use tags responsibly.</p></div>
+        <div><b><span>15</span>English only</b><p>Please talk in English so our moderators can help you.</p></div>
+        <div><b><span>16</span>No drama</b><p>If you have issues, keep it civil and make a ticket.</p></div>
+        <div><b><span>17</span>No pointless tagging</b><p>Only tag people when it's needed.</p></div>
+        <div><b><span>18</span>No exploiting Discord bugs</b><p>Don't exploit glitches or bugs in Discord. Report them if you find any.</p></div>
+        <div><b><span>19</span>No bots or third-party software</b><p>Using bots or third-party software for leveling means an account reset or ban.</p></div>
+        <div><b><span>20</span>Personal information</b><p>Don't ask staff or other users for personal information. Respect everyone's privacy.</p></div>
+        <div><b><span>21</span>Ticket system for issues</b><p>Have a problem? Make a ticket. Don't send your problems to people in private messages.</p></div>
+        <div><b><span>22</span>No advertising without permission</b><p>Ask before posting any advertisement.</p></div>
+        <div><b><span>23</span>Personal attacks</b><p>Personal attacks aren't allowed and will be punished. Keep it friendly.</p></div>
+        <div><b><span>24</span>Follow all rules</b><p>To be part of this community you must follow all server and in-game rules. As owner, I reserve the right to decide who is part of the community and server.</p></div>
+      </div>
+    </div>
+
+    <div class="desc" style="margin:0">Play fair, respect each other and have fun. See you on Deer Isle. <b>— MCCAM</b></div>
+  </div>
+</section>
+
+<!-- ======================= BUILDING ======================= -->
+<section class="page" id="p-building">
+  <div class="pagehead">
+    <h2>Base <span>Building</span></h2>
+    <p>Building on BRAZZ &amp; BLOOD uses the <b>Base Building Plus (BBP)</b> mod. Base size limit: <b>3 wide × 3 long × 2 squares tall</b>. Watch the video to get the idea, then follow the flag guide.</p>
+  </div>
+  <div class="grid g2">
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/7LaN8bTJs1M" title="Base Building Plus 2.0 tutorial" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    <div class="card">
+      <h3>Before you build</h3>
+      <div class="desc"><b>Make sure you're in a group first.</b> Press <b>B</b> and open <b>Party Management</b>.</div>
+      <ul class="list">
+        <li>Read the <a href="#rules" data-goto="r-base">base building rules</a> and no-build distances.</li>
+        <li>No underground, floating or sky bases.</li>
+        <li><b>Moving your base?</b> You can, but you need the flag up to dismantle items safely. No flag = lost items. Be prepared before you move.</li>
+      </ul>
+      <p style="margin-top:12px"><a class="btn" href="https://www.youtube.com/watch?v=7LaN8bTJs1M" target="_blank" rel="noopener">Open the video on YouTube</a></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">How to build a territory flag (vanilla method + Expansion auto flag)</h3>
+  <p class="muted" style="margin-top:-4px">Territory flags must be built the true vanilla DayZ way: no shortcuts, no instant flags, no skipped materials. If you want your base protected from decay, you must fully build and maintain your flagpole. The only Expansion difference is the flag itself.</p>
+  <div class="card" style="margin-bottom:10px">
+    <h4>Tools you need</h4>
+    <div class="mats"><span>Sledgehammer</span><span>Shovel <b>or</b> Pickaxe</span><span>Hammer <b>or</b> Hatchet</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div><h4>Craft the flagpole kit</h4><div class="mats"><span><b>3 ×</b> Short Wooden Sticks</span><span><b>1 ×</b> Rope</span></div><p class="muted small" style="margin:8px 0 0">Place the kit where you want your territory.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h4>Build the base</h4><div class="mats"><span><b>1 ×</b> Wooden Log</span><span>Tool: <b>Sledgehammer</b></span></div></div></div>
+    <div class="step"><div class="n">3</div><div><h4>Build the support</h4><div class="mats"><span><b>32 ×</b> Large Stones</span><span><b>6 ×</b> Wooden Logs</span><span>Tool: <b>Shovel or Pickaxe</b></span></div></div></div>
+    <div class="step"><div class="n">4</div><div><h4>Complete the pole</h4><div class="mats"><span><b>3 ×</b> Wooden Logs</span><span><b>1 ×</b> Rope</span><span><b>1 ×</b> Metal Wire</span><span><b>60 ×</b> Nails</span><span>Tool: <b>Hammer or Hatchet</b></span></div></div></div>
+    <div class="step"><div class="n">5</div><div><h4>Expansion auto flag (no flag needed)</h4><p style="margin:0">Once the flagpole is fully built, Expansion gives you a flag automatically. No need to loot, craft or buy one. Choose your flag design when asked, then <b>raise the flag</b> to activate your territory.</p></div></div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <h3>Important</h3>
+    <ul class="list">
+      <li>Vanilla materials and build stages only. No instant or pre-built flags.</li>
+      <li><b>Flag down = decay starts.</b> Abandoned bases will decay.</li>
+    </ul>
+    <p class="muted" style="margin-top:10px">This system keeps bases active, fair and the map clean. Build it right. Maintain it. Welcome to BRAZZ &amp; BLOOD.</p>
+  </div>
+</section>
+
+<!-- ======================= MAPS ======================= -->
+<section class="page" id="p-maps">
+  <div class="pagehead">
+    <h2>Maps <span>&amp; DNA</span></h2>
+    <p>Click any map to see it full size.</p>
+  </div>
+  <div class="banner short"><img src="banner-deerisle.jpg" alt="Deer Isle at sunset" loading="lazy" width="1600" height="800"></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>BRAZZ &amp; BLOOD loot tier map</h3>
+      <p class="muted small">Custom made by MCCAM for the server's set loot tiers. Higher number = better loot. Also shows the traders, Black Markets, KMUC, the gas zone, the bridge and the "less AI" starter area.</p>
+      <img class="map" src="loot-tiers.jpg" alt="BRAZZ & BLOOD loot tier map of Deer Isle" loading="lazy">
+    </div>
+    <div class="card">
+      <h3>Deer Isle map</h3>
+      <p class="muted small">Towns, military areas (stars = loot value), oil rigs, toxic zones, bears, the carrier, the Altar and more. See the legend below.</p>
+      <img class="map" src="deer-isle-map.jpg" alt="Deer Isle map with points of interest" loading="lazy">
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Bear suit zone</h3>
+      <div class="desc">The <b>red dot</b> is the only area on the map where you <b>need the Bear Suit Ghillie</b> to survive. Everywhere else, the new winter hunting gear is good enough.</div>
+      <img class="map" src="bear-zone.jpg" alt="Map of the far north showing the bear suit zone" loading="lazy">
+    </div>
+    <div class="card">
+      <h3>Map legend</h3>
+      <img class="map" src="map-legend.jpg" alt="Deer Isle map legend" loading="lazy" style="max-width:340px">
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">DNA system guide</h3>
+  <div class="desc">The number of rooms and crates can change between updates. The counts below are the current setup.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h4>DNA SafeRooms</h4>
+      <div class="dist" style="margin-top:4px">
+        <div><div class="m">7</div><div class="w">Active rooms per restart</div></div>
+        <div><div class="m">25</div><div class="w">Possible hidden spots</div></div>
+      </div>
+      <ul class="list">
+        <li><b>Colours:</b> 2 Green, 2 Yellow, 1 Blue, 1 Purple, 1 Red</li>
+        <li><b>Access:</b> needs a matching DNA key card.</li>
+        <li><b>Locations:</b> randomly hidden in 25 possible spots; only 7 are active per restart. Explore to find them.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>DNA Crates</h4>
+      <div class="dist" style="margin-top:4px">
+        <div><div class="m">7</div><div class="w">Active crates per restart</div></div>
+        <div><div class="m">25</div><div class="w">Possible hidden spots</div></div>
+      </div>
+      <ul class="list">
+        <li><b>Colours:</b> 2 Green, 2 Yellow, 1 Blue, 1 Purple, 1 Red</li>
+        <li><b>Access:</b> needs a DNA key card.</li>
+        <li><b>Locations:</b> hidden in 25 possible spots; only 7 are active per restart. Keep searching.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Tips for adventurers</h3>
+    <ul class="list">
+      <li><b>Explore everywhere.</b> There's no map of the DNA spots. Finding them is part of the challenge.</li>
+      <li><b>Make your own map.</b> Found a location? Mark it down.</li>
+    </ul>
+    <p class="muted" style="margin-top:10px">Happy exploring. The thrill is in the hunt; stay sharp.</p>
+  </div>
+</section>
+
+<!-- ======================= QUESTS ======================= -->
+<section class="page" id="p-quests">
+  <div class="pagehead">
+    <h2>Quests <span>&amp; Secrets</span></h2>
+    <p>Server quests, the Deer Isle quest line, and what's hidden behind the warp door.</p>
+  </div>
+  <div class="banner short"><img src="g-sniper.jpg" alt="BRAZZ &amp; BLOOD sniper" loading="lazy" width="900" height="900" style="object-position:center 35%"></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Server quests</h3>
+      <ul class="list">
+        <li>Start at the <b>Main Trader Quest Board</b>.</li>
+        <li>Finish the <b>100 AI Kill Quest</b> to unlock the progressive quests: more challenges, more goals, more rewards.</li>
+        <li>A new NPC near the <b>Drug Trader</b> has his own quest line. He keeps the vending machines stocked... apparently.</li>
+      </ul>
+      <hr class="sep">
+      <h4>AI not spawning or quest seems broken?</h4>
+      <p>Leave the area (<b>at least 1500 m away</b>), then come back to the quest location. This re-triggers the quest AI.</p>
+    </div>
+    <div class="card" style="border-color:var(--blood)">
+      <h3>The hidden warp door</h3>
+      <p>Somewhere on Deer Isle is a <b>hidden warp door</b>. Behind it, at the very back, is <b>the best loot on the server</b>.</p>
+      <p>To get inside you need certain items, and the only clues are the <b>Discord riddles</b>. New riddles are posted every wipe.</p>
+      <p style="margin-top:12px"><a class="btn red" href="https://discord.com/channels/1267206839414816942/1280226301709520997" target="_blank" rel="noopener">Read the riddles in Discord →</a></p>
+      <p class="muted small">This link only works if you've already joined our Discord. <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Join here first.</a></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">Deer Isle quest walkthrough</h3>
+  <div class="desc"><b>Heads up:</b> this is the best info we could find, but it might not be 100% accurate. The Deer Isle map maker still changes the quest line between updates (the official 5.9 notes call it "still under construction"). If you find something different, let us know in Discord.</div>
+
+  <details class="spoil">
+    <summary>Major spoilers inside <span class="btn red"><span class="show">Show the walkthrough</span><span class="hide">Hide the walkthrough</span></span></summary>
+    <div class="body">
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><h4>Alcatraz: KMUC keycard</h4><p style="margin:0">Go to Alcatraz and get the purple KMUC keycard. Since 5.9 it's in Alcatraz (no diving needed).</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>The Altar: blood sacrifice</h4><p style="margin:0">The Altar is the candle icon on the Deer Isle map, in the swamp near Old Town (reported at map grid <b>3879 / 9838</b>). Go there between <b>00:00 and 06:00 game time</b> and sacrifice some of your blood. This sends you to the jungle temple island in the far south-west, which you can't reach any other way. <span class="muted">Older guides put this step here; it may have changed in newer versions.</span></p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>KMUC: the Staff</h4><p style="margin:0">Travel to KMUC (bring some light), swipe the keycard and find the Skull Staff deep inside.</p></div></div>
+        <div class="step"><div class="n">4</div><div><h4>Crater gas zone</h4><p style="margin:0">Head to the Crater gas zone. <b>Full NBC gear is required.</b> Get the Gas Grenade (the sample) from the crater.</p></div></div>
+        <div class="step"><div class="n">5</div><div><h4>Staff + gas = teleport</h4><p style="margin:0">Hold the Staff in your hands, throw the Gas Grenade at your feet and walk through the gas. With friends? Make sure they go in before you. This teleports you to the Temple. It won't work inside a territory.</p></div></div>
+        <div class="step"><div class="n">6</div><div><h4>Temple: Thor's Hammer</h4><p style="margin:0">Find the Handle of Thor's Hammer, then finish the parkour section for the Hammer Head. Combine them to make Thor's Hammer. Leave through one of the temple's teleporters (there are several); you'll land in the northern swamp.</p></div></div>
+        <div class="step"><div class="n">7</div><div><h4>Bear Fur Ghillie</h4><p style="margin:0">Kill a bear, use a Leather Sewing Kit on the pelt to make Processed Bear Fur, and combine it with a full Ghillie Suit. You need this outfit to survive the <a href="#maps">bear suit zone</a>.</p></div></div>
+        <div class="step"><div class="n">8</div><div><h4>Arctic Temple</h4><p style="margin:0">Wear the outfit and travel to the Arctic Temple in the north-east corner of the map. Expect extreme cold and very powerful stag zombies. Go soon after a restart. Work through to the portal room. <b>Don't jump into the portal.</b> Let it expire, then collect the Keycard that appears. Use the lever again to reopen the exit, then leave through the teleporter or backtrack the way you came.</p></div></div>
+        <div class="step"><div class="n">9</div><div><h4>Aircraft Carrier</h4><p style="margin:0">Take the Keycard to the Aircraft Carrier on the ice sheets and use it there to continue the quest chain. The area is gassed, so bring your NBC gear.</p></div></div>
+      </div>
+      <div class="route">
+        <span>Alcatraz</span><i>→</i><span>Altar</span><i>→</i><span>KMUC (Staff)</span><i>→</i><span>Crater (Gas Grenade)</span><i>→</i><span>Temple (Handle + Head)</span><i>→</i><span>Thor's Hammer</span><i>→</i><span>Bear Fur Ghillie</span><i>→</i><span>Arctic Temple (Keycard)</span><i>→</i><span>Aircraft Carrier</span>
+      </div>
+      <hr class="sep">
+      <p class="small muted" style="margin:0">More info from other players: <a href="https://thenorthmendayz.com/deer-isle-guide/" target="_blank" rel="noopener">Northmen Deer Isle guide</a> · <a href="https://www.bisecthosting.com/blog/dayz-deer-isle-map-guide-poi-locations-quest-steps" target="_blank" rel="noopener">BisectHosting Deer Isle guide</a> · <a href="https://www.youtube.com/watch?v=T42JqUOq29g" target="_blank" rel="noopener">Bear temple video (5.9 notes)</a></p>
+    </div>
+  </details>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Alcatraz warning</h3>
+    <p>Alcatraz has known map and asset problems that can affect gameplay and AI. <b>Enter at your own risk.</b> Tickets about deaths or AI in this area won't be handled.</p>
+    <p class="muted">AI can shoot through some walls. Yes, we know, and we hate it too. Plenty of map assets seem to be see-through for them.</p>
+  </div>
+</section>
+
+<!-- ======================= PAINTBALL ======================= -->
+<section class="page" id="p-paintball">
+  <div class="pagehead">
+    <h2>Paintball <span>Arena</span></h2>
+    <p>A fully self-running fun zone for nonstop action that doesn't touch the main map economy. Quick team battles, friendly competition and easy drop-in fun whenever you want a break from survival.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>How to get in</h3>
+      <p>Only through the <b>loading screen spawn selection</b>:</p>
+      <ul class="list"><li>When you first join the server</li><li>After death, using <b>F11</b></li><li>Pick <b>Paintball Arena</b> on the loading screen</li></ul>
+      <p class="muted small" style="margin-top:8px">This stops free arena gear from getting into the main map economy.</p>
+    </div>
+    <div class="card"><h3>Everything is free</h3>
+      <div class="mats"><span>Paintball suits</span><span>Masks</span><span>Weapons</span><span>Ammo</span><span>Food</span><span>Water</span><span>Score reset tools</span></div>
+      <p class="muted small" style="margin-top:10px">None of it may leave the arena or be used in the main world, at traders or in bases.</p>
+    </div>
+    <div class="card"><h3>Teams &amp; flow</h3>
+      <p>You spawn in the middle of the battlefield. Each corner is a different team colour.</p>
+      <ol class="list"><li>Pick your team</li><li>Run to your corner</li><li>Gear up</li><li>Get into the action</li></ol>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Required gear: suit + mask</h3>
+      <div class="desc">You <b>must</b> wear the paintball suit and mask. They power the arena's automatic team teleport.</div>
+      <p>When you're hit, the system spots your arena outfit and teleports you back to your team's corner. Your gear stays, no loot is lost, no corpse runs, no re-gearing.</p>
+      <p class="no">Taking off the suit or mask can break the teleport. Keep both on the whole time.</p>
+    </div>
+    <div class="card"><h3>No spawn camping</h3>
+      <p>Each team corner is a safe re-entry point so players can respawn, re-arm and rejoin fairly. Camping another team's spawn ruins the game.</p>
+      <p class="yes">Keep battles in the main arena.</p>
+      <p class="no">Don't sit on enemy corners waiting for teleports.</p>
+    </div>
+    <div class="card"><h3>Food, water &amp; boosts</h3>
+      <p>Everything you need is inside. Grab <b>water</b> and a <b>Candy Cane</b> (super food boost) so you can stay in the fight.</p>
+    </div>
+    <div class="card"><h3>Score system</h3>
+      <p>Automatic score tracking for matches and team battles. Use the <b>Reset Handguns</b> to reset the scoreboard, start fresh rounds, set up event matches and tournaments, or keep score between rival teams.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Events &amp; open play</h3>
+      <img class="map" src="g-group.jpg" alt="BRAZZ &amp; BLOOD players at a community event" loading="lazy" style="margin-bottom:12px">
+      <p>We still host official community paintball events from time to time, but the arena is always ready:</p>
+      <div class="mats"><span>No admin needed</span><span>Runs itself</span><span>Use it any time</span><span>All supplies provided</span><span>Automatic scoring</span></div>
+      <p class="muted small" style="margin-top:10px">Built for friendly team battles, clan scrims, practice fights, community events and plain fun. Not a grief zone, loot zone or exploit area.</p>
+    </div>
+    <div class="card"><h3>Final paintball rules</h3>
+      <ul class="list">
+        <li>Access only through the loading screen spawn</li>
+        <li>Don't take free gear out of the arena</li>
+        <li>Always wear the suit and mask</li>
+        <li>No camping enemy spawn corners</li>
+        <li>The arena is for paintball fun only</li>
+        <li>Use scoreboard resets responsibly</li>
+        <li>Respect all players</li>
+        <li>Keep it friendly and competitive</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MODS ======================= -->
+<section class="page" id="p-mods">
+  <div class="pagehead">
+    <h2>Mod <span>Updates</span></h2>
+    <p>Which mods the servers run and when each one last updated on the Steam Workshop. Checked automatically every 3 hours from the live servers, so it stays right when mods are added or removed.</p>
+  </div>
+  <div id="mods-wait" class="card muted">Loading the mod list...</div>
+  <div id="mods-body" style="display:none">
+    <div class="mstat" id="mstat"></div>
+    <div class="desc">Steam shows when the <b>mod maker</b> released an update. The servers pick it up at their next restart. If the launcher says your mods are out of date, let the DZSA Launcher (or Steam) finish updating, then join again.</div>
+    <h3>Updated in the last 7 days</h3>
+    <div class="recent" id="mrecent"></div>
+    <div class="grid g2 modgrid" style="margin-top:18px; align-items:start">
+      <div class="card">
+        <h3>All mods <span class="muted" id="mcount" style="font-family:Inter,sans-serif;letter-spacing:0;text-transform:none;font-weight:400"></span></h3>
+        <input class="mfilter" id="mfilter" type="search" placeholder="Filter mods by name..." aria-label="Filter mods">
+        <div class="mrow head"><span>Mod</span><span class="svs">Server</span><span>Last update</span><span class="sz">Size</span></div>
+        <div id="mlist"></div>
+      </div>
+      <div class="card">
+        <h3>Change log</h3>
+        <p class="muted small">Mods added, removed or updated since the checker started.</p>
+        <div class="clog" id="mlog"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= HELP ======================= -->
+<section class="page" id="p-help">
+  <div class="pagehead">
+    <h2>Help <span>&amp; Tickets</span></h2>
+    <p>Most DayZ problems you can fix yourself in a few seconds. Read this first. Only after that, make a ticket.</p>
+  </div>
+  <div class="banner short"><img src="banner-admin.jpg" alt="Server admin survival mode: on" loading="lazy" width="1600" height="800"></div>
+
+  <div class="ask" id="ask-help">
+    <h3>Search for your problem first</h3>
+    <p class="muted small" style="margin:-4px 0 10px">Most fixes are right here. If nothing matches, you'll get a button to make a ticket.</p>
+    <div class="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Type your problem, e.g. under the map, lost my car key, flag won't build..." autocomplete="off" aria-label="Describe your problem"></div>
+    <div class="eg"><button>Stuck under the map</button><button>Can't find my car key</button><button>Flipped my car</button><button>Heli in the water</button><button>How do I build a flag</button><button>Can't see Discord channels</button><button>Someone took my vehicle</button></div>
+    <div class="ans" aria-live="polite"></div>
+  </div>
+
+  <div class="pay" style="margin-bottom:18px">
+    <div style="flex:1;min-width:260px">
+      <div class="h">Need an admin? Make a ticket</div>
+      <p class="muted" style="margin:6px 0 0">In our Discord, go to <b>general-tickets</b> and press <b>Create ticket</b>. Give as much info as you can. Our team answers as soon as possible. All staff are volunteers with real lives and real jobs, so thanks for your patience.</p>
+    </div>
+    <a class="btn solid big" href="https://discord.com/channels/1267206839414816942/1267585107640975380" target="_blank" rel="noopener">Open tickets →</a>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Stuck / weird behaviour</h3>
+      <div class="fix"><span>Under the map</span><span class="a">Relog</span></div>
+      <div class="fix"><span>Stuck in a wall or object</span><span class="a">Relog</span></div>
+      <div class="fix"><span>Frozen but can still hear sounds</span><span class="a">Relog</span></div>
+      <p class="muted small" style="margin-top:8px">Most DayZ issues are fixed by relogging first.</p>
+    </div>
+    <div class="card">
+      <h3>Loot &amp; inventory</h3>
+      <div class="fix"><span>Can't pick up or move items</span><span class="a">Relog</span></div>
+      <div class="fix"><span>Item stuck in hands</span><span class="a">Relog</span></div>
+      <div class="fix"><span>Ghost items</span><span class="a">Relog</span></div>
+    </div>
+    <div class="card">
+      <h3>Vehicles</h3>
+      <div class="fix"><span>Car won't move</span><span class="a">Neutral + push it</span></div>
+      <div class="fix"><span>Wheels spinning / stuck</span><span class="a">Engine off, push, retry</span></div>
+      <div class="fix"><span>Desync while driving</span><span class="a">Pull over, relog</span></div>
+      <p class="no small" style="margin-top:8px">Vehicles and lag do NOT mix. If you're lagging, don't drive.</p>
+    </div>
+    <div class="card">
+      <h3>Bought a vehicle? Find the key</h3>
+      <p>You're always given a <b>key</b>, and keys love to hide in your inventory. Check carefully:</p>
+      <div class="mats"><span>Pouches</span><span>Extra bags</span><span>NBC gear</span><span>Clothing</span></div>
+      <p class="muted small" style="margin-top:8px">The key is there. Take your time.</p>
+    </div>
+    <div class="card">
+      <h3>Parking garages &amp; helicopters</h3>
+      <p><b>Can't get your vehicle out of a parking garage?</b> Disassemble the item, or take the parking garage apart with bare hands. That forces the vehicle out.</p>
+      <p><b>Helicopters:</b> make sure the rotor blades are <b>not clipping</b> walls, ceilings or objects. Clipping blades cause damage and glitches. Bad parking is the player's responsibility.</p>
+    </div>
+    <div class="card">
+      <h3>Lost vehicles</h3>
+      <p>Lost vehicles are handled when staff are available. Vehicles left out for <b>more than 3 days despawn</b>. Use a parking garage; we can't be responsible if you forgot to.</p>
+      <p class="muted small">Be ready to give: in-game name, server number, map location, vehicle type.</p>
+    </div>
+  </div>
+
+  <div class="card rule" id="recovery" style="margin-top:14px">
+    <h3>Vehicle recovery</h3>
+    <div class="grid g2">
+      <div>
+        <h4>Paired Expansion key</h4>
+        <p>With your <b>paired Expansion key</b> you can recover your own vehicle: flipped, stuck, or in the water. On Deer Isle, sunken helicopters can be recovered from up to <b>2 km away</b>.</p>
+        <div class="desc"><b>Keep your Master Key safe.</b> Store it in your <b>Personal Storage Container at Main Trader, near the Car Dealer</b>, and make spare keys from it. Carry the spares for locking, unlocking and recovery, so you never lose the Master Key when you die.</div>
+        <h4>Other ways</h4>
+        <p>The <b>F6 method</b> (when inside the vehicle), the <b>wrench</b> and the <b>bollard</b> all still work.</p>
+      </div>
+      <div>
+        <h4>Vehicle Recovery Bollard</h4>
+        <p>Recovers vehicles within <b>50 m</b>. Only for vehicles that are genuinely stuck. Sold at every vehicle trader under <b>Attachments &amp; Tools</b>.</p>
+        <div class="desc">Don't use it to get into restricted areas or past map boundaries:
+          <ul class="list" style="margin-top:6px"><li>Area 42</li><li>Stag Island</li><li>Alcatraz</li><li>Anywhere vehicles were never meant to go</li></ul>
+          <p style="margin:8px 0 0"><b>Vehicles found in restricted areas because of this get deleted without warning.</b></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Base building problems</h3>
+      <p><b>No underground building.</b> That includes terrain glitches, clipping and bases hidden below map level. If it's underground, it's not allowed.</p>
+      <p><b>Moving your base?</b> Allowed, but the flag is required to dismantle items safely. No flag = lost items.</p>
+      <p><a href="#rules" data-goto="r-base">Read the base rules →</a></p>
+    </div>
+    <div class="card" id="h-channels">
+      <h3>Can't see some Discord channels?</h3>
+      <p>Discord sometimes hides channels for new members. <b>On PC:</b> right-click the BRAZZ &amp; BLOOD server icon and tick <b>Show All Channels</b>. <b>On a phone:</b> press and hold the server icon (or tap the server name at the top of the channel list) and turn on <b>Show All Channels</b>.</p>
+      <p class="muted small">Price lists: <a href="https://discord.com/channels/1267206839414816942/1488725600440029354" target="_blank" rel="noopener">vehicles</a> · <a href="https://discord.com/channels/1267206839414816942/1575679186608070786" target="_blank" rel="noopener">weapons</a> · <a href="https://discord.com/channels/1267206839414816942/1575679057234763879" target="_blank" rel="noopener">armour</a></p>
+    </div>
+    <div class="card">
+      <h3>Combat &amp; death</h3>
+      <p>Died to lag, a server restart, zombies or a random DayZ moment? That's DayZ.</p>
+      <p class="no"><b>We do NOT do body retrievals.</b> Please don't ask.</p>
+    </div>
+    <div class="card">
+      <h3>Connection &amp; ping</h3>
+      <p>Server 1 is in the USA and Server 2 is in the UK (London). Play on the one closest to you. <b>High-ping kicks are intentional.</b></p>
+      <p class="no small">Bad ping + vehicles = problems. If you're lagging, don't drive.</p>
+    </div>
+    <div class="card">
+      <h3>Restarts &amp; shutdown timers</h3>
+      <p>Shutdown warnings last <b>10 minutes</b>. If you ignore them and lose loot to a rollback, lose a vehicle or get vehicle glitches, those tickets are <b>not priority</b> and lost loot won't be returned. You were warned; plan ahead.</p>
+    </div>
+  </div>
+
+  <div class="desc" style="margin-top:14px"><b>General rule:</b> if something feels broken, <b>relog first</b>. If something is unclear, <b>read the rules</b>. Not everything in DayZ works perfectly, and that's normal.</div>
+</section>
+
+<!-- ======================= SUPPORT ======================= -->
+<section class="page" id="p-support">
+  <div class="pagehead">
+    <h2>Support the <span>Server</span></h2>
+    <p>Running BRAZZ &amp; BLOOD takes time, work and real-world cost. Donations help keep the server alive, updated and community-driven. I'm not here to make money; I'm here to build a strong, positive community. Your support simply makes that possible.</p>
+  </div>
+  <div class="banner short"><img src="banner-camp.jpg" alt="BRAZZ & BLOOD camp at night" loading="lazy" width="1600" height="800"></div>
+
+  <div class="pay">
+    <div style="flex:1;min-width:260px">
+      <div class="h">Pay Brazz &amp; Blood Dayz server</div>
+      <p class="muted" style="margin:6px 0 0">Donations are always optional. No PayPal account? No worries: you can pay by card on the PayPal page.</p>
+    </div>
+    <a class="btn solid big" href="https://www.paypal.me/brassblooddayz?locale.x=en_CA" target="_blank" rel="noopener">Donate with PayPal →</a>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>How it works</h3>
+      <p>There is <b>NO shop</b>, <b>NO list of rewards</b> and <b>NO pay-to-win</b>.</p>
+      <p>Donations are handled in a fair and personal way. Any items given are simply a <b>thank you</b>, not a purchase, and not a promise of anything unrealistic.</p>
+    </div>
+    <div class="card">
+      <h3>Donor cosmetics</h3>
+      <p>To keep everything fair and balanced:</p>
+      <ul class="list">
+        <li class="yes">Cosmetic items ONLY</li>
+        <li class="yes">Must be retextures or variants already in the game</li>
+        <li class="yes">Can include existing retextured outfits or vehicles</li>
+        <li class="no">No gameplay advantages</li>
+        <li class="no">No new mods or custom-made items from scratch</li>
+      </ul>
+      <p class="muted small" style="margin-top:8px">Have an idea? Message me. We'll talk about it, make sure it's realistic, and find something fair based on the time it takes.</p>
+    </div>
+    <div class="card">
+      <h3>Fairness &amp; rules</h3>
+      <ul class="list">
+        <li>Donations do NOT mean you can request anything you want.</li>
+        <li>All items must exist within the game's current retexture options.</li>
+        <li>Everything must stay cosmetic and balanced.</li>
+        <li>Donors can suggest a <b>fair amount</b> for what they're requesting, and we'll agree on something reasonable.</li>
+        <li>Make a ticket in the Discord <b>donation-support-info</b> channel when you know what you want, with as much info as possible.</li>
+        <li>This is a donation, not something to ask a refund on. Thank you.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Community first</h3>
+      <p>Donations help keep BRAZZ &amp; BLOOD alive, but the heart of the server is <b>you, the community</b>.</p>
+      <p>Thinking about donating or have a cosmetic idea? Message me any time. We'll make sure it fits the server vibe and stays fair for everyone.</p>
+      <hr class="sep">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><img src="g-patch.jpg" alt="BRAZZ &amp; BLOOD patch" loading="lazy" style="width:74px;height:74px;border-radius:8px;object-fit:cover;border:1px solid var(--line)">
+      <p class="muted small" style="margin:0"><b>Merch:</b> BRAZZ &amp; BLOOD clothing and gear is in the <a href="https://brazz-blood-shop.fourthwall.com/" target="_blank" rel="noopener">official shop</a>.</p></div>
+      <p class="muted small">Want your own DayZ server? We host with GTX Gaming: <a href="https://www.gtxgaming.co.uk/clientarea/aff.php?aff=3845" target="_blank" rel="noopener sponsored">gtxgaming.co.uk</a> (affiliate link: it helps the server at no extra cost to you).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TERMS ======================= -->
+<section class="page" id="p-terms">
+  <div class="pagehead">
+    <h2>Terms <span>&amp; Conditions</span></h2>
+    <p>By accessing or playing on the BRAZZ &amp; BLOOD servers or joining our Discord, you agree to these terms.</p>
+  </div>
+  <div class="stack">
+    <div class="card"><h3>Data we collect</h3>
+      <p>We may collect your username, email address, IP address, gameplay statistics, session lengths and in-game communications.</p></div>
+    <div class="card"><h3>How we use it</h3>
+      <p>To run the servers, improve performance, enforce the rules and send you updates.</p></div>
+    <div class="card"><h3>Storage &amp; security</h3>
+      <p>We take reasonable security measures to protect your data, but no system is completely secure, so we can't guarantee absolute security.</p></div>
+    <div class="card"><h3>Sharing</h3>
+      <p>We never sell your data. It may be shared with trusted third parties who help us run the servers (under confidentiality), or when the law requires it.</p></div>
+    <div class="card"><h3>Your rights</h3>
+      <p>You can ask us to correct or delete your data, object to how it's used, or withdraw your consent where we rely on it. Send requests through a ticket in our Discord.</p></div>
+    <div class="card"><h3>Trademark &amp; ownership</h3>
+      <p>BRAZZ &amp; BLOOD&trade; is an original name, brand and gaming community created and owned by its founder and administration team. The name, branding, server identity and related content are actively used for online gaming services, community events and digital content.</p>
+      <p>Unauthorized use, imitation or reproduction of the BRAZZ &amp; BLOOD name or branding (including servers, mods, communities or content meant to cause confusion) is not permitted and may result in enforcement action. Trademark protection for BRAZZ &amp; BLOOD&trade; is claimed and in progress. All rights reserved.</p></div>
+    <div class="card"><h3>Changes &amp; contact</h3>
+      <p>We may update these terms. Changes are posted on this page and take effect when posted. Questions? Ask in our <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Discord</a>.</p></div>
+  </div>
+</section>
+
+</div></main>
+
+<footer>
+  <img class="fbadge" src="logo-badge.jpg" alt="BRAZZ &amp; BLOOD badge" loading="lazy">
+  <div>BRAZZ <span class="amp">&amp;</span> BLOOD&trade; · DayZ PvE on Deer Isle · <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Discord</a> · <a href="https://brazzblood.github.io/brazz-items/">Item Database</a> · <a href="https://brazz-blood-shop.fourthwall.com/" target="_blank" rel="noopener">Merch</a> · <a href="#terms">Terms</a></div>
+  <div style="margin-top:6px">BRAZZ &amp; BLOOD&trade; name and branding &copy; its founder and administration team. All rights reserved. Community server, not affiliated with Bohemia Interactive.</div>
+</footer>
+
+<div class="zoom" id="zoom"><button class="x" aria-label="Close">×</button><img alt=""></div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A PvE survival experience on Deer Isle. Safe, fun, and community-driven."], ["Peaceful But Challenging", "No raiding, no KOS, no PvP — Survival is tough, but other players won’t be your enemy."], ["LOCKED CONTAINERS", "Keys and containers are scattered around the island, so keep your eyes open. You might find a key long before you find the lock it belongs to."], ["Zero Raiding, Safe Bases", "Your gear is safe. Build with confidence knowing no one can raid your base. Hide smart, stash wisely, and enjoy the PvE life."], ["Death and Grave Crosses", "Touching or tampering with grave crosses that are not yours is forbidden. Hands off at all times. Violations will result in punishment."], ["Events", "We run races, scavenger hunts, paintball battles, and loot drops. Follow Discord to see what’s next!"], ["Custom Map Areas to Discover", "Deer Isle on BRAZZ & BLOOD includes custom locations not found elsewhere. Explore the unknown and find hidden loot zones."], ["This is PvE ONLY — Play Together", "Help each other, trade supplies, and build together. BRAZZ & BLOOD is all about community survival, not competition."], ["Safe to Explore, Dangerous to Ignore", "The island won’t kill you with bullets, but it will kill you with cold, hunger, and isolation. Respect the environment. Oh, and the AI bandits will kill you too."], ["Paintball Arena Fun", "Check out the paintball arenas for safe, low-stress fun. No loot loss, just laughs and colorful chaos!"], ["Need a Hand?", "Stuck? Lost gear? Just have a question? Open a ticket in Discord and one of our helpful admins will assist you."], ["Explore With Fear", "No other players will attack you but AI BANDITS WILL. No one can steal your stuff off your cross. Roam freely and enjoy what the land has to offer."], ["Treasure Hunts On the Horizon", "We hide valuable loot across the map for players to discover. Watch Discord for clues and location hints!"], ["Relax, Build, Explore", "BRAZZ & BLOOD isn’t about rushing. Build a homestead, travel light, and enjoy the world."], ["Clothing Tip: Layers Matter", "Stay dry, stay warm, stay alive. Deer Isle weather can change quickly — don’t let it catch you without backup gear."], ["Crafting Tip: Hand Drill Kits Rule", "No matches? No lighter? Craft a hand drill kit with bark and a stick. Fires save lives."], ["Deer Isle Landmark Tip", "Use coastal lighthouses and inland towers to stay oriented. Don’t rely on GPS — learn the land!"], ["Paintball = Controlled Chaos", "Test your reflexes in the paintball arena. It’s safe, fun, and doesn’t affect your survival progress."], ["Your Voice Shapes the Server", "We listen! Join Discord to suggest features, report bugs, or share your ideas for new events or areas."], ["It’s Not About Killing — It’s About Living", "No PvP, no raiding — just good old-fashioned survival, exploration, crafting, and community fun."], ["Help Others, Get Helped", "It pays to be kind here. Trade gear, share supplies, or just guide a lost survivor. Teamwork is welcome on BRAZZ & BLOOD."], ["Solo Friendly, Group Friendly", "Whether you’re a lone wolf or rolling deep with a squad — there’s room for all play styles here."], ["Seasonal Events Are Coming", "Expect special events around holidays or seasonal changes. Loot storms, mystery hunts, and more!"], ["Don’t Miss the View", "Deer Isle has some of the best scenery in DayZ. Climb a lighthouse, hike a cliff, or watch the fog roll in from your base."], ["Keep an Eye on the Map", "We rotate some loot zones and custom areas. What was empty yesterday might be packed today. Stay curious."], ["Love What You See?", "Then let us know! Share screenshots, videos, or stories in Discord. We love seeing your BRAZZ & BLOOD adventures."], ["Unique Areas, Unique Loot", "Certain zones have rare loot or surprises — but they’re hidden well. Look high, low, and behind every rusted door."], ["No Toxicity Here", "We keep it clean. Respect the players, the admins, and the game — and you’ll fit right in."], ["BRAZZ & BLOOD = No Stress DayZ", "No base griefing. No PvP betrayal. Just pure, immersive survival gameplay with an awesome community."], ["The Adventure Never Ends", "New areas, new events, and new experiences are always being added. Log in and see what’s changed!"], ["AI Wear Red Armbands", "All AI on BRAZZ & BLOOD are marked with red armbands so you can easily identify threats from a distance."], ["AI Are Hostile — Stay Alert", "Even in a PvE world, the AI won’t hesitate. They’re dangerous, travel in groups, and protect high-value zones."], ["Red Armband = Enemy", "If you see a red armband, get ready. These AI are fully geared, coordinated, and always carry loot worth grabbing."], ["Deer Isle Weather Changes Fast", "Fog banks, storms, and sudden cold snaps can hit at any time. Always pack heat sources or warm clothing."], ["Mysterious Military Sites", "Deer Isle is full of abandoned and hidden military locations. Explore deep — some bunkers hold rare loot."], ["AI Patrol Custom Areas", "Certain custom zones have AI patrols guarding loot. Approach with caution or bring friends for backup."], ["Red Armband Patrols Ahead", "If you spot movement near key areas, assume it’s an armed AI patrol group. Scout before moving in."], ["Island Lore to Uncover", "Notes, camps, ruins, and abandoned outposts tell the story of Deer Isle. Keep your eyes open for secrets."], ["Harsh Coastlines, Hidden Loot", "Shorelines sometimes hide washed-up loot, crashed boats, or rare spawns. Explore every beach and dock."], ["High-Risk, High-Reward Zones", "The most dangerous parts of Deer Isle offer the best loot. Expect AI resistance and environmental hazards."], ["Frozen North = Better Gear", "Northern areas are colder and more hostile, but often contain better loot — including rare military finds."], ["Heli Crashes & Hidden Events", "Keep an ear out for helicopters and strange sounds — dynamic events often hide premium loot."], ["Be Ready for AI Ambushes", "AI groups may flank, rush, or defend their positions. Treat them like real threats — they won’t go easy."], ["Explore the Underbelly", "Deer Isle’s underground areas and tunnels are dangerous but rewarding. Bring light sources and ammo."], ["Survival Over Combat", "Even with hostile AI, BRAZZ & BLOOD focuses on survival — temperature, food, and environment matter most."], ["Strange Lights at Night", "Some areas give off eerie lights or sounds. These locations usually hide something worth checking out."], ["AI Drop Useful Gear", "Red armband AI often carry food, ammo, meds, and tools — taking them down is dangerous but rewarding."], ["Coastal Dangers Await", "Wolves, storms, and AI camps can appear near the coastlines. Never assume the shoreline is safe."], ["Watch the Skies", "Air drops and dynamic aviation events occur randomly — chase them for extremely high-tier loot."], ["Beacons and Towers Help Navigation", "Use radio towers, lighthouses, and distant beacons to orient yourself when fog or snow hits."]];
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var pages = ["home", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "terms"];
+
+  // Anchors inside a page (e.g. #r-base) map to the page that contains them
+  function pageFor(id) {
+    if (pages.indexOf(id) >= 0) return id;
+    var el = document.getElementById(id);
+    var p = el && el.closest(".page");
+    return p ? p.id.slice(2) : "home";
+  }
+  function show(hash, scroll) {
+    var id = (hash || "").replace("#", "") || "home";
+    var pg = pageFor(id);
+    $$(".page").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + pg); });
+    $$(".tab[data-p]").forEach(function (t) { t.classList.toggle("on", t.dataset.p === pg); });
+    var target = pages.indexOf(id) >= 0 ? null : document.getElementById(id);
+    if (target) setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30);
+    else if (scroll) window.scrollTo({ top: 0 });
+    if (pg === "home") refreshCards();
+  }
+  window.addEventListener("hashchange", function () { show(location.hash, true); });
+
+  // Links like <a href="#rules" data-goto="r-base"> jump to a section inside a page
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-goto]");
+    if (!a) return;
+    e.preventDefault();
+    location.hash = a.dataset.goto;
+  });
+
+  // Copy IP buttons
+  var toast = $("#toast");
+  function flash(msg) { toast.textContent = msg; toast.classList.add("on"); setTimeout(function () { toast.classList.remove("on"); }, 1400); }
+  $$(".copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var txt = b.dataset.copy;
+      var label = b.dataset.label || (b.dataset.label = b.textContent);
+      var done = function () { b.textContent = "Copied!"; b.classList.add("done"); flash("Copied " + txt); setTimeout(function () { b.textContent = label; b.classList.remove("done"); }, 1600); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+      function fallback() {
+        var t = document.createElement("textarea"); t.value = txt; t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) { prompt("Copy this IP:", txt); } t.remove();
+      }
+    });
+  });
+
+  // Live DayzMetrics status cards: reload every 2 minutes, show a link if the picture can't load
+  var cards = $$(".livecard");
+  cards.forEach(function (img) {
+    img.addEventListener("error", function () { img.style.display = "none"; img.nextElementSibling.style.display = "block"; });
+    img.addEventListener("load", function () { img.style.display = ""; img.nextElementSibling.style.display = "none"; });
+  });
+  var last = 0;
+  function refreshCards() {
+    var now = Date.now();
+    if (now - last < 110000) return;
+    last = now;
+    cards.forEach(function (img) { img.src = img.dataset.src + "?t=" + Math.floor(now / 120000); });
+  }
+  setInterval(function () { if ($("#p-home").classList.contains("on") && !document.hidden) refreshCards(); }, 120000);
+
+  // Discord online count (works only if the Discord server widget is turned on)
+  fetch("https://discord.com/api/guilds/1267206839414816942/widget.json")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (d && typeof d.presence_count === "number") {
+        $("#dcount").innerHTML = d.presence_count.toLocaleString() + " online<small>in the BRAZZ &amp; BLOOD Discord right now</small>";
+      }
+    }).catch(function () {});
+
+  // ---------- "What's your problem?" search ----------
+  var TICKET = "https://discord.com/channels/1267206839414816942/1267585107640975380";
+  var VP = "https://discord.com/channels/1267206839414816942/1488725600440029354";
+  var FAQ = [
+    ["Under the map, stuck in a wall, or frozen", "<b>Relog.</b> Under the map, stuck in an object, or frozen but still hearing sounds: relogging fixes almost all of these.", "help", "under map below ground stuck wall object frozen freeze cant move teleported glitch void falling sounds"],
+    ["Can't pick up or move items / ghost items", "<b>Relog.</b> Items you can't pick up or move, an item stuck in your hands, or ghost items are fixed by relogging.", "help", "pick up item stuck hands ghost inventory cant move drag drop loot bugged"],
+    ["Car won't move or wheels spinning", "Put it in <b>neutral and push it</b>. If the wheels spin or it's stuck: engine off, push, then try again. Desync while driving? Pull over safely and relog.", "help", "car vehicle wont move stuck wheels spinning drive truck neutral push desync"],
+    ["Lagging while driving", "Vehicles and lag do NOT mix. <b>If you're lagging, don't drive.</b> Pull over safely and relog.", "help", "lag lagging desync rubberband ping driving drive crash"],
+    ["Bought a vehicle but can't find the key", "You're always given a key, and it often hides in your inventory. Check <b>pouches, extra bags, NBC gear and clothing</b>. The key is there, take your time.", "recovery", "key keys lost key cant find key bought purchased vehicle car heli no key missing"],
+    ["Flipped, stuck or sunk vehicle: recovery", "Use your <b>paired Expansion key</b> to recover it (sunk helis from up to 2 km), the <b>Vehicle Recovery Bollard</b> (50 m, sold at vehicle traders under Attachments &amp; Tools), the <b>wrench</b>, or <b>F6</b> while inside the vehicle. Never use recovery to reach Area 42, Stag Island or Alcatraz.", "recovery", "flipped flip upside down stuck recover recovery sunk water ocean sea heli helicopter boat bollard wrench f6 unstuck rock tree"],
+    ["Keep your Master Key safe", "Store your <b>Master Key</b> in your Personal Storage Container at Main Trader near the Car Dealer, and carry <b>spare keys</b> made from it so you never lose the master when you die.", "recovery", "master key spare keys copy key personal storage died lost key"],
+    ["Vehicle won't come out of the parking garage", "<b>Disassemble the item</b>, or take the parking garage apart with bare hands. That forces the vehicle out.", "help", "parking garage meter wont come out stuck garage retrieve park"],
+    ["Helicopter damaged when parked", "Make sure the rotor blades are <b>not clipping</b> walls, ceilings or objects. Clipping blades cause damage and glitches, and bad parking is the player's responsibility.", "help", "heli helicopter rotor blades parking parked damage damaged clipping explode"],
+    ["My vehicle is gone / despawned", "Vehicles left out for <b>more than 3 days despawn</b>; use a parking garage. If you think it's a real loss, make a ticket with your in-game name, server number, map location and vehicle type.", "help", "vehicle gone missing disappeared despawn despawned lost car lost heli where is my car"],
+    ["Someone took my vehicle or stole from me", "Taking other players' vehicles or loot is a <b>zero-tolerance ban</b>. Make a ticket with your name, the server, the location, and a <b>video or screenshots</b> if you have them.", "ticket", "stole stolen steal theft took my car vehicle taken someone took looted my base grave cross thief"],
+    ["Another player shot me / PvP", "PvP is not allowed. Make a ticket with <b>evidence</b> (video or screenshots). False accusations can be penalized, so record your gameplay.", "ticket", "shot killed by player pvp kos attacked another player killed me griefing harassed"],
+    ["I died and lost my loot", "Died to lag, a restart, zombies or a random DayZ moment? That's DayZ. <b>We don't do body retrievals.</b> Grave crosses stay for 4 hours; only you may loot yours.", "help", "died death dead lost loot gear body retrieval corpse grave cross lost everything"],
+    ["Lost loot after a restart", "Shutdown warnings last <b>10 minutes</b>. Loot lost to a rollback after ignoring them isn't priority and won't be returned. Log off safely when the timer starts.", "help", "restart rollback shutdown timer lost loot reset server restart wipe"],
+    ["Kicked for high ping / lag", "High-ping kicks are on purpose. Server 1 is in the USA and Server 2 is in the UK: play on the one closest to you.", "help", "ping kicked kick high ping lag connection latency disconnect"],
+    ["Quest AI not spawning or quest broken", "Leave the area (<b>at least 1500 m away</b>), then come back. That re-triggers the quest AI.", "quests", "quest ai not spawning broken bugged mission no ai quest npc"],
+    ["AI shooting through walls / Alcatraz", "Yes, we know: some map assets are see-through for AI. Alcatraz has known map issues; enter at your own risk. Tickets about deaths or AI there won't be handled.", "quests", "ai shoot through walls alcatraz aimbot wallhack ai killed me bandits"],
+    ["How do I build a territory flag?", "Be in a group first (press <b>B</b>, Party Management). Flagpole kit: 3 short sticks + rope. Then 1 log (sledgehammer), 32 large stones + 6 logs (shovel/pickaxe), 3 logs + rope + metal wire + 60 nails (hammer/hatchet). Expansion gives you the flag; raise it.", "building", "flag flagpole territory build flag materials nails stones logs kit raise flag decay"],
+    ["Base size and where I can build", "Max <b>3 × 3 × 2</b> BBP squares, 25 m flag radius, one territory per group. No underground, floating or sky bases. Stay 1100 m from Main Trader, 1000 m from other traders and large military, 250 m from small military.", "r-base", "base size how big where build build distance trader military no build zone underground floating bbp"],
+    ["My base is gone or decaying", "<b>Flag down = decay starts</b>, and abandoned bases decay. Keep your flag fully built and raised. If your flag was up and your base still vanished, make a ticket with your name, server and map location.", "building", "base gone missing disappeared decay decaying base deleted base vanished flag down lost base"],
+    ["Moving my base", "You can move it, but the <b>flag is required</b> to dismantle items safely. No flag = lost items.", "building", "move base moving relocate dismantle take down base"],
+    ["Who gets the loot at airdrops, crashes and events?", "Events are <b>not claimable</b>. If more than one team arrives, <b>share the loot</b>. Don't swoop in at the last second demanding a split.", "r-pve", "airdrop air drop heli crash event convoy train dna claim claimed share loot split"],
+    ["Freezing to death up north", "Only the red-dot zone in the far north needs the <b>Bear Suit Ghillie</b> (bear pelt + leather sewing kit + full ghillie). Everywhere else, winter hunting gear is enough.", "maps", "cold freezing frozen north arctic bear suit ghillie temperature warm"],
+    ["Deer Isle quest: Thor's hammer, temples, carrier", "See the <b>Deer Isle quest walkthrough</b> (spoilers) on the Quests page.", "quests", "deer isle quest walkthrough thor hammer temple altar blood carrier kmuc staff keycard crater arctic"],
+    ["DNA rooms and crates", "7 SafeRooms and 7 crates are active per restart, out of 25 possible spots. You need a matching DNA key card. No map: explore and mark your own.", "maps", "dna room saferoom crate keycard key card colour"],
+    ["Hidden warp door / riddles", "The clues are the <b>Discord riddles</b>, posted every wipe. The best loot on the server is at the back.", "quests", "warp door hidden door riddle riddles secret best loot"],
+    ["Paintball arena", "Pick <b>Paintball Arena</b> on the loading screen (first join, or after death with F11). Always wear the suit and mask or the team teleport won't work. No spawn camping.", "paintball", "paintball arena join teleport not working suit mask spawn camping score reset"],
+    ["How do I join the server?", "Server 1 (USA): <b>85.237.203.27:2491</b>. Server 2 (UK): <b>194.50.234.85:3058</b>. In the DZSA Launcher, search BRAZZ.", "home", "join connect ip address server ip dzsa launcher how to play port"],
+    ["Can't see some Discord channels", "On PC, right-click the BRAZZ &amp; BLOOD server icon and tick <b>Show All Channels</b>. On a phone, press and hold the server icon (or tap the server name) and turn on <b>Show All Channels</b>.", "h-channels", "discord channel channels cant see missing hidden show all channels link not working"],
+    ["How much does a vehicle, weapon or armour cost?", "The real trader prices are posted in Discord: <a href='" + VP + "' target='_blank' rel='noopener'>vehicle prices</a>, weapons and armour. For any item's stats and attachments use the <a href='https://brazzblood.github.io/brazz-items/'>Item Database</a>.", "home", "price prices cost how much buy sell trader vehicle weapon gun armour armor money"],
+    ["Item stats, attachments, where to find an item", "Search the <a href='https://brazzblood.github.io/brazz-items/'>Item Database</a>: every item, trader price, loot info, stats and every attachment that fits.", "home", "item database stats attachments attachment fits magazine ammo where find item scope suppressor"],
+    ["Name 'Survivor' not allowed", "Change your player name in the launcher to something unique. The default \"Survivor\" isn't allowed.", "r-community", "name survivor player name change name kicked name"],
+    ["Report a cheater or exploit", "Make a ticket with <b>evidence</b> (video or screenshots). Found a bug or exploit yourself? Report it in a ticket, don't use it.", "ticket", "cheater cheating hacker hack dupe duping exploit glitch report bug"],
+    ["Mod updates / mods out of date", "See the <b>Mod Updates</b> page for what changed. If the launcher says your mods are out of date, let the DZSA Launcher or Steam finish updating, then join again. Still failing? Unsubscribe and resubscribe the mod that fails, or verify DayZ's files in Steam.", "mods", "mod mods update updated updates out of date outdated mismatch signature download mod list workshop launcher kicked mod"],
+    ["Donations and cosmetics", "Optional, no pay-to-win. Cosmetic retextures only. Make a ticket in donation-support-info when you know what you want.", "support", "donate donation paypal cosmetic retexture support pay refund"],
+  ];
+  var SYN = { car: "vehicle", cars: "vehicle", truck: "vehicle", ride: "vehicle", chopper: "heli", helicopter: "heli", helo: "heli", armor: "armour", gun: "weapon", guns: "weapon",
+              stuck: "stuck", glitched: "glitch", bugged: "glitch", bug: "glitch", dead: "died", die: "died", killed: "died", stolen: "stole", steal: "stole", took: "stole" };
+  var STOP = "i my me a an the is it to of in on and or for with can cant can't do does how what why where when im i'm we our you your be was are this that at from get got have has not no keep keeps".split(" ");
+  function words(s) {
+    return s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(function (w) { return w && STOP.indexOf(w) < 0; })
+      .map(function (w) { return SYN[w] || w; });
+  }
+  function score(q, item) {
+    var qw = words(q), kw = words(item[3] + " " + item[0]), s = 0, ql = q.toLowerCase();
+    qw.forEach(function (w) {
+      if (kw.indexOf(w) >= 0) s += 2;
+      else if (w.length > 3 && kw.some(function (k) { return k.length > 3 && (k.indexOf(w) === 0 || w.indexOf(k) === 0); })) s += 1;
+    });
+    // bonus for multi-word phrases in the keywords that appear in the question
+    var kws = item[3].split(" ");
+    for (var i = 0; i < kws.length - 1; i++) { var ph = kws[i] + " " + kws[i + 1]; if (ql.indexOf(ph) >= 0) s += 2; }
+    return s;
+  }
+  // Fallback: search the text of every card on the site
+  function pageHits(q) {
+    var qw = words(q).filter(function (w) { return w.length > 3; });
+    if (!qw.length) return [];
+    var hits = [];
+    $$(".page .card, .page .desc, .page .step").forEach(function (el) {
+      if (el.closest(".ask")) return;
+      var t = el.textContent.toLowerCase(), n = 0;
+      qw.forEach(function (w) { if (t.indexOf(w) >= 0) n++; });
+      if (n && n >= Math.min(2, qw.length)) {
+        var pg = el.closest(".page").id.slice(2);
+        var h = el.querySelector("h3,h4");
+        hits.push({ n: n, pg: pg, el: el, title: h ? h.textContent : (document.querySelector('.tab[data-p="' + pg + '"]') || {}).textContent });
+      }
+    });
+    return hits.sort(function (a, b) { return b.n - a.n; }).slice(0, 2);
+  }
+  function linkFor(target) {
+    if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
+    var names = { mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
+  }
+  function answer(box, q) {
+    var out = $(".ans", box);
+    q = q.trim();
+    if (q.length < 3) { out.innerHTML = ""; return; }
+    var res = FAQ.map(function (f) { return { f: f, s: score(q, f) }; }).filter(function (r) { return r.s >= 2; })
+      .sort(function (a, b) { return b.s - a.s; });
+    if (res.length) { var top = res[0].s; res = res.filter(function (r) { return r.s >= Math.max(2, top * 0.6); }).slice(0, 3); }
+    var html = res.map(function (r) {
+      return "<div class='a1'><div class='t'>" + r.f[0] + "</div><p>" + r.f[1] + "</p>" + linkFor(r.f[2]) + "</div>";
+    }).join("");
+    if (!res.length) {
+      pageHits(q).forEach(function (hh) {
+        var snippet = hh.el.textContent.replace(/\s+/g, " ").trim().slice(0, 170);
+        html += "<div class='a1 page'><div class='t'>" + (hh.title || "Found on the site") + "</div><p>" + snippet.replace(/</g, "&lt;") + "...</p><a class='more' href='#" + hh.pg + "'>Open that page →</a></div>";
+      });
+    }
+    if (!html) {
+      html = "<div class='none'><b>We couldn't find an answer for that.</b><p class='muted small' style='margin:4px 0 10px'>Try other words, or make a ticket in Discord. Give your in-game name, which server, where on the map, and what happened.</p><a class='btn solid' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a></div>";
+    } else {
+      html += "<div class='foot'>Not it? <a href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket in Discord</a> (try a relog first).</div>";
+    }
+    out.innerHTML = html;
+  }
+  $$(".ask").forEach(function (box) {
+    var inp = $("input", box), t;
+    inp.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { answer(box, inp.value); }, 160); });
+    $$(".eg button", box).forEach(function (b) { b.addEventListener("click", function () { inp.value = b.textContent; answer(box, inp.value); }); });
+  });
+
+  // ---------- Mod updates (reads mods.json written by the GitHub Action) ----------
+  function ago(t) {
+    if (!t) return "unknown";
+    var s = Date.now() / 1000 - t, d = Math.floor(s / 86400);
+    if (s < 3600) return Math.max(1, Math.floor(s / 60)) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    if (d < 30) return d + (d === 1 ? " day ago" : " days ago");
+    return new Date(t * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function mb(b) { return b ? (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB") : ""; }
+  function svTag(list) {
+    if (list.length > 1) return "<span class='sv both'>Both</span>";
+    return list.map(function (k) { return "<span class='sv'>" + esc(k) + "</span>"; }).join("");
+  }
+  function wurl(id) { return "https://steamcommunity.com/sharedfiles/filedetails/changelog/" + encodeURIComponent(id); }
+  function recentHtml(mods, max) {
+    var wk = Date.now() / 1000 - 7 * 86400;
+    var r = mods.filter(function (m) { return m.updated && m.updated > wk; }).slice(0, max);
+    return r.map(function (m) {
+      return "<a href='" + wurl(m.id) + "' target='_blank' rel='noopener'><div class='w'>" + ago(m.updated) + " · " + svTag(m.servers) + "</div><div class='n'>" + esc(m.name) + "</div></a>";
+    }).join("");
+  }
+  fetch("mods.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.mods || !d.mods.length) throw 0;
+    var mods = d.mods;
+    var total = mods.reduce(function (a, m) { return a + (m.size || 0); }, 0);
+    var wk = Date.now() / 1000 - 7 * 86400;
+    var nWeek = mods.filter(function (m) { return m.updated && m.updated > wk; }).length;
+    var s1 = d.servers && d.servers.S1, s2 = d.servers && d.servers.S2;
+    var same = mods.every(function (m) { return m.servers.length > 1; });
+    $("#mstat").innerHTML =
+      "<div class='fact'><div class='k'>Mods on the servers</div><div class='v'>" + mods.length + (same ? " (same on both)" : "") + "</div></div>" +
+      "<div class='fact'><div class='k'>Updated this week</div><div class='v'>" + nWeek + "</div></div>" +
+      "<div class='fact'><div class='k'>Total download</div><div class='v'>" + (mb(total) || "?") + "</div></div>" +
+      "<div class='fact'><div class='k'>Last checked</div><div class='v'>" + ago(d.generated) + "</div></div>";
+    [s1, s2].forEach(function (s, i) {
+      if (s && s.ok === false) $("#mstat").insertAdjacentHTML("afterend", "<p class='muted small'>" + (i ? "Server 2" : "Server 1") + " couldn't be reached at the last check; showing its last known mod list.</p>");
+    });
+    var rec = recentHtml(mods, 12);
+    $("#mrecent").innerHTML = rec || "<p class='muted'>No mod updates in the last 7 days.</p>";
+    var hrec = recentHtml(mods, 4);
+    if (hrec) { $("#hrecent").innerHTML = hrec; $("#home-mods").style.display = ""; }
+    function drawList(f) {
+      f = (f || "").toLowerCase();
+      var list = mods.filter(function (m) { return !f || (m.name + " " + m.title).toLowerCase().indexOf(f) >= 0; });
+      $("#mcount").textContent = "(" + list.length + ")";
+      $("#mlist").innerHTML = list.map(function (m) {
+        var fresh = m.updated && m.updated > wk;
+        return "<div class='mrow'><span class='nm'><a href='https://steamcommunity.com/sharedfiles/filedetails/?id=" + encodeURIComponent(m.id) + "' target='_blank' rel='noopener' title='" + esc(m.title || m.name) + "'>" + esc(m.name) + "</a></span><span class='svs'>" + svTag(m.servers) +
+          "</span><span class='when" + (fresh ? " new" : "") + "'>" + ago(m.updated) + "</span><span class='sz'>" + mb(m.size) + "</span></div>";
+      }).join("") || "<p class='muted'>No mods match.</p>";
+    }
+    drawList("");
+    $("#mfilter").addEventListener("input", function () { drawList(this.value); });
+    var log = d.changes || [];
+    $("#mlog").innerHTML = log.length ? log.slice(0, 30).map(function (c) {
+      return "<div><span class='ty " + esc(c.type) + "'>" + esc(c.type) + "</span> " + esc(c.name) + " " + svTag(c.servers || []) + " <span class='muted small'>· " + ago(c.t) + "</span></div>";
+    }).join("") : "<p class='muted small'>Nothing yet. Changes show up here after the next checks.</p>";
+    $("#mods-wait").style.display = "none"; $("#mods-body").style.display = "";
+  }).catch(function () {
+    $("#mods-wait").innerHTML = "The mod list isn't available yet. It appears after the first automatic check. In the meantime, the DZSA Launcher shows the full mod list when you select the server.";
+  });
+
+  // Click a map to see it full size
+  var zoom = $("#zoom");
+  $$(".map").forEach(function (img) {
+    img.addEventListener("click", function () { $("img", zoom).src = img.src; $("img", zoom).alt = img.alt; zoom.classList.add("on"); });
+  });
+  zoom.addEventListener("click", function () { zoom.classList.remove("on"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") zoom.classList.remove("on"); });
+
+  // Rotating survivor tips (from the loading screen hints)
+  var ti = Math.floor(Math.random() * TIPS.length), ttimer;
+  function tip(n) {
+    ti = (n + TIPS.length) % TIPS.length;
+    var body = $("#tipbody"); body.style.opacity = 0;
+    setTimeout(function () {
+      $("#tt").textContent = TIPS[ti][0]; $("#td").textContent = TIPS[ti][1];
+      $("#tnum").textContent = (ti + 1) + " / " + TIPS.length; body.style.opacity = 1;
+    }, 180);
+    var pr = $("#tprog"); pr.classList.remove("run"); void pr.offsetWidth; pr.classList.add("run");
+    clearTimeout(ttimer); ttimer = setTimeout(function () { tip(ti + 1); }, 8000);
+  }
+  $("#tprev").addEventListener("click", function () { tip(ti - 1); });
+  $("#tnext").addEventListener("click", function () { tip(ti + 1); });
+  tip(ti);
+
+  show(location.hash, false);
+})();
+</script>
+</body>
+</html>
