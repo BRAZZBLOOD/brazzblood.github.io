@@ -1,0 +1,35 @@
+name: Mod updates
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours
+  workflow_dispatch:          # adds a "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mod-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check server mods and Steam update dates
+        run: node update-mods.js
+      - name: Save mods.json if it changed
+        run: |
+          if [ -n "$(git status --porcelain mods.json)" ]; then
+            git config user.name "mod-update-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add mods.json
+            git commit -m "Mod update check $(date -u +%Y-%m-%d)"
+            git push
+          else
+            echo "No changes."
+          fi
