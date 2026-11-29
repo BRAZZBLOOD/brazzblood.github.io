@@ -53,7 +53,7 @@
   }
 
   // Market files that hold currency, donor gear or exchanges are left alone by default
-  var DEFAULT_SKIP = /^(db_)?(DONOR_GEAR_|EXCHANGE)|COIN|CASINO|CRYPTO|GOLD|SILVER|PAINTBALL|COLLECT|TOKEN|EVENT/i;
+  var DEFAULT_SKIP = /DONOR|^(db_)?EXCHANGE|COIN|CASINO|CRYPTO|GOLD|SILVER|PAINTBALL|COLLECT|TOKEN|EVENT/i;
   // Single items left alone wherever they are: anything gold, silver or collectable can be special
   var SKIP_ITEMS = /gold|silver|collect|trophy|token|medal|souvenir/i;
   // Gas-zone gear: its real value (gas protection) isn't in the stats, so it's handled on its own
@@ -338,6 +338,18 @@
     return problems;
   }
 
+  // Real Market files made from the item database, laid out like the BRAZZ & BLOOD ones
+  // (infinite stock 1/1, normal sell price, 75% starting stock). For a brand-new server.
+  function dbMarketFiles(state) {
+    var out = [];
+    state.marketOrder.forEach(function (k) {
+      var m = state.market[k]; if (!m.readOnly) return;
+      var o = { m_Version: 12, DisplayName: m.display || m.obj.DisplayName, Icon: "Deliver", Color: "FBFCFEFF", IsExchange: 0, InitStockPercent: 75, Items: m.obj.Items };
+      out.push({ path: "Market/" + m.name, text: JSON.stringify(o, null, 2) });
+    });
+    return out;
+  }
+
   // ---------------- trader pack for a new map ----------------
   /* Builds trader files (profiles/ExpansionMod/Traders), .map files (mission/expansion/traders)
      and trader zones (mission/expansion/traderzones) that match the market files.
@@ -382,7 +394,7 @@
     } else {
       var byKind = {};
       state.marketOrder.forEach(function (key) {
-        if ((opts.skipFiles || {})[key] || state.market[key].readOnly) return;
+        if ((opts.skipFiles || {})[key] || (state.market[key].readOnly && !opts.fromDb)) return;
         var cats = {};
         state.market[key].obj.Items.forEach(function (it) { var st = state.stats && state.stats[lc(it.ClassName)]; var c = st ? st.cat : ""; cats[c] = (cats[c] || 0) + 1; });
         var main = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0] || "";
@@ -462,9 +474,10 @@
       var bp = dbPrice(s["Buy Price"]);
       if (!s["Sold At"] || !bp) return;
       var cat = s["Trader Category"] || "Other";
-      var key = lc("db_" + cat.replace(/[^A-Za-z0-9]+/g, "_"));
-      if (!groups[key]) groups[key] = { key: key, name: cat, path: "(item database)/" + cat, text: "", obj: { DisplayName: cat, Items: [] }, indent: 2, eol: "\n", readOnly: true };
-      groups[key].obj.Items.push({ ClassName: st.cls, MinPriceThreshold: bp[0], MaxPriceThreshold: bp[1], MinStockThreshold: 1, MaxStockThreshold: 1 });
+      var safe = cat.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || ("Category_" + (Object.keys(groups).length + 1));
+      var key = lc("db_" + safe);
+      if (!groups[key]) groups[key] = { key: key, name: safe + ".json", display: cat, path: "(item database)/" + cat, text: "", obj: { DisplayName: cat, Items: [] }, indent: 2, eol: "\n", readOnly: true };
+      groups[key].obj.Items.push({ ClassName: st.cls, MaxPriceThreshold: bp[1], MinPriceThreshold: bp[0], SellPricePercent: -1, MaxStockThreshold: 1, MinStockThreshold: 1, QuantityPercent: -1, SpawnAttachments: [], Variants: [] });
     });
     Object.keys(groups).sort().forEach(function (k) { state.market[k] = groups[k]; state.marketOrder.push(k); });
     state.fromDb = true;
@@ -1213,7 +1226,7 @@
   }
 
   var api = { emptyState: emptyState, addFiles: addFiles, health: health, applyFixes: applyFixes, buildGroups: buildGroups, price: price,
-    missing: missing, addMissing: addMissing, verify: verify, marketFromStats: marketFromStats, vehicleCheck: vehicleCheck, traderPack: traderPack, exploits: exploits, applyExploitFixes: applyExploitFixes, writeTraders: writeTraders, verifyTraders: verifyTraders, specials: specials, guided: guided, guidedDefaults: guidedDefaults, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
+    missing: missing, addMissing: addMissing, verify: verify, marketFromStats: marketFromStats, vehicleCheck: vehicleCheck, traderPack: traderPack, dbMarketFiles: dbMarketFiles, exploits: exploits, applyExploitFixes: applyExploitFixes, writeTraders: writeTraders, verifyTraders: verifyTraders, specials: specials, guided: guided, guidedDefaults: guidedDefaults, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
     nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, SKIP_ITEMS: SKIP_ITEMS, GAS_GEAR: GAS_GEAR, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzEconomy = api;
 })(this);

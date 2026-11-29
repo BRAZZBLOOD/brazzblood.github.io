@@ -141,7 +141,7 @@
       <div class="opt">
         <b>A. Quick check</b>
         <p>No files needed. Checks your whole economy straight from your <b>item database</b> (every price your traders use). Shows unfair prices, vehicle part problems and suggestions.</p>
-        <p class="small muted">You can't download fixed files this way; the item database doesn't have stock, variants and the other settings your Market files need. It's for seeing what needs fixing.</p>
+        <p class="small muted">Fixed copies of your own files need option B: the item database doesn't have your stock, variants and other settings. But from here you <b>can</b> build a brand-new setup in step 7: Market files, traders, .map files and zones, all made from your item database.</p>
         <button class="btn" id="quick">Run the quick check →</button>
       </div>
       <div class="opt">
@@ -152,6 +152,7 @@
       </div>
     </div>
     <div id="quickNote" class="note small" style="display:none"></div>
+    <div id="savedBox" class="note small" style="display:none"></div>
   </div>
 
   <!-- 1 LOAD -->
@@ -279,7 +280,7 @@
 
   <!-- 7 NEW MAP -->
   <div class="card off" id="s7">
-    <h2><span class="n">7</span>Taking BRAZZ &amp; BLOOD to a new map? <span class="muted small" style="text-transform:none;letter-spacing:0;font-family:Inter">(optional)</span></h2>
+    <h2><span class="n">7</span>Taking BRAZZ &amp; BLOOD to a new map or server? <span class="muted small" style="text-transform:none;letter-spacing:0;font-family:Inter">(optional)</span></h2>
     <p class="small" style="margin:0 0 10px">Gets BRAZZ &amp; BLOOD trading on another map or server, matched to your market: <b>trader files</b> (what each trader sells), <b>.map files</b> (where each trader stands) and <b>trader zones</b> (the trade area). Positions are left at <code>0 0 0</code>: the server still starts fine, and a <b>_READ_ME_FIRST.txt</b> tells you exactly where to put each trader's coordinates.</p>
     <div class="pill" style="margin-bottom:10px">
       <label><input type="radio" name="pack" value="mine-blank" checked><span>My traders, new map (blank positions)</span></label>
@@ -287,8 +288,9 @@
       <label><input type="radio" name="pack" value="fresh"><span>Fresh BRAZZ starter traders</span></label>
     </div>
     <p class="small muted" id="packHelp" style="margin:0 0 10px"></p>
+    <div class="note small" id="packDb" style="display:none"><b>No files loaded? It builds everything from your item database.</b> Every item your traders sell, at your prices, split into the same trader categories as your server, written as real Market files like yours (infinite stock 1, normal sell price), plus 5 starter traders with .map files and zones. A full clean setup for a brand-new server. Run <b>A. Quick check</b> at the top, then click download below.</div>
     <label class="small" style="display:block;margin-bottom:10px"><input type="checkbox" id="packMarket" checked> Include the Market files too (with any fixes you've ticked above), so it's one complete package</label>
-    <button class="btn" id="packGo">Download trader package (.zip)</button>
+    <button class="btn" id="packGo">Download package (.zip)</button>
     <div id="packMsg" class="small" style="margin-top:8px"></div>
   </div>
 
@@ -318,6 +320,7 @@
   var S = null, H = [], MISS = [], B = null, PROPS = [];
   var skip = {}, settings = { groups: {}, locks: {} }, fixOn = {}, missSel = {}, accept = {};
   var stockCfg = { groups: {} }, NOTES = [], SPECIAL_INFO = [];
+  var RUNTYPE = "manual", PENDING = null, NEWCOUNT = 0; // PENDING = saved decisions waiting to be put back after a run
 
   // ---------- loading ----------
   $("toFiles").onclick = function () { QUICK = false; $("quickNote").style.display = "none"; $("s1").scrollIntoView({ behavior: "smooth" }); };
@@ -326,8 +329,8 @@
     var go = function () {
       rebuild();
       if (!S || !S.fromDb) { toast("Couldn't read the item database"); return; }
-      $("quickNote").style.display = "";
-      $("quickNote").innerHTML = "<b>Quick check is running on your item database</b> (" + fmt(S.marketOrder.length) + " trader categories). The vehicle check is in step 2. In step 4, <b>Auto check</b> is already done for you. Scroll down to the review. To change anything for real, use <b>B. Fix my files</b>.";
+      $("quickNote").style.display = ""; $("s7").classList.remove("off"); drawPackHelp();
+      $("quickNote").innerHTML = "<b>Your choices here are saved</b>, so you can put them straight onto your real files later (see Saved choices below). <b>Quick check is running on your item database</b> (" + fmt(S.marketOrder.length) + " trader categories). The vehicle check is in step 2. In step 4, <b>Auto check</b> is already done for you. Scroll down to the review. To change anything for real, use <b>B. Fix my files</b>.";
       autoRun();
     };
     if (S && S.statsCount) go(); else { window._afterStats = go; $("useStats").click(); }
@@ -345,8 +348,11 @@
     $("loadNotes").textContent = "Reading " + files.length + " files…";
     Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }); })).then(function (got) {
       got.forEach(function (g) { RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g); });
-      if (got.some(function (g) { return /\.json$/i.test(g.path) && /"ClassName"/.test(g.text); })) { QUICK = false; $("quickNote").style.display = "none"; }
+      var realMarket = got.some(function (g) { return /\.json$/i.test(g.path) && /"ClassName"/.test(g.text); });
+      if (realMarket) { QUICK = false; $("quickNote").style.display = "none"; }
       rebuild();
+      var sv = getSetup();
+      if (realMarket && sv && sv.auto && S && S.marketOrder.length && S.statsCount) { clearTimeout(window._autoUse); window._autoUse = setTimeout(function () { toast("Using your saved choices"); useSetup(); }, 1200); }
     });
   }
   function freshState() {
@@ -571,10 +577,11 @@
     var w = workState(), B2 = E.buildGroups(w, { skipFiles: skip, byCat: true });
     var st2 = E.guided(B2, wishes);
     st2.theme = "balanced"; st2.rarity = radio("rarity"); st2.fairDir = "raise"; st2.locks = settings.locks;
-    B = B2;
+    B = B2; RUNTYPE = "guided";
     runPrices(w, B2, st2, "Guided pricing");
   };
   function autoRun() {
+    RUNTYPE = "auto";
     Object.keys(fixOn).forEach(function (k) { fixOn[k] = true; }); Object.keys(xFix).forEach(function (k) { xFix[k] = true; });
     $("allowGrown").checked = false; drawHealth(); drawExploits();
     var keepR = document.querySelector("input[name=stock][value=keep]"); if (keepR) keepR.checked = true;
@@ -582,18 +589,20 @@
     var thR = document.querySelector("input[name=theme][value=balanced]"); if (thR) thR.checked = true;
     B.order.forEach(function (gk) { if (B.groups[gk].statsUsed.length >= 2 && !/^(Vehicles|Food)/.test(gk)) (settings.groups[gk] = settings.groups[gk] || {}).mode = "fair"; });
     drawGroups();
-    $("calc").click();
+    calc("auto");
   }
   $("autoRun").onclick = autoRun;
 
   // ---------- calculate & review ----------
   function radio(n) { var r = document.querySelector("input[name=" + n + "]:checked"); return r ? r.value : ""; }
-  $("calc").onclick = function () {
+  $("calc").onclick = function () { calc("manual"); };
+  function calc(type) {
+    RUNTYPE = type || "manual";
     settings.theme = radio("theme"); settings.rarity = radio("rarity"); settings.fairDir = radio("dir");
     var w = workState();
     B = E.buildGroups(w, { skipFiles: skip });
-    runPrices(w, B, settings, "Fair pricing");
-  };
+    runPrices(w, B, settings, RUNTYPE === "auto" ? "Optimal auto run" : "Fair pricing");
+  }
   function runPrices(w, built, sets, label) {
     var all = E.price(w, built, sets); NOTES = all.notes || [];
     PROPS = all.filter(function (p) { return p.newMin !== p.oldMin || p.newMax !== p.oldMax; });
@@ -603,10 +612,17 @@
     SPECIAL_INFO = SP.filter(function (s) { return s.info; });
     PROPS = PROPS.concat(SP.filter(function (s) { return !s.info; }));
     accept = {}; PROPS.forEach(function (p, i) { accept[i] = !p.flags.length; });
+    var restored = 0; NEWCOUNT = 0;
+    if (PENDING) {
+      PROPS.forEach(function (p, i) { var k = decKey(p); if (PENDING[k] !== undefined) { accept[i] = PENDING[k]; restored++; } else { p.isNew = true; NEWCOUNT++; } });
+      PENDING = null;
+    }
+    if (restored) setTimeout(function () { toast("Saved choices put back on " + restored + " changes"); }, 300);
     $("s5").classList.remove("off"); $("s6").classList.remove("off");
     drawReview(); $("s5").scrollIntoView({ behavior: "smooth" });
     $("revLabel").textContent = label + (S.fromDb ? " (quick check, from your item database)" : "");
     if (!PROPS.length) toast("No changes. Set some groups to Fair-fix, Anchors or a stock option first.");
+    saveSetup();
   }
   function drawReview() {
     var q = lc($("revQ").value);
@@ -617,10 +633,10 @@
     $("recNote").innerHTML = recommendations(flagged);
     var idx = PROPS.map(function (p, i) { return i; }).sort(function (a, b) { return (PROPS[b].flags.length ? 1 : 0) - (PROPS[a].flags.length ? 1 : 0) || a - b; });
     $("review").innerHTML = PROPS.length ? "<table><tr><th>Use</th><th>Item</th><th>Group</th><th>What</th><th>Now</th><th>New</th><th>Change</th><th>Why</th></tr>" + idx.map(function (i) { var p = PROPS[i];
-      var hay = lc(p.cls + " " + p.name + " " + p.group + " " + p.why + " " + p.flags.join(" "));
+      var hay = lc(p.cls + " " + p.name + " " + p.group + " " + p.why + " " + p.flags.join(" ") + (p.isNew ? " new" : ""));
       if (q && hay.indexOf(q) < 0) return "";
       var pct = p.oldMin > 0 ? Math.round((p.newMin / p.oldMin - 1) * 100) : null;
-      return "<tr" + (accept[i] ? " class='sel'" : "") + "><td><input type='checkbox' data-acc='" + i + "'" + (accept[i] ? " checked" : "") + "></td><td><b>" + esc(p.name) + "</b><div class='small muted'>" + esc(p.cls) + " · " + esc(S.market[p.file].name) + "</div></td>" +
+      return "<tr" + (accept[i] ? " class='sel'" : "") + "><td><input type='checkbox' data-acc='" + i + "'" + (accept[i] ? " checked" : "") + "></td><td><b>" + esc(p.name) + "</b>" + (p.isNew ? " <span class='tag fix'>new</span>" : "") + "<div class='small muted'>" + esc(p.cls) + " · " + esc(S.market[p.file].name) + "</div></td>" +
         "<td class='small'>" + esc(p.group) + "</td><td class='small'>" + (p.kind === "stock" ? "Stock" : p.kind === "special" ? "Suggested" : "Price") + "</td><td>" + fmt(p.oldMin) + (p.oldMax !== p.oldMin ? " / " + fmt(p.oldMax) : "") + "</td><td><b>" + fmt(p.newMin) + (p.newMax !== p.newMin ? " / " + fmt(p.newMax) : "") + "</b></td>" +
         "<td class='" + (pct > 0 ? "up" : "down") + "'>" + (pct === null ? "new" : (pct > 0 ? "+" : "") + pct + "%") + "</td><td class='small'>" + esc(p.why) + (p.flags.length ? "<div class='up'>" + esc(p.flags.join("; ")) + "</div>" : "") + "</td></tr>";
     }).join("") + "</table>" : "<p class='muted' style='padding:10px'>No price changes.</p>";
@@ -629,7 +645,7 @@
     drawSummary();
   }
   $("revQ").addEventListener("input", drawReview);
-  $("review").addEventListener("change", function (e) { var i = e.target.dataset.acc; if (i !== undefined) { accept[i] = e.target.checked; e.target.closest("tr").classList.toggle("sel", e.target.checked); drawSummary(); } });
+  $("review").addEventListener("change", function (e) { var i = e.target.dataset.acc; if (i !== undefined) { accept[i] = e.target.checked; e.target.closest("tr").classList.toggle("sel", e.target.checked); drawSummary(); saveSetup(); } });
   // What to do next, in plain words, with buttons that jump to the right spot
   function recommendations(flagged) {
     var r = [];
@@ -651,6 +667,7 @@
     if (nMiss > 0) r.push("<b>" + nMiss + " items spawn but aren't sold.</b> Fine if that's on purpose. <b>How:</b> tick any you want traders to sell in step 3, check the file and price, then download." + go("s3", "Missing items"));
     var keepGroups = B ? B.order.filter(function (gk) { return B.groups[gk].statsUsed.length >= 2 && !/^(Vehicles|Food)/.test(gk) && !(settings.groups[gk] && settings.groups[gk].mode && settings.groups[gk].mode !== "keep"); }).length : 0;
     if (keepGroups) r.push("<b>" + keepGroups + " groups with stats aren't being checked.</b> <b>How:</b> set them to Fair-fix in step 4, or click <i>Fair-fix all</i>." + go("s4", "Fair pricing"));
+    if (NEWCOUNT) r.unshift("<b>" + NEWCOUNT + " changes are new since your saved choices</b> (marked <span class='tag fix'>new</span>). Everything else was ticked or unticked the way you did it before. <b>How:</b> type <i>new</i> in the filter box to see just those.");
     var VV = E.vehicleCheck(S);
     if (VV.length) r.push("<b>" + VV.length + " vehicle part problems</b> (parts not sold, or costing more than the vehicle). <b>How:</b> see the vehicle check, then add the parts in step 3." + go("s2", "Vehicle check"));
     if (S.fromDb) r.push("<b>This was a quick check.</b> To actually change these prices, load your files (option B at the top) and run it again; then you can download." + go("s0", "Start here"));
@@ -660,9 +677,9 @@
     return "<b>Recommended next steps</b><ol style='margin:6px 0 0;padding-left:20px'>" + r.map(function (x) { return "<li style='margin:5px 0'>" + x + "</li>"; }).join("") + "</ol>";
   }
   document.addEventListener("click", function (e) { var a = e.target.closest("[data-go]"); if (!a) return; e.preventDefault(); $(a.dataset.go).scrollIntoView({ behavior: "smooth" }); });
-  function shownIdx() { var q = lc($("revQ").value); return PROPS.map(function (p, i) { return (!q || lc(p.cls + " " + p.name + " " + p.group + " " + p.why + " " + p.flags.join(" ")).indexOf(q) >= 0) ? i : -1; }).filter(function (i) { return i >= 0; }); }
-  $("revAll").onclick = function () { shownIdx().forEach(function (i) { accept[i] = true; }); drawReview(); };
-  $("revNone").onclick = function () { shownIdx().forEach(function (i) { accept[i] = false; }); drawReview(); };
+  function shownIdx() { var q = lc($("revQ").value); return PROPS.map(function (p, i) { return (!q || lc(p.cls + " " + p.name + " " + p.group + " " + p.why + " " + p.flags.join(" ") + (p.isNew ? " new" : "")).indexOf(q) >= 0) ? i : -1; }).filter(function (i) { return i >= 0; }); }
+  $("revAll").onclick = function () { shownIdx().forEach(function (i) { accept[i] = true; }); drawReview(); saveSetup(); };
+  $("revNone").onclick = function () { shownIdx().forEach(function (i) { accept[i] = false; }); drawReview(); saveSetup(); };
   function drawSummary() {
     var nF = H.filter(function (h) { return h.fixable && fixOn[h.kind]; }).length + XP.filter(function (x) { return x.fixable && xFix[x.kind]; }).length, nM = Object.keys(missSel).length;
     var nP = PROPS.filter(function (p, i) { return accept[i] && p.kind !== "stock"; }).length, nS = PROPS.filter(function (p, i) { return accept[i] && p.kind === "stock"; }).length;
@@ -706,8 +723,63 @@
     toast("Final check passed. Downloaded and logged.");
   };
 
+  // ---------- saved choices ----------
+  // Everything you chose (modes, anchors, locks, options, ticks in the review) is saved in this browser.
+  // Load your real files later and it can all be put back and run again in one click, or automatically.
+  var SETUPKEY = "brazzEconomySetup";
+  function decKey(p) { return lc(p.cls) + "|" + (p.kind || "price"); }
+  function getSetup() { try { return JSON.parse(localStorage.getItem(SETUPKEY) || "null"); } catch (e) { return null; } }
+  function saveSetup() {
+    if (!PROPS) return;
+    var dec = {}, old = getSetup();
+    if (old && old.decisions) Object.keys(old.decisions).forEach(function (k) { dec[k] = old.decisions[k]; });
+    PROPS.forEach(function (p, i) { dec[decKey(p)] = !!accept[i]; });
+    var s = { date: new Date().toISOString(), from: S && S.fromDb ? "quick check" : "your files", runType: RUNTYPE,
+      settings: settings, gWish: gWish, stockCfg: { groups: stockCfg.groups, lo: $("stLo").value, hi: $("stHi").value },
+      radios: { theme: radio("theme"), rarity: radio("rarity"), dir: radio("dir"), stock: radio("stock"), xhide: radio("xhide") },
+      skip: skip, fixOn: fixOn, xFix: xFix, allowGrown: $("allowGrown").checked, missSel: missSel, decisions: dec,
+      auto: old ? !!old.auto : false };
+    try { localStorage.setItem(SETUPKEY, JSON.stringify(s)); } catch (e) {}
+    drawSaved();
+  }
+  function setRadio(n, v) { var r = document.querySelector("input[name=" + n + "][value=" + v + "]"); if (r) { r.checked = true; r.dispatchEvent(new Event("change")); } }
+  function useSetup() {
+    var s = getSetup(); if (!s) return;
+    if (!S || !S.marketOrder.length) { toast("Load your files first, or run the quick check"); return; }
+    settings = s.settings || { groups: {}, locks: {} }; settings.groups = settings.groups || {}; settings.locks = settings.locks || {};
+    gWish = s.gWish || {}; stockCfg.groups = (s.stockCfg && s.stockCfg.groups) || {};
+    if (s.stockCfg) { $("stLo").value = s.stockCfg.lo || 5; $("stHi").value = s.stockCfg.hi || 100; }
+    Object.keys(s.radios || {}).forEach(function (n) { setRadio(n, s.radios[n]); });
+    Object.keys(s.skip || {}).forEach(function (k) { if (S.market[k]) skip[k] = s.skip[k]; });
+    fixOn = s.fixOn || fixOn; xFix = s.xFix || xFix; $("allowGrown").checked = !!s.allowGrown;
+    missSel = {}; Object.keys(s.missSel || {}).forEach(function (k) { if (S.market[s.missSel[k].file]) missSel[k] = s.missSel[k]; });
+    drawHealth(); drawExploits(); drawMissing(); drawSkip(); buildAndDrawGroups(); drawGuided();
+    PENDING = s.decisions || {};
+    if (s.runType === "guided") $("guidedRun").click();
+    else if (s.runType === "auto") autoRun();
+    else calc("manual");
+    PENDING = null;
+  }
+  function drawSaved() {
+    var s = getSetup(), box = $("savedBox");
+    if (!s) { box.style.display = "none"; return; }
+    var n = Object.keys(s.decisions || {}).length;
+    var what = s.runType === "guided" ? "Guided pricing" : s.runType === "auto" ? "Optimal auto run" : "your own setup";
+    box.style.display = "";
+    box.innerHTML = "<b>Saved choices</b> from " + esc(new Date(s.date).toLocaleString()) + " (" + esc(s.from) + "): " + esc(what) + ", " + n + " ticked / unticked changes, " + Object.keys((s.settings || {}).locks || {}).length + " locked prices." +
+      "<div class='row' style='margin-top:8px'><button class='btn sm' id='useSaved'>Use my saved choices</button>" +
+      "<label class='small'><input type='checkbox' id='autoSaved'" + (s.auto ? " checked" : "") + "> Use them automatically when I load my files</label>" +
+      "<button class='btn sm ghost' id='forgetSaved'>Forget them</button></div>" +
+      "<p class='muted small' style='margin:6px 0 0'>They're saved in this browser and update every time you work out prices or tick something. Your decisions are matched by item, so when you load your real files, everything you ticked or unticked in the quick check is done the same way. Only new changes need a look.</p>";
+    $("useSaved").onclick = useSetup;
+    $("forgetSaved").onclick = function () { if (this.dataset.sure) { try { localStorage.removeItem(SETUPKEY); } catch (e) {} drawSaved(); toast("Saved choices forgotten"); } else { this.dataset.sure = 1; this.textContent = "Sure?"; } };
+    $("autoSaved").onchange = function () { var x = getSetup(); if (x) { x.auto = this.checked; try { localStorage.setItem(SETUPKEY, JSON.stringify(x)); } catch (e) {} } };
+  }
+  drawSaved();
+
   // ---------- trader package for a new map ----------
   function drawPackHelp() {
+    $("packDb").style.display = S && S.fromDb ? "" : "none";
     var mine = Object.keys(S.traders).length, maps = Object.keys(S.maps).length, zones = Object.keys(S.zones).length, m = radio("pack");
     var need = "Needs your <b>Traders</b> folder and your mission folder (for the .map files in <code>expansion/traders</code> and the zones in <code>expansion/traderzones</code>). Found: " + mine + " traders, " + maps + " .map files, " + zones + " zones.";
     $("packHelp").innerHTML = m === "fresh" ? "Starts fresh: 5 simple traders made from your market files (Weapons, Clothing, Food, Vehicles and General), each with its own .map line and zone. Hand-made and grown things are buy-only from day one. Handy for a brand-new BRAZZ &amp; BLOOD server or a test server, before you build out the full setup." :
@@ -716,9 +788,17 @@
   }
   document.querySelectorAll("input[name=pack]").forEach(function (r) { r.addEventListener("change", drawPackHelp); });
   $("packGo").onclick = function () {
-    var w = freshState();
-    if (w.fromDb) { $("packMsg").innerHTML = "<span class='up'>Load your files first (option B at the top).</span>"; return; }
-    var m = radio("pack");
+    var w = freshState(), m = radio("pack");
+    if (w.fromDb) {
+      // no files: build the whole setup from the item database
+      var r0 = E.traderPack(w, { mode: "fresh", skipFiles: skip, allowGrown: $("allowGrown").checked, fromDb: true });
+      var mk = E.dbMarketFiles(w).map(function (f) { return { path: "profiles/ExpansionMod/" + f.path, text: f.text }; });
+      var all = mk.concat(r0.files), bad0 = all.filter(function (f) { if (!/\.json$/.test(f.path)) return false; try { JSON.parse(f.text); return false; } catch (e) { return true; } });
+      if (bad0.length) { $("packMsg").innerHTML = "<span class='up'>Check failed on " + esc(bad0[0].path) + ". Nothing downloaded.</span>"; return; }
+      saveZip("BRAZZ_Setup_from_item_database_" + stamp() + ".zip", all);
+      $("packMsg").innerHTML = "<span class='down'>Downloaded a complete setup made from your item database: " + mk.length + " market files, 5 starter traders with .map files and zones.</span> <b>" + r0.zeros + " positions to fill in</b>: see <b>_READ_ME_FIRST.txt</b>. Market files use infinite stock (1) and your normal sell price; change anything with option B later.";
+      return;
+    }
     if (m !== "fresh" && (!Object.keys(w.traders).length || !Object.keys(w.maps).length)) { $("packMsg").innerHTML = "<span class='up'>Your Traders folder and your mission folder's <b>expansion/traders</b> (.map files) are needed for this option. Load them in step 1, or pick <b>Fresh BRAZZ starter traders</b>.</span>"; return; }
     var files = [];
     if ($("packMarket").checked) {
