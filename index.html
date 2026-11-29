@@ -464,6 +464,10 @@
   .kv code { font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: .03em; color: var(--text); }
   footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 18px 40px; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
+  .dnapop { display: none; margin: 8px 0 4px; background: linear-gradient(135deg, rgba(122,63,209,.22), rgba(163,32,28,.18)); border: 1px solid #7a3fd1; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; }
+  .dnapop.on { display: block; animation: dnashake .45s ease; }
+  .dnapop b { color: #c9a9ff; }
+  @keyframes dnashake { 0%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} 100%{transform:translateX(0)} }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: .2s; z-index: 60; pointer-events: none; }
   .toast.on { opacity: 1; transform: translateX(-50%); }
 
@@ -1001,6 +1005,8 @@
       <label class="mchk"><input type="checkbox" id="mshow-safe"><span class="sw" style="background:rgba(111,190,74,.35);border:2px solid #6fbe4a;width:10px;height:10px"></span>Safe zones</label>
       <label class="mchk"><input type="checkbox" id="mshow-area"><span class="sw" style="background:rgba(80,150,230,.35);border:2px solid #5096e6;width:10px;height:10px"></span>Trader &amp; special areas</label>
       <label class="mchk"><input type="checkbox" id="mshow-paintball"><span class="sw" style="background:rgba(201,162,76,.35);border:2px solid #e7c35a;width:10px;height:10px"></span>Paintball Arena</label>
+      <label class="mchk" id="dnachk"><input type="checkbox" id="mshow-dna"><span class="sw" style="background:#7a3fd1"></span>DNA rooms</label>
+      <div class="dnapop" id="dnapop" role="status" aria-live="polite"></div>
       <div id="minfo"><span class="muted">Click a marker, or anywhere on the map to get its coordinates and a link to the same spot on the XAM map.</span></div>
     </div>
   </div>
@@ -1739,6 +1745,34 @@
 <div class="toast" id="toast">Copied!</div>
 
 <script>
+// ---------- DNA rooms "layer" (it never turns on) ----------
+(function () {
+  var box = document.getElementById("mshow-dna"), pop = document.getElementById("dnapop"); if (!box) return;
+  var LINES = [
+    "<b>Nice try, survivor.</b> DNA rooms aren't on any map. Finding them is the whole point. Go explore!",
+    "<b>Access denied.</b> The DNA rooms asked us not to tell anyone where they live.",
+    "<b>Error 404: rooms not found.</b> ...by you. Yet. Get out there and look.",
+    "<b>We checked with the admins.</b> They laughed and said no.",
+    "<b>Still no.</b> But we admire the persistence. Put that energy into exploring.",
+    "<b>Hint:</b> they're somewhere on Deer Isle. You're welcome.",
+    "<b>The map is classified.</b> The fun is in the hunt. Bring a key card and a flashlight.",
+    "<b>Clicking harder won't help.</b> Walking will. 7 rooms are hiding every restart.",
+    "<b>Somewhere, a DNA room is giggling</b> because you tried this again.",
+    "<b>Okay, fine, here's the secret location:</b> outside. Go look.",
+    "<b>Your request has been forwarded</b> to the Department of Nope.",
+    "<b>The AI with red armbands</b> also wanted this map. They didn't get it either."
+  ];
+  var n = 0, t1, t2;
+  box.addEventListener("change", function () {
+    if (!box.checked) return;
+    var msg = LINES[n < 1 ? 0 : (n < LINES.length ? n : 1 + Math.floor(Math.random() * (LINES.length - 1)))]; n++;
+    clearTimeout(t1); clearTimeout(t2);
+    t1 = setTimeout(function () { box.checked = false; }, 450);
+    pop.innerHTML = msg;
+    pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
+    t2 = setTimeout(function () { pop.classList.remove("on"); }, 6500);
+  });
+})();
 // ---------- Quest reset timer ----------
 // Quest reset trigger from Expansion QuestSettings.json (WeeklyResetDay / WeeklyResetHour / DailyResetHour),
 // in UTC. Quests actually reset on the first server restart after the trigger.
