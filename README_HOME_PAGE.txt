@@ -260,3 +260,65 @@ ADDING SOMEONE TO THE TEAM THANK-YOU LINE (bottom of the Support page)
 3. Add the new person in the same style, for example:
    <b>Name</b> (Moderator)
 4. Click Commit changes.
+
+
+PART 10 - THE ECONOMY TOOL (admin only, hidden)
+-----------------------------------------------
+Address: https://brazzblood.github.io/admin.html  (Admin area > Economy tool)
+It sits behind the admin password (Part 11). Your item stats load by themselves, and the health
+check also compares your Market prices with the item database, so you can spot where the server
+you ran the item mod on (for example your test server) differs from these files.
+
+What it does: checks your Expansion Market files for problems, fixes prices where a stronger item
+costs less than a weaker one, finds items that spawn but aren't sold, sets stock (keep, infinite
+or fine-tuned), and gives you back Market files with only the numbers changed. Every download is
+logged on the page with an Undo button.
+
+Files it needs (all in this folder):
+  economy.html, economy-engine.js, admin.html, admin-gate.js
+They are uploaded with everything else in Part 2.
+
+How to use it: open the page; the instructions are on the page itself, step by step.
+Short version: pick your Market folder, Traders folder and mission folder, click
+"Use BRAZZ & BLOOD item stats", click "Fair-fix all", then "Work out new prices", read the
+recommended next steps, then download. ALWAYS back up your Market folder before copying the
+new files onto the server, and stop the server first.
+
+The change log is kept in your browser. Click "Save log to a file" now and then, so clearing
+your browser doesn't lose it.
+
+
+PART 11 - THE ADMIN AREA AND ITS PASSWORD (one time, about 3 minutes)
+---------------------------------------------------------------------
+There's a small grey "Admin" link at the very bottom of every page. It opens admin.html, with links
+to the economy tool, the update page, your GitHub files, visitor stats and the Bohemia list.
+
+Set your password:
+1. Open https://brazzblood.github.io/admin.html
+2. It says no password is set yet. Type the password you want and click "Make my code".
+3. Copy the line it shows you (it starts with  var ADMIN_HASH = ).
+4. On GitHub, open admin-gate.js in the brazzblood.github.io repository and click the pencil (Edit).
+5. Replace the line   var ADMIN_HASH = "";   with the line you copied.
+6. Click "Commit changes". Wait 1-2 minutes and reload admin.html. Now it asks for the password.
+To change it later: put  var ADMIN_HASH = "";  back, then do steps 1-6 again.
+The password is never stored on GitHub, only a scrambled code made from it.
+
+Honest note: this keeps visitors out, but it isn't real security. A website on GitHub Pages can't
+check passwords on a server. The admin tools only work on files you pick on your own PC, so there
+is nothing private on these pages to steal. Don't put anything secret on them, and don't reuse a
+password you use anywhere else.
+
+
+PART 12 - VISITOR COUNTER AND "WAS THIS PAGE USEFUL?" (one time, about 5 minutes)
+-------------------------------------------------------------------------------
+Uses GoatCounter: free, no cookies, no cookie banner needed.
+1. Go to https://www.goatcounter.com and click "Sign up".
+2. For the code, type exactly:   brazzblood
+   (so your stats live at https://brazzblood.goatcounter.com). Fill in your email and a password.
+3. After logging in: Settings > tick "Allow adding visitor counts on your website" > Save.
+   That turns on the "visits" number at the bottom of the site.
+4. Done. Visits per page show on your GoatCounter dashboard. The Yes / No votes show there as
+   events named like  useful-yes/rules  or  useful-no/help .
+If you pick a different code, change GC_CODE = "brazzblood" in index.html to match.
+GoatCounter is free for non-commercial sites; a donation-supported community server is normally fine,
+but read their terms if you're unsure.

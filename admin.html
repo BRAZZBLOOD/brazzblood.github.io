@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="admin-gate.js"></script>
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 30px 18px 60px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0; }
+  h1 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); margin: 28px 0 10px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  a.card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; color: var(--text); text-decoration: none; }
+  a.card:hover { border-color: var(--brass-dim); background: var(--panel2); }
+  a.card b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 18px; color: var(--brass); display: block; margin-bottom: 4px; }
+  a.card span { color: var(--muted); font-size: 14px; }
+  .btn { background: transparent; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; text-decoration: none; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 14px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><div class="muted" style="letter-spacing:.2em;font-family:Oswald,sans-serif;font-size:13px">BRAZZ &amp; BLOOD</div><h1>Admin <span>area</span></h1></div>
+    <div><a class="btn" href="./">Home page</a> <button class="btn" id="lock">Lock</button></div>
+  </div>
+  <p class="muted">Tools for running the server and keeping the website up to date. These pages only work on files you pick on your own PC. Nothing is uploaded.</p>
+
+  <h2>Economy</h2>
+  <div class="grid">
+    <a class="card" href="economy.html"><b>Economy tool</b><span>Check and fix your Expansion Market files: fair prices from item stats, missing items, stock, a final check before download, and a change log with undo. Your item stats load by themselves.</span></a>
+  </div>
+
+  <h2>Update the website</h2>
+  <div class="grid">
+    <a class="card" href="update-quests.html"><b>Quests, zones &amp; traders</b><span>Turn your Expansion quest, zone and trader files into the files the website reads (README Parts 7–9).</span></a>
+    <a class="card" href="https://github.com/BRAZZBLOOD/brazz-items" target="_blank" rel="noopener"><b>Item database files</b><span>Upload a new data.json from the BRAZZ Item Database mod here after a mod run.</span></a>
+    <a class="card" href="https://github.com/BRAZZBLOOD/brazzblood.github.io/actions" target="_blank" rel="noopener"><b>Mod update checker</b><span>See the automatic mod checks, or run one now (Actions › Mod updates › Run workflow).</span></a>
+    <a class="card" href="https://github.com/BRAZZBLOOD/brazzblood.github.io" target="_blank" rel="noopener"><b>Home page files</b><span>Upload new website files (Add file › Upload files).</span></a>
+  </div>
+
+  <h2>Stats &amp; links</h2>
+  <div class="grid">
+    <a class="card" href="https://brazzblood.goatcounter.com" target="_blank" rel="noopener"><b>Visitors &amp; "was this useful"</b><span>Page visits and the Yes / No votes from the bottom of every page (GoatCounter).</span></a>
+  </div>
+  <div class="note">This password screen keeps visitors out of the admin pages, but it isn't real security (GitHub Pages can't check passwords on a server). Never put anything private on these pages. To change the password, see README Part 11.</div>
+</div>
+<script>
+  document.getElementById("lock").onclick = function () { try { sessionStorage.removeItem("brazzAdminOK"); } catch (e) {} location.reload(); };
+</script>
+</body>
+</html>

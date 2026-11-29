@@ -483,6 +483,16 @@
   .a1.items .ilinks a { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; text-decoration: none; color: var(--text); font-size: 14px; }
   .a1.items .ilinks a:hover { border-color: var(--brass); color: var(--brass); }
   .a1.items .ilinks small { display: block; color: var(--muted); font-size: 11px; }
+  .bohemia { display: inline-block; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 4px 12px; font-size: 13px; text-decoration: none; }
+  .useful { max-width: 1200px; margin: 30px auto 0; padding: 14px 18px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .useful .q { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
+  .useful button { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 5px 16px; font: inherit; cursor: pointer; }
+  .useful button:hover { border-color: var(--brass); color: var(--brass); }
+  .useful.done button { display: none; }
+  .useful .thx { color: var(--brass); }
+  .fmeta { margin-top: 8px; display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--muted); }
+  .fmeta .adm { color: #5f584b; text-decoration: none; }
+  .fmeta .adm:hover { color: var(--brass); }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: .2s; z-index: 60; pointer-events: none; }
   .toast.on { opacity: 1; transform: translateX(-50%); }
 
@@ -1812,16 +1822,66 @@
 
 </div></main>
 
+<div class="useful" id="useful">
+  <span class="q">Was this page useful?</span>
+  <button data-useful="yes">Yes</button><button data-useful="no">No</button>
+  <span class="thx" id="usefulThx"></span>
+</div>
+
 <footer>
   <img class="fbadge" src="logo-badge.jpg" alt="BRAZZ &amp; BLOOD badge" loading="lazy">
   <div>BRAZZ <span class="amp">&amp;</span> BLOOD&trade; · DayZ PvE on Deer Isle · <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Discord</a> · <a href="https://brazzblood.github.io/brazz-items/">Item Database</a> · <a href="https://www.youtube.com/@BRAZZBLOOD" target="_blank" rel="noopener">YouTube</a> · <a href="https://brazz-blood-shop.fourthwall.com/" target="_blank" rel="noopener">Merch</a> · <a href="#terms">Terms</a></div>
   <div style="margin-top:6px">BRAZZ &amp; BLOOD&trade; name and branding &copy; its founder and administration team. All rights reserved. Community server, not affiliated with Bohemia Interactive. Deer Isle map by <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=1602372402" target="_blank" rel="noopener">JohnMcLane</a>.</div>
+  <div class="fmeta"><span id="visits"></span><a href="admin.html" class="adm">Admin</a></div>
 </footer>
 
 <div class="zoom" id="zoom"><button class="x" aria-label="Close">×</button><img alt=""></div>
 <div class="toast" id="toast">Copied!</div>
 
 <script>
+// ---------- Visits & "was this page useful?" (GoatCounter: free, no cookies) ----------
+// Stats: https://brazzblood.goatcounter.com  (sign up there with the code "brazzblood")
+var GC_CODE = "brazzblood";
+(function () {
+  var s = document.createElement("script");
+  s.async = true; s.src = "https://gc.zgo.at/count.js";
+  s.setAttribute("data-goatcounter", "https://" + GC_CODE + ".goatcounter.com/count");
+  s.setAttribute("data-goatcounter-settings", '{"no_onload": true}');
+  s.onload = countPage;
+  document.head.appendChild(s);
+  function pageName() { return (location.hash.replace("#", "").split(/[?&]/)[0] || "home"); }
+  var lastCounted = "";
+  function curPage() {
+    var p = pageName();
+    var pages = ["home", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "terms"];
+    var el = document.getElementById(p);
+    return pages.indexOf(p) >= 0 ? p : (el && el.closest(".page") ? el.closest(".page").id.slice(2) : "home");
+  }
+  function countPage() {
+    var pg = curPage();
+    if (pg === lastCounted || !window.goatcounter || !window.goatcounter.count) return;
+    lastCounted = pg;
+    window.goatcounter.count({ path: "/" + (pg === "home" ? "" : pg), title: pg });
+  }
+  window.addEventListener("hashchange", function () { setTimeout(function () { countPage(); resetUseful(); }, 50); });
+  // total visits (needs "Allow adding visitor counts on your website" ticked in GoatCounter settings)
+  fetch("https://" + GC_CODE + ".goatcounter.com/counter/TOTAL.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.count) document.getElementById("visits").textContent = d.count + " visits";
+  }).catch(function () {});
+  // was this useful?
+  var box = document.getElementById("useful"), thx = document.getElementById("usefulThx");
+  function voted() { try { return JSON.parse(localStorage.getItem("brazzUseful") || "{}"); } catch (e) { return {}; } }
+  function resetUseful() { var v = voted()[curPage()]; box.classList.toggle("done", !!v); thx.textContent = v ? "Thanks for the feedback!" : ""; }
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-useful]"); if (!b) return;
+    var pg = curPage(), ans = b.dataset.useful;
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "useful-" + ans + "/" + pg, title: "Useful? " + ans + " (" + pg + ")", event: true });
+    var v = voted(); v[pg] = ans; try { localStorage.setItem("brazzUseful", JSON.stringify(v)); } catch (e2) {}
+    box.classList.add("done");
+    thx.innerHTML = ans === "yes" ? "Thanks! Glad it helped." : "Thanks. Tell us what was missing in a <a href='https://discord.com/channels/1267206839414816942/1267585107640975380' target='_blank' rel='noopener'>ticket</a>.";
+  });
+  resetUseful();
+})();
 // ---------- DNA rooms "layer" (it never turns on) ----------
 (function () {
   var box = document.getElementById("mshow-dna"), pop = document.getElementById("dnapop"); if (!box) return;
@@ -2568,7 +2628,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   var MK = null, tSel = 0, namesP = null;
   function loadItemNames() {
     if (!namesP) namesP = fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (db) {
-      if (db && db.items && !itemNames) { itemNames = {}; db.items.forEach(function (it) { if (it.k && !/atv/i.test(it.k + " " + (it.n || ""))) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k, c: (db.cats && db.cats[it.c]) || "" }; }); }
+      if (db && db.items && !itemNames) { itemNames = {}; db.items.forEach(function (it) { if (it.k) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k, c: (db.cats && db.cats[it.c]) || "" }; }); }
       return itemNames;
     }).catch(function () { return null; });
     return namesP;
