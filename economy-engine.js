@@ -56,6 +56,8 @@
   var DEFAULT_SKIP = /^(db_)?(DONOR_GEAR_|EXCHANGE)|COIN|CASINO|CRYPTO|GOLD|SILVER|PAINTBALL|COLLECT|TOKEN|EVENT/i;
   // Single items left alone wherever they are: anything gold, silver or collectable can be special
   var SKIP_ITEMS = /gold|silver|collect|trophy|token|medal|souvenir/i;
+  // Gas-zone gear: its real value (gas protection) isn't in the stats, so it's handled on its own
+  var GAS_GEAR = /nbc|gas ?mask|gp5|airborne ?mask|respirator|hazmat|cbrn|po-?x/i;
 
   // ---------------- loading ----------------
   function emptyState() {
@@ -628,6 +630,7 @@
       m.obj.Items.forEach(function (it, i) {
         var stn = state.stats && state.stats[lc(it.ClassName)];
         if (opts.skipItems !== false && (SKIP_ITEMS.test(it.ClassName) || (stn && SKIP_ITEMS.test(stn.name)))) return;
+        if (opts.skipItems !== false && stn && stn.cat === "Clothing And Armour" && (GAS_GEAR.test(it.ClassName) || GAS_GEAR.test(stn.name))) return;
         var g = groupKeyFor(state, key, it.ClassName, opts.byCat);
         if (!groups[g]) { groups[g] = { key: g, items: [] }; order.push(g); }
         var info = itemInfo(state, it.ClassName);
@@ -900,6 +903,33 @@
           why: "suggestion: " + m[2].toLowerCase() + " version of " + state.market[bl[0].file].obj.Items[bl[0].i].ClassName + " (" + bp[0] + "), so " + k + "x", flags: ["suggestion: tick it if you agree"] });
       });
     });
+    // NBC / gas gear: worth more than normal clothing for the same body slot, because it gets you into gas zones.
+    // Suggest at least 2x what a typical (75th percentile) normal item for that slot costs.
+    if (state.stats) {
+      var slotPrices = {};
+      state.marketOrder.forEach(function (key) {
+        if (DEFAULT_SKIP.test(key)) return;
+        state.market[key].obj.Items.forEach(function (it) {
+          var st = state.stats[lc(it.ClassName)];
+          if (!st || st.cat !== "Clothing And Armour" || GAS_GEAR.test(it.ClassName) || GAS_GEAR.test(st.name) || !(+it.MinPriceThreshold > 0)) return;
+          (slotPrices[st.group] = slotPrices[st.group] || []).push(+it.MinPriceThreshold);
+        });
+      });
+      var gasSeen = {};
+      Object.keys(ix.items).forEach(function (c) {
+        var st = state.stats[c];
+        if (!st || st.cat !== "Clothing And Armour" || !(GAS_GEAR.test(c) || GAS_GEAR.test(st.name)) || gasSeen[c]) return;
+        gasSeen[c] = 1;
+        var l = ix.items[c][0], it = state.market[l.file].obj.Items[l.i], p = priceAt(l);
+        var ps = (slotPrices[st.group] || []).slice().sort(function (a, b) { return a - b; });
+        if (ps.length < 3) { out.push({ kind: "special", gas: true, file: l.file, i: l.i, cls: it.ClassName, name: st.name, group: "Gas zone gear", oldMin: p[0], oldMax: p[1], newMin: p[0], newMax: p[1], why: "gas zone gear: not enough normal " + (st.group || "clothing") + " to compare with, left as is", flags: [], info: true }); return; }
+        var typical = ps[Math.floor((ps.length - 1) * 0.75)], floor = nice(typical * 2);
+        if (p[0] >= floor) { out.push({ kind: "special", gas: true, file: l.file, i: l.i, cls: it.ClassName, name: st.name, group: "Gas zone gear", oldMin: p[0], oldMax: p[1], newMin: p[0], newMax: p[1], why: "gas zone gear, already priced well above normal " + (st.group || "clothing"), flags: [], info: true }); return; }
+        var ratio = p[0] > 0 ? p[1] / p[0] : 1;
+        out.push({ kind: "special", gas: true, file: l.file, i: l.i, cls: it.ClassName, name: st.name, group: "Gas zone gear", oldMin: p[0], oldMax: p[1], newMin: floor, newMax: ratio === 1 ? floor : nice(floor * ratio),
+          why: "suggestion: gets you into gas zones, so worth at least 2x a typical " + (st.group || "clothing") + " item (" + typical + ")", flags: ["suggestion: tick it if you agree"] });
+      });
+    }
     return out;
   }
 
@@ -1184,6 +1214,6 @@
 
   var api = { emptyState: emptyState, addFiles: addFiles, health: health, applyFixes: applyFixes, buildGroups: buildGroups, price: price,
     missing: missing, addMissing: addMissing, verify: verify, marketFromStats: marketFromStats, vehicleCheck: vehicleCheck, traderPack: traderPack, exploits: exploits, applyExploitFixes: applyExploitFixes, writeTraders: writeTraders, verifyTraders: verifyTraders, specials: specials, guided: guided, guidedDefaults: guidedDefaults, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
-    nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, SKIP_ITEMS: SKIP_ITEMS, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
+    nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, SKIP_ITEMS: SKIP_ITEMS, GAS_GEAR: GAS_GEAR, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzEconomy = api;
 })(this);

@@ -104,7 +104,7 @@
       <li>It looks at the stats your item database has. Guns: damage, fire modes, fire rate, muzzle speed, magazine and accuracy. Armour: protection and cargo. Clothing: cargo slots and warmth. Vehicles: total storage (including crates and cases that fit), seats, durability and fuel. Food: energy and water.</li>
       <li>"Better" means at least as good on <b>every</b> stat and clearly better on two or more. Being better at one thing and worse at another doesn't count.</li>
       <li>Stats miss some things: explosive damage, gas protection, special effects, vehicle speed. That's why big changes start unticked and gaps over 3× are only listed.</li>
-      <li><b>Never touched:</b> donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, gold and silver items (those only get suggestions), items without stats, and anything you lock.</li>
+      <li><b>Never touched:</b> donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, gold and silver items and gas zone gear like NBC suits and gas masks (those only get suggestions), items without stats, and anything you lock.</li>
     </ul>
     <h3>Is it safe?</h3>
     <ul class="small">
@@ -236,7 +236,7 @@
     </div>
     <p class="small muted" style="margin:6px 0 0"><b>Infinite</b> sets min and max stock to 1, so traders never run out. <b>Fine-tune</b> gives stronger and rarer items less stock. You can change it per group in the table below.</p>
     <details style="margin-top:12px"><summary>Market files left alone (<span id="skipCount">0</span>)</summary>
-      <p class="small muted"><b>Gold and silver</b> items are never changed on their own. If one costs about the same as its normal version, the review suggests a higher price (gold 3×, silver 2×) for you to tick. Left alone by default: donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, and anything gold or silver. On top of that, <b>any single item with gold, silver, collectable, trophy, token, medal or souvenir in its name</b> is never repriced, wherever it is, because those are usually special. Tick a file below to leave it alone too.</p>
+      <p class="small muted"><b>Gas zone gear</b> (NBC suits, gas masks) is never repriced automatically either: its real value is getting into gas zones, which isn't in the stats. If it costs about the same as normal clothing for the same body slot, the review suggests at least 2× a typical item for you to tick. <b>Gold and silver</b> items are never changed on their own. If one costs about the same as its normal version, the review suggests a higher price (gold 3×, silver 2×) for you to tick. Left alone by default: donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, and anything gold or silver. On top of that, <b>any single item with gold, silver, collectable, trophy, token, medal or souvenir in its name</b> is never repriced, wherever it is, because those are usually special. Tick a file below to leave it alone too.</p>
       <input type="search" id="skipQ" placeholder="Filter files…"><div id="skipList" style="max-height:240px;overflow:auto;margin-top:6px;columns:3;font-size:13px"></div>
     </details>
     <h3>Groups</h3>
@@ -640,7 +640,9 @@
     var loose = E.specials(S).filter(function (s) { return !skip[s.file] && !/gold|silver|collect/i.test(s.file); });
     var looseNames = []; loose.forEach(function (s) { if (looseNames.indexOf(s.name) < 0) looseNames.push(s.name); });
     if (looseNames.length) r.push("<b>" + looseNames.length + " gold / silver items are sitting in normal sections</b> (" + esc(looseNames.slice(0, 6).join(", ")) + (looseNames.length > 6 ? "…" : "") + "), mixed in with regular items. <b>Idea:</b> move them into your Gold section, like the rest, so they stand out and stay away from the normal ones. That's done in your Market and Traders files on the server.");
-    var nSug = PROPS.filter(function (p) { return p.kind === "special"; }).length;
+    var nGas = PROPS.filter(function (p) { return p.kind === "special" && p.gas; }).length;
+    if (nGas) r.push("<b>" + nGas + " pieces of gas zone gear (NBC, gas masks) cost about the same as normal clothing.</b> They're worth more because they get players into gas zones, and the stats can't show that. Suggested prices (at least 2× a typical item for the same body slot) are in the list, <b>not ticked</b>. <b>How:</b> type <i>gas zones</i> in the filter box and tick the ones you agree with.");
+    var nSug = PROPS.filter(function (p) { return p.kind === "special" && !p.gas; }).length;
     if (nSug) r.push("<b>" + nSug + " gold / silver items cost about the same as their normal version.</b> Suggested prices (gold 3×, silver 2×) are in the list, <b>not ticked</b>. <b>How:</b> type <i>suggestion</i> in the filter box, tick the ones you agree with, or type your own price as a lock in step 4.");
     if (NOTES.length) r.push("<b>" + NOTES.length + " items cost more than 3× something that beats them on paper.</b> Most have a good reason (explosive, gas protection, special effect). <b>How:</b> open <i>Worth a look</i> below. If one is just overpriced, lock a lower price in step 4.");
     if (fixOff) r.push("<b>" + fixOff + " safe fixes are switched off.</b> <b>How:</b> tick them in the health check." + go("s2", "Health check"));
