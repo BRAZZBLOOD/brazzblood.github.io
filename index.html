@@ -419,6 +419,17 @@
   .tres .r { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
   .tres .r .w { color: var(--muted); font-size: 13px; margin-top: 2px; }
   @media (max-width: 900px) { .tg { grid-template-columns: 1fr; } .tplaces { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  /* ---------- Rules: short version, tags, penalties ---------- */
+  .rule.short { border: 1px solid var(--brass-dim); background: linear-gradient(135deg, rgba(201,162,76,.10), rgba(163,32,28,.10)); }
+  .rule.short h3 { color: var(--brass); }
+  .shortlist { margin: 0; padding-left: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+  .shortlist li { counter-increment: s; position: relative; padding: 8px 10px 8px 42px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: 14.5px; line-height: 1.45; }
+  .shortlist li::before { content: counter(s); position: absolute; left: 10px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--blood); color: #fff; font-family: Oswald, sans-serif; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .pen { display: inline-block; background: var(--blood); color: #fff; font-family: Oswald, sans-serif; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; margin-left: 4px; vertical-align: 1px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13.5px; }
+  .desc.bad { border-left-color: var(--blood-bright); background: rgba(163,32,28,.12); }
+  @media (max-width: 760px) { .shortlist { grid-template-columns: 1fr; } }
   /* ---------- Thank you ---------- */
   .thanks-line { margin-top: 18px; padding: 10px 14px; border-left: 3px solid var(--brass-dim); color: var(--muted); font-size: 14px; }
   .thanks-line b { color: var(--brass); font-weight: 600; }
@@ -468,6 +479,10 @@
   .dnapop.on { display: block; animation: dnashake .45s ease; }
   .dnapop b { color: #c9a9ff; }
   @keyframes dnashake { 0%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} 100%{transform:translateX(0)} }
+  .a1.items .ilinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .a1.items .ilinks a { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; text-decoration: none; color: var(--text); font-size: 14px; }
+  .a1.items .ilinks a:hover { border-color: var(--brass); color: var(--brass); }
+  .a1.items .ilinks small { display: block; color: var(--muted); font-size: 11px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: .2s; z-index: 60; pointer-events: none; }
   .toast.on { opacity: 1; transform: translateX(-50%); }
 
@@ -726,42 +741,81 @@
     <div class="banner side"><img src="banner-rules.jpg" alt="BRAZZ &amp; BLOOD survivor" loading="lazy" width="1536" height="1024"></div>
   </div>
   <div class="jump">
-    <a href="#r-community">Community</a><a href="#r-cheat">No cheating</a><a href="#r-base">Base building</a><a href="#r-pve">PvE</a><a href="#r-vehicles">Vehicles</a>
-    <a href="#r-team">Players &amp; teams</a><a href="#r-record">Recording</a><a href="#r-discord">Discord rules</a>
+    <a href="#r-short">Short version</a><a href="#r-community">Community</a><a href="#r-cheat">No cheating</a><a href="#r-base">Base building</a><a href="#r-pve">PvE &amp; theft</a><a href="#r-vehicles">Vehicles</a>
+    <a href="#r-team">Players &amp; teams</a><a href="#r-record">Recording &amp; donations</a><a href="#r-discord">Discord rules</a>
   </div>
 
   <div class="stack">
+    <div class="card rule short" id="r-short">
+      <h3>The short version: read at least this</h3>
+      <p class="muted" style="margin:-4px 0 10px">Breaking any of these gets you punished. The full rules are below.</p>
+      <ol class="shortlist">
+        <li><b>No PvP.</b> Never shoot, hurt or bait zombies/AI onto players. All AI wear <b>red armbands</b>, and players can't wear armbands.</li>
+        <li><b>Don't touch what isn't yours.</b> Bases, vehicles, vehicle parts, grave crosses, bags, storage, loot piles. <span class="pen">Ban</span></li>
+        <li><b>No cheating or exploits.</b> Duping, hacks, scripts, under-mapping, wall glitches, bug abuse. <span class="pen">Ban</span></li>
+        <li><b>Base: 3 × 3 × 2 BBP squares, one territory per group,</b> 25 m flag radius. Nothing underground, floating or in the sky.</li>
+        <li><b>Check the no-build distances</b> before you build: 1100 m from Main Trader, 1000 m from other traders, and away from military, landmarks, roads and wells.</li>
+        <li><b>Events are shared, not claimed.</b> Airdrops, heli crashes, DNA rooms, convoys.</li>
+        <li><b>No loot farming.</b> Don't relog to make loot or quest items respawn.</li>
+        <li><b>Max 10 vehicles per team.</b> Park in a garage when you're done.</li>
+        <li><b>Name:</b> no "Survivor". <b>Support:</b> tickets only, never DM admins.</li>
+        <li><b>Be decent.</b> No toxicity, harassment or discrimination. Admin decisions are final.</li>
+      </ol>
+    </div>
+
     <div class="card rule" id="r-community">
       <h3><span class="num">01</span>Community</h3>
+      <h4>Respect all players</h4>
       <ul class="list">
-        <li>Be respectful in chat, voice and gameplay. No harassment, toxicity, bullying, discrimination or personal attacks.</li>
-        <li>Keep interactions friendly. If you have a problem with another player, sort it out respectfully. If you can't, open a Discord ticket for the admin team.</li>
-        <li>Admin decisions are final.</li>
-        <li>Support goes through <b>Discord tickets</b>, not private messages.</li>
-        <li>No advertising other servers, no spam, no disruptive chat.</li>
-        <li>Use a proper player name. The default name <b>"Survivor"</b> is not allowed; choose a unique name.</li>
+        <li>Be respectful in <b>chat, voice and gameplay</b>.</li>
+        <li><b>No</b> harassment, toxic behaviour, bullying, personal attacks or discrimination of any kind.</li>
+        <li>That includes comments about someone's <b>family, personal life, disabilities or interests</b>, and any unwanted behaviour.</li>
+        <li>Problem with another player? Sort it out respectfully. If you can't, <b>open a Discord ticket</b>.</li>
+      </ul>
+      <h4 style="margin-top:14px">Follow admin instructions</h4>
+      <ul class="list">
+        <li>Follow admin decisions and <b>don't argue staff rulings</b>. <b>Admin decisions are final.</b></li>
+        <li>Use the <b>ticket system</b> for support. <b>Don't DM admins</b> for server issues.</li>
+      </ul>
+      <h4 style="margin-top:14px">No advertising or spam</h4>
+      <ul class="list">
+        <li>No advertising other servers, no excessive spam, no unwanted promotions, no disruptive chat. <span class="pen">Mute or ban</span></li>
+      </ul>
+      <h4 style="margin-top:14px">Player names</h4>
+      <ul class="list">
+        <li>Use a proper player name. <b>"Survivor" is not allowed.</b> <a href="#t-name">How to change your name</a></li>
       </ul>
     </div>
 
     <div class="card rule" id="r-cheat">
-      <h3><span class="num">02</span>No cheating policy: zero tolerance</h3>
-      <div class="desc">Cheating of any kind is strictly prohibited on BRAZZ &amp; BLOOD servers. This includes, but is not limited to, <b>duping, hacking, exploiting glitches, using unauthorized mods</b>, or any action that gives you an unfair advantage over others.</div>
+      <h3><span class="num">02</span>Cheating &amp; exploits: zero tolerance</h3>
+      <div class="desc"><b>Any unfair advantage is strictly prohibited.</b> Our servers are actively monitored. Punishments range from warnings and wipes to kicks and <b>permanent bans</b>.</div>
+      <p style="margin:10px 0 6px"><b>This includes:</b></p>
+      <div class="tags"><span>Duping</span><span>Hacking</span><span>Scripts</span><span>Unauthorized third-party tools or mods</span><span>White-walling</span><span>Under-mapping</span><span>Bug abuse</span><span>Exploiting glitches</span><span>Unfair use of game mechanics</span></div>
+      <h4 style="margin-top:14px">Found a bug or exploit?</h4>
       <ul class="list">
-        <li>Also banned: scripts, third-party tools, wall exploits (white-walling), under-mapping and bug abuse.</li>
-        <li>Our servers are actively monitored. Cheating results in immediate action: warnings, wipes, kicks or permanent bans depending on how serious it is.</li>
-        <li>Found a bug or an exploit? Report it through a Discord ticket. Don't use it.</li>
-        <li>Accusing someone of cheating needs evidence (video or screenshots). False accusations can be penalized.</li>
+        <li><b>Report it right away</b> through a Discord ticket. Don't use it.</li>
+        <li><b>Not reporting a known exploit</b> can also get you punished.</li>
       </ul>
-      <p class="muted small" style="margin-top:10px">We're committed to a fair, immersive and enjoyable PvE experience for everyone. Respect the community, play honestly, and help keep the server fun and balanced for all players.</p>
+      <h4 style="margin-top:14px">Reporting a cheater</h4>
+      <ul class="list">
+        <li>Bring <b>proof</b>: video clips, screenshots, clear evidence.</li>
+        <li><b>False accusations</b> can be penalized too.</li>
+      </ul>
     </div>
 
     <div class="card rule" id="r-base">
       <h3><span class="num">03</span>Base building</h3>
       <div class="dist">
-        <div><div class="m">3 × 3 × 2</div><div class="w">Max base size in BBP squares (3 wide, 3 long, 2 tall)</div></div>
+        <div><div class="m">3 × 3 × 2</div><div class="w">Max base size in BBP squares (3 wide, 3 long, 2 tall). Keeps the server running well.</div></div>
         <div><div class="m">25 m</div><div class="w">Flag radius, in every direction from the flag</div></div>
-        <div><div class="m">1 territory</div><div class="w">Per group. All team members build inside it.</div></div>
+        <div><div class="m">1 territory</div><div class="w">Per group. All team members must be in it.</div></div>
       </div>
+      <h4 style="margin-top:14px">Territory</h4>
+      <ul class="list">
+        <li><b>One territory per group.</b> All team members must be inside that territory.</li>
+        <li>Your <b>flag must stay protected and visible</b>. Flag down = your base starts to decay.</li>
+      </ul>
       <h4 style="margin-top:14px">No-build distances</h4>
       <div class="dist">
         <div><div class="m">1100 m</div><div class="w">Main Trader</div><div class="bar"><i style="width:100%"></i></div></div>
@@ -772,33 +826,43 @@
         <div><div class="m">1000 m</div><div class="w">Large military zones</div><div class="bar"><i style="width:91%"></i></div></div>
         <div><div class="m">250 m</div><div class="w">Small military zones</div><div class="bar"><i style="width:23%"></i></div></div>
       </div>
-      <ul class="list" style="margin-top:12px">
-        <li><b>No underground bases</b>, or bases with underground parts. This causes players to log in under the map. Terrain glitches, clipping and bases hidden below map level all count.</li>
-        <li><b>No floating or sky bases.</b> All bases must look properly grounded.</li>
-        <li>AI quest areas are no-build zones.</li>
-        <li>Both <b>Black Markets (Arctic and North Haven)</b> are strictly off-limits for building.</li>
-        <li>No building in fire departments, police departments, medical facilities or ships.</li>
-        <li>Don't build on roads or block any roads or access points. This includes water wells: access must always stay clear.</li>
-        <li>Some areas won't let you place a flag because of existing no-build zones.</li>
-        <li><b>Base raiding is not allowed</b> under any circumstances.</li>
-        <li>Taking over a base that isn't yours is strictly prohibited. Bases can't be handed over to other players.</li>
-        <li>Don't enter another player's base without permission from the territory owner.</li>
-        <li>If you leave the server, lower your flag and tell the BRAZZ &amp; BLOOD team so the base can be removed.</li>
+      <div class="desc" style="margin-top:12px"><b>Both Black Markets (Arctic and North Haven) are completely off-limits for building.</b></div>
+      <h4 style="margin-top:14px">Don't build in or near</h4>
+      <div class="tags"><span>AI quest zones</span><span>Mission zones</span><span>Fire departments</span><span>Police departments</span><span>Medical facilities</span><span>Ships</span><span>Bridges</span><span>Major landmarks</span><span>Roads &amp; access points</span><span>Water wells</span><span>High-traffic loot areas</span><span>Military zones</span><span>Trader zones</span><span>Black markets</span></div>
+      <h4 style="margin-top:14px">How your base must be built</h4>
+      <ul class="list">
+        <li><b>No underground bases or underground sections.</b> They make players log in under the map. Clipping into terrain or hiding below map level counts too.</li>
+        <li><b>No floating or sky bases.</b> Bases must look grounded and sit on <b>solid terrain</b>.</li>
+        <li><b>Don't block</b> roads, doors, pathways or wells.</li>
+        <li>Some spots won't let you place a flag because of no-build zones. <a href="#t-bubble">Why can't I place my flag?</a></li>
+      </ul>
+      <h4 style="margin-top:14px">Other people's bases</h4>
+      <ul class="list">
+        <li><b>No raiding. Ever.</b> Don't enter another player's base without the owner's permission.</li>
+        <li>Taking over a base that isn't yours is prohibited. <b>Bases are not transferable.</b></li>
+      </ul>
+      <h4 style="margin-top:14px">Leaving the server?</h4>
+      <ul class="list">
+        <li><b>Lower your flag</b> and <b>tell the BRAZZ &amp; BLOOD team</b>. Staff will remove the base.</li>
       </ul>
       <p style="margin-top:12px"><a class="btn solid" href="#maps" data-nbmap>See every no-build zone on the map →</a> <a class="btn" href="#building">Territory flag guide &amp; BBP video →</a></p>
     </div>
 
     <div class="card rule" id="r-pve">
-      <h3><span class="num">04</span>PvE rules</h3>
-      <div class="desc"><b>All AI wear red armbands.</b> Always confirm your target to make sure it isn't a player. <b>Players are not allowed to wear armbands.</b></div>
+      <h3><span class="num">04</span>PvE, theft &amp; property</h3>
+      <h4>No player vs player. This is a strict PvE server.</h4>
       <ul class="list">
-        <li>No shooting or hurting other players, directly or indirectly. Don't lure zombies or AI onto other players.</li>
-        <li><b>Hands off other people's stuff.</b> Don't steal from another player's base (stay out), and don't take vehicles, loot or parts from vehicles that aren't yours.</li>
-        <li><b>Anyone caught stealing from a base, grave cross or vehicle will be banned.</b></li>
-        <li><b>Taking other players' vehicles without permission is a bannable offence with zero tolerance.</b> You wouldn't want someone taking your stuff either.</li>
-        <li>Shooting gas pumps is not allowed.</li>
-        <li>Keep it friendly. We aim for a toxic-free game. If you can't sort something out by talking, make a Discord ticket.</li>
+        <li><b>Don't shoot or injure players.</b></li>
+        <li><b>Don't bait zombies or AI</b> onto players on purpose, and don't grief others through indirect damage.</li>
+        <li><b>All AI wear red armbands.</b> Confirm your target before you shoot.</li>
+        <li><b>Players can't wear armbands</b>, so nobody gets mistaken for AI.</li>
       </ul>
+      <h4 style="margin-top:14px">Hands off what isn't yours</h4>
+      <p style="margin:0 0 6px">Don't touch anything that isn't yours without permission. That includes:</p>
+      <div class="tags"><span>Bases</span><span>Vehicles</span><span>Vehicle parts</span><span>Loot inside vehicles</span><span>Grave crosses</span><span>Bags &amp; dropped items</span><span>Player storage</span><span>Loot piles</span></div>
+      <div class="desc bad" style="margin-top:10px"><b>Zero theft policy.</b> Stealing from another player's base, vehicle, grave cross, storage or loot pile means an <b>immediate ban</b>.</div>
+      <h4 style="margin-top:14px">No shooting gas pumps</h4>
+      <ul class="list"><li>Gas pumps keep the whole server running. <b>No shooting gas pumps anywhere on the map.</b></li></ul>
       <h4 style="margin-top:14px" id="r-cross">Grave crosses</h4>
       <ul class="list">
         <li>When you die, your gear goes into a <b>grave cross</b> that lasts <b>4 hours</b>, even through restarts.</li>
@@ -809,41 +873,54 @@
       </ul>
       <h4 style="margin-top:14px" id="r-farm">No loot farming</h4>
       <div class="desc">Farming areas and loot is <b>not allowed</b>. If a quest item or loot <b>isn't there when you arrive</b>, someone got it first or it will be back after a restart. <b>Don't log out and back in to make it respawn.</b> If this keeps happening, we'll add no-logout areas.</div>
-      <h4 style="margin-top:14px">Events are not claimable</h4>
-      <p>Airdrops, heli crashes, DNA rooms, convoys, trains and pretty much anything "fun" or "extra" on the map <b>can't be claimed</b>. Don't claim an event from across the map just because you have a helicopter while a freshie or another team is fighting the AI to finish it.</p>
-      <div class="desc"><b>If more than one team arrives, share the loot.</b> That does NOT mean swooping in at the last second and demanding a split because "you're here now." Use common sense. If players are already working the event, often the better move is to leave it to them and go to the next one.</div>
+      <h4 style="margin-top:14px">Events are shared, not claimed</h4>
+      <p>Airdrops, heli crashes, dynamic events, DNA rooms, convoys and trains <b>can't be claimed</b>. Don't claim an event from across the map just because you have a helicopter while a freshie or another team is fighting the AI to finish it.</p>
+      <div class="desc"><b>If more than one team arrives, share the loot respectfully.</b> That does NOT mean swooping in at the last second and demanding a split because "you're here now." If players are already working the event, often the better move is to leave it to them and go to the next one.</div>
       <h4 style="margin-top:14px">About the AI</h4>
       <p class="muted">AI upgrade their gear. If an AI knocks you out or kills you, you drop whatever is in your hands, and the AI will probably take it. AI don't loot grave crosses, only bodies (until the body turns into a cross).</p>
     </div>
 
     <div class="card rule" id="r-vehicles">
       <h3><span class="num">05</span>Vehicles</h3>
+      <div class="desc bad"><b>There are no free vehicles on the map.</b> Don't touch, move, enter, strip parts from or take loot from a vehicle that isn't yours. Hands off unless the owner says yes. <span class="pen">Ban</span></div>
+      <h4 style="margin-top:14px">Limits &amp; parking</h4>
       <ul class="list">
-        <li><b>There are no free vehicles on the map.</b> Don't touch or use a vehicle that isn't yours without the owner's permission.</li>
-        <li>Maximum <b>10 vehicles per team</b>.</li>
-        <li>One parking meter per base/territory. Use your parking garage and keep it inside your base.</li>
-        <li>Vehicles left out for <b>3 days</b> despawn. <b>Use a parking garage</b>: vehicles left on the map cause lag for everyone. <a href="#maps">Garage locations</a></li>
-        <li>Vehicles are used at your own risk. The server isn't responsible for despawns, bugs, lost keys, lost gear or flips.</li>
-        <li>Don't use recovery to get vehicles into restricted areas (Area 42, Stag Island, Alcatraz). Those vehicles get deleted without warning. <a href="#help" data-goto="recovery">Recovery rules →</a></li>
+        <li><b>Maximum 10 vehicles per group.</b></li>
+        <li><b>One parking meter per base</b>, and keep your parking garage <b>inside your territory</b>.</li>
+        <li><b>Park in a garage when you're done.</b> Vehicles left out for <b>3 days</b> despawn, and they cause lag for everyone. <a href="#maps">Garage locations</a></li>
+        <li>Secure your gear and vehicles properly.</li>
+      </ul>
+      <h4 style="margin-top:14px">Use at your own risk</h4>
+      <p style="margin:0 0 6px">BRAZZ &amp; BLOOD is <b>not responsible</b> for:</p>
+      <div class="tags"><span>Despawned vehicles</span><span>Bugged vehicles</span><span>Lost keys</span><span>Lost gear</span><span>Flipped vehicles</span><span>Vehicles stuck in trees or terrain</span></div>
+      <ul class="list" style="margin-top:10px">
+        <li>Don't use recovery to get vehicles into restricted areas (Area 42, Stag Island, Alcatraz). Those vehicles get <b>deleted without warning</b>. <a href="#help" data-goto="recovery">Recovery rules →</a></li>
       </ul>
     </div>
 
     <div class="card rule" id="r-team">
       <h3><span class="num">06</span>Players &amp; teams</h3>
-      <ol class="list">
-        <li><b>Team size:</b> no set limit on group size. In-game Expansion parties hold up to 10 players.</li>
-        <li><b>Vehicle limit:</b> maximum 10 vehicles per team.</li>
-        <li><b>Territory:</b> each group gets one territory.</li>
-        <li><b>Parking meter:</b> one per base/territory. Keep your parking garage inside your base.</li>
-        <li><b>Group cooldown:</b> there's a cooldown on creating, deleting and leaving groups. It stops constant team switching, which messes up quests.</li>
-        <li><b>Player names:</b> don't use the default name "Survivor". Pick a unique name.</li>
-      </ol>
+      <ul class="list">
+        <li><b>Team size:</b> no maximum. (In-game Expansion parties hold up to 10 players.)</li>
+        <li><b>One territory per group</b> and <b>one parking meter per base</b>.</li>
+        <li><b>Maximum 10 vehicles per team.</b></li>
+        <li><b>Respect the group cooldown.</b> Leaving a party starts a 24-hour wait before you can join another.</li>
+        <li><b>Don't keep switching teams.</b> It breaks quests for everyone involved.</li>
+        <li><b>Player names:</b> no "Survivor". Pick a unique name.</li>
+      </ul>
     </div>
 
     <div class="card rule" id="r-record">
       <h3><span class="num">07</span>Recording &amp; donations</h3>
-      <p><b>Recording your gameplay is strongly recommended</b>, especially when leaving a base, recovering a vehicle, at events, and for disputes, theft or suspected cheating. Video is the best evidence for a ticket.</p>
-      <p>Donations are pay-to-support only. No shop, no pay-to-win. <a href="#support">See Support the Server →</a></p>
+      <h4>Record your gameplay</h4>
+      <p style="margin:0 0 6px">It's highly recommended, and video helps admins sort things out quickly and fairly. Record especially when:</p>
+      <div class="tags"><span>Leaving your base</span><span>Recovering vehicles</span><span>Doing events</span><span>Player disputes</span><span>Suspected theft</span><span>Suspected cheating</span></div>
+      <h4 style="margin-top:14px">Donations: pay-to-support only</h4>
+      <ul class="list">
+        <li><b>No pay-to-win.</b> Donations never give an unfair advantage.</li>
+        <li>They help pay for <b>server costs, development, custom content, events and performance improvements</b>.</li>
+        <li>Full details: the <b>donation-rules</b> channel in Discord, or <a href="#support">Support the Server →</a></li>
+      </ul>
     </div>
 
     <div class="card rule" id="r-discord">
@@ -2028,6 +2105,34 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var names = { "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", "deerisle-credit": "Deer Isle credits", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
+  // ---------- Item Database results in the search ----------
+  var ISTOP = " a an and any are at be best buy can cant can't cost craft do does find for from get good got have how i i'm im in is it item items make me much my need of on or price sell sold the to trader what where which who why with wont won't you your get find ";
+  var CATN = { "Guns": "Gun", "Magazines": "Magazine", "Ammo": "Ammo", "Weapon Attachments": "Attachment", "Clothing And Armour": "Clothing & armour", "Food And Drink": "Food & drink", "Vehicles": "Vehicle", "Vehicle Parts": "Vehicle part", "Tools Medical And Other": "Tools, medical & other" };
+  function itemHits(q) {
+    if (!itemNames) return null;
+    var words = q.toLowerCase().replace(/[^a-z0-9\s.\-]/g, " ").split(/\s+/).filter(function (w) { return w.length >= 2 && ISTOP.indexOf(" " + w + " ") < 0; });
+    if (!words.length || !words.some(function (w) { return w.length >= 3 || /\d/.test(w); })) return [];
+    var hits = [];
+    Object.keys(itemNames).forEach(function (k) {
+      var it = itemNames[k], hay = " " + (it.n + " " + it.k.replace(/_/g, " ")).toLowerCase().replace(/[^a-z0-9.\-]+/g, " ") + " ";
+      for (var i = 0; i < words.length; i++) if (hay.indexOf(" " + words[i]) < 0) return;
+      var exact = it.n.toLowerCase() === words.join(" ") ? 0 : 1;
+      hits.push({ it: it, s: exact * 1000 + it.n.length });
+    });
+    hits.sort(function (a, b) { return a.s - b.s; });
+    var seen = {}, out = [];
+    hits.forEach(function (x) { var nk = x.it.n.toLowerCase(); if (seen[nk] || out.length >= 4) return; seen[nk] = 1; out.push(x.it); });
+    out.total = hits.length; out.words = words;
+    return out;
+  }
+  function itemBlock(q) {
+    var hs = itemHits(q);
+    if (!hs || !hs.length) return "";
+    var DB = "https://brazzblood.github.io/brazz-items/";
+    return "<div class='a1 items'><div class='t'>In the Item Database</div><div class='ilinks'>" + hs.map(function (it) {
+      return "<a href='" + DB + "#item=" + encodeURIComponent(it.k) + "' target='_blank' rel='noopener'>" + esc(it.n) + "<small>" + esc(CATN[it.c] || it.c || "Item") + "</small></a>";
+    }).join("") + "</div>" + (hs.total > hs.length ? "<a class='more' href='" + DB + "#q=" + encodeURIComponent(hs.words.join(" ")) + "' target='_blank' rel='noopener'>See all " + hs.total + " matching items →</a>" : "<p class='muted small' style='margin:6px 0 0'>Prices, stats, where to buy it and what fits.</p>") + "</div>";
+  }
   function answer(box, q) {
     var out = $(".ans", box);
     q = q.trim();
@@ -2038,7 +2143,10 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var html = res.map(function (r) {
       return "<div class='a1'><div class='t'>" + r.f[0] + "</div><p>" + r.f[1] + "</p>" + linkFor(r.f[2]) + "</div>";
     }).join("");
-    if (!res.length) {
+    var ib = itemBlock(q);
+    if (itemNames === null) loadItemNames().then(function (n) { if (n && $("input", box).value.trim() === q) answer(box, q); });
+    if (ib && res.length && res[0].s < 4) html = ib + html; else html += ib;
+    if (!res.length && !ib) {
       pageHits(q).forEach(function (hh) {
         var snippet = hh.el.textContent.replace(/\s+/g, " ").trim().slice(0, 170);
         html += "<div class='a1 page'><div class='t'>" + (hh.title || "Found on the site") + "</div><p>" + snippet.replace(/</g, "&lt;") + "...</p><a class='more' href='#" + hh.pg + "'>Open that page →</a></div>";
@@ -2460,7 +2568,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   var MK = null, tSel = 0, namesP = null;
   function loadItemNames() {
     if (!namesP) namesP = fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (db) {
-      if (db && db.items && !itemNames) { itemNames = {}; db.items.forEach(function (it) { if (it.k) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k }; }); }
+      if (db && db.items && !itemNames) { itemNames = {}; db.items.forEach(function (it) { if (it.k && !/atv/i.test(it.k + " " + (it.n || ""))) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k, c: (db.cats && db.cats[it.c]) || "" }; }); }
       return itemNames;
     }).catch(function () { return null; });
     return namesP;
