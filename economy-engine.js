@@ -34,10 +34,12 @@
     "Weapon Attachments": [["Durability", 0.5]],
     "Clothing And Armour": [["Bullet Protection %", 3], ["Melee Protection %", 1], ["Infected Protection %", 0.5], ["Cargo Slots", 2], ["Heat Isolation", 1]],
     "Food And Drink": [["Energy (whole item)", 1], ["Water (whole item)", 1], ["Cooked Energy (whole item)", 0.5]],
-    "Vehicles": [["Cargo Slots", 2], ["Seats", 1], ["Fuel Tank (L)", 0.5]],
+    "Vehicles": [["Total Storage", 2], ["Seats", 1], ["Durability", 1], ["Fuel Tank (L)", 0.5], ["Max Speed (km/h)", 2], ["Engine Power", 2]],
     "Vehicle Parts": [["Durability", 1]],
     "Tools Medical And Other": [["Melee Damage", 1], ["Durability", 0.5], ["Cargo Slots", 1]]
   };
+  SCORE_RULES["Armour"] = [["Bullet Protection %", 3], ["Bullet Shock Protection %", 1], ["Melee Protection %", 1], ["Explosion Protection %", 1], ["Cargo Slots", 1], ["Heat Isolation", 0.5]];
+  SCORE_RULES["Clothing"] = [["Cargo Slots", 2], ["Heat Isolation", 2], ["Melee Protection %", 1], ["Infected Protection %", 1]];
   var GENERIC_RULE = [["Damage (Health)", 2], ["Bullet Protection %", 2], ["Cargo Slots", 1], ["Durability", 0.5]];
 
   // Stat value for scoring. Fire modes become a number (auto 3, burst 2, semi 1).
@@ -51,11 +53,13 @@
   }
 
   // Market files that hold currency, donor gear or exchanges are left alone by default
-  var DEFAULT_SKIP = /^(DONOR_GEAR_|EXCHANGE$)|COIN|CASINO|CRYPTO_COINS|GOLD$/i;
+  var DEFAULT_SKIP = /^(db_)?(DONOR_GEAR_|EXCHANGE)|COIN|CASINO|CRYPTO|GOLD|SILVER|PAINTBALL|COLLECT|TOKEN|EVENT/i;
+  // Single items left alone wherever they are: anything gold, silver or collectable can be special
+  var SKIP_ITEMS = /gold|silver|collect|trophy|token|medal|souvenir/i;
 
   // ---------------- loading ----------------
   function emptyState() {
-    return { market: {}, marketOrder: [], traders: {}, types: {}, typesFiles: [], stats: null, statsCount: 0, errors: [], ignored: [], economyCore: null };
+    return { market: {}, marketOrder: [], traders: {}, maps: {}, zones: {}, types: {}, typesFiles: [], stats: null, statsCount: 0, errors: [], ignored: [], economyCore: null };
   }
 
   function addFiles(state, files) {
@@ -65,6 +69,17 @@
     files.forEach(function (f) {
       var p = "/" + f.path.replace(/\\/g, "/");
       if (PRIVATE.test(p)) { state.ignored.push(f.path + " (private, skipped)"); return; }
+      if (/\.map$/i.test(f.path)) {
+        var lines = [];
+        f.text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(function (raw) {
+          var parts = raw.trim().split("|");
+          if (parts.length < 2 || parts[0].indexOf(".") < 0) return;
+          var dot = parts[0].indexOf(".");
+          lines.push({ npc: parts[0].slice(0, dot), trader: parts[0].slice(dot + 1), pos: parts[1], ori: parts[2] || "0 0 0", rest: parts.slice(3) });
+        });
+        if (lines.length) state.maps[lc(stem(f.path))] = { name: baseName(f.path), lines: lines };
+        return;
+      }
       if (/\.xml$/i.test(f.path)) {
         if (/<types[\s>]/i.test(f.text)) addTypes(state, f);
         return;
@@ -81,7 +96,9 @@
         if (!state.market[key]) state.marketOrder.push(key);
         state.market[key] = { key: key, name: baseName(f.path), path: f.path, text: f.text, obj: obj, indent: detectIndent(f.text), eol: /\r\n/.test(f.text) ? "\r\n" : "\n", bom: /^\uFEFF/.test(f.text) };
       } else if (obj && obj.Categories !== undefined && obj.Items && !Array.isArray(obj.Items)) {
-        state.traders[lc(stem(f.path))] = { name: baseName(f.path), path: f.path, obj: obj };
+        state.traders[lc(stem(f.path))] = { name: baseName(f.path), path: f.path, obj: obj, text: f.text, eol: /\r\n/.test(f.text) ? "\r\n" : "\n", bom: /^\uFEFF/.test(f.text) };
+      } else if (obj && obj.m_DisplayName !== undefined && Array.isArray(obj.Position) && obj.Radius !== undefined) {
+        state.zones[lc(stem(f.path))] = { name: baseName(f.path), obj: obj, indent: detectIndent(f.text) };
       } else if (obj && Array.isArray(obj.items) && Array.isArray(obj.fields) && obj.items.length && obj.items[0].k !== undefined) {
         loadStats(state, obj);
       }
@@ -128,9 +145,26 @@
     // which items each item takes as attachments (for vehicle parts)
     var byIdx = []; Object.keys(stats).forEach(function (k) { byIdx[stats[k].i] = stats[k]; });
     Object.keys(stats).forEach(function (k) {
-      var it = stats[k], takes = [];
-      Object.keys(it.t).forEach(function (si) { (it.t[si] || []).forEach(function (j) { if (byIdx[j]) takes.push(lc(byIdx[j].cls)); }); });
-      it.takes = takes;
+      var it = stats[k], takes = [], slots = {};
+      Object.keys(it.t).forEach(function (si) {
+        var name = (D.slots || [])[si] || ("Slot " + si);
+        slots[name] = [];
+        (it.t[si] || []).forEach(function (j) { if (byIdx[j]) { takes.push(lc(byIdx[j].cls)); slots[name].push(lc(byIdx[j].cls)); } });
+      });
+      it.takes = takes; it.slots = slots;
+    });
+    // vehicles: total storage = own cargo + the biggest add-on storage (crate, barrel, chest, case...) for each slot
+    Object.keys(stats).forEach(function (k) {
+      var it = stats[k];
+      if (it.cat !== "Vehicles" || !it.slots) return;
+      var own = isNum(it.s["Cargo Slots"]) ? +it.s["Cargo Slots"] : 0, extra = 0;
+      Object.keys(it.slots).forEach(function (slot) {
+        var best = 0;
+        it.slots[slot].forEach(function (c) { var s2 = stats[c]; if (s2 && isNum(s2.s["Cargo Slots"])) best = Math.max(best, +s2.s["Cargo Slots"]); });
+        extra += best;
+      });
+      it.s["Total Storage"] = String(own + extra);
+      it.s["Add-on Storage"] = String(extra);
     });
     state.stats = stats;
     state.statsCount = D.items.length;
@@ -145,12 +179,355 @@
     state.marketOrder.forEach(function (key) {
       state.market[key].obj.Items.forEach(function (it, i) {
         var st = state.stats[lc(it.ClassName)];
-        if (!st || !isNum(st.s["Buy Price"])) return;
-        var db = +st.s["Buy Price"], mine = +it.MinPriceThreshold, mx = +it.MaxPriceThreshold;
-        if (db === mine || db === mx) return;
-        out.push({ id: "d" + (n++), kind: "dbprice", level: "info", file: key, i: i, cls: it.ClassName, text: "These files: " + mine + (mx !== mine ? " to " + mx : "") + ". Item database: " + db + "." });
+        var bp = st && dbPrice(st.s["Buy Price"]);
+        if (!bp) return;
+        var mine = +it.MinPriceThreshold, mx = +it.MaxPriceThreshold;
+        if ((bp[0] === mine && bp[1] === mx) || (bp[0] === bp[1] && (bp[0] === mine || bp[0] === mx))) return;
+        out.push({ id: "d" + (n++), kind: "dbprice", level: "info", file: key, i: i, cls: it.ClassName, text: "These files: " + mine + (mx !== mine ? " to " + mx : "") + ". Item database: " + bp[0] + (bp[1] !== bp[0] ? " to " + bp[1] : "") + "." });
       });
     });
+    return out;
+  }
+
+  // "1250" or "1250 - 1500" (min - max) from the item database
+  function dbPrice(v) { var m = /^\s*(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*$/.exec(String(v == null ? "" : v)); return m ? [+m[1], m[2] ? +m[2] : +m[1]] : null; }
+
+  // ---------------- exploit check ----------------
+  // Things players could farm for endless money:
+  //  - an item that sells back for more than it costs
+  //  - the same item cheaper in one place than it sells for in another
+  //  - things anyone can craft by hand or pick/grow for free, if traders buy them
+  var HANDMADE = /^(rag|rope|longwoodenstick|woodenstick|firewood|bark_(oak|birch)|handdrillkit|splint|torch|longtorch|stoneknife|smallstone|burlapstrip|sharpwoodenstick|woodenlog|woodenplank|improvisedfishingrod|courierbag|improvisedbag|netting|fireplace|bandageimprovised|improvisedbandage|armband_?improvised|bonehook|bonebait|bone|guts)$/i;
+  var GROWN = /^(tomato|greenbellpepper|zucchini|pumpkin|slicedpumpkin|potato|apple|plum|pear|kiwi|banana|orange|caninaberry|sambucusberry|.*mushroom.*|agaricusmushroom|.*berr(y|ies))$/i;
+  var DRUGS = /cannabis|weed|marijuana|cocaine|meth|opium|drug|joint|bong/i;
+  var DEFAULT_SELL = 75; // Expansion's usual sell percent when an item says -1
+  function sellPct(it) { var v = +it.SellPricePercent; return v >= 0 ? v : DEFAULT_SELL; }
+  // how each trader treats an item: 0 buy only, 1 buy & sell, 2 sell only, 3 hidden
+  function traderModes(state, cls, fileKey) {
+    var out = [], c = lc(cls);
+    Object.keys(state.traders).forEach(function (tk) {
+      var t = state.traders[tk], o = t.obj, mode = null;
+      Object.keys(o.Items || {}).forEach(function (k) { if (lc(k) === c) mode = +o.Items[k]; });
+      if (mode === null) (o.Categories || []).forEach(function (catStr) {
+        var parts = String(catStr).split(":"); if (lc(parts[0]) === fileKey) mode = parts.length > 1 ? +parts[1] : 1;
+      });
+      if (mode !== null) out.push({ trader: tk, mode: mode });
+    });
+    return out;
+  }
+  function exploits(state, opts) {
+    opts = opts || {};
+    var out = [], n = 0, ix = marketIndex(state), hasTraders = Object.keys(state.traders).length > 0;
+    var add = function (o) { o.id = "x" + (n++); out.push(o); };
+    state.marketOrder.forEach(function (key) {
+      if ((opts.skipFiles || {})[key]) return;
+      state.market[key].obj.Items.forEach(function (it, i) {
+        if (+it.SellPricePercent > 100) add({ kind: "sellabove", level: "fix", fixable: !state.fromDb, file: key, i: i, cls: it.ClassName, text: "Sells back for " + it.SellPricePercent + "% of its price, more than it costs. Buy, sell, repeat = free money. Fix: use the normal sell price." });
+      });
+    });
+    Object.keys(ix.items).forEach(function (c) {
+      var list = ix.items[c];
+      if (list.length < 2) return;
+      var rows = list.map(function (l) { var it = state.market[l.file].obj.Items[l.i]; return { l: l, buy: +it.MinPriceThreshold, sell: +it.MaxPriceThreshold * sellPct(it) / 100 }; });
+      var cheapest = rows.reduce(function (a, b) { return b.buy < a.buy ? b : a; });
+      var dearSell = rows.reduce(function (a, b) { return b.sell > a.sell ? b : a; });
+      if (cheapest.buy > 0 && dearSell.sell > cheapest.buy && cheapest.l.file !== dearSell.l.file) {
+        var top = Math.max.apply(null, rows.map(function (r) { return +state.market[r.l.file].obj.Items[r.l.i].MinPriceThreshold; }));
+        add({ kind: "arbitrage", level: "fix", fixable: !state.fromDb, cls: state.market[list[0].file].obj.Items[list[0].i].ClassName, places: list, price: top,
+          text: "Costs " + cheapest.buy + " in " + state.market[cheapest.l.file].name + " but sells for up to " + Math.round(dearSell.sell) + " in " + state.market[dearSell.l.file].name + ". Buy in one, sell in the other = free money. Fix: same price everywhere (" + top + ")." });
+      }
+    });
+    // hand-made and grown things traders buy
+    var seen = {};
+    state.marketOrder.forEach(function (key) {
+      if ((opts.skipFiles || {})[key]) return;
+      state.market[key].obj.Items.forEach(function (it) {
+        var c = lc(it.ClassName);
+        if (seen[c] || DRUGS.test(c)) return;
+        var hand = HANDMADE.test(c), grown = GROWN.test(c);
+        if (!hand && !grown) return;
+        if (grown && opts.allowGrown) return;
+        seen[c] = 1;
+        var st = state.stats && state.stats[c], name = st ? st.name : it.ClassName;
+        if (hasTraders) {
+          var sellers = traderModes(state, it.ClassName, key).filter(function (m) { return m.mode === 1 || m.mode === 2; });
+          if (!sellers.length) return;
+          add({ kind: hand ? "handmade" : "grown", level: "fix", fixable: true, cls: it.ClassName, file: key, sellers: sellers,
+            text: name + (hand ? " can be made by hand for free" : " can be grown or picked for free") + ", and " + sellers.length + " trader" + (sellers.length > 1 ? "s buy" : " buys") + " it. Fix: players can still buy it, but can't sell it (" + sellers.map(function (s) { return state.traders[s.trader].name; }).join(", ") + ")." });
+        } else {
+          add({ kind: hand ? "handmade" : "grown", level: "warn", cls: it.ClassName, file: key,
+            text: name + (hand ? " can be made by hand for free" : " can be grown or picked for free") + " and is in your market. Load your Traders folder to stop traders buying it." });
+        }
+      });
+    });
+    return out;
+  }
+  // apply exploit fixes: market values via setVal, trader modes via setMode
+  function setMode(t, cls, mode) {
+    t.modes = t.modes || {};
+    var key = null; Object.keys(t.obj.Items || {}).forEach(function (k) { if (lc(k) === lc(cls)) key = k; });
+    var old = key !== null ? +t.obj.Items[key] : null;
+    t.obj.Items[key || cls] = mode;
+    t.modes[key || cls] = { mode: mode, existed: key !== null };
+    t.dirty = true;
+    return old;
+  }
+  function applyExploitFixes(state, list, chosen, hide) {
+    var market = [], traders = [];
+    list.forEach(function (x) {
+      if (!x.fixable || (chosen && chosen.indexOf(x.kind) < 0)) return;
+      if (x.kind === "sellabove") { var m = state.market[x.file], it = m.obj.Items[x.i]; market.push({ f: m.name, c: it.ClassName, k: "SellPricePercent", o: it.SellPricePercent, n: -1 }); setVal(m, x.i, "SellPricePercent", -1); }
+      if (x.kind === "arbitrage") x.places.forEach(function (l) {
+        var m = state.market[l.file], it = m.obj.Items[l.i];
+        if (+it.MinPriceThreshold === x.price) return;
+        var ratio = +it.MinPriceThreshold > 0 ? +it.MaxPriceThreshold / +it.MinPriceThreshold : 1;
+        market.push({ f: m.name, c: it.ClassName, o: [it.MinPriceThreshold, it.MaxPriceThreshold], n: [x.price, ratio === 1 ? x.price : nice(x.price * ratio)] });
+        setVal(m, l.i, "MinPriceThreshold", x.price); setVal(m, l.i, "MaxPriceThreshold", ratio === 1 ? x.price : nice(x.price * ratio));
+      });
+      if (x.kind === "handmade" || x.kind === "grown") x.sellers.forEach(function (s) {
+        var t = state.traders[s.trader], nm = hide || s.mode === 2 ? 3 : 0;
+        var old = setMode(t, x.cls, nm);
+        traders.push({ t: t.name, c: x.cls, o: old, n: nm, cat: s.mode });
+      });
+    });
+    return { market: market, traders: traders };
+  }
+  function patchTrader(t) {
+    var text = t.text.replace(/^\uFEFF/, "");
+    var ik = text.search(/"Items"\s*:\s*\{/); if (ik < 0) return null;
+    var open = text.indexOf("{", ik), close = findClose(text, open);
+    var body = text.slice(open + 1, close), adds = [];
+    Object.keys(t.modes || {}).forEach(function (k) {
+      var md = t.modes[k];
+      if (md.existed) {
+        var re = new RegExp('("' + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"\\s*:\\s*)(-?\\d+)');
+        if (re.test(body)) body = body.replace(re, function (a, kk) { return kk + md.mode; });
+        else adds.push(k);
+      } else adds.push(k);
+    });
+    if (adds.length) {
+      var lineM = /\n([ \t]+)"/.exec(body), ind = lineM ? lineM[1] : "    ";
+      var trimmed = body.replace(/\s+$/, ""), tail = body.slice(trimmed.length);
+      var hasAny = /"/.test(trimmed);
+      body = trimmed + (hasAny ? "," : "") + adds.map(function (k) { return "\n" + ind + JSON.stringify(k) + ": " + t.modes[k].mode; }).join(",") + (tail || "\n");
+    }
+    var out = text.slice(0, open + 1) + body + text.slice(close);
+    if (t.eol === "\r\n") out = out.replace(/\r?\n/g, "\r\n");
+    return (t.bom ? "\uFEFF" : "") + out;
+  }
+  function writeTraders(state) {
+    var out = [];
+    Object.keys(state.traders).forEach(function (k) {
+      var t = state.traders[k]; if (!t.dirty) return;
+      var text = patchTrader(t) || JSON.stringify(t.obj, null, detectIndent(t.text));
+      out.push({ path: "Traders/" + t.name, text: text, trader: k });
+    });
+    return out;
+  }
+  function verifyTraders(state, files) {
+    var problems = [];
+    files.forEach(function (f) {
+      if (!f.trader) return;
+      var o; try { o = JSON.parse(f.text.replace(/^\uFEFF/, "")); } catch (e) { problems.push(f.path + ": not valid JSON (" + e.message + ")"); return; }
+      var want = state.traders[f.trader].obj;
+      Object.keys(want.Items || {}).forEach(function (k) { if (+o.Items[k] !== +want.Items[k]) problems.push(f.path + ": " + k + " didn't write correctly"); });
+      if ((o.Categories || []).join("|") !== (want.Categories || []).join("|")) problems.push(f.path + ": categories changed");
+    });
+    return problems;
+  }
+
+  // ---------------- trader pack for a new map ----------------
+  /* Builds trader files (profiles/ExpansionMod/Traders), .map files (mission/expansion/traders)
+     and trader zones (mission/expansion/traderzones) that match the market files.
+     mode "mine-blank": your own traders, NPCs and zones, with every position set to 0 0 0 (new map)
+     mode "mine-keep":  your own setup exactly as it is (same map, just a clean copy)
+     mode "fresh":      a basic set of traders made from the market files (Weapons, Clothing, Food...)
+     Positions of 0 0 0 are valid, so the server always starts; those traders just stand in the map corner
+     until the real coordinates are filled in (see _READ_ME_FIRST.txt). */
+  var FRESH_TRADERS = [
+    ["Weapons", ["Guns", "Magazines", "Ammo", "Weapon Attachments"], "Rifle"],
+    ["Clothing", ["Clothing And Armour"], "Shirt"],
+    ["Food", ["Food And Drink"], "Food"],
+    ["Vehicles", ["Vehicles", "Vehicle Parts"], "Car"],
+    ["General", ["Tools Medical And Other", "Books", ""], "Deliver"]
+  ];
+  function traderPack(state, opts) {
+    opts = opts || {};
+    var mode = opts.mode || "fresh", files = [], todo = [], zeros = 0;
+    var json = function (o, ind) { return JSON.stringify(o, null, ind || 4); };
+    var zeroPos = function () { return "0 0 0"; };
+    var haveMine = Object.keys(state.traders).length && Object.keys(state.maps).length;
+    if (mode !== "fresh" && haveMine) {
+      Object.keys(state.traders).forEach(function (k) {
+        var t = state.traders[k], o = JSON.parse(JSON.stringify(t.obj));
+        o.Categories = (o.Categories || []).filter(function (c) { return state.market[lc(String(c).split(":")[0])]; });
+        files.push({ path: "profiles/ExpansionMod/Traders/" + t.name, text: json(o, detectIndent(t.text)) });
+      });
+      Object.keys(state.maps).forEach(function (k) {
+        var m = state.maps[k];
+        var text = m.lines.map(function (l) {
+          var pos = mode === "mine-blank" ? zeroPos() : l.pos, ori = mode === "mine-blank" ? "0 0 0" : l.ori;
+          if (pos === "0 0 0") { zeros++; todo.push({ file: m.name, what: l.npc + " selling " + l.trader }); }
+          return [l.npc + "." + l.trader, pos, ori].concat(l.rest).join("|");
+        }).join("\n") + "\n";
+        files.push({ path: "mpmissions/YOUR_MISSION/expansion/traders/" + m.name, text: text });
+      });
+      Object.keys(state.zones).forEach(function (k) {
+        var z = state.zones[k], o = JSON.parse(JSON.stringify(z.obj));
+        if (mode === "mine-blank") { o.Position = [0, 0, 0]; o.Stock = {}; zeros++; todo.push({ file: z.name, what: "trader zone " + o.m_DisplayName }); }
+        files.push({ path: "mpmissions/YOUR_MISSION/expansion/traderzones/" + z.name, text: json(o, z.indent) });
+      });
+    } else {
+      var byKind = {};
+      state.marketOrder.forEach(function (key) {
+        if ((opts.skipFiles || {})[key] || state.market[key].readOnly) return;
+        var cats = {};
+        state.market[key].obj.Items.forEach(function (it) { var st = state.stats && state.stats[lc(it.ClassName)]; var c = st ? st.cat : ""; cats[c] = (cats[c] || 0) + 1; });
+        var main = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0] || "";
+        var tr = FRESH_TRADERS.filter(function (f) { return f[1].indexOf(main) >= 0; })[0] || FRESH_TRADERS[4];
+        (byKind[tr[0]] = byKind[tr[0]] || []).push(stem(state.market[key].name));
+      });
+      var zoneNames = [];
+      FRESH_TRADERS.forEach(function (f) {
+        var list = byKind[f[0]]; if (!list || !list.length) return;
+        var name = f[0].toUpperCase() + "_TRADER";
+        var items = {};
+        // money loopholes closed from the start: hand-made and grown things can be bought, not sold
+        list.forEach(function (fs) { var m = state.market[lc(fs)]; if (m) m.obj.Items.forEach(function (it) { var c = lc(it.ClassName); if (!DRUGS.test(c) && (HANDMADE.test(c) || (GROWN.test(c) && !opts.allowGrown))) items[it.ClassName] = 0; }); });
+        var o = { m_Version: 13, DisplayName: f[0], MinRequiredReputation: 0, MaxRequiredReputation: 9999999, RequiredFaction: "", RequiredCompletedQuestID: -1,
+          TraderIcon: f[2], Currencies: ["expansionbanknotehryvnia"], DisplayCurrencyValue: 1, DisplayCurrencyName: "", UseCategoryOrder: 0,
+          Categories: list.map(function (s) { return s + ":1"; }), Items: items };
+        files.push({ path: "profiles/ExpansionMod/Traders/" + name + ".json", text: json(o) });
+        files.push({ path: "mpmissions/YOUR_MISSION/expansion/traders/" + name + ".map", text: "ExpansionTraderLinda." + name + "|0 0 0|0 0 0\n" });
+        files.push({ path: "mpmissions/YOUR_MISSION/expansion/traderzones/" + name + ".json", text: json({ m_Version: 6, m_DisplayName: f[0] + " trader", Position: [0, 0, 0], Radius: 150.0, BuyPricePercent: 100.0, SellPricePercent: 50.0, Stock: {} }) });
+        zeros += 2; todo.push({ file: name + ".map", what: "ExpansionTraderLinda selling " + f[0] }); todo.push({ file: name + ".json (traderzones)", what: "trader zone for " + f[0] });
+        zoneNames.push(name);
+      });
+    }
+    var rm = [
+      "READ ME FIRST - TRADER SETUP" + (mode === "mine-keep" ? "" : " FOR A NEW MAP"),
+      "========================================",
+      "",
+      "Made by the BRAZZ & BLOOD economy tool on " + new Date().toDateString() + ".",
+      "",
+      "WHAT'S IN HERE",
+      "  profiles/ExpansionMod/Traders/          what each trader buys and sells",
+      "  mpmissions/YOUR_MISSION/expansion/traders/      where each trader NPC stands (.map files)",
+      "  mpmissions/YOUR_MISSION/expansion/traderzones/  the area around each trader (stock and prices)",
+      "Put each folder's files into the same folder on your server. YOUR_MISSION is your mission folder,",
+      "for example dayzOffline.deerisle.",
+      ""
+    ];
+    if (zeros) {
+      rm.push("THE ONE THING YOU HAVE TO DO: FILL IN THE POSITIONS",
+        "Every trader and zone below is at position 0 0 0. That's safe: the server starts fine, the trader",
+        "just stands in the far corner of the map where nobody goes. Put each one where you want it:",
+        "",
+        "1. Stand where you want the trader, in game, as admin.",
+        "2. Copy your position with your admin tool (VPP, COT...). It's three numbers: X  height  Z.",
+        "   No admin tool? Use the iZurvive map for your map: click a spot to see X and Z, and use a",
+        "   height close to the ground there (you can fine-tune in game).",
+        "3. In the .map file, replace the first  0 0 0  with your three numbers.",
+        "   The second  0 0 0  is which way the trader faces: first number = turn (0-360).",
+        "   Example:  ExpansionTraderLinda.WEAPONS_TRADER|5522.3 41.2 6226.8|90 0 0",
+        "4. In the matching traderzones file, put the same X, height, Z in \"Position\": [X, height, Z].",
+        "   \"Radius\" is how far the trade area reaches, in metres.",
+        "5. Restart the server and check the trader is there.",
+        "",
+        "TO DO (" + todo.length + "):");
+      todo.forEach(function (t) { rm.push("  [ ] " + t.file + "  -  " + t.what); });
+      rm.push("");
+    }
+    rm.push("GOOD TO KNOW",
+      "- Back up your server's folders before copying anything in.",
+      "- Hand-made and grown things (rags, rope, sticks, firewood, vegetables, fruit...) are set so players",
+      "  can buy them but not sell them, so nobody can farm free money. Weed and drugs are left alone.",
+      "- Donor gear, coins, casino chips and similar special files aren't put on any trader. Add them to a",
+      "  trader's Categories yourself if you want them sold (\"FILE_NAME:1\" = buy and sell, \":0\" = buy only,",
+      "  \":2\" = sell only, \":3\" = hidden).");
+    files.push({ path: "_READ_ME_FIRST.txt", text: rm.join("\r\n") + "\r\n" });
+    return { files: files, zeros: zeros, todo: todo, mode: (mode !== "fresh" && haveMine) ? mode : "fresh" };
+  }
+
+  // ---------------- "quick check" straight from the item database ----------------
+  // Builds read-only market lists from data.json (Trader Category + Buy Price), so the whole
+  // economy can be checked without picking any files. Downloads need the real Market folder.
+  function marketFromStats(state) {
+    if (!state.stats) return state;
+    var groups = {};
+    Object.keys(state.stats).forEach(function (c) {
+      var st = state.stats[c], s = st.s;
+      var bp = dbPrice(s["Buy Price"]);
+      if (!s["Sold At"] || !bp) return;
+      var cat = s["Trader Category"] || "Other";
+      var key = lc("db_" + cat.replace(/[^A-Za-z0-9]+/g, "_"));
+      if (!groups[key]) groups[key] = { key: key, name: cat, path: "(item database)/" + cat, text: "", obj: { DisplayName: cat, Items: [] }, indent: 2, eol: "\n", readOnly: true };
+      groups[key].obj.Items.push({ ClassName: st.cls, MinPriceThreshold: bp[0], MaxPriceThreshold: bp[1], MinStockThreshold: 1, MaxStockThreshold: 1 });
+    });
+    Object.keys(groups).sort().forEach(function (k) { state.market[k] = groups[k]; state.marketOrder.push(k); });
+    state.fromDb = true;
+    return state;
+  }
+
+  // ---------------- vehicle checks ----------------
+  // For every vehicle that's sold: is every part it needs sold somewhere? Do parts cost more than the vehicle?
+  var NOT_A_PART = /keychain|camo ?net|crate|barrel|^back$|shoulder|sea chest|first aid|cooking|storage case|pouch|cargo|seat ?cover|flag|sticker|radio|shovel|axe|tool|jerry|canister|weapon|gun|ammo/i;
+  var NEED_TO_RUN = /wheel|battery|spark|glow|igniter|radiator|hose|harness|rotor|engine/i;
+  function vehicleCheck(state) {
+    var out = [];
+    if (!state.stats) return out;
+    var ix = marketIndex(state);
+    var priceOf = function (c) { var l = ix.items[c]; if (l) return +state.market[l[0].file].obj.Items[l[0].i].MinPriceThreshold || 0; var v = ix.variants[c]; if (v && ix.items[v]) { var l2 = ix.items[v]; return +state.market[l2[0].file].obj.Items[l2[0].i].MinPriceThreshold || 0; } return null; };
+    var sold = function (c) { return priceOf(c) !== null; };
+    var partsSold = {}, vehiclesFor = {};
+    Object.keys(state.stats).forEach(function (vc) { var st = state.stats[vc]; if (st.cat === "Vehicles" && st.takes) st.takes.forEach(function (c) { vehiclesFor[c] = (vehiclesFor[c] || 0) + 1; }); });
+    Object.keys(state.stats).forEach(function (vc) {
+      var st = state.stats[vc];
+      if (st.cat !== "Vehicles" || !st.slots) return;
+      var vp = priceOf(vc);
+      if (vp === null) return;
+      var v = { cls: st.cls, name: st.name, price: vp, file: ix.items[vc] ? ix.items[vc][0].file : "", problems: [] };
+      Object.keys(st.slots).forEach(function (slot) {
+        if (NOT_A_PART.test(slot)) return;
+        var fits = st.slots[slot];
+        if (!fits.length) return;
+        var isPartSlot = fits.some(function (c) { var s2 = state.stats[c]; return s2 && (s2.cat === "Vehicle Parts" || /battery|spark ?plug|glow ?plug|igniter|radiator|headlight|wheel|hydraulic|wiring/i.test(s2.name)); });
+        if (!isPartSlot) return;
+        var soldFits = fits.filter(sold);
+        soldFits.forEach(function (c) { partsSold[c] = true; });
+        var needed = NEED_TO_RUN.test(slot);
+        if (!soldFits.length) {
+          v.problems.push({ level: needed ? "bad" : "warn", slot: slot, text: (needed ? "Can't be driven after damage: " : "Can't be fully repaired: ") + "no " + slot + " is sold.", options: fits.slice(0, 6).map(function (c) { return state.stats[c] ? state.stats[c].cls : c; }) });
+          return;
+        }
+        soldFits.forEach(function (c) {
+          if ((vehiclesFor[c] || 0) > 5) return; // shared parts (batteries, plugs...) fit lots of vehicles; not compared
+          var pp = priceOf(c);
+          if (vp > 0 && pp > vp) v.problems.push({ level: "warn", slot: slot, text: (state.stats[c] ? state.stats[c].name : c) + " costs " + pp + ", more than the vehicle itself (" + vp + ")." });
+        });
+      });
+      if (v.problems.length) out.push(v);
+    });
+    // parts that fit only vehicles nobody sells
+    var fitsSoldVehicle = {};
+    Object.keys(state.stats).forEach(function (vc) { var st = state.stats[vc]; if (st.cat === "Vehicles" && priceOf(vc) !== null) st.takes.forEach(function (c) { fitsSoldVehicle[c] = true; }); });
+    var orphans = [];
+    Object.keys(ix.items).forEach(function (c) {
+      var st = state.stats[c];
+      if (!st || st.cat !== "Vehicle Parts" || fitsSoldVehicle[c]) return;
+      if (!st.f || !st.f.length) return; // doesn't list any vehicle, can't tell
+      orphans.push(st.cls);
+    });
+    // vehicles with exactly the same problems are shown together
+    var byName = {}, merged = [];
+    out.forEach(function (v) {
+      var key = v.problems.map(function (p) { return p.text.replace(/\(\d+\)\.$/, ""); }).join("|");
+      if (byName[key]) { byName[key].versions.push(v.cls); if (byName[key].names.indexOf(v.name) < 0) byName[key].names.push(v.name); return; }
+      v.versions = [v.cls]; v.names = [v.name]; byName[key] = v; merged.push(v);
+    });
+    out = merged;
+    out.sort(function (a, b) { var bad = function (v) { return v.problems.filter(function (p) { return p.level === "bad"; }).length; }; return bad(b) - bad(a) || b.problems.length - a.problems.length; });
+    out.orphans = orphans;
     return out;
   }
 
@@ -230,8 +607,13 @@
   }
 
   // Group key for pricing: stats category + type (e.g. "Guns / Assault Rifle"), else the market file
-  function groupKeyFor(state, fileKey, cls) {
+  function groupKeyFor(state, fileKey, cls, byCat) {
     var st = state.stats && state.stats[lc(cls)];
+    if (byCat && st && st.cat) {
+      // clothing and armour are priced separately: armour = anything that stops bullets
+      if (st.cat === "Clothing And Armour") return isNum(st.s["Bullet Protection %"]) && +st.s["Bullet Protection %"] > 0 ? "Armour" : "Clothing";
+      return st.cat;
+    }
     if (st && st.cat) return st.cat + (st.group ? " / " + st.group : "");
     return "File: " + state.market[fileKey].obj.DisplayName.replace(/\s*-\s*Stock$/i, "");
   }
@@ -244,7 +626,9 @@
       if (skip[key]) return;
       var m = state.market[key];
       m.obj.Items.forEach(function (it, i) {
-        var g = groupKeyFor(state, key, it.ClassName);
+        var stn = state.stats && state.stats[lc(it.ClassName)];
+        if (opts.skipItems !== false && (SKIP_ITEMS.test(it.ClassName) || (stn && SKIP_ITEMS.test(stn.name)))) return;
+        var g = groupKeyFor(state, key, it.ClassName, opts.byCat);
         if (!groups[g]) { groups[g] = { key: g, items: [] }; order.push(g); }
         var info = itemInfo(state, it.ClassName);
         groups[g].items.push({ file: key, i: i, cls: it.ClassName, lc: lc(it.ClassName), min: +it.MinPriceThreshold || 0, max: +it.MaxPriceThreshold || 0,
@@ -363,6 +747,9 @@
           else if (x.score <= an[0].s) { var s0 = (an[1].p - an[0].p) / Math.max(1e-6, an[1].s - an[0].s); lp = an[0].p + Math.max(0, s0) * (x.score - an[0].s); }
           else if (x.score >= an[an.length - 1].s) { var A = an[an.length - 2], B = an[an.length - 1], s1 = (B.p - A.p) / Math.max(1e-6, B.s - A.s); lp = B.p + Math.max(0, s1) * (x.score - B.s); }
           else { for (var k = 0; k < an.length - 1; k++) if (x.score >= an[k].s && x.score <= an[k + 1].s) { var t = (x.score - an[k].s) / Math.max(1e-6, an[k + 1].s - an[k].s); lp = an[k].p + t * (an[k + 1].p - an[k].p); break; } }
+          // past the outer anchors, prices only carry on a little (up to 1.5x above, down to half below)
+          if (an.length && x.score > an[an.length - 1].s) lp = Math.min(lp, an[an.length - 1].p + Math.log(1.5));
+          if (an.length && x.score < an[0].s) lp = Math.max(lp, an[0].p - Math.log(2));
           target[x.lc + "|" + x.file + "|" + x.i] = lp;
         });
       } else {
@@ -488,6 +875,65 @@
       setVal(state.market[p.file], p.i, "MinStockThreshold", p.newMin); setVal(state.market[p.file], p.i, "MaxStockThreshold", p.newMax);
     });
     return changes;
+  }
+
+  // ---------------- special items (gold, silver, collectables) ----------------
+  // Never repriced automatically. Gold and silver versions get a SUGGESTED price above their normal
+  // version (gold 3x, silver 2x) when they cost about the same as it. You tick the ones you want.
+  var MULT = { gold: 3, golden: 3, silver: 2 };
+  function specials(state) {
+    var ix = marketIndex(state), out = [], seen = {};
+    var priceAt = function (l) { var it = state.market[l.file].obj.Items[l.i]; return [+it.MinPriceThreshold || 0, +it.MaxPriceThreshold || 0]; };
+    Object.keys(ix.items).forEach(function (c) {
+      var m = /(^|[_\s-])(gold|golden|silver)(?=$|[_\s-])/i.exec(c);
+      if (!m) return;
+      var base = c.replace(/(^|[_\s-])(gold|golden|silver)(?=$|[_\s-])/i, "").replace(/__+/g, "_").replace(/^[_\s-]+|[_\s-]+$/g, "");
+      var bl = ix.items[base];
+      ix.items[c].forEach(function (l) {
+        var it = state.market[l.file].obj.Items[l.i], st = state.stats && state.stats[c];
+        var name = st ? st.name : it.ClassName, p = priceAt(l);
+        if (!bl) { if (!seen[c]) { seen[c] = 1; out.push({ kind: "special", file: l.file, i: l.i, cls: it.ClassName, name: name, group: "Special items", oldMin: p[0], oldMax: p[1], newMin: p[0], newMax: p[1], why: "special item, no normal version found to compare with, so left as is", flags: [], info: true }); } return; }
+        var bp = priceAt(bl[0]), k = MULT[m[2].toLowerCase()];
+        if (!(bp[0] > 0) || p[0] >= bp[0] * 1.5) return; // already priced well above the normal one
+        var nMin = nice(bp[0] * k), nMax = bp[1] > bp[0] ? nice(bp[1] * k) : nMin;
+        out.push({ kind: "special", file: l.file, i: l.i, cls: it.ClassName, name: name, group: "Special items", oldMin: p[0], oldMax: p[1], newMin: nMin, newMax: nMax,
+          why: "suggestion: " + m[2].toLowerCase() + " version of " + state.market[bl[0].file].obj.Items[bl[0].i].ClassName + " (" + bp[0] + "), so " + k + "x", flags: ["suggestion: tick it if you agree"] });
+      });
+    });
+    return out;
+  }
+
+  // ---------------- guided pricing ----------------
+  // For each kind of item (Guns, Clothing...), you say what the weakest and strongest should cost.
+  // Everything else is priced between those by strength. Returns settings for price().
+  function guided(built, wishes) {
+    var settings = { groups: {}, locks: {} };
+    Object.keys(wishes).forEach(function (cat) {
+      var w = wishes[cat], g = built.groups[cat];
+      if (!g || !(w.best > 0) || !(w.low > 0)) return;
+      var scored = g.items.filter(function (x) { return x.score !== null && x.score !== undefined; }).sort(function (a, b) { return a.score - b.score; });
+      if (scored.length < 2) return;
+      var lo = scored[Math.floor((scored.length - 1) * 0.1)], hi = scored[Math.ceil((scored.length - 1) * 0.9)], an = {};
+      if (lo === hi) { lo = scored[0]; hi = scored[scored.length - 1]; }
+      an[lo.lc] = Math.min(w.low, w.best); an[hi.lc] = Math.max(w.low, w.best);
+      settings.groups[cat] = { mode: "anchors", anchors: an };
+    });
+    return settings;
+  }
+  // suggested starting numbers: what your weakest and strongest items cost now
+  function guidedDefaults(built) {
+    var out = {};
+    built.order.forEach(function (cat) {
+      var g = built.groups[cat];
+      var scored = g.items.filter(function (x) { return x.score !== null && x.score !== undefined && x.min > 0; });
+      if (scored.length < 5) return;
+      var ps = scored.map(function (x) { return x.min; }).sort(function (a, b) { return a - b; });
+      var q = function (f) { return ps[Math.min(ps.length - 1, Math.floor(ps.length * f))]; };
+      var bySc = g.items.filter(function (x) { return x.score !== null && x.score !== undefined; }).sort(function (a, b) { return a.score - b.score; });
+      var pick = function (list) { var seen = {}, r = []; list.forEach(function (x) { if (r.length < 3 && !seen[x.name]) { seen[x.name] = 1; r.push({ name: x.name, cls: x.cls, price: x.min }); } }); return r; };
+      out[cat] = { count: g.items.length, scored: scored.length, low: nice(q(0.1)), best: nice(q(0.95)), statsUsed: g.statsUsed, weakest: pick(bySc), strongest: pick(bySc.slice().reverse()) };
+    });
+    return out;
   }
 
   // ---------------- missing items ----------------
@@ -653,6 +1099,19 @@
       var ii = f.obj.Items.indexOf(it);
       setVal(f, ii, kLo, ch.o[0]); setVal(f, ii, kHi, ch.o[1]); done++;
     });
+    var tByName = {}; Object.keys(state.traders).forEach(function (k) { tByName[lc(state.traders[k].name)] = state.traders[k]; });
+    (entry.traders || []).forEach(function (ch) {
+      var t = tByName[lc(ch.t)]; if (!t) { skipped++; return; }
+      var key = null; Object.keys(t.obj.Items || {}).forEach(function (k) { if (lc(k) === lc(ch.c)) key = k; });
+      if (key === null || +t.obj.Items[key] !== +ch.n) { skipped++; return; }
+      setMode(t, key, ch.o === null || ch.o === undefined ? ch.cat : ch.o); done++;
+    });
+    (entry.sells || []).forEach(function (ch) {
+      var f = byName[lc(ch.f)]; if (!f) { skipped++; return; }
+      var ii = f.obj.Items.findIndex(function (x) { return lc(x.ClassName) === lc(ch.c); });
+      if (ii < 0 || +f.obj.Items[ii].SellPricePercent !== +ch.n) { skipped++; return; }
+      setVal(f, ii, "SellPricePercent", ch.o); done++;
+    });
     (entry.added || []).forEach(function (a) {
       var f = byName[lc(a.f)]; if (!f) { skipped++; return; }
       var k = f.obj.Items.findIndex(function (x) { return lc(x.ClassName) === lc(a.c); });
@@ -724,7 +1183,7 @@
   }
 
   var api = { emptyState: emptyState, addFiles: addFiles, health: health, applyFixes: applyFixes, buildGroups: buildGroups, price: price,
-    missing: missing, addMissing: addMissing, verify: verify, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
-    nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
+    missing: missing, addMissing: addMissing, verify: verify, marketFromStats: marketFromStats, vehicleCheck: vehicleCheck, traderPack: traderPack, exploits: exploits, applyExploitFixes: applyExploitFixes, writeTraders: writeTraders, verifyTraders: verifyTraders, specials: specials, guided: guided, guidedDefaults: guidedDefaults, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
+    nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, SKIP_ITEMS: SKIP_ITEMS, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzEconomy = api;
 })(this);

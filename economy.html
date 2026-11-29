@@ -64,6 +64,16 @@
   .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
   .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
   .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
 </style>
 </head>
@@ -72,7 +82,7 @@
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h1 style="margin:0">Economy <span>tool</span></h1><a class="btn ghost sm" href="admin.html">← Admin area</a></div>
   <p class="muted" style="margin:0">Checks your Expansion market files for problems, makes sure no stronger item costs less than a weaker one, adds items you forgot to sell, and gives you back market files in the same layout. <b>Everything happens in your browser. Your files are never uploaded.</b></p>
   <details class="help">
-    <summary>How it all works and the words used (open any time)</summary>
+    <summary>How it works, which option to use, and the words used (click to open)</summary>
     <div class="helpgrid">
       <div><b>1. Load your files.</b> Pick your Market folder, then your Traders folder and mission folder, one at a time. Add item stats with the button. The boxes show what was found.</div>
       <div><b>2. Health check.</b> The page lists broken or mixed-up entries. The ones it can fix safely are ticked. The rest are just for your info.</div>
@@ -81,6 +91,28 @@
       <div><b>5. Review.</b> Every change is listed with the reason. Normal ones are ticked. Big jumps are not, so look at those first.</div>
       <div><b>6. Download.</b> The page re-reads every file it made to make sure it's correct, then gives you a zip and logs it so you can undo it later.</div>
     </div>
+    <h3>Which option should I use?</h3>
+    <div class="gloss">
+      <div><b class="t">Just want to see how your economy looks?</b> Use <b>A. Quick check</b> at the top. No files, one click. It reads your item database and shows unfair prices, vehicle part problems and suggestions. Nothing changes.</div>
+      <div><b class="t">Prices are mostly right, just want the unfair ones fixed?</b> Use <b>B. Fix my files</b>, then <b>Auto check</b>. Your prices stay as they are. Only cases where a better item costs less get fixed.</div>
+      <div><b class="t">Want a whole new price setup?</b> Use <b>B. Fix my files</b>, then <b>Guided pricing</b>. Type what a weak and a top item of each kind should cost, and the tool prices everything in between by stats. Bigger changes, so read the review carefully.</div>
+      <div><b class="t">Want full control?</b> Use <b>Or set it up yourself</b> in step 4: pick a mode for each group, set anchors and locked prices, and choose the stock options.</div>
+    </div>
+    <h3>How the tool decides what's better</h3>
+    <ul class="small">
+      <li>Every item is compared only with items of the same kind (guns with guns, armour with armour).</li>
+      <li>It looks at the stats your item database has. Guns: damage, fire modes, fire rate, muzzle speed, magazine and accuracy. Armour: protection and cargo. Clothing: cargo slots and warmth. Vehicles: total storage (including crates and cases that fit), seats, durability and fuel. Food: energy and water.</li>
+      <li>"Better" means at least as good on <b>every</b> stat and clearly better on two or more. Being better at one thing and worse at another doesn't count.</li>
+      <li>Stats miss some things: explosive damage, gas protection, special effects, vehicle speed. That's why big changes start unticked and gaps over 3× are only listed.</li>
+      <li><b>Never touched:</b> donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, gold and silver items (those only get suggestions), items without stats, and anything you lock.</li>
+    </ul>
+    <h3>Is it safe?</h3>
+    <ul class="small">
+      <li>Nothing on your server changes until you copy the downloaded files onto it yourself.</li>
+      <li>Only the price and stock numbers change in your files. The page checks every file before you can download it.</li>
+      <li>Every download is logged, with an Undo button that gives you the old numbers back.</li>
+      <li>Always back up your Market folder first anyway.</li>
+    </ul>
     <h3>Words used on this page</h3>
     <div class="gloss">
       <div><b class="t">Group</b> Items of the same kind and type, like <i>Guns / 5.56x45mm Rounds</i> or <i>Clothing And Armour / Vest</i>. Items are only compared inside their own group.</div>
@@ -103,13 +135,32 @@
   </details>
   <div class="note warn small"><b>Always keep a backup</b> of your Market folder before replacing anything on a live server. Every download here is logged below so you can undo it.</div>
 
+  <div class="card start" id="s0">
+    <h2><span class="n">★</span>Start here: pick one</h2>
+    <div class="choose">
+      <div class="opt">
+        <b>A. Quick check</b>
+        <p>No files needed. Checks your whole economy straight from your <b>item database</b> (every price your traders use). Shows unfair prices, vehicle part problems and suggestions.</p>
+        <p class="small muted">You can't download fixed files this way; the item database doesn't have stock, variants and the other settings your Market files need. It's for seeing what needs fixing.</p>
+        <button class="btn" id="quick">Run the quick check →</button>
+      </div>
+      <div class="opt">
+        <b>B. Fix my files</b>
+        <p>Load your real <b>Market</b>, <b>Traders</b> and <b>mission</b> folders. Same checks, plus fixes you can download as new Market files, with a log and undo.</p>
+        <p class="small muted">Use this when you're ready to change the server. Takes about a minute to set up.</p>
+        <button class="btn ghost" id="toFiles">Load my files ↓</button>
+      </div>
+    </div>
+    <div id="quickNote" class="note small" style="display:none"></div>
+  </div>
+
   <!-- 1 LOAD -->
   <div class="card" id="s1">
-    <h2><span class="n">1</span>Load your files</h2>
+    <h2><span class="n">1</span>Where are your files?</h2>
     <ol class="small" style="margin:0 0 12px;padding-left:20px">
       <li><b>Market folder:</b> <code>profiles/ExpansionMod/Market</code> (required)</li>
       <li><b>Traders folder:</b> <code>profiles/ExpansionMod/Traders</code> (optional, checks what traders sell)</li>
-      <li><b>Mission folder:</b> <code>mpmissions/&lt;your mission&gt;</code>. The page only reads <code>cfgeconomycore.xml</code> and the types files it lists (optional, for missing items and rarity)</li>
+      <li><b>Mission folder:</b> <code>mpmissions/&lt;your mission&gt;</code>. The page only reads <code>cfgeconomycore.xml</code>, the types files it lists, and the trader <code>.map</code> files and trader zones in <code>expansion</code> (optional: for missing items, rarity and step 7)</li>
       <li><b>Item stats:</b> a <code>data.json</code> from the BRAZZ Item Database mod, or click the button below</li>
     </ol>
     <label class="drop" id="drop">
@@ -127,14 +178,25 @@
 
   <!-- 2 HEALTH -->
   <div class="card off" id="s2">
-    <h2><span class="n">2</span>Health check</h2>
+    <h2><span class="n">2</span>Fix these problems?</h2>
     <p class="muted small" style="margin:0"><b>What this does:</b> reads every market and trader file and lists anything wrong. <span class="tag fix">can fix</span> problems are fixed automatically when you download, if ticked. <span class="tag warn">check</span> problems need you to look in the file yourself. <span class="tag">info</span> is just good to know. Click a heading to open its list.</p>
     <div id="health"></div>
+    <h3>Exploit check</h3>
+    <p class="muted small" style="margin:0">Ways players could farm endless money: an item that sells back for more than it costs, the same item cheaper in one place than it sells for in another, and things anyone can <b>make by hand</b> (rags, rope, sticks, firewood, bark, netting…) or <b>grow or pick</b> (vegetables, fruit, berries, mushrooms) for free that traders buy. Weed and drugs are always allowed.</p>
+    <div class="row small" style="margin:8px 0">
+      <label><input type="checkbox" id="allowGrown"> Let traders buy grown food</label>
+      <span class="muted">Hand-made and grown items:</span>
+      <div class="pill"><label><input type="radio" name="xhide" value="buy" checked><span>Players can buy, not sell</span></label><label><input type="radio" name="xhide" value="hide"><span>Hide from traders</span></label></div>
+    </div>
+    <div id="exploits"></div>
+    <h3>Vehicle check</h3>
+    <p class="muted small" style="margin:0">For every vehicle that's sold: is every part it needs sold somewhere (wheels, battery, spark plug, radiator, doors, hood, helicopter parts…)? Does any part cost more than the vehicle? <span class="bad">Red</span> = can't be driven again once that part breaks.</p>
+    <div id="vehicles"></div>
   </div>
 
   <!-- 3 MISSING -->
   <div class="card off" id="s3">
-    <h2><span class="n">3</span>Missing items</h2>
+    <h2><span class="n">3</span>Sell these missing items?</h2>
     <p class="muted small" style="margin:0"><b>What this does:</b> finds items that <b>spawn as loot</b> (nominal 1 or more) but no trader sells, plus <b>parts for vehicles you sell</b> that aren't sold yet. <b>How:</b> tick the ones you want traders to sell. The page suggests a market file (where similar items are) and a price (the usual price in that file). Change either if you like. Nothing is added unless you tick it.</p>
     <div class="row" style="margin-top:10px"><input type="search" id="missQ" placeholder="Filter…"><button class="btn ghost sm" id="missAll">Tick all shown</button><button class="btn ghost sm" id="missNone">Untick all</button></div>
     <div class="scroll" id="missing"></div>
@@ -142,10 +204,23 @@
 
   <!-- 4 PRICING -->
   <div class="card off" id="s4">
-    <h2><span class="n">4</span>Fair pricing</h2>
+    <h2><span class="n">4</span>How should prices be set?</h2>
     <div class="note small">
       <b>The rule:</b> an item that's at least as good on every stat, and clearly better on at least two, must not cost less. <b>Fair-fix</b> keeps your prices and only fixes those cases. <b>Anchors</b> sets new prices from a few prices you choose. Items without stats, and groups you leave on <b>Keep</b>, are never touched.
     </div>
+    <div class="easy">
+      <h3>Easy options</h3>
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:1;min-width:260px"><b>Optimal auto run</b> <span class="small muted">(recommended, keeps your prices)</span>
+          <p class="small" style="margin:4px 0 8px">The safest balanced setup, in one click: every safe fix on, <b>every money loophole closed</b> (hand-made and grown things can't be sold to traders), fair prices for everything the stats can judge (guns, ammo, magazines, armour, clothing), vehicles and food left as you set them, special items only suggested, stock unchanged. Then you look at the review.</p>
+          <button class="btn" id="autoRun">Optimal auto run →</button></div>
+        <div style="flex:2;min-width:320px"><b>Guided pricing</b> <span class="small muted">(sets new prices)</span>
+          <p class="small" style="margin:4px 0 8px">For each kind of item, type what a <b>weak</b> item should cost and what a <b>top</b> item should cost. (Prices are set from the typical weak and typical top items, not the very weakest and very best, so one odd item can't throw a whole kind off. Items past those points carry on up or down by strength.) Under each kind you can see which items the stats rate weakest and best, with their prices now, so you know what you're pricing. Everything in between is priced by strength. The boxes start at roughly what you charge now. Modded items are priced from their stats as well as possible; items without stats keep their price. <b>Armour</b> is anything that stops bullets (vests, helmets, plate carriers); <b>clothing</b> is everything else, judged on cargo slots and warmth. <b>Vehicles</b> are judged on total storage (their own cargo plus the biggest crate, barrel, chest or case that fits each slot), seats, durability and fuel tank.</p>
+          <div id="guided"></div>
+          <button class="btn" id="guidedRun" style="margin-top:8px">Price from these →</button></div>
+      </div>
+    </div>
+    <h3 style="margin-top:18px">Or set it up yourself</h3>
     <div class="row">
       <div><div class="small muted">Fix by</div>
         <div class="pill"><label><input type="radio" name="dir" value="raise" checked><span>Raise the stronger item</span></label><label><input type="radio" name="dir" value="lower"><span>Lower the weaker item</span></label></div></div>
@@ -161,7 +236,7 @@
     </div>
     <p class="small muted" style="margin:6px 0 0"><b>Infinite</b> sets min and max stock to 1, so traders never run out. <b>Fine-tune</b> gives stronger and rarer items less stock. You can change it per group in the table below.</p>
     <details style="margin-top:12px"><summary>Market files left alone (<span id="skipCount">0</span>)</summary>
-      <p class="small muted">Donor gear, coins, casino chips and exchanges are left alone by default. Tick a file to leave it alone.</p>
+      <p class="small muted"><b>Gold and silver</b> items are never changed on their own. If one costs about the same as its normal version, the review suggests a higher price (gold 3×, silver 2×) for you to tick. Left alone by default: donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, and anything gold or silver. On top of that, <b>any single item with gold, silver, collectable, trophy, token, medal or souvenir in its name</b> is never repriced, wherever it is, because those are usually special. Tick a file below to leave it alone too.</p>
       <input type="search" id="skipQ" placeholder="Filter files…"><div id="skipList" style="max-height:240px;overflow:auto;margin-top:6px;columns:3;font-size:13px"></div>
     </details>
     <h3>Groups</h3>
@@ -174,7 +249,8 @@
 
   <!-- 5 REVIEW -->
   <div class="card off" id="s5">
-    <h2><span class="n">5</span>Review &amp; recommended changes</h2>
+    <h2><span class="n">5</span>Do these changes look right?</h2>
+    <p class="small muted" style="margin:-4px 0 8px" id="revLabel"></p>
     <div class="grid4" id="revStats"></div>
     <div class="note small" id="recNote"></div>
     <div class="row" style="margin-top:10px"><input type="search" id="revQ" placeholder="Filter items, groups, reasons…"><button class="btn ghost sm" id="revAll">Accept all shown</button><button class="btn ghost sm" id="revNone">Reject all shown</button></div>
@@ -184,7 +260,7 @@
 
   <!-- 6 DOWNLOAD -->
   <div class="card off" id="s6">
-    <h2><span class="n">6</span>Download</h2>
+    <h2><span class="n">6</span>Ready to download?</h2>
     <p class="small muted" style="margin:0 0 10px"><b>What happens when you click download:</b> the page applies your ticked fixes, new items, and price and stock changes. It re-reads every file it made to check it's valid and correct (if anything is off, nothing downloads and it tells you why), then saves the zip and adds it to the change log below.</p>
     <div class="row"><input type="text" id="label" placeholder="Name this change, e.g. Fair-fix guns" style="flex:1;min-width:240px">
       <label class="small"><input type="checkbox" id="onlyChanged" checked> Only changed files</label></div>
@@ -198,7 +274,22 @@
       <li><b>Start the server</b> and check a trader or two in game.</li>
       <li>Not happy? Use <b>Undo</b> in the change log below, or put your backup back.</li>
     </ol>
-    <p class="small muted">"Only changed files" keeps the zip small. Untick it to get your whole Market folder back.</p>
+    <p class="small muted">"Only changed files" keeps the zip small. Untick it to get your whole Market folder back. If any trader files were changed (exploit fixes), the zip also has a <b>Traders</b> folder: copy those into <code>profiles/ExpansionMod/Traders</code> too, after backing that folder up.</p>
+  </div>
+
+  <!-- 7 NEW MAP -->
+  <div class="card off" id="s7">
+    <h2><span class="n">7</span>Taking BRAZZ &amp; BLOOD to a new map? <span class="muted small" style="text-transform:none;letter-spacing:0;font-family:Inter">(optional)</span></h2>
+    <p class="small" style="margin:0 0 10px">Gets BRAZZ &amp; BLOOD trading on another map or server, matched to your market: <b>trader files</b> (what each trader sells), <b>.map files</b> (where each trader stands) and <b>trader zones</b> (the trade area). Positions are left at <code>0 0 0</code>: the server still starts fine, and a <b>_READ_ME_FIRST.txt</b> tells you exactly where to put each trader's coordinates.</p>
+    <div class="pill" style="margin-bottom:10px">
+      <label><input type="radio" name="pack" value="mine-blank" checked><span>My traders, new map (blank positions)</span></label>
+      <label><input type="radio" name="pack" value="mine-keep"><span>My traders, same map (clean copy)</span></label>
+      <label><input type="radio" name="pack" value="fresh"><span>Fresh BRAZZ starter traders</span></label>
+    </div>
+    <p class="small muted" id="packHelp" style="margin:0 0 10px"></p>
+    <label class="small" style="display:block;margin-bottom:10px"><input type="checkbox" id="packMarket" checked> Include the Market files too (with any fixes you've ticked above), so it's one complete package</label>
+    <button class="btn" id="packGo">Download trader package (.zip)</button>
+    <div id="packMsg" class="small" style="margin-top:8px"></div>
   </div>
 
   <!-- LOG -->
@@ -223,35 +314,53 @@
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
 
   var RAW = [];          // all loaded files [{path, text}]
+  var QUICK = false;     // quick check: market lists built from the item database
   var S = null, H = [], MISS = [], B = null, PROPS = [];
   var skip = {}, settings = { groups: {}, locks: {} }, fixOn = {}, missSel = {}, accept = {};
-  var stockCfg = { groups: {} }, NOTES = [];
+  var stockCfg = { groups: {} }, NOTES = [], SPECIAL_INFO = [];
 
   // ---------- loading ----------
+  $("toFiles").onclick = function () { QUICK = false; $("quickNote").style.display = "none"; $("s1").scrollIntoView({ behavior: "smooth" }); };
+  $("quick").onclick = function () {
+    QUICK = true;
+    var go = function () {
+      rebuild();
+      if (!S || !S.fromDb) { toast("Couldn't read the item database"); return; }
+      $("quickNote").style.display = "";
+      $("quickNote").innerHTML = "<b>Quick check is running on your item database</b> (" + fmt(S.marketOrder.length) + " trader categories). The vehicle check is in step 2. In step 4, <b>Auto check</b> is already done for you. Scroll down to the review. To change anything for real, use <b>B. Fix my files</b>.";
+      autoRun();
+    };
+    if (S && S.statsCount) go(); else { window._afterStats = go; $("useStats").click(); }
+  };
   function readFiles(list) {
-    var files = Array.prototype.slice.call(list).filter(function (f) { return /\.(json|xml)$/i.test(f.name); });
+    var files = Array.prototype.slice.call(list).filter(function (f) { var p0 = "/" + (f.webkitRelativePath || f.name); return /\.(json|xml)$/i.test(f.name) || (/\.map$/i.test(f.name) && /\/traders\//i.test(p0)); });
     // only the types files the mission really uses, plus cfgeconomycore.xml
     files = files.filter(function (f) {
       var p = f.webkitRelativePath || f.name;
       if (/\.xml$/i.test(p)) return /cfgeconomycore\.xml$/i.test(p) || /types/i.test(f.name) && !/spawnabletypes/i.test(f.name);
-      if (/\/(settings|missions|objects|traderzones|p2pmarket|personalstorage|ai|quests|logs?)\//i.test("/" + p)) return false;
+      if (/\/(settings|missions|objects|p2pmarket|personalstorage|ai|quests|logs?)\//i.test("/" + p)) return false;
       return true;
     });
     if (!files.length) { toast("No market, trader, types or stats files in there"); return; }
     $("loadNotes").textContent = "Reading " + files.length + " files…";
     Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }); })).then(function (got) {
       got.forEach(function (g) { RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g); });
+      if (got.some(function (g) { return /\.json$/i.test(g.path) && /"ClassName"/.test(g.text); })) { QUICK = false; $("quickNote").style.display = "none"; }
       rebuild();
     });
   }
-  function freshState() { return E.addFiles(E.emptyState(), RAW.slice().sort(function (a, b) { return /cfgeconomycore/i.test(a.path) ? -1 : /cfgeconomycore/i.test(b.path) ? 1 : 0; })); }
+  function freshState() {
+    var s = E.addFiles(E.emptyState(), RAW.slice().sort(function (a, b) { return /cfgeconomycore/i.test(a.path) ? -1 : /cfgeconomycore/i.test(b.path) ? 1 : 0; }));
+    if (!s.marketOrder.length && QUICK) E.marketFromStats(s);
+    return s;
+  }
 
   function rebuild() {
     S = freshState();
     var nm = S.marketOrder.length, items = 0; S.marketOrder.forEach(function (k) { items += S.market[k].obj.Items.length; });
     var nTypes = Object.keys(S.types).length;
     $("loadStats").innerHTML =
-      st("Market files", fmt(nm), !nm) + st("Items for sale", fmt(items)) + st("Traders", fmt(Object.keys(S.traders).length)) +
+      st(S.fromDb ? "Trader categories (item database)" : "Market files", fmt(nm), !nm) + st("Items for sale", fmt(items)) + st("Traders", fmt(Object.keys(S.traders).length)) +
       st("Types (from " + S.typesFiles.length + " files)", fmt(nTypes)) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "none", !S.statsCount);
     var notes = [];
     if (!nm) notes.push("Load your Market folder to start.");
@@ -262,8 +371,9 @@
     $("loadNotes").textContent = notes.join(" ");
     if (!nm) return;
     S.marketOrder.forEach(function (k) { if (skip[k] === undefined) skip[k] = E.DEFAULT_SKIP.test(k); });
-    ["s2", "s3", "s4"].forEach(function (id) { $(id).classList.remove("off"); });
-    drawHealth(); drawMissing(); drawSkip(); buildAndDrawGroups();
+    ["s2", "s3", "s4", "s7"].forEach(function (id) { $(id).classList.remove("off"); });
+    drawPackHelp();
+    drawHealth(); drawExploits(); drawVehicles(); drawMissing(); drawSkip(); buildAndDrawGroups(); drawGuided();
     PROPS = []; $("s5").classList.add("off"); $("s6").classList.add("off");
   }
   function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
@@ -289,7 +399,7 @@
     (function tryNext(i) {
       if (i >= urls.length) { toast("Couldn't load the item stats"); return; }
       fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-        RAW = RAW.filter(function (r) { return r.path !== "BRAZZ-item-stats/data.json"; }); RAW.push({ path: "BRAZZ-item-stats/data.json", text: t }); toast("Item stats loaded"); rebuild();
+        RAW = RAW.filter(function (r) { return r.path !== "BRAZZ-item-stats/data.json"; }); RAW.push({ path: "BRAZZ-item-stats/data.json", text: t }); toast("Item stats loaded"); rebuild(); if (window._afterStats) { var f = window._afterStats; window._afterStats = null; f(); }
       }).catch(function () { tryNext(i + 1); });
     })(0);
   };
@@ -314,6 +424,33 @@
         '<div style="max-height:220px;overflow:auto"><table>' + list.slice(0, 400).map(function (h) { return "<tr><td>" + esc(h.cls || "") + "</td><td class='muted'>" + esc(h.file ? (S.market[h.file] ? S.market[h.file].name : h.file) : "") + "</td><td>" + esc(h.text) + "</td></tr>"; }).join("") +
         (list.length > 400 ? "<tr><td colspan=3 class='muted'>…and " + (list.length - 400) + " more</td></tr>" : "") + "</table></div></details>";
     }).join("");
+  }
+  var XP = [], xFix = { sellabove: true, arbitrage: true, handmade: true, grown: true };
+  var XK = { sellabove: "Sells back for more than it costs", arbitrage: "Cheaper in one place than it sells for in another", handmade: "Made by hand for free, and traders buy it", grown: "Grown or picked for free, and traders buy it" };
+  function drawExploits() {
+    XP = E.exploits(S, { skipFiles: skip, allowGrown: $("allowGrown").checked });
+    var by = {}; XP.forEach(function (x) { (by[x.kind] = by[x.kind] || []).push(x); });
+    var kinds = Object.keys(by);
+    if (!kinds.length) { $("exploits").innerHTML = "<p class='down'>No money loopholes found.</p>"; return; }
+    $("exploits").innerHTML = kinds.map(function (k) {
+      var list = by[k], canFix = list.some(function (x) { return x.fixable; });
+      return "<details open><summary><span class='tag " + (canFix ? "fix" : "warn") + "'>" + (canFix ? "can fix" : "check") + "</span> " + esc(XK[k]) + " <span class='muted'>(" + list.length + ")</span></summary>" +
+        (canFix ? "<label class='small' style='display:block;margin:8px 0'><input type='checkbox' data-xfix='" + k + "'" + (xFix[k] ? " checked" : "") + "> Fix these when I download</label>" : "") +
+        "<div style='max-height:220px;overflow:auto'><table>" + list.slice(0, 300).map(function (x) { return "<tr><td>" + esc(x.cls) + "</td><td>" + esc(x.text) + "</td></tr>"; }).join("") + "</table></div></details>";
+    }).join("");
+  }
+  $("exploits").addEventListener("change", function (e) { var k = e.target.dataset.xfix; if (k) xFix[k] = e.target.checked; });
+  $("allowGrown").addEventListener("change", function () { drawExploits(); });
+  function xChosen() { return Object.keys(xFix).filter(function (k) { return xFix[k]; }); }
+  function drawVehicles() {
+    var V = E.vehicleCheck(S);
+    if (!S.statsCount) { $("vehicles").innerHTML = "<p class='muted small'>Needs item stats (step 1).</p>"; return; }
+    if (!V.length) { $("vehicles").innerHTML = "<p class='down'>Every sold vehicle has all its parts for sale, and no part costs more than its vehicle.</p>"; return; }
+    $("vehicles").innerHTML = "<p class='small'><b>" + V.length + "</b> problem" + (V.length > 1 ? "s" : "") + " found.</p>" + V.slice(0, 80).map(function (v) {
+      return "<div class='veh'><b>" + esc(v.names.slice(0, 4).join(", ")) + (v.names.length > 4 ? " +" + (v.names.length - 4) + " more" : "") + "</b> <span class='muted small'>(" + v.versions.length + " vehicle" + (v.versions.length > 1 ? "s" : "") + ")</span>" +
+        v.problems.map(function (p) { return "<div class='" + (p.level === "bad" ? "bad" : "warn") + " small'>" + esc(p.text) + (p.options ? " <span class='muted'>Fits: " + esc(p.options.join(", ")) + "</span>" : "") + "</div>"; }).join("") + "</div>";
+    }).join("") + (V.length > 80 ? "<p class='muted small'>…and " + (V.length - 80) + " more</p>" : "") +
+      "<p class='small muted'><b>How to fix:</b> missing parts show in step 3 (Missing items) when you've loaded your files: tick them to add them. For a part that costs too much, lock a better price in step 4.</p>";
   }
   $("health").addEventListener("change", function (e) { var k = e.target.dataset.fix; if (k) fixOn[k] = e.target.checked; });
 
@@ -405,21 +542,72 @@
 
   document.querySelectorAll("input[name=stock]").forEach(function (r) { r.addEventListener("change", function () { $("tuneBox").style.display = radio("stock") === "tune" ? "" : "none"; }); });
 
+  // ---------- easy options ----------
+  var GB = null, GD = {}, gWish = {};
+  var GUIDE_OK = { "Guns": 1, "Ammo": 1, "Magazines": 1, "Armour": 1, "Clothing": 1, "Food And Drink": 1, "Vehicles": 1 };
+  function drawGuided() {
+    GB = E.buildGroups(workState(), { skipFiles: skip, byCat: true });
+    GD = E.guidedDefaults(GB);
+    var cats = Object.keys(GD).filter(function (c) { return GUIDE_OK[c]; });
+    if (!cats.length) { $("guided").innerHTML = "<p class='muted small'>Needs item stats and your market files.</p>"; return; }
+    $("guided").innerHTML = "<table><tr><th>Use</th><th>Kind</th><th>Weak item costs</th><th>Top item costs</th><th>Judged on</th></tr>" + cats.map(function (c) {
+      var d = GD[c], w = gWish[c] || (gWish[c] = { on: c !== "Vehicles" && c !== "Food And Drink", low: d.low, best: d.best });
+      var tag = c === "Vehicles" ? (d.statsUsed.some(function (s) { return /speed|power/i.test(s); }) ? "" : " <span class='tag warn'>no speed in stats</span>") : c === "Food And Drink" ? " <span class='tag warn'>no effects in stats</span>" : "";
+      var lst = function (a) { return a.map(function (x) { return esc(x.name) + " <span class='muted'>(" + fmt(x.price) + ")</span>"; }).join(", "); };
+      return "<tr><td><input type='checkbox' data-gon='" + esc(c) + "'" + (w.on ? " checked" : "") + "></td><td><b>" + esc(c) + "</b> <span class='small muted'>" + d.scored + " items</span>" +
+        "<div class='small'><span class='muted'>Weakest:</span> " + lst(d.weakest) + "</div><div class='small'><span class='muted'>Best:</span> " + lst(d.strongest) + "</div></td>" +
+        "<td><input type='number' min='1' data-glow='" + esc(c) + "' value='" + w.low + "'></td><td><input type='number' min='1' data-gbest='" + esc(c) + "' value='" + w.best + "'></td><td class='small muted'>" + esc(d.statsUsed.join(", ")) + tag + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  $("guided").addEventListener("change", function (e) {
+    var t = e.target, c;
+    if ((c = t.dataset.gon)) gWish[c].on = t.checked;
+    if ((c = t.dataset.glow)) gWish[c].low = Math.max(1, Math.round(+t.value || 0));
+    if ((c = t.dataset.gbest)) gWish[c].best = Math.max(1, Math.round(+t.value || 0));
+  });
+  $("guidedRun").onclick = function () {
+    var wishes = {}; Object.keys(gWish).forEach(function (c) { if (gWish[c].on) wishes[c] = gWish[c]; });
+    if (!Object.keys(wishes).length) { toast("Tick at least one kind of item"); return; }
+    var w = workState(), B2 = E.buildGroups(w, { skipFiles: skip, byCat: true });
+    var st2 = E.guided(B2, wishes);
+    st2.theme = "balanced"; st2.rarity = radio("rarity"); st2.fairDir = "raise"; st2.locks = settings.locks;
+    B = B2;
+    runPrices(w, B2, st2, "Guided pricing");
+  };
+  function autoRun() {
+    Object.keys(fixOn).forEach(function (k) { fixOn[k] = true; }); Object.keys(xFix).forEach(function (k) { xFix[k] = true; });
+    $("allowGrown").checked = false; drawHealth(); drawExploits();
+    var keepR = document.querySelector("input[name=stock][value=keep]"); if (keepR) keepR.checked = true;
+    var dirR = document.querySelector("input[name=dir][value=raise]"); if (dirR) dirR.checked = true;
+    var thR = document.querySelector("input[name=theme][value=balanced]"); if (thR) thR.checked = true;
+    B.order.forEach(function (gk) { if (B.groups[gk].statsUsed.length >= 2 && !/^(Vehicles|Food)/.test(gk)) (settings.groups[gk] = settings.groups[gk] || {}).mode = "fair"; });
+    drawGroups();
+    $("calc").click();
+  }
+  $("autoRun").onclick = autoRun;
+
   // ---------- calculate & review ----------
   function radio(n) { var r = document.querySelector("input[name=" + n + "]:checked"); return r ? r.value : ""; }
   $("calc").onclick = function () {
     settings.theme = radio("theme"); settings.rarity = radio("rarity"); settings.fairDir = radio("dir");
     var w = workState();
     B = E.buildGroups(w, { skipFiles: skip });
-    var all = E.price(w, B, settings); NOTES = all.notes || [];
+    runPrices(w, B, settings, "Fair pricing");
+  };
+  function runPrices(w, built, sets, label) {
+    var all = E.price(w, built, sets); NOTES = all.notes || [];
     PROPS = all.filter(function (p) { return p.newMin !== p.oldMin || p.newMax !== p.oldMax; });
     stockCfg.default = radio("stock"); stockCfg.lo = $("stLo").value; stockCfg.hi = $("stHi").value;
-    PROPS = PROPS.concat(E.stock(w, B, stockCfg));
+    PROPS = PROPS.concat(E.stock(w, E.buildGroups(w, { skipFiles: skip }), stockCfg));
+    var SP = E.specials(w).filter(function (s) { return !skip[s.file]; });
+    SPECIAL_INFO = SP.filter(function (s) { return s.info; });
+    PROPS = PROPS.concat(SP.filter(function (s) { return !s.info; }));
     accept = {}; PROPS.forEach(function (p, i) { accept[i] = !p.flags.length; });
     $("s5").classList.remove("off"); $("s6").classList.remove("off");
     drawReview(); $("s5").scrollIntoView({ behavior: "smooth" });
+    $("revLabel").textContent = label + (S.fromDb ? " (quick check, from your item database)" : "");
     if (!PROPS.length) toast("No changes. Set some groups to Fair-fix, Anchors or a stock option first.");
-  };
+  }
   function drawReview() {
     var q = lc($("revQ").value);
     var pr = PROPS.filter(function (p) { return p.kind !== "stock"; });
@@ -433,7 +621,7 @@
       if (q && hay.indexOf(q) < 0) return "";
       var pct = p.oldMin > 0 ? Math.round((p.newMin / p.oldMin - 1) * 100) : null;
       return "<tr" + (accept[i] ? " class='sel'" : "") + "><td><input type='checkbox' data-acc='" + i + "'" + (accept[i] ? " checked" : "") + "></td><td><b>" + esc(p.name) + "</b><div class='small muted'>" + esc(p.cls) + " · " + esc(S.market[p.file].name) + "</div></td>" +
-        "<td class='small'>" + esc(p.group) + "</td><td class='small'>" + (p.kind === "stock" ? "Stock" : "Price") + "</td><td>" + fmt(p.oldMin) + (p.oldMax !== p.oldMin ? " / " + fmt(p.oldMax) : "") + "</td><td><b>" + fmt(p.newMin) + (p.newMax !== p.newMin ? " / " + fmt(p.newMax) : "") + "</b></td>" +
+        "<td class='small'>" + esc(p.group) + "</td><td class='small'>" + (p.kind === "stock" ? "Stock" : p.kind === "special" ? "Suggested" : "Price") + "</td><td>" + fmt(p.oldMin) + (p.oldMax !== p.oldMin ? " / " + fmt(p.oldMax) : "") + "</td><td><b>" + fmt(p.newMin) + (p.newMax !== p.newMin ? " / " + fmt(p.newMax) : "") + "</b></td>" +
         "<td class='" + (pct > 0 ? "up" : "down") + "'>" + (pct === null ? "new" : (pct > 0 ? "+" : "") + pct + "%") + "</td><td class='small'>" + esc(p.why) + (p.flags.length ? "<div class='up'>" + esc(p.flags.join("; ")) + "</div>" : "") + "</td></tr>";
     }).join("") + "</table>" : "<p class='muted' style='padding:10px'>No price changes.</p>";
     $("notes").innerHTML = NOTES.length ? "<details style='margin-top:12px'><summary>Worth a look, not changed (" + NOTES.length + ")</summary><p class='small muted'>These cost more than 3× an item that beats them on every stat. That usually means they have something the stats don't show, like explosive rounds, gas protection or a special effect, so the page leaves them alone. If one is just overpriced, lock a better price for it in step 4.</p><table><tr><th>Item</th><th>Price</th><th>Beaten on paper by</th><th>Its price</th></tr>" +
@@ -449,6 +637,11 @@
     var fixes = H.filter(function (x) { return x.fixable; }).length, fixOff = H.filter(function (x) { return x.fixable && !fixOn[x.kind]; }).length;
     var warns = H.filter(function (x) { return (KIND[x.kind] || [])[1] === "warn"; });
     if (flagged) r.push("<b>" + flagged + " changes are not ticked</b> because they're big jumps or clash with a price you fixed. <b>How:</b> type <i>big change</i> in the filter box above, look at each one, and tick it if it's right. If not, lock a better price for it in step 4 and click <i>Work out new prices</i> again.");
+    var loose = E.specials(S).filter(function (s) { return !skip[s.file] && !/gold|silver|collect/i.test(s.file); });
+    var looseNames = []; loose.forEach(function (s) { if (looseNames.indexOf(s.name) < 0) looseNames.push(s.name); });
+    if (looseNames.length) r.push("<b>" + looseNames.length + " gold / silver items are sitting in normal sections</b> (" + esc(looseNames.slice(0, 6).join(", ")) + (looseNames.length > 6 ? "…" : "") + "), mixed in with regular items. <b>Idea:</b> move them into your Gold section, like the rest, so they stand out and stay away from the normal ones. That's done in your Market and Traders files on the server.");
+    var nSug = PROPS.filter(function (p) { return p.kind === "special"; }).length;
+    if (nSug) r.push("<b>" + nSug + " gold / silver items cost about the same as their normal version.</b> Suggested prices (gold 3×, silver 2×) are in the list, <b>not ticked</b>. <b>How:</b> type <i>suggestion</i> in the filter box, tick the ones you agree with, or type your own price as a lock in step 4.");
     if (NOTES.length) r.push("<b>" + NOTES.length + " items cost more than 3× something that beats them on paper.</b> Most have a good reason (explosive, gas protection, special effect). <b>How:</b> open <i>Worth a look</i> below. If one is just overpriced, lock a lower price in step 4.");
     if (fixOff) r.push("<b>" + fixOff + " safe fixes are switched off.</b> <b>How:</b> tick them in the health check." + go("s2", "Health check"));
     if (warns.length) r.push("<b>" + warns.length + " problems need you</b> (the same item in two files, or a trader listing something that isn't for sale). The page can't guess which one you want. <b>How:</b> open the health check, then edit those files on your server." + go("s2", "Health check"));
@@ -456,6 +649,9 @@
     if (nMiss > 0) r.push("<b>" + nMiss + " items spawn but aren't sold.</b> Fine if that's on purpose. <b>How:</b> tick any you want traders to sell in step 3, check the file and price, then download." + go("s3", "Missing items"));
     var keepGroups = B ? B.order.filter(function (gk) { return B.groups[gk].statsUsed.length >= 2 && !/^(Vehicles|Food)/.test(gk) && !(settings.groups[gk] && settings.groups[gk].mode && settings.groups[gk].mode !== "keep"); }).length : 0;
     if (keepGroups) r.push("<b>" + keepGroups + " groups with stats aren't being checked.</b> <b>How:</b> set them to Fair-fix in step 4, or click <i>Fair-fix all</i>." + go("s4", "Fair pricing"));
+    var VV = E.vehicleCheck(S);
+    if (VV.length) r.push("<b>" + VV.length + " vehicle part problems</b> (parts not sold, or costing more than the vehicle). <b>How:</b> see the vehicle check, then add the parts in step 3." + go("s2", "Vehicle check"));
+    if (S.fromDb) r.push("<b>This was a quick check.</b> To actually change these prices, load your files (option B at the top) and run it again; then you can download." + go("s0", "Start here"));
     if (!S.statsCount) r.push("<b>No item stats loaded</b>, so fairness can't be checked. <b>How:</b> click <i>Use BRAZZ &amp; BLOOD item stats</i> in step 1, or add a data.json." + go("s1", "Load"));
     if (!Object.keys(S.types).length) r.push("<b>No types files loaded</b>, so missing items and rarity can't be checked. <b>How:</b> pick your mission folder in step 1." + go("s1", "Load"));
     r.push("<b>When it looks right:</b> name the change, then download in step 6. Always back up your Market folder first." + go("s6", "Download"));
@@ -466,7 +662,7 @@
   $("revAll").onclick = function () { shownIdx().forEach(function (i) { accept[i] = true; }); drawReview(); };
   $("revNone").onclick = function () { shownIdx().forEach(function (i) { accept[i] = false; }); drawReview(); };
   function drawSummary() {
-    var nF = H.filter(function (h) { return h.fixable && fixOn[h.kind]; }).length, nM = Object.keys(missSel).length;
+    var nF = H.filter(function (h) { return h.fixable && fixOn[h.kind]; }).length + XP.filter(function (x) { return x.fixable && xFix[x.kind]; }).length, nM = Object.keys(missSel).length;
     var nP = PROPS.filter(function (p, i) { return accept[i] && p.kind !== "stock"; }).length, nS = PROPS.filter(function (p, i) { return accept[i] && p.kind === "stock"; }).length;
     $("dlSummary").innerHTML = "Will apply: <b>" + nF + "</b> fixes, <b>" + nM + "</b> new items, <b>" + nP + "</b> price changes, <b>" + nS + "</b> stock changes.";
   }
@@ -480,24 +676,65 @@
   }
   function stamp() { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()); }
   $("download").onclick = function () {
+    if (S && S.fromDb) { $("dlSummary").innerHTML = "<span class='up'><b>This is a quick check from your item database, so there are no files to download.</b> To make these changes for real: click <b>B. Load my files</b> at the top, pick your Market, Traders and mission folders, then run the same option again.</span>"; return; }
     var w = freshState();
     var ids = H.filter(function (h) { return h.fixable && fixOn[h.kind]; }).map(function (h) { return h.id; });
     var nFix = E.applyFixes(w, E.health(w), ids);
     var added = E.addMissing(w, Object.keys(missSel).map(function (k) { return missSel[k]; }));
+    var xr = E.applyExploitFixes(w, E.exploits(w, { skipFiles: skip, allowGrown: $("allowGrown").checked }), xChosen(), radio("xhide") === "hide");
     var changes = E.applyPrices(w, PROPS.filter(function (p, i) { return accept[i] && p.kind !== "stock"; }));
+    changes = changes.concat(xr.market.filter(function (m) { return !m.k; }));
     changes = changes.concat(E.applyStock(w, PROPS.filter(function (p, i) { return accept[i] && p.kind === "stock"; })));
     var files = E.writeFiles(w, $("onlyChanged").checked);
-    if (!files.filter(function (f) { return w.market[f.key] && w.market[f.key].dirty; }).length) { toast("Nothing to change"); return; }
-    var problems = E.verify(w, files);
+    var tfiles = E.writeTraders(w);
+    if (!files.filter(function (f) { return w.market[f.key] && w.market[f.key].dirty; }).length && !tfiles.length) { toast("Nothing to change"); return; }
+    var problems = E.verify(w, files).concat(E.verifyTraders(w, tfiles));
+    files = files.concat(tfiles);
     if (problems.length) { $("dlSummary").innerHTML = "<span class='up'><b>Final check failed, nothing downloaded:</b><br>" + problems.slice(0, 10).map(esc).join("<br>") + "</span>"; return; }
     var label = $("label").value.trim() || "Economy update";
     var txt = ["BRAZZ & BLOOD economy tool: " + label, "Made " + new Date().toString(), "", "Fixes applied: " + nFix, "New items added: " + added.length, "Price and stock changes: " + changes.length, "Final check: passed (every file re-read and matched)", ""];
     added.forEach(function (a) { txt.push("ADDED  " + a.cls + " to " + w.market[a.file].name + " at " + a.price); });
     changes.forEach(function (c) { txt.push((c.s ? "STOCK  " : "PRICE  ") + c.c + " (" + c.f + "): " + c.o[0] + "/" + c.o[1] + " -> " + c.n[0] + "/" + c.n[1]); });
+    xr.market.filter(function (m) { return m.k; }).forEach(function (m) { txt.push("SELL%  " + m.c + " (" + m.f + "): " + m.o + " -> " + m.n + " (normal sell price)"); });
+    xr.traders.forEach(function (t) { txt.push("TRADER " + t.c + " (" + t.t + "): " + (t.n === 3 ? "hidden" : "players can buy, not sell")); });
+    if (tfiles.length) txt.push("", "Trader files changed: copy the files from the Traders folder in this zip into profiles/ExpansionMod/Traders too.");
     files.push({ path: "CHANGES.txt", text: txt.join("\r\n") });
     saveZip("Market_" + stamp() + ".zip", files);
-    addLog({ id: Date.now(), date: new Date().toISOString(), label: label, fixes: nFix, changes: changes, added: added.map(function (a) { return { f: w.market[a.file].name, c: a.cls, p: a.price }; }) });
+    addLog({ id: Date.now(), date: new Date().toISOString(), label: label, fixes: nFix, changes: changes, traders: xr.traders, sells: xr.market.filter(function (m) { return m.k; }), added: added.map(function (a) { return { f: w.market[a.file].name, c: a.cls, p: a.price }; }) });
     toast("Final check passed. Downloaded and logged.");
+  };
+
+  // ---------- trader package for a new map ----------
+  function drawPackHelp() {
+    var mine = Object.keys(S.traders).length, maps = Object.keys(S.maps).length, zones = Object.keys(S.zones).length, m = radio("pack");
+    var need = "Needs your <b>Traders</b> folder and your mission folder (for the .map files in <code>expansion/traders</code> and the zones in <code>expansion/traderzones</code>). Found: " + mine + " traders, " + maps + " .map files, " + zones + " zones.";
+    $("packHelp").innerHTML = m === "fresh" ? "Starts fresh: 5 simple traders made from your market files (Weapons, Clothing, Food, Vehicles and General), each with its own .map line and zone. Hand-made and grown things are buy-only from day one. Handy for a brand-new BRAZZ &amp; BLOOD server or a test server, before you build out the full setup." :
+      m === "mine-keep" ? "A clean copy of your whole trader setup exactly as it is now, positions included. " + need :
+      "Your whole trader setup (same traders, same NPCs, same zones and settings), with every position set to 0 0 0 and zone stock emptied, ready for a new map. " + need;
+  }
+  document.querySelectorAll("input[name=pack]").forEach(function (r) { r.addEventListener("change", drawPackHelp); });
+  $("packGo").onclick = function () {
+    var w = freshState();
+    if (w.fromDb) { $("packMsg").innerHTML = "<span class='up'>Load your files first (option B at the top).</span>"; return; }
+    var m = radio("pack");
+    if (m !== "fresh" && (!Object.keys(w.traders).length || !Object.keys(w.maps).length)) { $("packMsg").innerHTML = "<span class='up'>Your Traders folder and your mission folder's <b>expansion/traders</b> (.map files) are needed for this option. Load them in step 1, or pick <b>Fresh BRAZZ starter traders</b>.</span>"; return; }
+    var files = [];
+    if ($("packMarket").checked) {
+      var ids = H.filter(function (x) { return x.fixable && fixOn[x.kind]; }).map(function (x) { return x.id; });
+      E.applyFixes(w, E.health(w), ids);
+      E.addMissing(w, Object.keys(missSel).map(function (k) { return missSel[k]; }));
+      E.applyPrices(w, PROPS.filter(function (p, i) { return accept[i] && p.kind !== "stock"; }));
+      E.applyStock(w, PROPS.filter(function (p, i) { return accept[i] && p.kind === "stock"; }));
+      var mf = E.writeFiles(w, false), pr = E.verify(w, mf);
+      if (pr.length) { $("packMsg").innerHTML = "<span class='up'>Final check failed: " + esc(pr[0]) + "</span>"; return; }
+      mf.forEach(function (f) { files.push({ path: "profiles/ExpansionMod/" + f.path, text: f.text }); });
+    }
+    var r = E.traderPack(w, { mode: m, skipFiles: skip, allowGrown: $("allowGrown").checked });
+    var bad = r.files.filter(function (f) { if (!/\.json$/.test(f.path)) return false; try { JSON.parse(f.text); return false; } catch (e) { return true; } });
+    if (bad.length) { $("packMsg").innerHTML = "<span class='up'>Check failed on " + esc(bad[0].path) + ". Nothing downloaded.</span>"; return; }
+    saveZip("TraderPackage_" + r.mode + "_" + stamp() + ".zip", files.concat(r.files));
+    $("packMsg").innerHTML = "<span class='down'>Downloaded: " + r.files.filter(function (f) { return /Traders\//.test(f.path); }).length + " trader files, " + r.files.filter(function (f) { return /\.map$/.test(f.path); }).length + " .map files, " + r.files.filter(function (f) { return /traderzones/.test(f.path); }).length + " zones" + (files.length ? ", " + files.length + " market files" : "") + ".</span>" +
+      (r.zeros ? " <b>" + r.zeros + " positions to fill in</b>: open <b>_READ_ME_FIRST.txt</b> in the zip; it lists each one and shows how." : "");
   };
 
   // ---------- log ----------
@@ -508,7 +745,7 @@
   function drawLog() {
     var l = getLog();
     $("log").innerHTML = l.length ? "<table><tr><th>When</th><th>Name</th><th>What</th><th></th></tr>" + l.map(function (e, i) {
-      return "<tr><td class='small'>" + esc(new Date(e.date).toLocaleString()) + "</td><td><b>" + esc(e.label) + "</b></td><td class='small'>" + (e.changes || []).length + " price/stock, " + (e.added || []).length + " added, " + (e.fixes || 0) + " fixes" + (e.undone ? " <span class='tag'>undone</span>" : "") +
+      return "<tr><td class='small'>" + esc(new Date(e.date).toLocaleString()) + "</td><td><b>" + esc(e.label) + "</b></td><td class='small'>" + (e.changes || []).length + " price/stock, " + ((e.traders || []).length ? (e.traders || []).length + " trader, " : "") + (e.added || []).length + " added, " + (e.fixes || 0) + " fixes" + (e.undone ? " <span class='tag'>undone</span>" : "") +
         "<details style='padding:4px 8px'><summary class='small'>Show changes</summary><div class='small' style='max-height:200px;overflow:auto'>" + (e.changes || []).map(function (c) { return (c.s ? "stock " : "") + esc(c.c) + ": " + c.o[0] + "/" + c.o[1] + " → " + c.n[0] + "/" + c.n[1]; }).concat((e.added || []).map(function (a) { return "added " + esc(a.c) + " (" + esc(a.f) + ")"; })).join("<br>") + "</div></details></td>" +
         "<td style='white-space:nowrap'><button class='btn sm ghost' data-undo='" + i + "'>Undo</button> <button class='btn sm ghost' data-del='" + i + "'>Delete</button></td></tr>";
     }).join("") + "</table>" : "<p class='muted small'>Nothing logged yet.</p>";
@@ -518,9 +755,10 @@
     if (u !== undefined) {
       if (!RAW.length) { toast("Load your current Market folder first (step 1)"); return; }
       var w = freshState(), r = E.revert(w, l[u]);
-      var files = E.writeFiles(w, true);
-      if (!files.length) { toast("Nothing to undo: those changes aren't in the loaded files anymore"); return; }
-      var pr = E.verify(w, files); if (pr.length) { toast("Undo check failed: " + pr[0]); return; }
+      var files = E.writeFiles(w, true), tf = E.writeTraders(w);
+      if (!files.length && !tf.length) { toast("Nothing to undo: those changes aren't in the loaded files anymore"); return; }
+      var pr = E.verify(w, files).concat(E.verifyTraders(w, tf)); if (pr.length) { toast("Undo check failed: " + pr[0]); return; }
+      files = files.concat(tf);
       files.push({ path: "UNDO.txt", text: "Undo of: " + l[u].label + " (" + l[u].date + ")\r\nPut back: " + r.done + "\r\nSkipped (changed again since, or not found): " + r.skipped });
       saveZip("Market_UNDO_" + stamp() + ".zip", files);
       l[u].undone = true; setLog(l);
