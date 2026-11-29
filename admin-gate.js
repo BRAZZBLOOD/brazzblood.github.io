@@ -6,7 +6,7 @@
 
    To set or change the password: open admin.html, and if no password is set it shows a box that
    makes the line for you. Paste that line below (replacing the ADMIN_HASH line) on GitHub. */
-var ADMIN_HASH = "eeea7f91d43ad2ad3ffc4002516767d8f6b35a8e17ddb42d05f93a88c64acc96";
+var ADMIN_HASH = "";
 
 (function () {
   "use strict";
