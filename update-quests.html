@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Update quests · BRAZZ &amp; BLOOD</title>
+<title>Update quests, zones &amp; traders · BRAZZ &amp; BLOOD</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Update <span>quests</span></h1>
+  <h1>Update quests, zones <span>&amp; traders</span></h1>
   <p class="muted">Turns your Expansion quest files into <b>quests.json</b> for the website. Nothing is uploaded anywhere by this page; it all happens in your browser.</p>
 
   <div class="card">
@@ -51,66 +51,116 @@
     <div style="margin-top:14px"><button class="btn" id="dl" disabled>Download quests.json</button></div>
   </div>
 
+  <h2 style="font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:34px 0 0">Map <span style="color:var(--blood-bright)">zones</span></h2>
+  <div class="card">
+    <ol>
+      <li>Copy two folders from your server to your PC:<br>
+        &bull; the Ninjins <b>zones</b> folder: <code>profiles/Ninjins_Upgraded/Ninjins_PvP_PvE_Upgraded_Zones/Config/zones</code><br>
+        &bull; the mission <b>expansion</b> folder: <code>mpmissions/&lt;your mission&gt;/expansion</code> (for the trader zones and the Expansion no-build zones in settings/BaseBuildingSettings.json)</li>
+      <li>Pick the <b>zones</b> folder below, then pick the <b>expansion</b> folder too. They add up. Backups and files called Webhooks are ignored.</li>
+      <li>Click <b>Download zones.json</b> and upload it to the same repository.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <label class="drop" id="zdrop">
+      <b>Pick the zones folder</b><br><span class="muted">or drag it here</span>
+      <input type="file" id="zpick" webkitdirectory directory multiple>
+    </label>
+    <div id="zstatus" style="margin-top:14px" class="muted">No folder picked yet.</div>
+    <div style="margin-top:14px"><button class="btn" id="zdl" disabled>Download zones.json</button></div>
+  </div>
+
+  <h2 style="font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:34px 0 0">Trader <span style="color:var(--blood-bright)">guide</span></h2>
+  <div class="card">
+    <ol>
+      <li>Pick your <b>ExpansionMod</b> profile folder (it has Traders and Market inside). Player data, ATM, logs and groups inside it are skipped and never read.</li>
+      <li>Then pick the mission <b>expansion</b> folder too (its <b>traders</b> folder says where each trader stands).</li>
+      <li>Click <b>Download market.json</b> and upload it to the same repository.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <label class="drop" id="mdrop">
+      <b>Pick the ExpansionMod folder, then the expansion folder</b><br><span class="muted">or drag them here</span>
+      <input type="file" id="mpick" webkitdirectory directory multiple>
+    </label>
+    <div id="mstatus" style="margin-top:14px" class="muted">No folder picked yet.</div>
+    <div style="margin-top:14px"><button class="btn" id="mdl" disabled>Download market.json</button></div>
+  </div>
+
   <p class="muted" style="margin-top:20px">Quests that are switched off (<code>"Active": 0</code>) are left out. Who gives a quest and where they stand comes from the NPC files. <a href="./">Back to the home page</a></p>
 </div>
 
 <script src="quest-convert.js"></script>
+<script src="zone-convert.js"></script>
+<script src="market-convert.js"></script>
 <script>
 (function () {
-  var result = null;
-  var status = document.getElementById("status"), dl = document.getElementById("dl");
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
-
-  function run(fileList) {
-    var files = Array.prototype.filter.call(fileList, function (f) { return /\.json$/i.test(f.name); });
-    if (!files.length) { status.innerHTML = "<span class='bad'>No .json files found in that folder. Pick the folder called Quests.</span>"; return; }
-    status.textContent = "Reading " + files.length + " files...";
-    var map = {};
-    Promise.all(files.map(function (f) {
-      return f.text().then(function (t) { map[f.webkitRelativePath || f.relPath || f.name] = t; });
-    })).then(function () {
-      var r = BrazzQuestConvert(map);
-      result = r.data;
-      var rep = r.report, h = "";
-      if (!rep.quests) {
-        h = "<span class='bad'>No quests found. Make sure you picked the Quests folder that has Quests, Objectives and NPCs inside.</span>";
-        dl.disabled = true;
-      } else {
-        h = "<span class='ok'>Ready: " + rep.quests + " quests, " + rep.npcs + " quest givers, " + rep.objectives + " objectives.</span>";
-        if (rep.skipped.length) h += "<br><span class='muted'>Switched off, left out: " + esc(rep.skipped.join(", ")) + "</span>";
-        if (rep.errors.length) h += "<br><span class='bad'>Things to check (the rest still works):</span><pre>" + esc(rep.errors.join("\n")) + "</pre>";
-        dl.disabled = false;
+  function setup(pickId, dropId, statusId, dlId, fileName, convert, describe) {
+    var result = null, status = document.getElementById(statusId), dl = document.getElementById(dlId), map = {}, picks = 0;
+    function run(fileList) {
+      var files = Array.prototype.filter.call(fileList, function (f) {
+        var path = (f.webkitRelativePath || f.relPath || f.name).replace(/\\/g, "/");
+        return /\.(json|map)$/i.test(f.name) && !/webhook/i.test(f.name) && !/\/(playerdata|atm|logs|groups)\//i.test("/" + path);
+      });
+      if (!files.length) { status.innerHTML = "<span class='bad'>No usable files found in that folder.</span>"; return; }
+      status.textContent = "Reading " + files.length + " files..."; picks++;
+      Promise.all(files.map(function (f) { return f.text().then(function (t) { map[f.webkitRelativePath || f.relPath || f.name] = t; }); })).then(function () {
+        var r = convert(map); result = r.data;
+        var d = describe(r.report);
+        status.innerHTML = d.html + "<br><span class='muted small'>Folders added: " + picks + ". Pick another folder to add it too, or <a href='#' class='clr'>start over</a>.</span>"; dl.disabled = !d.ok;
+        var c = status.querySelector(".clr"); if (c) c.onclick = function (e) { e.preventDefault(); map = {}; picks = 0; result = null; dl.disabled = true; status.textContent = "No folder picked yet."; };
+      });
+    }
+    document.getElementById(pickId).addEventListener("change", function () { run(this.files); this.value = ""; });
+    dl.addEventListener("click", function () {
+      if (!result) return;
+      var blob = new Blob([JSON.stringify(result)], { type: "application/json" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+    var drop = document.getElementById(dropId);
+    drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+    drop.addEventListener("drop", function (e) {
+      e.preventDefault(); drop.classList.remove("over");
+      var items = e.dataTransfer.items; if (!items) return;
+      var out = [], pending = 0;
+      function done() { if (--pending === 0) run(out); }
+      function walk(entry, path) {
+        pending++;
+        if (entry.isFile) entry.file(function (f) { f.relPath = path + f.name; out.push(f); done(); }, done);
+        else if (entry.isDirectory) {
+          var rd = entry.createReader(), all = [];
+          (function more() { rd.readEntries(function (ents) { if (ents.length) { all = all.concat(ents); more(); } else { all.forEach(function (en) { walk(en, path + entry.name + "/"); }); done(); } }, done); })();
+        } else done();
       }
-      status.innerHTML = h;
+      for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
     });
   }
-
-  document.getElementById("pick").addEventListener("change", function () { run(this.files); });
-  dl.addEventListener("click", function () {
-    if (!result) return;
-    var blob = new Blob([JSON.stringify(result)], { type: "application/json" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "quests.json";
-    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  setup("pick", "drop", "status", "dl", "quests.json", BrazzQuestConvert, function (rep) {
+    if (!rep.quests) return { ok: false, html: "<span class='bad'>No quests found. Make sure you picked the Quests folder that has Quests, Objectives and NPCs inside.</span>" };
+    var h = "<span class='ok'>Ready: " + rep.quests + " quests, " + rep.npcs + " quest givers, " + rep.objectives + " objectives.</span>";
+    if (rep.skipped.length) h += "<br><span class='muted'>Switched off, left out: " + esc(rep.skipped.join(", ")) + "</span>";
+    if (rep.errors.length) h += "<br><span class='bad'>Things to check (the rest still works):</span><pre>" + esc(rep.errors.join("\n")) + "</pre>";
+    return { ok: true, html: h };
   });
-
-  // Drag and drop a folder
-  var drop = document.getElementById("drop");
-  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
-  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
-  drop.addEventListener("drop", function (e) {
-    e.preventDefault(); drop.classList.remove("over");
-    var items = e.dataTransfer.items; if (!items) return;
-    var out = [], pending = 0;
-    function done() { if (--pending === 0) run(out); }
-    function walk(entry, path) {
-      pending++;
-      if (entry.isFile) entry.file(function (f) { f.relPath = path + f.name; out.push(f); done(); }, done);
-      else if (entry.isDirectory) {
-        var rd = entry.createReader(), all = [];
-        (function more() { rd.readEntries(function (ents) { if (ents.length) { all = all.concat(ents); more(); } else { all.forEach(function (en) { walk(en, path + entry.name + "/"); }); done(); } }, done); })();
-      } else done();
-    }
-    for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+  setup("mpick", "mdrop", "mstatus", "mdl", "market.json", BrazzMarketConvert, function (rep) {
+    var h = "";
+    if (!rep.traderFiles) h += "<span class='bad'>No trader files yet: pick the ExpansionMod folder.</span><br>";
+    if (!rep.vendors) h += "<span class='bad'>No trader positions yet: pick the mission expansion folder.</span><br>";
+    if (!rep.places) return { ok: false, html: h || "<span class='bad'>No traders found.</span>" };
+    h += "<span class='ok'>Ready: " + rep.places + " trader locations, " + rep.menus + " trader menus, " + rep.items.toLocaleString() + " buy/sell entries.</span>";
+    if (rep.notes.length) h += "<br><span class='muted'>" + esc(rep.notes.join(", ")) + "</span>";
+    if (rep.errors.length) h += "<br><span class='bad'>Things to check (the rest still works):</span><pre>" + esc(rep.errors.join("\n")) + "</pre>";
+    return { ok: true, html: h };
+  });
+  setup("zpick", "zdrop", "zstatus", "zdl", "zones.json", BrazzZoneConvert, function (rep) {
+    if (!rep.zones) return { ok: false, html: "<span class='bad'>No zones found. Pick the folder called zones.</span>" };
+    var h = "<span class='ok'>Ready: " + rep.zones + " zones.</span>";
+    if (rep.skipped.length) h += "<br><span class='muted'>Left out: " + esc(rep.skipped.join(", ")) + "</span>";
+    if (rep.errors.length) h += "<br><span class='bad'>Things to check (the rest still works):</span><pre>" + esc(rep.errors.join("\n")) + "</pre>";
+    return { ok: true, html: h };
   });
 })();
 </script>

@@ -359,6 +359,66 @@
   .quest summary:hover { color: var(--brass); }
   .quest details p { margin: 6px 0 0; color: #cfc8b8; font-size: 13.5px; white-space: pre-line; }
   @media (max-width: 900px) { .qlist { grid-template-columns: 1fr; } }
+  /* ---------- Interactive map ---------- */
+  .imapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+  .imap { position: relative; height: min(76vh, 760px); min-height: 380px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #0b1416; touch-action: none; cursor: grab; user-select: none; }
+  .imap.drag { cursor: grabbing; }
+  .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pins { position: absolute; inset: 0; }
+  .pin { position: absolute; width: 0; height: 0; }
+  .pin button { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%) scale(var(--is, 1)); transform-origin: 50% 100%; border: 0; padding: 0; background: none; cursor: pointer; }
+  .pin svg { display: block; width: 26px; height: 34px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); position: static; }
+  .pin .lb { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; margin-bottom: 1px; pointer-events: none; }
+  .pin[data-g=traders] { z-index: 3; } .pin[data-g=quests] { z-index: 2; } .pin[data-g=garages] { z-index: 1; }
+  .pin[data-g=garages] svg { width: 17px; height: 22px; }
+  .pin.sel { z-index: 5; }
+  .pin.sel svg { filter: drop-shadow(0 0 6px rgba(255,220,120,.95)); }
+  .mctl { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; z-index: 3; }
+  .mctl button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: rgba(22,20,15,.92); color: var(--text); font-size: 20px; cursor: pointer; }
+  .mctl button:hover { border-color: var(--brass); color: var(--brass); }
+  .mhint { position: absolute; left: 10px; bottom: 10px; z-index: 3; background: rgba(13,12,10,.82); border: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 4px 9px; border-radius: 999px; pointer-events: none; }
+  .mxy { position: absolute; left: 10px; top: 10px; z-index: 3; background: rgba(13,12,10,.82); border: 1px solid var(--line); color: var(--text); font-size: 12px; padding: 4px 9px; border-radius: 999px; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .mside h4 { margin: 0 0 8px; }
+  .mlayer { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .mchk { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 6px 0; cursor: pointer; }
+  .mchk input { accent-color: var(--brass); width: 16px; height: 16px; }
+  .mchk .sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  #minfo { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px; font-size: 14px; }
+  #minfo .t { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 17px; margin-bottom: 4px; }
+  #minfo .xy { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+  #minfo ul { margin: 6px 0 8px; padding-left: 18px; }
+  #minfo li { margin: 3px 0; }
+  #minfo .btn { margin: 4px 6px 0 0; padding: 7px 12px; font-size: 13px; }
+  @media (max-width: 900px) {
+    .imapwrap { grid-template-columns: 1fr; }
+    .imap { height: 68vh; }
+  }
+  /* ---------- Trader guide ---------- */
+  .tg { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .tplaces { display: grid; gap: 6px; }
+  .tplace { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; cursor: pointer; color: var(--text); }
+  .tplace:hover { border-color: var(--brass-dim); }
+  .tplace.on { border-color: var(--brass); background: rgba(201,162,76,.12); }
+  .tplace b { display: block; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .04em; font-size: 14.5px; font-weight: 600; }
+  .tplace span { color: var(--muted); font-size: 12px; }
+  .tmenu { margin-bottom: 14px; }
+  .tmenu h4 { margin: 0 0 6px; color: var(--brass); font-size: 15px; }
+  .tcat { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; background: var(--panel2); }
+  .tcat > summary { cursor: pointer; padding: 8px 12px; list-style: none; display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .tcat > summary::-webkit-details-marker { display: none; }
+  .tcat > summary::before { content: "▸"; color: var(--brass); }
+  .tcat[open] > summary::before { content: "▾"; }
+  .tcat > summary .c { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .tcat .ichips { padding: 0 12px 10px; }
+  .bs { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; padding: 0 5px; border-radius: 4px; margin-left: 5px; vertical-align: 1px; }
+  .bs.b { background: rgba(111,190,74,.2); color: #a9c487; } .bs.s { background: rgba(201,162,76,.2); color: var(--brass); } .bs.bs2 { background: rgba(80,150,230,.2); color: #8fbcf0; }
+  .tkey { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin: 4px 0 10px; }
+  .tres { display: grid; gap: 6px; }
+  .tres .r { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+  .tres .r .w { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  @media (max-width: 900px) { .tg { grid-template-columns: 1fr; } .tplaces { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 18px 40px; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: .2s; z-index: 60; pointer-events: none; }
@@ -439,7 +499,7 @@
     <p>Here we're all about exploration, survival and community. BRAZZ &amp; BLOOD is a friendly, fair PvE server with no toxic PvP, so everyone can enjoy this huge map without interruptions. Fight AI paratroopers, run quests, trade at the Expansion Market, build your base and hunt for the secrets hidden around the island.</p>
     <div class="chips">
       <span class="chip">PvE only</span><span class="chip">AI Paratroopers</span><span class="chip">Quests &amp; quest lines</span><span class="chip">Expansion Market traders</span>
-      <span class="chip">Base Building Plus</span><span class="chip">Vehicle recovery</span><span class="chip">DNA SafeRooms</span><span class="chip">Paintball Arena</span><span class="chip">Hidden warp door</span>
+      <span class="chip">Base Building Plus</span><span class="chip">Vehicle recovery</span><span class="chip">DNA SafeRooms</span><span class="chip">Paintball Arena</span><span class="chip">Gebs Fish fishing</span><span class="chip">Hidden warp door</span>
     </div>
   </div>
 
@@ -513,6 +573,7 @@
         <img class="dimg" src="hooded.jpg" alt="" loading="lazy">
         <div class="cnt" id="dcount">Join us<small>Help, tickets, events, riddles and news</small></div>
         <a class="btn solid" href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Join the Discord</a>
+        <a class="btn red" href="https://www.youtube.com/@BRAZZBLOOD" target="_blank" rel="noopener">YouTube</a>
       </div>
       <hr class="sep">
       <p class="muted small">All support goes through <b>Discord tickets</b>, not DMs. Read the <a href="#help">Help page</a> first: most problems are fixed by a relog.</p>
@@ -520,6 +581,7 @@
     <div class="card">
       <h3>New here? Start with these</h3>
       <ol class="list">
+        <li>Pick your spawn on the loading screen: <b>Stonington</b>, or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. (Or the Paintball Arena.)</li>
         <li>Read the <a href="#rules">server rules</a> (PvE only, no stealing, no underground bases).</li>
         <li>Make a group first (press <b>B</b>, Party Management) before you build a <a href="#building">territory flag</a>.</li>
         <li>Check the <a href="#maps">loot tier map</a> so you know where the good stuff is.</li>
@@ -539,7 +601,8 @@
     <h3>Trader prices, live in Discord</h3>
     <p>Every vehicle, weapon and piece of armour you can buy, with the <b>real trader buy and sell prices</b> (vehicles include every part they come with, plus how much they carry). Posted automatically from the server's own trader prices, and updated whenever a price changes.</p>
     <a class="btn solid" href="https://discord.com/channels/1267206839414816942/1488725600440029354" target="_blank" rel="noopener">Vehicle prices</a><a class="btn solid" href="https://discord.com/channels/1267206839414816942/1575679186608070786" target="_blank" rel="noopener">Weapon prices</a><a class="btn solid" href="https://discord.com/channels/1267206839414816942/1575679057234763879" target="_blank" rel="noopener">Armour prices</a>
-    <p class="muted small" style="margin-top:10px"><b>Links not working or can't see these channels?</b> Join the Discord first. Then on PC, right-click the BRAZZ &amp; BLOOD server icon and tick <b>Show All Channels</b>. On a phone, press and hold the server icon (or tap the server name at the top of the channel list) and turn on <b>Show All Channels</b>.</p>
+    <p class="small" style="margin-top:10px"><b>Found an item no trader takes?</b> Hold it in your hands and press <b>F9</b> to report it to the admins. <a href="#h-f9">How it works</a></p>
+    <p class="muted small" style="margin-top:6px"><b>Links not working or can't see these channels?</b> Join the Discord first. Then on PC, right-click the BRAZZ &amp; BLOOD server icon and tick <b>Show All Channels</b>. On a phone, press and hold the server icon (or tap the server name at the top of the channel list) and turn on <b>Show All Channels</b>.</p>
   </div>
 
   <div class="card" id="home-mods" style="margin-top:14px; display:none">
@@ -643,7 +706,7 @@
         <li>Don't enter another player's base without permission from the territory owner.</li>
         <li>If you leave the server, lower your flag and tell the BRAZZ &amp; BLOOD team so the base can be removed.</li>
       </ul>
-      <p style="margin-top:12px"><a class="btn" href="#building">Territory flag guide &amp; BBP video →</a></p>
+      <p style="margin-top:12px"><a class="btn solid" href="#maps" data-nbmap>See every no-build zone on the map →</a> <a class="btn" href="#building">Territory flag guide &amp; BBP video →</a></p>
     </div>
 
     <div class="card rule" id="r-pve">
@@ -671,7 +734,7 @@
         <li><b>There are no free vehicles on the map.</b> Don't touch or use a vehicle that isn't yours without the owner's permission.</li>
         <li>Maximum <b>10 vehicles per team</b>.</li>
         <li>One parking meter per base/territory. Use your parking garage and keep it inside your base.</li>
-        <li>Vehicles left out for <b>3 days</b> despawn. Use a parking garage.</li>
+        <li>Vehicles left out for <b>3 days</b> despawn. <b>Use a parking garage</b>: vehicles left on the map cause lag for everyone. <a href="#maps">Garage locations</a></li>
         <li>Vehicles are used at your own risk. The server isn't responsible for despawns, bugs, lost keys, lost gear or flips.</li>
         <li>Don't use recovery to get vehicles into restricted areas (Area 42, Stag Island, Alcatraz). Those vehicles get deleted without warning. <a href="#help" data-goto="recovery">Recovery rules →</a></li>
       </ul>
@@ -777,22 +840,80 @@
   <div class="headrow">
     <div class="pagehead">
       <h2>Maps <span>&amp; DNA</span></h2>
-      <p>Click any map to see it full size.</p>
+      <p>Zoom in on the loot tiers or the points of interest, see every trader and quest location, and check where you can't build.</p>
     </div>
     <div class="banner side"><img src="banner-deerisle.jpg" alt="Deer Isle at sunset" loading="lazy" width="1600" height="800"></div>
   </div>
-  <div class="grid g2">
-    <div class="card">
-      <h3>BRAZZ &amp; BLOOD loot tier map</h3>
-      <p class="muted small">Custom made by MCCAM for the server's set loot tiers. Higher number = better loot. Also shows the traders, Black Markets, KMUC, the gas zone, the bridge and the "less AI" starter area.</p>
-      <img class="map" src="loot-tiers.jpg" alt="BRAZZ & BLOOD loot tier map of Deer Isle" loading="lazy">
+  <div class="imapwrap">
+    <div class="imap" id="imap" aria-label="Interactive Deer Isle map">
+      <div class="stage" id="stage">
+        <img id="lay-tiers" src="loot-tiers.jpg" alt="">
+        <img id="lay-poi" src="map-poi.jpg" alt="" style="display:none">
+        <svg id="mzones" viewBox="0 0 16384 16384" preserveAspectRatio="none"></svg>
+        <div class="pins" id="mpins"></div>
+      </div>
+      <div class="mctl"><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">&minus;</button><button id="mzfit" aria-label="Show whole map" style="font-size:15px">&#x2922;</button></div>
+      <div class="mxy" id="mxy">X — · Y —</div>
+      <div class="mhint">Scroll or pinch to zoom · drag to move · click anything</div>
     </div>
-    <div class="card">
-      <h3>Deer Isle map</h3>
-      <p class="muted small">Towns, military areas (stars = loot value), oil rigs, toxic zones, bears, the carrier, the Altar and more. See the legend below.</p>
-      <img class="map" src="deer-isle-map.jpg" alt="Deer Isle map with points of interest" loading="lazy">
+    <div class="card mside">
+      <h4>Interactive map</h4>
+      <div class="mlayer"><button class="qf on" data-layer="tiers">Loot tiers</button><button class="qf" data-layer="poi">Points of interest</button></div>
+      <label class="mchk"><input type="checkbox" id="mshow-traders" checked><span class="sw" style="background:#c9a24c"></span>Traders &amp; quest givers</label>
+      <label class="mchk"><input type="checkbox" id="mshow-garages" checked><span class="sw" style="background:#5096e6"></span>Parking garages</label>
+      <label class="mchk"><input type="checkbox" id="mshow-quests" checked><span class="sw" style="background:#d23a31"></span>Quest locations</label>
+      <label class="mchk"><input type="checkbox" id="mshow-nobuild"><span class="sw" style="background:rgba(210,58,49,.35);border:2px solid #d23a31;width:10px;height:10px"></span>No-build zones</label>
+      <label class="mchk"><input type="checkbox" id="mshow-trade"><span class="sw" style="background:rgba(201,162,76,.35);border:2px solid #c9a24c;width:10px;height:10px"></span>Trade zones</label>
+      <label class="mchk"><input type="checkbox" id="mshow-safe"><span class="sw" style="background:rgba(111,190,74,.35);border:2px solid #6fbe4a;width:10px;height:10px"></span>Safe zones</label>
+      <label class="mchk"><input type="checkbox" id="mshow-area"><span class="sw" style="background:rgba(80,150,230,.35);border:2px solid #5096e6;width:10px;height:10px"></span>Trader &amp; special areas</label>
+      <label class="mchk"><input type="checkbox" id="mshow-paintball"><span class="sw" style="background:rgba(201,162,76,.35);border:2px solid #e7c35a;width:10px;height:10px"></span>Paintball Arena</label>
+      <div id="minfo"><span class="muted">Click a marker, or anywhere on the map to get its coordinates and a link to the same spot on the XAM map.</span></div>
     </div>
   </div>
+    <div class="card" id="fishing" style="margin-top:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Fishing (Gebs Fish)</h3><a class="btn" href="https://packjc.github.io/gebsfish/" target="_blank" rel="noopener">Full fishing guide: every fish, bait &amp; recipe →</a></div>
+    <p class="muted" style="margin:6px 0 12px">The server runs the Gebs Fish mod, with dozens of species to catch. Here are the basics; the full guide has every fish, where it lives and what it bites on.</p>
+    <div class="grid g3">
+      <div>
+        <h4>1. Get started</h4>
+        <ul class="list">
+          <li>Put together a <b>rod</b> and attach a <b>hook</b> (you can craft hooks from wire with pliers).</li>
+          <li>Stand facing the water and cast.</li>
+          <li>Fishing gear is bought and sold at the <b>Hunting Trader</b> (Fishing Trader menu). <a href="#trader-guide" data-tplace="6222,9598">See the list</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>2. Bait, lures &amp; water</h4>
+        <ul class="list">
+          <li><b>Bait</b> gets bites sooner and changes what you catch. Dig for worms and insects; nets and traps give minnows, shrimp and crayfish.</li>
+          <li><b>Lures</b> (spinners, spoons, jigs) are found as loot. Rubber worms never go bad.</li>
+          <li><b>Pick your water:</b> sea fish only bite in the sea, some fish only in ponds and rivers, some in both.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>3. Good to know</h4>
+        <ul class="list">
+          <li>Live bait dies after about 90 minutes unless it's in a worm container, bug catcher or cooler.</li>
+          <li>Rods wear down as fish bite. Fix them with a fishing rod repair kit.</li>
+          <li>Filleting fish can draw in <b>wolves and bears</b>. Watch your back.</li>
+          <li>No rod? Traps and nets catch fish while you do other things.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:12px">Quest: <b>Craft a rod and catch fish</b> on the Quest Board. <a href="#quests" data-goq="13">See the quest</a></p>
+  </div>
+
+  <h3 style="margin-top:28px" id="trader-guide">Trader guide: what you can buy and sell where</h3>
+  <p class="muted" style="margin-top:-4px">Straight from the server's trader files. Pick a trader, or search for an item to see every trader that buys or sells it. Prices change with stock, so check them in game or in the Item Database.</p>
+  <div class="qtools"><input id="tsearch" type="search" placeholder="Where can I buy or sell... (e.g. weed brick, M4, NBC, boat)" aria-label="Search traders for an item"></div>
+  <div class="tkey"><span><span class="bs bs2">BUY &amp; SELL</span></span><span><span class="bs b">BUY</span> buy only</span><span><span class="bs s">SELL</span> sell only</span></div>
+  <div id="t-wait" class="card muted">Loading the trader guide...</div>
+  <div class="tg" id="t-body" style="display:none">
+    <div class="tplaces" id="tplaces"></div>
+    <div id="tview"></div>
+  </div>
+  <p class="muted small" style="margin-top:8px">Positions and zones come straight from the server's quest, trader and zone files. A few small hidden spots are also no-build but aren't shown, so you can find them yourself. Coordinates are DayZ map X / Y in metres. <a href="https://dayz.xam.nu/deerisle" target="_blank" rel="noopener">XAM DayZ Map</a> has the full Deer Isle map with every building and loot spawn.</p>
+
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
       <h3>Bear suit zone</h3>
@@ -800,7 +921,7 @@
       <img class="map" src="bear-zone.jpg" alt="Map of the far north showing the bear suit zone" loading="lazy">
     </div>
     <div class="card">
-      <h3>Map legend</h3>
+      <h3>Map legend (Points of interest layer)</h3>
       <img class="map" src="map-legend.jpg" alt="Deer Isle map legend" loading="lazy" style="max-width:340px">
     </div>
   </div>
@@ -922,9 +1043,13 @@
 
 <!-- ======================= PAINTBALL ======================= -->
 <section class="page" id="p-paintball">
-  <div class="pagehead">
-    <h2>Paintball <span>Arena</span></h2>
-    <p>A fully self-running fun zone for nonstop action that doesn't touch the main map economy. Quick team battles, friendly competition and easy drop-in fun whenever you want a break from survival.</p>
+  <div class="headrow">
+    <div class="pagehead">
+      <h2>Paintball <span>Arena</span></h2>
+      <p>A fully self-running fun zone for nonstop action that doesn't touch the main map economy. Quick team battles, friendly competition and easy drop-in fun whenever you want a break from survival.</p>
+    </div>
+    <figure class="banner side" style="margin:0"><img class="map" src="paintball-suits.jpg" alt="Paintball suits in green, purple, yellow, blue and red" loading="lazy" width="1000" height="562">
+      <figcaption class="muted small" style="position:relative;z-index:2;padding:6px 10px;background:var(--panel)">Team suits from the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3447867663" target="_blank" rel="noopener">Delta Paintball</a> mod. Click to enlarge.</figcaption></figure>
   </div>
   <div class="grid g3">
     <div class="card"><h3>How to get in</h3>
@@ -965,6 +1090,7 @@
       <p>We still host official community paintball events from time to time, but the arena is always ready:</p>
       <div class="mats"><span>No admin needed</span><span>Runs itself</span><span>Use it any time</span><span>All supplies provided</span><span>Automatic scoring</span></div>
       <p class="muted small" style="margin-top:10px">Built for friendly team battles, clan scrims, practice fights, community events and plain fun. Not a grief zone, loot zone or exploit area.</p>
+      <p style="margin-top:10px"><a class="btn red" href="https://www.youtube.com/@BRAZZBLOOD" target="_blank" rel="noopener">Watch us on YouTube</a></p>
     </div>
     <div class="card"><h3>Final paintball rules</h3>
       <ul class="list">
@@ -1069,6 +1195,11 @@
       <p><b>Helicopters:</b> make sure the rotor blades are <b>not clipping</b> walls, ceilings or objects. Clipping blades cause damage and glitches. Bad parking is the player's responsibility.</p>
     </div>
     <div class="card">
+      <h3>Use the parking garages</h3>
+      <p><b>Vehicles left out on the map make the server lag for everyone.</b> When you're done driving, park it in a garage: it's safe, it won't despawn, and the server runs smoother for all of us.</p>
+      <p class="muted small">9 garages: at every trader, the race track, and both Black Markets. <a href="#maps">See them on the map</a>. Up to 10 vehicles each.</p>
+    </div>
+    <div class="card">
       <h3>Lost vehicles</h3>
       <p>Lost vehicles are handled when staff are available. Vehicles left out for <b>more than 3 days despawn</b>. Use a parking garage; we can't be responsible if you forgot to.</p>
       <p class="muted small">Be ready to give: in-game name, server number, map location, vehicle type.</p>
@@ -1106,6 +1237,16 @@
       <h3>Can't see some Discord channels?</h3>
       <p>Discord sometimes hides channels for new members. <b>On PC:</b> right-click the BRAZZ &amp; BLOOD server icon and tick <b>Show All Channels</b>. <b>On a phone:</b> press and hold the server icon (or tap the server name at the top of the channel list) and turn on <b>Show All Channels</b>.</p>
       <p class="muted small">Price lists: <a href="https://discord.com/channels/1267206839414816942/1488725600440029354" target="_blank" rel="noopener">vehicles</a> · <a href="https://discord.com/channels/1267206839414816942/1575679186608070786" target="_blank" rel="noopener">weapons</a> · <a href="https://discord.com/channels/1267206839414816942/1575679057234763879" target="_blank" rel="noopener">armour</a></p>
+    </div>
+    <div class="card" id="h-f9">
+      <h3>Found an item you can't sell? Press F9</h3>
+      <p>Looted something the traders don't buy or sell? Report it in game:</p>
+      <ol class="list">
+        <li>Put the item <b>in your hands</b>.</li>
+        <li>Press <b>F9</b>.</li>
+        <li>Fill out the little report: tick if it's <b>missing at the trader</b>, and suggest a fair <b>buy</b> and <b>sell</b> price if you like.</li>
+      </ol>
+      <p class="muted small" style="margin-top:8px">The report goes straight to the admins with the item's name, so we can add it to the traders. No ticket needed.</p>
     </div>
     <div class="card">
       <h3>Combat &amp; death</h3>
@@ -1200,8 +1341,6 @@
       <p>We take reasonable security measures to protect your data, but no system is completely secure, so we can't guarantee absolute security.</p></div>
     <div class="card"><h3>Sharing</h3>
       <p>We never sell your data. It may be shared with trusted third parties who help us run the servers (under confidentiality), or when the law requires it.</p></div>
-    <div class="card"><h3>Your rights</h3>
-      <p>You can ask us to correct or delete your data, object to how it's used, or withdraw your consent where we rely on it. Send requests through a ticket in our Discord.</p></div>
     <div class="card"><h3>Trademark &amp; ownership</h3>
       <p>BRAZZ &amp; BLOOD&trade; is an original name, brand and gaming community created and owned by its founder and administration team. The name, branding, server identity and related content are actively used for online gaming services, community events and digital content.</p>
       <p>Unauthorized use, imitation or reproduction of the BRAZZ &amp; BLOOD name or branding (including servers, mods, communities or content meant to cause confusion) is not permitted and may result in enforcement action. Trademark protection for BRAZZ &amp; BLOOD&trade; is claimed and in progress. All rights reserved.</p></div>
@@ -1214,7 +1353,7 @@
 
 <footer>
   <img class="fbadge" src="logo-badge.jpg" alt="BRAZZ &amp; BLOOD badge" loading="lazy">
-  <div>BRAZZ <span class="amp">&amp;</span> BLOOD&trade; · DayZ PvE on Deer Isle · <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Discord</a> · <a href="https://brazzblood.github.io/brazz-items/">Item Database</a> · <a href="https://brazz-blood-shop.fourthwall.com/" target="_blank" rel="noopener">Merch</a> · <a href="#terms">Terms</a></div>
+  <div>BRAZZ <span class="amp">&amp;</span> BLOOD&trade; · DayZ PvE on Deer Isle · <a href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Discord</a> · <a href="https://brazzblood.github.io/brazz-items/">Item Database</a> · <a href="https://www.youtube.com/@BRAZZBLOOD" target="_blank" rel="noopener">YouTube</a> · <a href="https://brazz-blood-shop.fourthwall.com/" target="_blank" rel="noopener">Merch</a> · <a href="#terms">Terms</a></div>
   <div style="margin-top:6px">BRAZZ &amp; BLOOD&trade; name and branding &copy; its founder and administration team. All rights reserved. Community server, not affiliated with Bohemia Interactive.</div>
 </footer>
 
@@ -1245,6 +1384,7 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     else if (scroll) window.scrollTo({ top: 0 });
     if (pg === "home") refreshCards();
     if (pg === "quests" && typeof qLoad === "function") qLoad();
+    if (pg === "maps" && typeof mBuild === "function") { setTimeout(mBuild, 30); setTimeout(tLoad, 60); }
   }
   window.addEventListener("hashchange", function () { show(location.hash, true); });
 
@@ -1318,7 +1458,7 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     ["Quest AI not spawning or quest broken", "Leave the area (<b>at least 1500 m away</b>), then come back. That re-triggers the quest AI.", "quests", "quest ai not spawning broken bugged mission no ai quest npc"],
     ["AI shooting through walls / Alcatraz", "Yes, we know: some map assets are see-through for AI. Alcatraz has known map issues; enter at your own risk. Tickets about deaths or AI there won't be handled.", "quests", "ai shoot through walls alcatraz aimbot wallhack ai killed me bandits"],
     ["How do I build a territory flag?", "Be in a group first (press <b>B</b>, Party Management). Flagpole kit: 3 short sticks + rope. Then 1 log (sledgehammer), 32 large stones + 6 logs (shovel/pickaxe), 3 logs + rope + metal wire + 60 nails (hammer/hatchet). Expansion gives you the flag; raise it.", "building", "flag flagpole territory build flag materials nails stones logs kit raise flag decay"],
-    ["Base size and where I can build", "Max <b>3 × 3 × 2</b> BBP squares, 25 m flag radius, one territory per group. No underground, floating or sky bases. Stay 1100 m from Main Trader, 1000 m from other traders and large military, 250 m from small military.", "r-base", "base size how big where build build distance trader military no build zone underground floating bbp"],
+    ["Base size and where I can build", "Max <b>3 × 3 × 2</b> BBP squares, 25 m flag radius, one territory per group. No underground, floating or sky bases. Stay 1100 m from Main Trader, 1000 m from other traders and large military, 250 m from small military. Turn on <b>No-build zones</b> on the interactive map (Maps & DNA) and click your spot to check.", "r-base", "base size how big where build build distance trader military no build zone underground floating bbp"],
     ["My base is gone or decaying", "<b>Flag down = decay starts</b>, and abandoned bases decay. Keep your flag fully built and raised. If your flag was up and your base still vanished, make a ticket with your name, server and map location.", "building", "base gone missing disappeared decay decaying base deleted base vanished flag down lost base"],
     ["Moving my base", "You can move it, but the <b>flag is required</b> to dismantle items safely. No flag = lost items.", "building", "move base moving relocate dismantle take down base"],
     ["Who gets the loot at airdrops, crashes and events?", "Events are <b>not claimable</b>. If more than one team arrives, <b>share the loot</b>. Don't swoop in at the last second demanding a split.", "r-pve", "airdrop air drop heli crash event convoy train dna claim claimed share loot split"],
@@ -1335,6 +1475,12 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     ["Report a cheater or exploit", "Make a ticket with <b>evidence</b> (video or screenshots). Found a bug or exploit yourself? Report it in a ticket, don't use it.", "ticket", "cheater cheating hacker hack dupe duping exploit glitch report bug"],
     ["Mod updates / mods out of date", "See the <b>Mod Updates</b> page for what changed. If the launcher says your mods are out of date, let the DZSA Launcher or Steam finish updating, then join again. Still failing? Unsubscribe and resubscribe the mod that fails, or verify DayZ's files in Steam.", "mods", "mod mods update updated updates out of date outdated mismatch signature download mod list workshop launcher kicked mod"],
     ["Where do I get quests?", "Most quests are on the <b>Quest Board</b> and with <b>Peter</b> at the Main Trader. Hunting quests are with <b>Hunter Joe</b> at the Hunting Trader, kill contracts with <b>The Vending Machine Guy</b> at the Drug Trader. The full list with rewards is on the Quests page.", "quest-list", "quest quests where get quest board peter hunter joe vending machine guy reward rewards mission missions list"],
+    ["Item missing at the trader / can't sell an item", "Put the item <b>in your hands</b> and press <b>F9</b>. Fill out the little report (missing at trader, and a suggested buy and sell price if you like). It goes straight to the admins so they can add it.", "h-f9", "cant sell sell item not at trader missing trader item trader wont buy no price report f9 add item market missing item sell price buy price"],
+    ["Where is a trader, garage or storage?", "Open the <b>interactive map</b> on the Maps & DNA page: every trader (with what it sells), Personal Storage and all 9 parking garages are on it. They're also on your in-game map.", "maps", "where trader heli trader boat trader car trader vehicle trader black market parking garage personal storage shooting range parachute blood coin trader find location map"],
+    ["Where can I spawn?", "On the loading screen pick <b>Stonington</b>, or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. The <b>Paintball Arena</b> is also a spawn choice.", "home", "spawn spawning respawn where start parachute jump plane stonington ashville"],
+    ["Where can I buy or sell an item?", "Use the <b>Trader guide</b> under the map on the Maps & DNA page: search the item and it shows every trader that buys or sells it. Nobody takes it? Hold it in your hands and press <b>F9</b> to report it.", "trader-guide", "where buy sell item trader which trader sells buys sell weed brick sell gold where can i sell buy gun buy armour"],
+    ["Server lag / where to park", "Park your vehicles in a <b>parking garage</b> when you're done. Vehicles left out cause lag for everyone and despawn after 3 days. All 9 garages are on the map.", "maps", "lag laggy server lag park parking garage store vehicle where park fps park my car park my vehicle where to park leave my car park car park heli"],
+    ["How do I fish?", "Rod + hook, face the water and cast. Bait (worms, insects, minnows) gets faster bites; sea fish only bite in the sea. Fishing gear is at the <b>Hunting Trader</b>. Basics are under the map on Maps & DNA, and the <a href='https://packjc.github.io/gebsfish/' target='_blank' rel='noopener'>full Gebs Fish guide</a> has every fish.", "fishing", "fish fishing rod hook bait lure worm catch fish where fish gebs mackerel trap net fillet"],
     ["Donations and cosmetics", "Optional, no pay-to-win. Cosmetic retextures only. Make a ticket in donation-support-info when you know what you want.", "support", "donate donation paypal cosmetic retexture support pay refund"],
   ];
   var SYN = { car: "vehicle", cars: "vehicle", truck: "vehicle", ride: "vehicle", chopper: "heli", helicopter: "heli", helo: "heli", armor: "armour", gun: "weapon", guns: "weapon",
@@ -1374,7 +1520,7 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
   }
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
-    var names = { "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   function answer(box, q) {
@@ -1563,31 +1709,345 @@ var TIPS = [["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A P
     });
     $("#qcount").textContent = list.length + (list.length === 1 ? " quest" : " quests");
     $("#qlist").innerHTML = list.map(qCard).join("") || "<p class='muted'>No quests match. Try another word or giver.</p>";
-    $$(".qf").forEach(function (b) { b.classList.toggle("on", b.dataset.f === f); });
+    $$("#q-body .qf").forEach(function (b) { b.classList.toggle("on", b.dataset.f === f); });
   }
+  var qPromise = null;
+  function getQuests() {
+    if (!qPromise) qPromise = fetch("quests.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    return qPromise;
+  }
+  function openQuest(id) {
+    location.hash = "quests";
+    qLoad().then(function () {
+      qState.giver = ""; qState.f = ""; qState.q = ""; $("#qsearch").value = ""; qDraw();
+      setTimeout(function () { var el = document.getElementById("q-" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1800); } }, 120);
+    });
+  }
+  var qLoadP = null;
   function qLoad() {
-    if (qLoaded) return; qLoaded = true;
-    fetch("quests.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    if (qLoadP) return qLoadP; qLoaded = true;
+    return (qLoadP = getQuests().then(function (d) {
       qPrepare(d);
       QD.list.forEach(function (q) { q.hay = qHay(q); });
       $("#q-wait").style.display = "none"; $("#q-body").style.display = "";
       qDraw();
       // Real item names from the Item Database (optional; class names are tidied up if it can't load)
-      fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (db) {
-        if (!db || !db.items) return;
-        itemNames = {}; db.items.forEach(function (it) { if (it.k) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k }; });
-        QD.list.forEach(function (q) { q.hay = qHay(q); }); qDraw();
-      }).catch(function () {});
-    }).catch(function () { $("#q-wait").textContent = "The quest list isn't online yet. Check the Quest Board at the Main Trader in game."; });
+      loadItemNames().then(function (n) { if (!n) return; QD.list.forEach(function (q) { q.hay = qHay(q); }); qDraw(); });
+    }).catch(function () { $("#q-wait").textContent = "The quest list isn't online yet. Check the Quest Board at the Main Trader in game."; }));
   }
   $("#qgivers") && $("#qgivers").addEventListener("click", function (e) { var b = e.target.closest(".giver"); if (!b) return; qState.giver = b.dataset.g; qDraw(); });
-  $$(".qf").forEach(function (b) { b.addEventListener("click", function () { qState.f = qState.f === b.dataset.f ? "" : b.dataset.f; qDraw(); }); });
+  $$("#q-body .qf").forEach(function (b) { b.addEventListener("click", function () { qState.f = qState.f === b.dataset.f ? "" : b.dataset.f; qDraw(); }); });
   var qt; $("#qsearch") && $("#qsearch").addEventListener("input", function () { var v = this.value; clearTimeout(qt); qt = setTimeout(function () { qState.q = v; qDraw(); }, 150); });
   $("#qlist") && $("#qlist").addEventListener("click", function (e) {
     var a = e.target.closest("a[data-q]"); if (!a) return; e.preventDefault();
     var go = function () { var el = document.getElementById("q-" + a.dataset.q); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1600); } };
     if (!document.getElementById("q-" + a.dataset.q)) { qState.giver = ""; qState.f = ""; qState.q = ""; $("#qsearch").value = ""; qDraw(); }
     go();
+  });
+
+  // ---------- Interactive map ----------
+  var W = 16384, PINSVG = '<svg viewBox="0 0 26 34"><path d="M13 33C13 33 2 20 2 12.5a11 11 0 0 1 22 0C24 20 13 33 13 33z" fill="COL" stroke="#0d0c0a" stroke-width="2"/><circle cx="13" cy="12.5" r="4.3" fill="#0d0c0a" opacity=".55"/></svg>';
+  // Trader spots from the server files. r = no-build radius in metres (server rules)
+  // From the server's map markers (the same ones players see on the in-game map) and trader files
+  var TRADERS = [
+    { n: "Main Trader", d: "Peter and the Quest Board. Personal Storage and a parking garage nearby.", s: "Clothing, food, cooking, medical, weapons, attachments, ammo, vehicles, military vehicles, vehicle parts, building supplies, tools, books, retextured items, ghillies, casino chips, donor gear", p: [5522, 6226] },
+    { n: "Personal Storage", d: "Keep your vehicle Master Key here.", s: "", p: [5470, 6322] },
+    { n: "Car Trader & Steve (race track)", d: "Steve starts the Peter & Steve quest line. Parking garage here.", s: "Vehicles, vehicle parts", p: [9959, 10964] },
+    { n: "Hunting Trader", d: "Hunter Joe's hunting quests. Fishing gear here too (see Fishing below the map). Parking garage here.", s: "Hunting, fishing gear, fish", p: [6222, 9598] },
+    { n: "Drug Trader", d: "The Vending Machine Guy's kill contracts.", s: "Cannabis bricks, cannabis plus", p: [8214, 12222] },
+    { n: "Heli Trader", d: "Parking garage here.", s: "Aircraft", p: [9376, 8823] },
+    { n: "Boat Trader (north)", d: "Parking garage here.", s: "Boats", p: [5648, 15086] },
+    { n: "Boat Trader (south)", d: "Parking garage here.", s: "Boats", p: [6471, 1140] },
+    { n: "Black Market (Arctic)", d: "Off-limits for building. Parking garage nearby.", s: "Black market, black market ammo, NBC, armour, BM gear, special collectables, crypto, DNA cards, donor gear", p: [13620, 12714] },
+    { n: "Black Market (North Haven)", d: "Off-limits for building. Parking garage here.", s: "Black market, black market ammo, NBC, armour, BM gear, special collectables, crypto, DNA cards, donor gear", p: [257, 15438] },
+    { n: "Shooting Range", d: "", s: "Shooting range trader", p: [3054, 4254] },
+    { n: "Parachute Trader", d: "", s: "Parachute gear", p: [7412, 11402] },
+    { n: "Blood Coin Trader", d: "Trade the Blood Coins AI bandits carry.", s: "Blood Coin trades", p: [11184, 3782] }
+  ];
+  var GARAGES = [[5510, 6247], [6467, 1151], [9343, 8832], [9954, 10953], [5661, 15099], [225, 15429], [13275, 12640], [6240, 9599], [1456, 13716]];
+
+  var ZSTYLE = { trade: ["#c9a24c", ""], nobuild: ["#d23a31", "rgba(210,58,49,.24)"], safe: ["#6fbe4a", "rgba(111,190,74,.26)"], area: ["#5096e6", "rgba(80,150,230,.24)"], paintball: ["#e7c35a", "rgba(231,195,90,.28)"], nofly: ["#a274e8", "rgba(162,116,232,.2)"] };
+  var ZONES = [];
+  function zShape(z) {
+    if (z.c) return "<circle cx='" + z.c[0] + "' cy='" + (W - z.c[1]) + "' r='" + z.r + "'/>";
+    return "<polygon points='" + z.pts.map(function (q) { return q[0] + "," + (W - q[1]); }).join(" ") + "'/>";
+  }
+  function zInside(z, x, y) {
+    if (z.c) { var dx = x - z.c[0], dy = y - z.c[1]; return dx * dx + dy * dy <= z.r * z.r; }
+    var c = false, v = z.pts;
+    for (var i = 0, j = v.length - 1; i < v.length; j = i++) {
+      if ((v[i][1] > y) !== (v[j][1] > y) && x < (v[j][0] - v[i][0]) * (y - v[i][1]) / (v[j][1] - v[i][1]) + v[i][0]) c = !c;
+    }
+    return c;
+  }
+  function zonesAt(x, y) {
+    var hit = ZONES.filter(function (z) { return zInside(z, x, y); });
+    // one line per name: "Drug Trader" and "Drug Trader (1,000 m)" of the same kind show once (the longer one)
+    hit = hit.filter(function (z, i) {
+      return !hit.some(function (o, j) {
+        if (o.cat !== z.cat || j === i) return false;
+        if (o.n === z.n) return j < i;
+        return o.n.indexOf(z.n) === 0;
+      });
+    });
+    if (!hit.length) return ZONES.length ? "<p style='margin:0 0 6px;color:#a9c487;font-weight:600'>Not in a no-build zone.</p><p class='muted small' style='margin:0 0 6px'>Still check the <a href='#rules' data-goto='r-base'>base rules</a>: military areas, roads, wells and buildings.</p>" : "";
+    var nb = hit.some(function (z) { return z.cat === "nobuild"; });
+    return (nb ? "<p style='margin:0 0 6px;color:#f0a49e;font-weight:600'>No building here.</p>" : "<p style='margin:0 0 6px;color:#a9c487;font-weight:600'>Not in a no-build zone.</p>") +
+      "<div class='muted small'>Zones here:</div><ul>" + hit.map(function (z) { return "<li><span style='color:" + ZSTYLE[z.cat][0] + "'>&#9632;</span> " + esc(z.n) + "</li>"; }).join("") + "</ul>";
+  }
+  // Draws one category of zones merged: overlapping shapes become one area with a single outline
+  function zLayer(cat, list) {
+    var s = ZSTYLE[cat], shapes = list.map(zShape).join("");
+    return "<g class='zl' data-z='" + cat + "' style='display:none'>" +
+      "<mask id='zm-" + cat + "' maskUnits='userSpaceOnUse' x='0' y='0' width='" + W + "' height='" + W + "'><rect width='" + W + "' height='" + W + "' fill='#fff'/><g fill='#000'>" + shapes + "</g></mask>" +
+      "<g fill='" + s[0] + "' stroke='none' opacity='" + (cat === "nobuild" ? .22 : .26) + "'>" + shapes + "</g>" +
+      "<g fill='none' stroke='" + s[0] + "' stroke-width='4' vector-effect='non-scaling-stroke' mask='url(#zm-" + cat + ")'>" + shapes.replace(/\/>/g, " vector-effect='non-scaling-stroke'/>") + "</g></g>";
+  }
+
+  var mapEl = $("#imap"), stage = $("#stage"), mv = { s: 1, x: 0, y: 0, size: 0 }, mapReady = false, selPin = null;
+  function xamUrl(x, y) { return "https://dayz.xam.nu/deerisle#" + Math.round(x) + ";" + Math.round(y) + ";4"; }
+  function mApply() {
+    stage.style.transform = "translate(" + mv.x + "px," + mv.y + "px) scale(" + mv.s + ")";
+    stage.style.setProperty("--is", (1 / mv.s).toFixed(4));
+    $("#mpins").classList.toggle("far", mv.s < 1.6);
+    $$(".pin .lb", stage).forEach(function (l) { var g = l.closest(".pin").dataset.g; l.style.display = mv.s >= (g === "garages" ? 5 : 2.2) ? "" : "none"; });
+  }
+  function mClamp() {
+    var Wc = mapEl.clientWidth, Hc = mapEl.clientHeight, z = mv.size * mv.s;
+    mv.x = z <= Wc ? (Wc - z) / 2 : Math.min(0, Math.max(Wc - z, mv.x));
+    mv.y = z <= Hc ? (Hc - z) / 2 : Math.min(0, Math.max(Hc - z, mv.y));
+  }
+  function mFit() {
+    var Wc = mapEl.clientWidth, Hc = mapEl.clientHeight;
+    mv.size = Math.max(Wc, Hc); stage.style.width = stage.style.height = mv.size + "px";
+    mv.s = Math.min(Wc, Hc) / mv.size; mClamp(); mApply();
+  }
+  function mZoom(f, cx, cy) {
+    var ns = Math.max(Math.min(mapEl.clientWidth, mapEl.clientHeight) / mv.size, Math.min(8, mv.s * f));
+    var r = mapEl.getBoundingClientRect(); if (cx === undefined) { cx = r.width / 2; cy = r.height / 2; }
+    mv.x = cx - (cx - mv.x) * (ns / mv.s); mv.y = cy - (cy - mv.y) * (ns / mv.s); mv.s = ns; mClamp(); mApply();
+  }
+  function toWorld(clientX, clientY) {
+    var r = stage.getBoundingClientRect();
+    return [ (clientX - r.left) / r.width * W, (1 - (clientY - r.top) / r.height) * W ];
+  }
+  function addPin(x, y, color, label, info, group) {
+    var d = document.createElement("div"); d.className = "pin"; d.dataset.g = group;
+    d.style.left = (x / W * 100) + "%"; d.style.top = ((1 - y / W) * 100) + "%";
+    d.innerHTML = "<button aria-label='" + esc(label) + "'><span class='lb' style='display:none'>" + esc(label) + "</span>" + PINSVG.replace("COL", color) + "</button>";
+    d.querySelector("button").addEventListener("click", function (e) {
+      e.stopPropagation(); if (selPin) selPin.classList.remove("sel"); selPin = d; d.classList.add("sel");
+      $("#minfo").innerHTML = typeof info === "function" ? info() : info;
+    });
+    $("#mpins").appendChild(d); return d;
+  }
+  function placeInfo(title, x, y, body) {
+    return "<div class='t'>" + esc(title) + "</div><div class='xy'>X " + Math.round(x) + " · Y " + Math.round(y) + "</div>" + (body || "") +
+      "<a class='btn' href='" + xamUrl(x, y) + "' target='_blank' rel='noopener'>Open on XAM map</a><button class='btn' data-copyxy='" + Math.round(x) + " / " + Math.round(y) + "'>Copy coordinates</button>";
+  }
+  function zToggle(c, on) {
+    $$("#mzones .zl[data-z='" + c + "']").forEach(function (g) { g.style.display = on ? "" : "none"; });
+    if (c === "nobuild") $$("#mzones .zl[data-z='nofly']").forEach(function (g) { g.style.display = on ? "" : "none"; });
+  }
+  function mBuild() {
+    if (mapReady) return; mapReady = true;
+    mFit();
+    TRADERS.forEach(function (t) {
+      addPin(t.p[0], t.p[1], "#c9a24c", t.n, function () { return placeInfo(t.n, t.p[0], t.p[1], (t.d ? "<p style='margin:0 0 6px'>" + esc(t.d) + "</p>" : "") + (t.s ? "<p class='small' style='margin:0 0 6px'><b>Sells:</b> " + esc(t.s) + "</p><p style='margin:0 0 8px'><a href='#trader-guide' data-tplace='" + t.p[0] + "," + t.p[1] + "'>Everything this trader buys &amp; sells →</a></p>" : "") + zonesAt(t.p[0], t.p[1])); }, "traders");
+    });
+    GARAGES.forEach(function (g) {
+      var pin = addPin(g[0], g[1], "#5096e6", "Parking garage", function () { return placeInfo("Parking garage", g[0], g[1], "<p style='margin:0 0 6px'><b>Park your vehicles here.</b> Vehicles left out on the map make the server lag for everyone, and they despawn after 3 days. Stored vehicles are safe and cause no lag.</p><p class='muted small' style='margin:0 0 6px'>Up to 10 vehicles per player. The vehicle must be within 150 m of the garage.</p>" + zonesAt(g[0], g[1])); }, "garages");
+    });
+    fetch("zones.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      ZONES = d.zones || [];
+      var by = {}; ZONES.forEach(function (z) { (by[z.cat] = by[z.cat] || []).push(z); });
+      // nofly zones are drawn with the no-build ones if they are also no-build
+      $("#mzones").innerHTML = ["area", "trade", "safe", "paintball", "nofly", "nobuild"].filter(function (c) { return by[c]; }).map(function (c) { return zLayer(c, by[c]); }).join("");
+      ["nobuild", "trade", "safe", "area", "paintball"].forEach(function (c) { var cb = $("#mshow-" + c); if (cb) { cb.disabled = !by[c]; zToggle(c, cb.checked); } });
+    }).catch(function () { ["nobuild", "trade", "safe", "area", "paintball"].forEach(function (c) { var cb = $("#mshow-" + c); if (cb) { cb.disabled = true; cb.parentNode.style.opacity = .5; } }); });
+    // Quest locations from quests.json, grouped when they're within 300 m of each other
+    getQuests().then(function (d) {
+      var spots = [];
+      d.quests.forEach(function (q) {
+        q.obj.forEach(function (o) {
+          if (!o.p) return;
+          var s = null;
+          for (var i = 0; i < spots.length; i++) { var dx = spots[i].p[0] - o.p[0], dy = spots[i].p[1] - o.p[1]; if (dx * dx + dy * dy < 300 * 300) { s = spots[i]; break; } }
+          if (!s) { s = { p: o.p, qs: [], names: [] }; spots.push(s); }
+          if (!s.qs.some(function (x) { return x.title === q.title; })) s.qs.push(q);
+          if (o.m && !/marked location|^danger|^escort|^jump$/i.test(o.m)) s.names.push(o.m);
+        });
+      });
+      spots.forEach(function (s) {
+        // skip spots that sit on a trader (already shown) and the plane jump points
+        if (s.qs.every(function (q) { return /take the leap/i.test(q.title); })) return;
+        if (TRADERS.some(function (t) { var dx = t.p[0] - s.p[0], dy = t.p[1] - s.p[1]; return dx * dx + dy * dy < 250 * 250; })) return;
+        var name = s.names[0] || s.qs[0].title;
+        name = name.replace(/^get to (the )?/i, "").replace(/\\b\\w/g, function (c) { return c; });
+        var list = "<div class='muted small'>Quests here:</div><ul>" + s.qs.map(function (q) { return "<li><a href='#quests' data-goq='" + q.id + "'>" + esc(q.title) + "</a></li>"; }).join("") + "</ul>";
+        addPin(s.p[0], s.p[1], "#d23a31", name, function () { return placeInfo(name, s.p[0], s.p[1], list + zonesAt(s.p[0], s.p[1])); }, "quests");
+      });
+      mApply();
+    }).catch(function () {});
+  }
+  function bindMap() {
+    if (!mapEl) return;
+    var pts = {}, last = null, moved = 0, pinch = null;
+    mapEl.addEventListener("wheel", function (e) { e.preventDefault(); var r = mapEl.getBoundingClientRect(); mZoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    mapEl.addEventListener("pointerdown", function (e) {
+      if (e.target.closest(".mctl") || e.target.closest(".pin button")) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; mapEl.classList.add("drag");
+      var k = Object.keys(pts); if (k.length === 2) { var a = pts[k[0]], b = pts[k[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    });
+    window.addEventListener("pointermove", function (e) {
+      var r = mapEl.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && mapReady) {
+        var w = toWorld(e.clientX, e.clientY); $("#mxy").textContent = "X " + Math.round(w[0]) + " · Y " + Math.round(w[1]);
+      }
+      if (!pts[e.pointerId]) return;
+      var p = pts[e.pointerId], dx = e.clientX - p.x, dy = e.clientY - p.y; pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var k = Object.keys(pts);
+      if (k.length === 2 && pinch) {
+        var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+        mZoom(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; moved += 10; return;
+      }
+      moved += Math.abs(dx) + Math.abs(dy); mv.x += dx; mv.y += dy; mClamp(); mApply();
+    });
+    function up(e) {
+      if (!pts[e.pointerId]) return;
+      delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null;
+      if (!Object.keys(pts).length) mapEl.classList.remove("drag");
+      if (moved < 6 && e.type === "pointerup" && !e.target.closest(".pin button") && !e.target.closest(".mctl")) {
+        var w = toWorld(e.clientX, e.clientY);
+        if (w[0] >= 0 && w[0] <= W && w[1] >= 0 && w[1] <= W) {
+          if (selPin) { selPin.classList.remove("sel"); selPin = null; }
+          $("#minfo").innerHTML = placeInfo("Map spot", w[0], w[1], zonesAt(w[0], w[1]));
+        }
+      }
+    }
+    window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    $("#mzin").addEventListener("click", function () { mZoom(1.5); });
+    $("#mzout").addEventListener("click", function () { mZoom(1 / 1.5); });
+    $("#mzfit").addEventListener("click", function () { mFit(); });
+    $$("[data-layer]").forEach(function (b) { b.addEventListener("click", function () {
+      $$("[data-layer]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      $("#lay-tiers").style.display = b.dataset.layer === "tiers" ? "" : "none";
+      $("#lay-poi").style.display = b.dataset.layer === "poi" ? "" : "none";
+    }); });
+    function grp(id, g) { $(id).addEventListener("change", function () { var on = this.checked; $$(".pin[data-g='" + g + "']").forEach(function (p) { p.style.display = on ? "" : "none"; }); }); }
+    grp("#mshow-traders", "traders"); grp("#mshow-quests", "quests"); grp("#mshow-garages", "garages");
+    ["nobuild", "trade", "safe", "area", "paintball"].forEach(function (c) { $("#mshow-" + c).addEventListener("change", function () { zToggle(c, this.checked); }); });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-nbmap]"); if (!a) return;
+      e.preventDefault(); location.hash = "maps";
+      setTimeout(function () { var cb = $("#mshow-nobuild"); if (!cb.checked) { cb.checked = true; zToggle("nobuild", true); } $("#imap").scrollIntoView({ behavior: "smooth", block: "center" }); }, 400);
+    });
+    $("#minfo").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-copyxy]");
+      if (c) { var t = c.dataset.copyxy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { flash("Copied " + t); }, function () { prompt("Coordinates:", t); }); return; }
+      var g = e.target.closest("[data-goq]"); if (g) { e.preventDefault(); openQuest(+g.dataset.goq); }
+    });
+    window.addEventListener("resize", function () { if (mapReady && $("#p-maps").classList.contains("on")) mFit(); });
+  }
+  bindMap();
+
+  // ---------- Trader guide (reads market.json, made by update-quests.html) ----------
+  var MK = null, tSel = 0, namesP = null;
+  function loadItemNames() {
+    if (!namesP) namesP = fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (db) {
+      if (db && db.items && !itemNames) { itemNames = {}; db.items.forEach(function (it) { if (it.k) itemNames[String(it.k).toLowerCase()] = { k: it.k, n: it.n || it.k }; }); }
+      return itemNames;
+    }).catch(function () { return null; });
+    return namesP;
+  }
+  var BS = { 0: "<span class='bs b'>BUY</span>", 1: "<span class='bs bs2'>BUY &amp; SELL</span>", 2: "<span class='bs s'>SELL</span>" };
+  function tChip(c, m) {
+    var k = String(c).toLowerCase(), hit = itemNames && itemNames[k], t = esc(iName(c)) + BS[m].replace("BUY &amp; SELL", "B/S");
+    return hit ? "<a class='ichip' href='brazz-items/#item=" + encodeURIComponent(hit.k) + "' target='_blank' rel='noopener' title='" + esc(hit.k) + "'>" + t + "</a>" : "<span class='ichip' title='" + esc(c) + "'>" + t + "</span>";
+  }
+  function tPlaces() {
+    $("#tplaces").innerHTML = MK.places.map(function (p, i) {
+      var n = 0; p.menus.forEach(function (mi) { MK.menus[mi].cats.forEach(function (c) { n += c.items.length; }); });
+      return "<button class='tplace" + (i === tSel ? " on" : "") + "' data-ti='" + i + "'><b>" + esc(p.n) + "</b><span>" + p.menus.length + (p.menus.length === 1 ? " menu" : " menus") + " · " + n.toLocaleString() + " items</span></button>";
+    }).join("");
+  }
+  function tShow(i) {
+    tSel = i; tPlaces(); var p = MK.places[i];
+    $("#tview").innerHTML = "<div class='card'><h4 style='margin-bottom:2px'>" + esc(p.n) + "</h4><div class='muted small' style='margin-bottom:12px'>X " + p.p[0] + " · Y " + p.p[1] + " · <a href='#maps' data-mapto='" + p.p[0] + "," + p.p[1] + "'>Show on map</a></div>" +
+      p.menus.map(function (mi) {
+        var m = MK.menus[mi];
+        return "<div class='tmenu'><h4>" + esc(m.n) + "</h4>" + m.cats.map(function (c, ci) {
+          var modes = {}; c.items.forEach(function (it) { modes[it[1]] = 1; });
+          var tag = Object.keys(modes).length === 1 ? BS[Object.keys(modes)[0]] : "";
+          return "<details class='tcat' data-m='" + mi + "' data-c='" + ci + "'><summary>" + esc(c.n) + tag + "<span class='c'>" + c.items.length + "</span></summary><div class='ichips'></div></details>";
+        }).join("") + "</div>";
+      }).join("") + "</div>";
+  }
+  function tSearch(q) {
+    q = q.toLowerCase().trim();
+    if (q.length < 2) { $("#tview").dataset.mode = ""; tShow(tSel); return; }
+    var words = q.split(/\s+/), hits = {};
+    MK.places.forEach(function (p, pi) {
+      p.menus.forEach(function (mi) {
+        MK.menus[mi].cats.forEach(function (c) {
+          c.items.forEach(function (it) {
+            var hay = (it[0] + " " + iName(it[0]) + " " + c.n).toLowerCase();
+            if (words.some(function (w) { return hay.indexOf(w) < 0; })) return;
+            var k = it[0].toLowerCase(); var e = hits[k] = hits[k] || { c: it[0], at: {} };
+            var cur = e.at[pi]; e.at[pi] = cur === undefined ? it[1] : (cur === it[1] ? cur : 1);
+          });
+        });
+      });
+    });
+    var list = Object.keys(hits).map(function (k) { return hits[k]; }).sort(function (a, b) { return iName(a.c).localeCompare(iName(b.c)); });
+    var more = list.length > 80 ? "<p class='muted small'>Showing 80 of " + list.length + ". Type more to narrow it down.</p>" : "";
+    $("#tview").innerHTML = "<div class='card'><h4>" + list.length + (list.length === 1 ? " item" : " items") + " matching “" + esc(q) + "”</h4>" + more + "<div class='tres'>" +
+      list.slice(0, 80).map(function (e) {
+        return "<div class='r'>" + tChip(e.c, 1).replace(/<span class='bs[^<]*<\/span>/, "") + "<div class='w'>" + Object.keys(e.at).map(function (pi) { return esc(MK.places[pi].n) + BS[e.at[pi]]; }).join(" · ") + "</div></div>";
+      }).join("") + "</div>" + (list.length ? "" : "<p class='muted'>No trader buys or sells that. Found it as loot and can't sell it? Hold it in your hands and press <b>F9</b> to report it.</p>") + "</div>";
+  }
+  function tLoad() {
+    if (MK) return;
+    fetch("market.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      MK = d; $("#t-wait").style.display = "none"; $("#t-body").style.display = ""; tShow(0);
+      loadItemNames().then(function () { if ($("#tsearch").value) tSearch($("#tsearch").value); });
+    }).catch(function () { $("#t-wait").textContent = "The trader guide isn't online yet."; });
+  }
+  function tOpenAt(x, y) {
+    if (!MK) return;
+    var best = 0, bd = 1e18;
+    MK.places.forEach(function (p, i) { var d = (p.p[0] - x) * (p.p[0] - x) + (p.p[1] - y) * (p.p[1] - y); if (d < bd) { bd = d; best = i; } });
+    $("#tsearch").value = ""; tShow(best);
+    $("#trader-guide").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if ($("#tplaces")) {
+    $("#tplaces").addEventListener("click", function (e) { var b = e.target.closest(".tplace"); if (b) { $("#tsearch").value = ""; tShow(+b.dataset.ti); } });
+    $("#tview").addEventListener("toggle", function (e) {
+      var d = e.target; if (!d.classList || !d.classList.contains("tcat") || !d.open) return;
+      var box = d.querySelector(".ichips"); if (box.dataset.done) return;
+      var c = MK.menus[+d.dataset.m].cats[+d.dataset.c];
+      var draw = function () { box.innerHTML = c.items.map(function (it) { return tChip(it[0], it[1]); }).join(""); box.dataset.done = 1; };
+      if (itemNames) draw(); else { box.innerHTML = "<span class='muted small'>Loading names...</span>"; loadItemNames().then(draw); }
+    }, true);
+    $("#tview").addEventListener("click", function (e) {
+      var a = e.target.closest("[data-mapto]"); if (!a) return; e.preventDefault();
+      var xy = a.dataset.mapto.split(",").map(Number); mFocus(xy[0], xy[1]);
+    });
+    var tt; $("#tsearch").addEventListener("input", function () { var v = this.value; clearTimeout(tt); tt = setTimeout(function () { if (MK) tSearch(v); }, 180); });
+  }
+  function mFocus(x, y) {
+    $("#imap").scrollIntoView({ behavior: "smooth", block: "center" });
+    var ns = Math.max(mv.s, 3.2); mv.s = ns;
+    var Wc = mapEl.clientWidth, Hc = mapEl.clientHeight, z = mv.size * ns;
+    mv.x = Wc / 2 - (x / W) * z; mv.y = Hc / 2 - (1 - y / W) * z; mClamp(); mApply();
+  }
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-goq]");
+    if (g && !g.closest("#minfo")) { e.preventDefault(); openQuest(+g.dataset.goq); }
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-tplace]"); if (!a) return; e.preventDefault();
+    var xy = a.dataset.tplace.split(",").map(Number); tOpenAt(xy[0], xy[1]);
   });
 
   // Click a map to see it full size

@@ -9,7 +9,7 @@
   var PLACES = {
     "peter": "Main Trader",
     "quest board": "Main Trader",
-    "steve": "the race track",
+    "steve": "Race track (Bayville)",
     "hunter joe": "Hunting Trader",
     "the vending machine guy": "Drug Trader",
     "cliff mccool": "Airdrop respawn plane"
@@ -60,6 +60,7 @@
     Object.keys(npcs).forEach(function (id) {
       var n = npcs[id], name = clean(n.NPCName) || ("NPC " + id);
       npcOut[id] = { name: name, at: PLACES[name.toLowerCase()] || "", board: n.NPCType === 1 };
+      if (n.Position && n.Position.length >= 3) npcOut[id].p = [Math.round(n.Position[0]), Math.round(n.Position[2])];
     });
 
     var skipped = [], out = [];
@@ -80,6 +81,12 @@
         }
         if (t === "craft" && o.ItemNames) r.items = o.ItemNames.map(function (c) { return [c, Number(o.ExecutionAmount) || 1]; });
         if (o.MarkerName && t !== "deliver") r.m = clean(o.MarkerName);
+        // Map position (X, Y on the map) for places players have to go to
+        var pos = null;
+        if ((t === "travel" || t === "escort") && o.Position) pos = o.Position;
+        else if (t === "camp" && o.AISpawns && o.AISpawns[0] && o.AISpawns[0].Waypoints) pos = o.AISpawns[0].Waypoints[0];
+        else if (t === "patrol" && o.AISpawn && o.AISpawn.Waypoints) pos = o.AISpawn.Waypoints[0];
+        if (pos && pos.length >= 3 && (pos[0] || pos[2])) r.p = [Math.round(pos[0]), Math.round(pos[2])];
         if (t === "escort" && o.NPCName) r.who = clean(o.NPCName);
         if (o.TimeLimit > 0) r.time = Math.round(o.TimeLimit / 60);
         if (t === "patrol" || t === "camp") r.x = r.x || "Kill all the bandits at the marked location";
@@ -115,6 +122,12 @@
       out.push(Q);
     });
 
+    // Quest givers that have no NPC file
+    out.forEach(function (q) {
+      [["giver", q.giver], ["hand-in", q.turnin]].forEach(function (g) {
+        if (g[1] !== null && g[1] !== undefined && !npcOut[g[1]]) errors.push("Quest " + q.id + " (" + q.title + "): " + g[0] + " NPC " + g[1] + " has no NPC file, so nobody hands it out in game");
+      });
+    });
     // Quests that are only unlocked by another quest also count as "after" that quest
     var ids = {}; out.forEach(function (q) { ids[q.id] = q; });
     out.forEach(function (q) {
