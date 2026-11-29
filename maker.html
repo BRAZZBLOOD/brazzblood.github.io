@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types &amp; Market maker · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .card.off { opacity: .45; pointer-events: none; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  .stat.bad .v { color: var(--blood-bright); }
+  select, input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: rgba(201,162,76,.06); }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.fix { border-color: var(--brass-dim); color: var(--brass); } .tag.warn { border-color: var(--blood); color: #f0a49e; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; } .pill input:checked + span { color: #17130a; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .gmode { width: 120px; }
+  .help { margin-top: 16px; border-color: var(--brass-dim); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
+  .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+</style>
+<style>
+  .sim { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .sim button:hover { border-color: var(--brass); }
+  .sim button b { color: var(--brass); }
+  td input[type=number] { width: 90px; }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .tag.red { border-color: var(--blood); color: var(--blood-bright); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Types &amp; Market <span>maker</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">Adding a new mod? Drop in its <b>.pbo</b> files and get <b>types.xml</b> entries and a <b>Market file</b> for every item in it, set up like the rest of your server: loot settings copied from the closest vanilla item, donor gear priced like your other donor files, and everything else priced from similar items you already sell. <b>Everything happens in your browser. Nothing is uploaded.</b></p>
+  <div class="note warn small"><b>Always keep a backup</b> of your mission and Market folders before adding the new files.</div>
+
+  <div class="card" id="m1">
+    <h2><span class="n">1</span>Your server files</h2>
+    <p class="small" style="margin:0 0 10px">Pick your <b>Market</b> folder (<code>profiles/ExpansionMod/Market</code>), then your <b>mission</b> folder (<code>mpmissions/your mission</code>). The prices and loot settings are copied from these. Item stats load by themselves.</p>
+    <label class="drop" id="drop"><b>Pick a folder</b><br><span class="small muted">Click for the Market folder, then again for the mission folder. Or drag both here.</span><input type="file" id="pick" webkitdirectory directory multiple></label>
+    <div class="grid4" id="loadStats"></div>
+    <div class="small muted" id="loadNotes" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card off" id="m2">
+    <h2><span class="n">2</span>The new mod</h2>
+    <p class="small" style="margin:0 0 10px">Pick the mod's <b>.pbo</b> files from its <code>addons</code> folder (you can pick them all at once). A <code>config.cpp</code>, <code>config.bin</code> or <code>stringtable.csv</code> works too.</p>
+    <label class="drop" id="drop2"><b>Pick the mod's files</b><br><span class="small muted">.pbo, config.cpp, config.bin, stringtable.csv</span><input type="file" id="pickMod" multiple accept=".pbo,.cpp,.bin,.csv"></label>
+    <div class="small" id="modNotes" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card off" id="m3">
+    <h2><span class="n">3</span>How should it be set up?</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="small">Name for the new files <input type="text" id="modName" placeholder="e.g. MyNewMod" style="width:200px"></label>
+      <label class="small">Donor gear for <input type="text" id="donor" list="donorList" placeholder="leave empty if it's not donor gear" style="width:240px"><datalist id="donorList"></datalist></label>
+    </div>
+    <label class="small" style="display:block"><input type="checkbox" id="share" checked> Colour versions <b>share</b> the loot count of the item they copy (5 colours of a hoodie spawn as often as 1 hoodie did, not 5 times as much)</label>
+    <label class="small" style="display:block"><input type="checkbox" id="bunch" checked> List colour versions as <b>one trader item with a colour picker</b> (Variants)</label>
+    <p class="small muted" style="margin:8px 0 0"><b>Donor gear:</b> type the donor's name and every piece gets the price that same piece has in your other donor files, never spawns as loot, and the files are named like your donor files (<code>DONOR_GEAR_Name.json</code>, <code>BRAZZ_Name.xml</code>). Even without a name, pieces that look like donor gear are spotted and priced the donor way.</p>
+  </div>
+
+  <div class="card off" id="m4">
+    <h2><span class="n">4</span>Check every item</h2>
+    <p class="muted small" style="margin:0">Each item shows where its loot settings come from and why it got its price. Under <b>Similar items you sell</b>, click one to use its price. Items your server already has are not ticked.</p>
+    <div class="row" style="margin-top:10px"><input type="search" id="q" placeholder="Filter…"><button class="btn ghost sm" id="all">Tick all shown</button><button class="btn ghost sm" id="none">Untick all</button><span class="small muted" id="count"></span></div>
+    <div class="scroll" id="items" style="max-height:700px"></div>
+  </div>
+
+  <div class="card off" id="m5">
+    <h2><span class="n">5</span>Download</h2>
+    <p class="small" style="margin:0 0 10px">You get a zip with the types file (in its own folder, ready for your mission), the Market file, and <b>_READ_ME_FIRST.txt</b> with the exact lines to add to <code>cfgeconomycore.xml</code> and your trader files.</p>
+    <label class="small" style="display:block;margin-bottom:10px"><input type="checkbox" id="askWhere"> Ask me where to save it</label>
+    <button class="btn" id="go">Download (.zip)</button>
+    <div class="small" id="goMsg" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="economy-engine.js"></script>
+<script src="maker-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.BrazzEconomy, M = window.BrazzMaker;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var lc = function (s) { return String(s == null ? "" : s).toLowerCase(); };
+  var fmt = function (n) { return (+n || 0).toLocaleString("en-US"); };
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
+
+  var RAW = [], TYPES = [], S = null, MOD = null, PLAN = null, SEL = {};
+
+  // ---------- 1. server files ----------
+  function readServer(list) {
+    var files = Array.prototype.slice.call(list).filter(function (f) {
+      var p = "/" + (f.webkitRelativePath || f.name);
+      if (/\/(settings|missions|objects|p2pmarket|personalstorage|ai|quests|logs?|playerdata|storage_\d+)\//i.test(p)) return false;
+      if (/\.json$/i.test(f.name)) return /\/market\//i.test(p) || !/\//.test(f.webkitRelativePath || "");
+      return /\.xml$/i.test(f.name) && !/(spawnable|mapgroup|cfgevent|cfgenvironment|cfgweather|cfglimits|cfgrandom|cfgplayerspawn|cfgignore|cfgundergound|areaflags)/i.test(f.name);
+    });
+    if (!files.length) { toast("No Market or types files in there"); return; }
+    $("loadNotes").textContent = "Reading " + files.length + " files…";
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }); })).then(function (got) {
+      got.forEach(function (g) {
+        if (/\.xml$/i.test(g.path)) { if (/<types>/i.test(g.text)) { TYPES = TYPES.filter(function (r) { return r.path !== g.path; }); TYPES.push(g); } return; }
+        RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g);
+      });
+      rebuild();
+    });
+  }
+  function rebuild() {
+    S = E.addFiles(E.emptyState(), RAW);
+    var nm = S.marketOrder.length, ti = M.typesIndex(TYPES), dix = M.donorIndex(S);
+    $("loadStats").innerHTML = st("Market files", fmt(nm), !nm) + st("Donor files", fmt(dix.names.length)) + st("Types entries", fmt(Object.keys(ti).length), !TYPES.length) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
+    var notes = [];
+    if (!nm) notes.push("Load your Market folder.");
+    if (!TYPES.length) notes.push("Load your mission folder for the loot settings.");
+    $("loadNotes").textContent = notes.join(" ");
+    $("donorList").innerHTML = dix.names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
+    if (nm && TYPES.length) ["m2", "m3"].forEach(function (id) { $(id).classList.remove("off"); });
+    replan();
+  }
+  $("pick").addEventListener("change", function () { readServer(this.files); this.value = ""; });
+  function dropper(el, fn) {
+    ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove("over"); }); });
+    el.addEventListener("drop", function (e) {
+      e.preventDefault();
+      var items = e.dataTransfer.items, out = [], pending = 0;
+      function walk(entry, path) {
+        pending++;
+        if (entry.isFile) entry.file(function (f) { Object.defineProperty(f, "webkitRelativePath", { value: path + f.name }); out.push(f); done(); }, done);
+        else { var r = entry.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(function (x) { walk(x, path + entry.name + "/"); }); more(); }, done); })(); }
+      }
+      function done() { if (--pending === 0) fn(out); }
+      for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+    });
+  }
+  dropper($("drop"), readServer);
+  (function loadStats() {
+    var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
+    (function tryNext(i) {
+      if (i >= urls.length) { $("loadNotes").textContent += " (Item stats couldn't load; prices still come from your market.)"; return; }
+      fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        RAW = RAW.filter(function (r) { return r.path !== "BRAZZ-item-stats/data.json"; }); RAW.push({ path: "BRAZZ-item-stats/data.json", text: t }); rebuild();
+      }).catch(function () { tryNext(i + 1); });
+    })(0);
+  })();
+
+  // ---------- 2. the mod ----------
+  function readMod(list) {
+    var files = Array.prototype.slice.call(list).filter(function (f) { return /\.(pbo|cpp|bin|csv)$/i.test(f.name); });
+    if (!files.length) { toast("Pick .pbo files (or config.cpp)"); return; }
+    $("modNotes").textContent = "Reading " + files.length + " files…";
+    Promise.all(files.map(function (f) {
+      return /\.(pbo|bin)$/i.test(f.name) ? f.arrayBuffer().then(function (b) { return { name: f.name, data: new Uint8Array(b) }; }) : f.text().then(function (t) { return { name: f.name, text: t }; });
+    })).then(function (got) {
+      MOD = M.readMod(got);
+      var n = M.items(MOD).length;
+      if (!$("modName").value) { var p = (MOD.patches[0] || (got[0] && got[0].name.replace(/\.\w+$/, "")) || "NewMod").replace(/[^A-Za-z0-9_]+/g, "_"); $("modName").value = p; }
+      $("modNotes").innerHTML = "<b>" + fmt(n) + " items</b> found in " + MOD.found.length + " config file(s)" + (MOD.found.length ? ": " + esc(MOD.found.join(", ")) : "") +
+        (MOD.problems.length ? "<div class='up'>Couldn't read: " + esc(MOD.problems.join("; ")) + "</div>" : "") +
+        (!MOD.found.length ? "<div class='up'>No config found in these files. Is this the mod's addons folder?</div>" : "");
+      SEL = {}; replan();
+    });
+  }
+  $("pickMod").addEventListener("change", function () { readMod(this.files); this.value = ""; });
+  dropper($("drop2"), readMod);
+
+  // ---------- 3/4. plan + review ----------
+  function opts() { return { modName: $("modName").value.trim() || "NewMod", donor: $("donor").value.trim(), shareNominal: $("share").checked, bunch: $("bunch").checked }; }
+  ["donor", "share", "bunch"].forEach(function (id) { $(id).addEventListener("change", function () { SEL = {}; replan(); }); });
+  $("modName").addEventListener("change", function () { replan(); });
+  function replan() {
+    if (!S || !MOD || !S.marketOrder.length) return;
+    PLAN = M.plan(MOD, S, TYPES, opts());
+    PLAN.items.forEach(function (x) { if (!(x.cls in SEL)) SEL[x.cls] = x.pick; });
+    ["m4", "m5"].forEach(function (id) { $(id).classList.remove("off"); });
+    draw();
+  }
+  function draw() {
+    var q = lc($("q").value), n = 0;
+    $("items").innerHTML = "<table><tr><th></th><th>Item</th><th>Loot (types)</th><th>Price</th><th>Why this price</th></tr>" + PLAN.items.map(function (x, i) {
+      var hay = lc(x.cls + " " + x.name + " " + x.kind + " " + x.priceWhy);
+      if (SEL[x.cls]) n++;
+      var tags = (x.isDonor ? "<span class='tag'>donor</span>" : "") + (x.variantOf ? "<span class='tag'>colour of " + esc(x.variantOf) + "</span>" : "") + (x.already ? "<span class='tag red'>already in types</span>" : "") + (x.inMarket ? "<span class='tag red'>already sold (" + esc(x.inMarket) + ")</span>" : "");
+      var sim = x.similar.length ? "<div class='small muted' style='margin-top:6px'>Similar items you sell:</div><div class='sim'>" + x.similar.map(function (s, j) { return "<button data-sim='" + i + "|" + j + "' title='" + esc(s.why + " · " + s.file) + "'>" + esc(s.cls) + " <b>" + fmt(s.min) + (s.max !== s.min ? "-" + fmt(s.max) : "") + "</b></button>"; }).join("") + "</div>" : "";
+      return "<tr" + (q && hay.indexOf(q) < 0 ? " hidden" : "") + (SEL[x.cls] ? " class='sel'" : "") + "><td><input type='checkbox' data-sel='" + i + "'" + (SEL[x.cls] ? " checked" : "") + "></td>" +
+        "<td><b>" + esc(x.name) + "</b>" + tags + "<div class='small muted'>" + esc(x.cls) + " · " + esc(x.kind) + "</div></td>" +
+        "<td class='small'>" + (x.typesFrom ? "copied from <b>" + esc(x.typesFrom) + "</b>" : "<span class='up'>nothing similar: plain entry</span>") + "<div class='row' style='gap:6px;margin-top:4px'>nominal <input type='number' min='0' data-nom='" + i + "' value='" + x.nominal + "' style='width:60px'> min <input type='number' min='0' data-min='" + i + "' value='" + x.min + "' style='width:60px'></div></td>" +
+        "<td class='small'>" + (x.variantOf ? fmt(x.price[0]) + "<div class='muted'>uses its main item's price</div>" : "<div class='row' style='gap:6px'><input type='number' min='0' data-pmin='" + i + "' value='" + x.price[0] + "' title='min price'> to <input type='number' min='0' data-pmax='" + i + "' value='" + x.price[1] + "' title='max price'></div>") + "</td>" +
+        "<td class='small'>" + esc(x.priceWhy) + sim + "</td></tr>";
+    }).join("") + "</table>";
+    $("count").textContent = n + " of " + PLAN.items.length + " ticked";
+  }
+  function setPrice(x, a, b, why) {
+    x.price = [a, b]; if (why) x.priceWhy = why;
+    PLAN.items.forEach(function (y) { if (lc(y.variantOf) === lc(x.cls)) y.price = x.price.slice(); });
+  }
+  $("items").addEventListener("change", function (e) {
+    var t = e.target, d = t.dataset, x;
+    if (d.sel !== undefined) { x = PLAN.items[d.sel]; SEL[x.cls] = t.checked; draw(); return; }
+    var v = Math.max(0, Math.round(+t.value || 0));
+    if (d.nom !== undefined) PLAN.items[d.nom].nominal = v;
+    if (d.min !== undefined) PLAN.items[d.min].min = v;
+    if (d.pmin !== undefined) { x = PLAN.items[d.pmin]; setPrice(x, v, Math.max(v, x.price[1]), "Your price"); draw(); }
+    if (d.pmax !== undefined) { x = PLAN.items[d.pmax]; setPrice(x, Math.min(v, x.price[0]), v, "Your price"); draw(); }
+  });
+  $("items").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sim]"); if (!b) return;
+    var p = b.dataset.sim.split("|"), x = PLAN.items[p[0]], s = x.similar[p[1]];
+    setPrice(x, s.min, s.max, "Same as " + s.cls + " (you picked it)"); x.sell = s.sell; draw(); toast("Price set from " + s.cls);
+  });
+  $("q").addEventListener("input", draw);
+  $("all").onclick = function () { var q = lc($("q").value); PLAN.items.forEach(function (x) { if (!q || lc(x.cls + " " + x.name + " " + x.kind).indexOf(q) >= 0) SEL[x.cls] = true; }); draw(); };
+  $("none").onclick = function () { PLAN.items.forEach(function (x) { SEL[x.cls] = false; }); draw(); };
+
+  // ---------- 5. download ----------
+  function stamp() { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+  if (window.showSaveFilePicker) { try { $("askWhere").checked = localStorage.getItem("brazzAskWhere") === "1"; } catch (e) {} } else $("askWhere").parentNode.style.display = "none";
+  function saveZip(name, files) {
+    var blob = new Blob(E.zip(files), { type: "application/zip" });
+    if (window.showSaveFilePicker && $("askWhere").checked) {
+      window.showSaveFilePicker({ suggestedName: name, types: [{ description: "Zip file", accept: { "application/zip": [".zip"] } }] })
+        .then(function (h) { return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }); })
+        .then(function () { toast("Saved " + name); }).catch(function (e) { if (e && e.name !== "AbortError") toast("Couldn't save there: " + e.message); });
+      return;
+    }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  $("go").onclick = function () {
+    if (!PLAN) return;
+    var o = opts(), pick = PLAN.items.filter(function (x) { return SEL[x.cls]; });
+    // a colour version needs its main item in the list
+    pick = pick.filter(function (x) { return !x.variantOf || pick.some(function (y) { return lc(y.cls) === lc(x.variantOf); }) || (x.variantOf = ""); });
+    if (!pick.length) { toast("Tick at least one item"); return; }
+    var bad = pick.filter(function (x) { return !x.variantOf && !(x.price[0] > 0); });
+    if (bad.length) { $("goMsg").innerHTML = "<span class='up'><b>" + bad.length + " ticked items have no price:</b> " + esc(bad.slice(0, 8).map(function (x) { return x.cls; }).join(", ")) + ". Type a price or untick them.</span>"; return; }
+    var name = o.modName.replace(/[^A-Za-z0-9_]+/g, "_");
+    var donorAll = !!o.donor, dn = o.donor.replace(/[^A-Za-z0-9_]+/g, "_");
+    var folder = donorAll ? "SERVER_DONOR_TYPES_ce" : name + "_ce";
+    var tfile = donorAll ? "BRAZZ_" + dn + ".xml" : name + "_types.xml";
+    var mfile = donorAll ? "DONOR_GEAR_" + dn + ".json" : name + ".json";
+    var sampleKey = S.marketOrder.filter(function (k) { return donorAll ? /donor/i.test(k) : !/donor/i.test(k); })[0] || S.marketOrder[0];
+    var mtext = M.marketJson(pick, { modName: name, displayName: donorAll ? (o.donor + "'s Donor Gear") : name }, S.market[sampleKey]);
+    var xml = M.typesXml(pick, o);
+    var cat = mfile.replace(/\.json$/, "");
+    var readme = [
+      "TYPES & MARKET MAKER - " + (donorAll ? "donor gear for " + o.donor : name), "Made " + new Date().toString(), "",
+      "Items: " + pick.length + " (" + pick.filter(function (x) { return x.variantOf; }).length + " are colour versions listed as Variants)", "",
+      "1. LOOT (types)",
+      "   Copy the folder " + folder + " into your mission folder (mpmissions/your mission/)." + (donorAll ? " You already have this folder: just add the file." : ""),
+      "   Then open cfgeconomycore.xml and add this inside <economycore>, next to the other <ce> blocks" + (donorAll ? " (or just the <file> line inside your existing SERVER_DONOR_TYPES_ce block)" : "") + ":", "",
+      '   <ce folder="' + folder + '">', '   <file name="' + tfile + '" type="types"/>', "   </ce>", "",
+      "2. MARKET",
+      "   Copy Market/" + mfile + " into profiles/ExpansionMod/Market/.", "",
+      "3. TRADERS",
+      "   Open the trader file(s) in profiles/ExpansionMod/Traders/ that should sell these, and add this line to their \"Categories\" list:",
+      '   "' + cat + ':1"', "   (:1 = players can buy and sell. :0 = buy only.)", "",
+      "4. Restart the server. Check the trader, then check the loot after a few restarts.", "",
+      "WHAT WAS MADE", "--------------"
+    ];
+    pick.forEach(function (x) { readme.push(x.cls + " | " + (x.variantOf ? "colour of " + x.variantOf : "price " + x.price[0] + (x.price[1] !== x.price[0] ? "-" + x.price[1] : "")) + " | loot nominal " + x.nominal + " (copied from " + (x.typesFrom || "plain entry") + ")"); });
+    var files = [
+      { path: folder + "/" + tfile, text: xml },
+      { path: "Market/" + mfile, text: mtext },
+      { path: "_READ_ME_FIRST.txt", text: readme.join("\r\n") }
+    ];
+    try { JSON.parse(mtext); } catch (e) { $("goMsg").textContent = "Market file check failed: " + e.message; return; }
+    saveZip((donorAll ? "Donor_" + dn : name) + "_types_and_market_" + stamp() + ".zip", files);
+    $("goMsg").innerHTML = "Done: <b>" + pick.length + "</b> items. Open <b>_READ_ME_FIRST.txt</b> in the zip for where each file goes.";
+  };
+  $("askWhere").addEventListener("change", function () { try { localStorage.setItem("brazzAskWhere", this.checked ? "1" : "0"); } catch (e) {} });
+})();
+</script>
+</body>
+</html>

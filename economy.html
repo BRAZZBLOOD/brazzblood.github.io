@@ -87,6 +87,7 @@
       <div><b>1. Load your files.</b> Pick your Market folder, then your Traders folder and mission folder, one at a time. Add item stats with the button. The boxes show what was found.</div>
       <div><b>2. Health check.</b> The page lists broken or mixed-up entries. The ones it can fix safely are ticked. The rest are just for your info.</div>
       <div><b>3. Missing items.</b> Items that spawn on your map but no trader sells. Tick the ones you want, check the file and price, done.</div>
+      <div><b>3b. Colour versions.</b> The same item in different colours or patterns becomes one trader entry with a colour picker. Safe ones are ticked; the rest say what differs.</div>
       <div><b>4. Fair pricing &amp; stock.</b> Choose which groups to fix and how. Nothing changes until you work out the prices and review them.</div>
       <div><b>5. Review.</b> Every change is listed with the reason. Normal ones are ticked. Big jumps are not, so look at those first.</div>
       <div><b>6. Download.</b> The page re-reads every file it made to make sure it's correct, then gives you a zip and logs it so you can undo it later.</div>
@@ -94,14 +95,14 @@
     <h3>Which option should I use?</h3>
     <div class="gloss">
       <div><b class="t">Just want to see how your economy looks?</b> Use <b>A. Quick check</b> at the top. No files, one click. It reads your item database and shows unfair prices, vehicle part problems and suggestions. Nothing changes.</div>
-      <div><b class="t">Prices are mostly right, just want the unfair ones fixed?</b> Use <b>B. Fix my files</b>, then <b>Auto check</b>. Your prices stay as they are. Only cases where a better item costs less get fixed.</div>
+      <div><b class="t">Prices are mostly right, just want the unfair ones fixed?</b> Use <b>B. Fix my files</b>, then <b>Optimal auto run</b> in step 4. Your prices stay as they are. Only cases where a better item costs less get fixed.</div>
       <div><b class="t">Want a whole new price setup?</b> Use <b>B. Fix my files</b>, then <b>Guided pricing</b>. Type what a weak and a top item of each kind should cost, and the tool prices everything in between by stats. Bigger changes, so read the review carefully.</div>
       <div><b class="t">Want full control?</b> Use <b>Or set it up yourself</b> in step 4: pick a mode for each group, set anchors and locked prices, and choose the stock options.</div>
     </div>
     <h3>How the tool decides what's better</h3>
     <ul class="small">
       <li>Every item is compared only with items of the same kind (guns with guns, armour with armour).</li>
-      <li>It looks at the stats your item database has. Guns: damage, fire modes, fire rate, muzzle speed, magazine and accuracy. Armour: protection and cargo. Clothing: cargo slots and warmth. Vehicles: total storage (including crates and cases that fit), seats, durability and fuel. Food: energy and water.</li>
+      <li>It looks at the stats your item database has. Guns: damage, fire modes, fire rate, muzzle speed, magazine and accuracy. Armour: bullet protection first, then shock, melee and explosion protection, cargo and warmth. Clothing and backpacks: cargo slots first, then warmth and protection. Wearables are only compared with things worn in the same place (vests with vests, gloves with gloves). Parachutes and diving gear are only compared with their own kind. Vehicles: total storage (including crates and cases that fit), seats, durability and fuel. Food: energy and water.</li>
       <li>"Better" means at least as good on <b>every</b> stat and clearly better on two or more. Being better at one thing and worse at another doesn't count.</li>
       <li>Stats miss some things: explosive damage, gas protection, special effects, vehicle speed. That's why big changes start unticked and gaps over 3× are only listed.</li>
       <li><b>Never touched:</b> donor gear, coins, tokens, casino chips, crypto, exchanges, paintball, events, collectables, gold and silver items and gas zone gear like NBC suits and gas masks (those only get suggestions), items without stats, and anything you lock.</li>
@@ -134,6 +135,7 @@
     </ul>
   </details>
   <div class="note warn small"><b>Always keep a backup</b> of your Market folder before replacing anything on a live server. Every download here is logged below so you can undo it.</div>
+  <label class="small" id="askWhereRow" style="display:none;margin:-4px 0 14px"><input type="checkbox" id="askWhere"> Ask me where to save each download (pick any folder, like your server files or a USB stick)</label>
 
   <div class="card start" id="s0">
     <h2><span class="n">★</span>Start here: pick one</h2>
@@ -203,6 +205,15 @@
     <div class="scroll" id="missing"></div>
   </div>
 
+  <!-- 3b COLOUR VERSIONS -->
+  <div class="card off" id="sV">
+    <h2><span class="n">3b</span>Bunch colour versions together?</h2>
+    <p class="muted small" style="margin:0"><b>What this does:</b> finds items in the same market file that are the <b>same item in another colour or pattern</b> (same base item, same stats), like 12 armbands or 5 patterns of the same Deagle. Bunched, they show as <b>one item in the trader with a colour picker</b> (Expansion "Variants"), so the trader lists are much shorter. Prices: every colour uses the main item's price.</p>
+    <p class="muted small" style="margin:6px 0 0"><b>Ticked</b> = same price, same stats, safe. <b>Not ticked</b> = something differs (price, sell percent, attachments, or no stats to compare), so look first; the reason is shown. Items with <b>different stats are never bunched</b>. Gold, silver, collectables and skipped files (donor, exchange...) are left alone. Undo works from the log like everything else.</p>
+    <div class="row" style="margin-top:10px"><input type="search" id="bunQ" placeholder="Filter…"><button class="btn ghost sm" id="bunAll">Tick all shown</button><button class="btn ghost sm" id="bunNone">Untick all</button><button class="btn ghost sm" id="bunSafe">Only the safe ones</button><span class="small muted" id="bunCount"></span></div>
+    <div class="scroll" id="bunches"></div>
+  </div>
+
   <!-- 4 PRICING -->
   <div class="card off" id="s4">
     <h2><span class="n">4</span>How should prices be set?</h2>
@@ -216,7 +227,7 @@
           <p class="small" style="margin:4px 0 8px">The safest balanced setup, in one click: every safe fix on, <b>every money loophole closed</b> (hand-made and grown things can't be sold to traders), fair prices for everything the stats can judge (guns, ammo, magazines, armour, clothing), vehicles and food left as you set them, special items only suggested, stock unchanged. Then you look at the review.</p>
           <button class="btn" id="autoRun">Optimal auto run →</button></div>
         <div style="flex:2;min-width:320px"><b>Guided pricing</b> <span class="small muted">(sets new prices)</span>
-          <p class="small" style="margin:4px 0 8px">For each kind of item, type what a <b>weak</b> item should cost and what a <b>top</b> item should cost. (Prices are set from the typical weak and typical top items, not the very weakest and very best, so one odd item can't throw a whole kind off. Items past those points carry on up or down by strength.) Under each kind you can see which items the stats rate weakest and best, with their prices now, so you know what you're pricing. Everything in between is priced by strength. The boxes start at roughly what you charge now. Modded items are priced from their stats as well as possible; items without stats keep their price. <b>Armour</b> is anything that stops bullets (vests, helmets, plate carriers); <b>clothing</b> is everything else, judged on cargo slots and warmth. <b>Vehicles</b> are judged on total storage (their own cargo plus the biggest crate, barrel, chest or case that fits each slot), seats, durability and fuel tank.</p>
+          <p class="small" style="margin:4px 0 8px">For each kind of item, type what a <b>weak</b> item should cost and what a <b>top</b> item should cost. (Prices are set from the typical weak and typical top items, not the very weakest and very best, so one odd item can't throw a whole kind off. Items past those points carry on up or down by strength.) Under each kind you can see which items the stats rate weakest and best, with their prices now, so you know what you're pricing. Everything in between is priced by strength. The boxes start at roughly what you charge now. Modded items are priced from their stats as well as possible; items without stats keep their price. <b>Armour</b> is anything that stops bullets (vests, helmets, plate carriers); <b>backpacks</b> are anything worn on the back (not ghillies, parachutes or diving gear); <b>clothing</b> is everything else. Armour is judged on bullet protection first; backpacks and clothing on cargo slots first. The other stats (warmth, melee and infected protection) still count, just less, and items are only compared with things worn in the same place. <b>Vehicles</b> are judged on total storage (their own cargo plus the biggest crate, barrel, chest or case that fits each slot), seats, durability and fuel tank.</p>
           <div id="guided"></div>
           <button class="btn" id="guidedRun" style="margin-top:8px">Price from these →</button></div>
       </div>
@@ -318,10 +329,15 @@
   var RAW = [];          // all loaded files [{path, text}]
   var QUICK = false;     // quick check: market lists built from the item database
   var S = null, H = [], MISS = [], B = null, PROPS = [];
-  var skip = {}, settings = { groups: {}, locks: {} }, fixOn = {}, missSel = {}, accept = {};
+  var skip = {}, settings = { groups: {}, locks: {} }, fixOn = {}, missSel = {}, accept = {}, bunSel = null, BUN = [];
   var stockCfg = { groups: {} }, NOTES = [], SPECIAL_INFO = [];
   var RUNTYPE = "manual", PENDING = null, NEWCOUNT = 0; // PENDING = saved decisions waiting to be put back after a run
 
+  if (window.showSaveFilePicker) {
+    $("askWhereRow").style.display = "block";
+    try { $("askWhere").checked = localStorage.getItem("brazzAskWhere") === "1"; } catch (e) {}
+    $("askWhere").onchange = function () { try { localStorage.setItem("brazzAskWhere", this.checked ? "1" : "0"); } catch (e) {} };
+  }
   // ---------- loading ----------
   $("toFiles").onclick = function () { QUICK = false; $("quickNote").style.display = "none"; $("s1").scrollIntoView({ behavior: "smooth" }); };
   $("quick").onclick = function () {
@@ -377,9 +393,9 @@
     $("loadNotes").textContent = notes.join(" ");
     if (!nm) return;
     S.marketOrder.forEach(function (k) { if (skip[k] === undefined) skip[k] = E.DEFAULT_SKIP.test(k); });
-    ["s2", "s3", "s4", "s7"].forEach(function (id) { $(id).classList.remove("off"); });
+    ["s2", "s3", "sV", "s4", "s7"].forEach(function (id) { $(id).classList.remove("off"); });
     drawPackHelp();
-    drawHealth(); drawExploits(); drawVehicles(); drawMissing(); drawSkip(); buildAndDrawGroups(); drawGuided();
+    drawHealth(); drawExploits(); drawVehicles(); drawMissing(); drawBunches(); drawSkip(); buildAndDrawGroups(); drawGuided();
     PROPS = []; $("s5").classList.add("off"); $("s6").classList.add("off");
   }
   function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
@@ -409,7 +425,7 @@
       }).catch(function () { tryNext(i + 1); });
     })(0);
   };
-  $("reset").onclick = function () { RAW = []; S = null; skip = {}; settings = { groups: {}, locks: {} }; fixOn = {}; missSel = {}; accept = {}; location.reload(); };
+  $("reset").onclick = function () { RAW = []; S = null; skip = {}; settings = { groups: {}, locks: {} }; fixOn = {}; missSel = {}; accept = {}; bunSel = null; location.reload(); };
 
   // ---------- health ----------
   var KIND = {
@@ -550,7 +566,7 @@
 
   // ---------- easy options ----------
   var GB = null, GD = {}, gWish = {};
-  var GUIDE_OK = { "Guns": 1, "Ammo": 1, "Magazines": 1, "Armour": 1, "Clothing": 1, "Food And Drink": 1, "Vehicles": 1 };
+  var GUIDE_OK = { "Guns": 1, "Ammo": 1, "Magazines": 1, "Armour": 1, "Clothing": 1, "Backpacks": 1, "Food And Drink": 1, "Vehicles": 1 };
   function drawGuided() {
     GB = E.buildGroups(workState(), { skipFiles: skip, byCat: true });
     GD = E.guidedDefaults(GB);
@@ -683,13 +699,45 @@
   function drawSummary() {
     var nF = H.filter(function (h) { return h.fixable && fixOn[h.kind]; }).length + XP.filter(function (x) { return x.fixable && xFix[x.kind]; }).length, nM = Object.keys(missSel).length;
     var nP = PROPS.filter(function (p, i) { return accept[i] && p.kind !== "stock"; }).length, nS = PROPS.filter(function (p, i) { return accept[i] && p.kind === "stock"; }).length;
-    $("dlSummary").innerHTML = "Will apply: <b>" + nF + "</b> fixes, <b>" + nM + "</b> new items, <b>" + nP + "</b> price changes, <b>" + nS + "</b> stock changes.";
+    $("dlSummary").innerHTML = "Will apply: <b>" + nF + "</b> fixes, <b>" + nM + "</b> new items, <b>" + nP + "</b> price changes, <b>" + nS + "</b> stock changes, <b>" + chosenBunches().length + "</b> colour bunches.";
   }
   ["missing", "health"].forEach(function (id) { $(id).addEventListener("change", function () { if (!$("s6").classList.contains("off")) drawSummary(); }); });
+
+  // ---------- colour versions ----------
+  function drawBunches() {
+    BUN = S && !S.fromDb ? E.variantBunches(S, { skipFiles: skip }) : [];
+    if (bunSel === null) { bunSel = {}; BUN.forEach(function (b) { if (b.ok) bunSel[b.id] = true; }); }
+    var q = lc($("bunQ").value);
+    if (!BUN.length) { $("bunches").innerHTML = '<p class="muted" style="padding:10px">' + (S && S.fromDb ? "Load your real files to use this." : "Nothing to bunch: no colour versions found side by side.") + "</p>"; $("bunCount").textContent = ""; return; }
+    var n = 0, folded = 0;
+    $("bunches").innerHTML = "<table><tr><th></th><th>Main item (shown in the trader)</th><th>Colours it takes in</th><th>Price</th><th>File</th></tr>" + BUN.map(function (b, i) {
+      var hay = lc(b.main + " " + b.mainName + " " + b.fileName + " " + b.vars.map(function (v) { return v.cls; }).join(" ") + " " + b.notes.join(" "));
+      var on = !!bunSel[b.id]; if (on) { n++; folded += b.vars.length; }
+      return "<tr" + (q && hay.indexOf(q) < 0 ? " hidden" : "") + (on ? " class='sel'" : "") + "><td><input type='checkbox' data-bun='" + i + "'" + (on ? " checked" : "") + "></td>" +
+        "<td><b>" + esc(b.mainName) + "</b><div class='small muted'>" + esc(b.main) + "</div>" + (b.notes.length ? "<div class='small up'>" + esc(b.notes.join(" ")) + "</div>" : "") + "</td>" +
+        "<td class='small'>" + b.vars.length + ": " + esc(b.vars.map(function (v) { return v.cls + (v.price[0] !== b.price[0] || v.price[1] !== b.price[1] ? " (" + fmt(v.price[0]) + ")" : ""); }).join(", ")) + "</td>" +
+        "<td>" + fmt(b.price[0]) + (b.price[1] !== b.price[0] ? " / " + fmt(b.price[1]) : "") + "</td><td class='small muted'>" + esc(b.fileName) + "</td></tr>";
+    }).join("") + "</table>";
+    $("bunCount").textContent = n + " ticked: " + folded + " trader entries become colour choices";
+  }
+  $("bunches").addEventListener("change", function (e) { var i = e.target.dataset.bun; if (i === undefined) return; var b = BUN[i]; if (e.target.checked) bunSel[b.id] = true; else delete bunSel[b.id]; drawBunches(); });
+  $("bunQ").addEventListener("input", drawBunches);
+  $("bunAll").onclick = function () { var q = lc($("bunQ").value); BUN.forEach(function (b) { if (!q || lc(b.main + " " + b.mainName + " " + b.fileName + " " + b.vars.map(function (v) { return v.cls; }).join(" ")).indexOf(q) >= 0) bunSel[b.id] = true; }); drawBunches(); };
+  $("bunNone").onclick = function () { bunSel = {}; drawBunches(); };
+  $("bunSafe").onclick = function () { bunSel = {}; BUN.forEach(function (b) { if (b.ok) bunSel[b.id] = true; }); drawBunches(); };
+  function chosenBunches() { return BUN.filter(function (b) { return bunSel && bunSel[b.id]; }); }
 
   // ---------- download ----------
   function saveZip(name, files) {
     var blob = new Blob(E.zip(files), { type: "application/zip" });
+    if (window.showSaveFilePicker && $("askWhere") && $("askWhere").checked) {
+      // Chrome and Edge: let them pick the folder and name
+      window.showSaveFilePicker({ suggestedName: name, types: [{ description: "Zip file", accept: { "application/zip": [".zip"] } }] })
+        .then(function (h) { return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }); })
+        .then(function () { toast("Saved " + name); })
+        .catch(function (e) { if (e && e.name !== "AbortError") toast("Couldn't save there: " + e.message); });
+      return;
+    }
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
@@ -702,6 +750,7 @@
     var added = E.addMissing(w, Object.keys(missSel).map(function (k) { return missSel[k]; }));
     var xr = E.applyExploitFixes(w, E.exploits(w, { skipFiles: skip, allowGrown: $("allowGrown").checked }), xChosen(), radio("xhide") === "hide");
     var changes = E.applyPrices(w, PROPS.filter(function (p, i) { return accept[i] && p.kind !== "stock"; }));
+    var bunched = E.applyBunches(w, chosenBunches());
     changes = changes.concat(xr.market.filter(function (m) { return !m.k; }));
     changes = changes.concat(E.applyStock(w, PROPS.filter(function (p, i) { return accept[i] && p.kind === "stock"; })));
     var files = E.writeFiles(w, $("onlyChanged").checked);
@@ -711,15 +760,16 @@
     files = files.concat(tfiles);
     if (problems.length) { $("dlSummary").innerHTML = "<span class='up'><b>Final check failed, nothing downloaded:</b><br>" + problems.slice(0, 10).map(esc).join("<br>") + "</span>"; return; }
     var label = $("label").value.trim() || "Economy update";
-    var txt = ["BRAZZ & BLOOD economy tool: " + label, "Made " + new Date().toString(), "", "Fixes applied: " + nFix, "New items added: " + added.length, "Price and stock changes: " + changes.length, "Final check: passed (every file re-read and matched)", ""];
+    var txt = ["BRAZZ & BLOOD economy tool: " + label, "Made " + new Date().toString(), "", "Fixes applied: " + nFix, "New items added: " + added.length, "Price and stock changes: " + changes.length, "Colour versions bunched: " + bunched.length + " items (" + bunched.reduce(function (a, b) { return a + b.items.length; }, 0) + " entries became colour choices)", "Final check: passed (every file re-read and matched)", ""];
     added.forEach(function (a) { txt.push("ADDED  " + a.cls + " to " + w.market[a.file].name + " at " + a.price); });
     changes.forEach(function (c) { txt.push((c.s ? "STOCK  " : "PRICE  ") + c.c + " (" + c.f + "): " + c.o[0] + "/" + c.o[1] + " -> " + c.n[0] + "/" + c.n[1]); });
     xr.market.filter(function (m) { return m.k; }).forEach(function (m) { txt.push("SELL%  " + m.c + " (" + m.f + "): " + m.o + " -> " + m.n + " (normal sell price)"); });
+    bunched.forEach(function (b) { txt.push("BUNCH  " + b.main + " (" + b.f + ") now has the colours: " + b.items.map(function (it) { return it.ClassName; }).join(", ")); });
     xr.traders.forEach(function (t) { txt.push("TRADER " + t.c + " (" + t.t + "): " + (t.n === 3 ? "hidden" : "players can buy, not sell")); });
     if (tfiles.length) txt.push("", "Trader files changed: copy the files from the Traders folder in this zip into profiles/ExpansionMod/Traders too.");
     files.push({ path: "CHANGES.txt", text: txt.join("\r\n") });
     saveZip("Market_" + stamp() + ".zip", files);
-    addLog({ id: Date.now(), date: new Date().toISOString(), label: label, fixes: nFix, changes: changes, traders: xr.traders, sells: xr.market.filter(function (m) { return m.k; }), added: added.map(function (a) { return { f: w.market[a.file].name, c: a.cls, p: a.price }; }) });
+    addLog({ id: Date.now(), date: new Date().toISOString(), label: label, fixes: nFix, changes: changes, traders: xr.traders, sells: xr.market.filter(function (m) { return m.k; }), added: added.map(function (a) { return { f: w.market[a.file].name, c: a.cls, p: a.price }; }), bunches: bunched });
     toast("Final check passed. Downloaded and logged.");
   };
 
@@ -737,7 +787,7 @@
     var s = { date: new Date().toISOString(), from: S && S.fromDb ? "quick check" : "your files", runType: RUNTYPE,
       settings: settings, gWish: gWish, stockCfg: { groups: stockCfg.groups, lo: $("stLo").value, hi: $("stHi").value },
       radios: { theme: radio("theme"), rarity: radio("rarity"), dir: radio("dir"), stock: radio("stock"), xhide: radio("xhide") },
-      skip: skip, fixOn: fixOn, xFix: xFix, allowGrown: $("allowGrown").checked, missSel: missSel, decisions: dec,
+      skip: skip, fixOn: fixOn, xFix: xFix, allowGrown: $("allowGrown").checked, missSel: missSel, bunSel: bunSel, bunSeen: BUN.reduce(function (o, b) { o[b.id] = 1; return o; }, {}), decisions: dec,
       auto: old ? !!old.auto : false };
     try { localStorage.setItem(SETUPKEY, JSON.stringify(s)); } catch (e) {}
     drawSaved();
@@ -753,7 +803,8 @@
     Object.keys(s.skip || {}).forEach(function (k) { if (S.market[k]) skip[k] = s.skip[k]; });
     fixOn = s.fixOn || fixOn; xFix = s.xFix || xFix; $("allowGrown").checked = !!s.allowGrown;
     missSel = {}; Object.keys(s.missSel || {}).forEach(function (k) { if (S.market[s.missSel[k].file]) missSel[k] = s.missSel[k]; });
-    drawHealth(); drawExploits(); drawMissing(); drawSkip(); buildAndDrawGroups(); drawGuided();
+    if (s.bunSel) { bunSel = {}; Object.keys(s.bunSel).forEach(function (k) { bunSel[k] = true; }); BUN.forEach(function (b) { if (b.ok && !(b.id in s.bunSel) && !(s.bunSeen || {})[b.id]) bunSel[b.id] = true; }); }
+    drawHealth(); drawExploits(); drawMissing(); drawBunches(); drawSkip(); buildAndDrawGroups(); drawGuided();
     PENDING = s.decisions || {};
     if (s.runType === "guided") $("guidedRun").click();
     else if (s.runType === "auto") autoRun();
@@ -828,7 +879,7 @@
     var l = getLog();
     $("log").innerHTML = l.length ? "<table><tr><th>When</th><th>Name</th><th>What</th><th></th></tr>" + l.map(function (e, i) {
       return "<tr><td class='small'>" + esc(new Date(e.date).toLocaleString()) + "</td><td><b>" + esc(e.label) + "</b></td><td class='small'>" + (e.changes || []).length + " price/stock, " + ((e.traders || []).length ? (e.traders || []).length + " trader, " : "") + (e.added || []).length + " added, " + (e.fixes || 0) + " fixes" + (e.undone ? " <span class='tag'>undone</span>" : "") +
-        "<details style='padding:4px 8px'><summary class='small'>Show changes</summary><div class='small' style='max-height:200px;overflow:auto'>" + (e.changes || []).map(function (c) { return (c.s ? "stock " : "") + esc(c.c) + ": " + c.o[0] + "/" + c.o[1] + " → " + c.n[0] + "/" + c.n[1]; }).concat((e.added || []).map(function (a) { return "added " + esc(a.c) + " (" + esc(a.f) + ")"; })).join("<br>") + "</div></details></td>" +
+        "<details style='padding:4px 8px'><summary class='small'>Show changes</summary><div class='small' style='max-height:200px;overflow:auto'>" + (e.changes || []).map(function (c) { return (c.s ? "stock " : "") + esc(c.c) + ": " + c.o[0] + "/" + c.o[1] + " → " + c.n[0] + "/" + c.n[1]; }).concat((e.added || []).map(function (a) { return "added " + esc(a.c) + " (" + esc(a.f) + ")"; })).concat((e.bunches || []).map(function (b) { return "bunched " + b.items.length + " colours into " + esc(b.main) + " (" + esc(b.f) + ")"; })).join("<br>") + "</div></details></td>" +
         "<td style='white-space:nowrap'><button class='btn sm ghost' data-undo='" + i + "'>Undo</button> <button class='btn sm ghost' data-del='" + i + "'>Delete</button></td></tr>";
     }).join("") + "</table>" : "<p class='muted small'>Nothing logged yet.</p>";
   }

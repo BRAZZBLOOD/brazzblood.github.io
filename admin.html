@@ -19,12 +19,17 @@
   h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); margin: 28px 0 10px; }
   .muted { color: var(--muted); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-  a.card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; color: var(--text); text-decoration: none; }
+  .card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; color: var(--text); text-decoration: none; }
   a.card:hover { border-color: var(--brass-dim); background: var(--panel2); }
-  a.card b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 18px; color: var(--brass); display: block; margin-bottom: 4px; }
-  a.card span { color: var(--muted); font-size: 14px; }
+  .card b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 18px; color: var(--brass); display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: 14px; }
   .btn { background: transparent; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; text-decoration: none; }
   .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 14px; margin-top: 12px; }
+  .how { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px; }
+  .how summary { cursor: pointer; padding: 12px 0; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 17px; color: var(--brass); }
+  .how ol { margin: 0 0 14px; padding-left: 22px; } .how li { margin: 8px 0; }
+  .how code { background: var(--panel2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  .how .sub { color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -38,7 +43,28 @@
   <h2>Economy</h2>
   <div class="grid">
     <a class="card" href="economy.html"><b>Economy tool</b><span>Check and fix your Expansion Market files: fair prices from item stats, missing items, stock, a final check before download, and a change log with undo. Your item stats load by themselves.</span></a>
+    <div class="card" style="opacity:.75;cursor:default"><b>Quest maker <span style="font-size:12px;color:var(--blood-bright,#d23a31);letter-spacing:.1em">COMING SOON</span></b><span>Build Expansion quests by clicking: fetch, kill, deliver, travel and quest chains, with fair rewards worked out from item stats, ready-to-use quest files and a log with undo.</span></div>
+    <a class="card" href="maker.html"><b>Types &amp; Market maker</b><span>Adding a new mod? Drop in its .pbo files and get types.xml entries and a Market file for every item. Loot settings come from the closest vanilla item, donor gear is priced like your other donor files, and for everything else you see the similar items you already sell, with their prices, and pick.</span></a>
   </div>
+
+  <h2>How to get a new data.json (item update)</h2>
+  <details class="how" open>
+    <summary>Do this after adding or removing mods, or changing prices or types</summary>
+    <p class="sub" style="margin-top:0">The item database, the home page search and the economy tool all read one file: <code>data.json</code>. The BRAZZ Item Database mod makes it on the server.</p>
+    <ol>
+      <li><b>Turn the mod on.</b> On the server, open the profile folder, then <code>BRAZZ_ItemDatabase/Settings/1_Main_Settings.json</code>. Set <code>"Turned_On": 1</code> and set the items setting to <code>"Trader_And_Spawning"</code>. Save.
+        <div class="sub">The profile folder is the one with your server logs and the ExpansionMod folder (often called <code>profiles</code> or <code>config</code>). On a rented server, use the host's file manager or FTP.</div></li>
+      <li><b>Restart the server.</b> The mod waits 2 minutes after start, then takes a few minutes.</li>
+      <li><b>Check it finished.</b> Open <code>BRAZZ_ItemDatabase/LastRun.log</code>. The last line should say <b>Done</b>, and there should be a line starting <code>Website/data.json:</code>.
+        <div class="sub">No "Done"? Wait a few more minutes. Still nothing, or it stopped with an error? Send LastRun.log to Claude.</div></li>
+      <li><b>Download the file.</b> Get <code>BRAZZ_ItemDatabase/Output/Website/data.json</code> onto your PC. Only this one file; you don't need the other Output folders.
+        <div class="sub">Careful: it must be the one inside the <b>Website</b> folder. Don't rename it.</div></li>
+      <li><b>Upload it.</b> Go to <a href="https://github.com/BRAZZBLOOD/brazz-items" target="_blank" rel="noopener" style="color:var(--brass)">github.com/BRAZZBLOOD/brazz-items</a>, click <b>Add file</b> &gt; <b>Upload files</b>, drag in <code>data.json</code>. In the box at the bottom type <code>Item update</code> and the date, then click <b>Commit changes</b>. It replaces the old one.</li>
+      <li><b>Check it.</b> Wait 2 minutes, open the <a href="https://brazzblood.github.io/brazz-items/" target="_blank" rel="noopener" style="color:var(--brass)">item database</a> and press <b>Ctrl+F5</b>. The "updated" date at the top should be today.</li>
+      <li><b>Turn the mod off</b> (<code>"Turned_On": 0</code>) so it doesn't run on every restart. It only needs to run when your items change.</li>
+    </ol>
+    <p class="sub">The economy tool and the home page search pick up the new file by themselves. Nothing else to upload.</p>
+  </details>
 
   <h2>Update the website</h2>
   <div class="grid">

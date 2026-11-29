@@ -38,8 +38,12 @@
     "Vehicle Parts": [["Durability", 1]],
     "Tools Medical And Other": [["Melee Damage", 1], ["Durability", 0.5], ["Cargo Slots", 1]]
   };
-  SCORE_RULES["Armour"] = [["Bullet Protection %", 3], ["Bullet Shock Protection %", 1], ["Melee Protection %", 1], ["Explosion Protection %", 1], ["Cargo Slots", 1], ["Heat Isolation", 0.5]];
-  SCORE_RULES["Clothing"] = [["Cargo Slots", 2], ["Heat Isolation", 2], ["Melee Protection %", 1], ["Infected Protection %", 1]];
+  // Armour: protection decides. Clothing and backpacks: cargo slots decide. The other stats still count, just less.
+  SCORE_RULES["Armour"] = [["Bullet Protection %", 6], ["Bullet Shock Protection %", 1], ["Melee Protection %", 1], ["Explosion Protection %", 1], ["Cargo Slots", 1], ["Heat Isolation", 0.5]];
+  SCORE_RULES["Clothing"] = [["Cargo Slots", 6], ["Heat Isolation", 1], ["Melee Protection %", 0.5], ["Infected Protection %", 0.5]];
+  SCORE_RULES["Backpacks"] = [["Cargo Slots", 6], ["Heat Isolation", 0.5], ["Melee Protection %", 0.5]];
+  // The stat that matters most for these kinds (used by the fairness check below)
+  var PRIMARY_STAT = { "Armour": "Bullet Protection %", "Clothing": "Cargo Slots", "Backpacks": "Cargo Slots" };
   var GENERIC_RULE = [["Damage (Health)", 2], ["Bullet Protection %", 2], ["Cargo Slots", 1], ["Durability", 0.5]];
 
   // Stat value for scoring. Fire modes become a number (auto 3, burst 2, semi 1).
@@ -626,9 +630,16 @@
     var st = state.stats && state.stats[lc(cls)];
     if (byCat && st && st.cat) {
       // clothing and armour are priced separately: armour = anything that stops bullets
-      if (st.cat === "Clothing And Armour") return isNum(st.s["Bullet Protection %"]) && +st.s["Bullet Protection %"] > 0 ? "Armour" : "Clothing";
+      if (st.cat === "Clothing And Armour") {
+        if (isNum(st.s["Bullet Protection %"]) && +st.s["Bullet Protection %"] > 0) return "Armour";
+        // worth what they do, not their slots: only compared with their own kind
+        if (/parachute|parabag/i.test(cls)) return "Parachutes";
+        if (/diving|scuba|oxygen|rebreather/i.test(cls)) return "Diving Gear";
+        return /^back$/i.test(String(st.s["Worn Slot"] || "")) && !/ghillie/i.test(cls) ? "Backpacks" : "Clothing";
+      }
       return st.cat;
     }
+    if (st && st.cat === "Clothing And Armour") return groupKeyFor(state, fileKey, cls, true) + (st.group ? " / " + st.group : ""); // e.g. "Armour / Vest", "Backpacks / Back"
     if (st && st.cat) return st.cat + (st.group ? " / " + st.group : "");
     return "File: " + state.market[fileKey].obj.DisplayName.replace(/\s*-\s*Stock$/i, "");
   }
@@ -734,6 +745,30 @@
        skipFiles: { fileKey: true }
      }
      returns proposals: [{ file, i, cls, oldMin, oldMax, newMin, newMax, group, why, flags[] }] */
+  // plain-words reasons: which stats are better and by how much
+  var STAT_WORDS = { "Cargo Slots": "cargo slots", "Heat Isolation": "warmth", "Bullet Protection %": "bullet protection", "Bullet Shock Protection %": "shock protection", "Melee Protection %": "melee protection", "Explosion Protection %": "explosion protection", "Infected Protection %": "infected protection", "Damage (Health)": "damage", "Damage (Shock)": "shock damage", "Fire Modes": "fire modes", "Fire Rate (rpm)": "fire rate", "Muzzle Speed (m/s)": "muzzle speed", "Mag Capacity": "magazine size", "Capacity": "capacity", "Dispersion": "accuracy", "Speed (m/s)": "bullet speed", "Energy (whole item)": "energy", "Water (whole item)": "water", "Cooked Energy (whole item)": "cooked energy", "Total Storage": "storage", "Seats": "seats", "Durability": "durability", "Fuel Tank (L)": "fuel tank", "Max Speed (km/h)": "top speed", "Engine Power": "engine power", "Melee Damage": "melee damage" };
+  function nm(x) { return x.name && x.name !== x.cls ? x.name : x.cls; }
+  function money(v) { return Math.round(v).toLocaleString("en-US"); }
+  function shortNum(v, raw) { if (raw && /^[a-z]/i.test(String(raw))) return String(raw).toLowerCase(); return Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : String(+(+v).toFixed(3)); }
+  function diffText(a, b, rules) {
+    var more = [], same = [];
+    rules.forEach(function (r) {
+      var va = statVal(a.st, r), vb = statVal(b.st, r);
+      if (va === null || vb === null) return;
+      var w = STAT_WORDS[r[0]] || r[0].toLowerCase();
+      var tol = Math.max(Math.abs(va), Math.abs(vb)) * 0.02;
+      if (Math.abs(va - vb) <= tol) { same.push(w); return; }
+      var better = r[2] ? va < vb : va > vb;
+      var txt = (better ? (r[2] ? "better " : "more ") : (r[2] ? "worse " : "less ")) + w + " (" + shortNum(va, a.st.s[r[0]]) + " vs " + shortNum(vb, b.st.s[r[0]]) + ")";
+      (better ? more : same).push(better ? txt : "slightly " + txt);
+    });
+    var out = more.length ? "has " + more.join(", ") : "is at least as good on every stat";
+    var eq = same.filter(function (s) { return !/^slightly/.test(s); }), worse = same.filter(function (s) { return /^slightly/.test(s); });
+    if (eq.length) out += "; same " + eq.join(", ");
+    if (worse.length) out += "; " + worse.join(", ");
+    return out;
+  }
+
   function price(state, built, settings) {
     settings = settings || {};
     var themeMul = THEMES[settings.theme] || 1;
@@ -788,7 +823,37 @@
       var rules = (SCORE_RULES[gk.split(" / ")[0]] || GENERIC_RULE).filter(function (r) { return g.statsUsed.indexOf(r[0]) >= 0; });
       // "beats" = at least as good on every stat (within 2%) and clearly better on at least 2 of them
       var needBetter = Math.min(settings.strict === "loose" ? 1 : 2, rules.length);
+      var prim = PRIMARY_STAT[gk.split(" / ")[0]];
+      var primRule = prim && rules.filter(function (r) { return r[0] === prim; })[0];
+      var others = primRule ? rules.filter(function (r) { return r !== primRule; }) : rules;
+      var beatsOn = function (x, y, rs, need) {
+        var better = 0, n = 0;
+        for (var k = 0; k < rs.length; k++) {
+          var a = statVal(x.st, rs[k]), b = statVal(y.st, rs[k]);
+          if (a === null || b === null) continue;
+          n++;
+          var tol = Math.max(Math.abs(a), Math.abs(b)) * 0.02;
+          if (Math.abs(a - b) <= tol) continue;
+          if (rs[k][2] ? a > b : a < b) return false;
+          better++;
+        }
+        need = Math.min(need, n);
+        return n > 0 && need > 0 && better >= need;
+      };
+      var bySlot = !!prim; // wearables are only compared with things worn in the same place (a vest with a vest, gloves with gloves)
       var beats = function (x, y) {
+        if (bySlot && String(x.st && x.st.s["Worn Slot"] || "") !== String(y.st && y.st.s["Worn Slot"] || "")) return false;
+        if (primRule) {
+          // the main stat decides: clearly more of it (and a better overall score, so the other stats still count) = stronger.
+          // Same main stat: then it must win on the other stats without losing on any.
+          var a = statVal(x.st, primRule), b = statVal(y.st, primRule);
+          if (a !== null && b !== null) {
+            var tol = Math.max(Math.abs(a), Math.abs(b)) * 0.02;
+            if (a - b > tol) return x.score !== null && y.score !== null && x.score >= y.score;
+            if (b - a > tol) return false;
+            return beatsOn(x, y, others, settings.strict === "loose" ? 1 : 2);
+          }
+        }
         var better = 0, n = 0;
         for (var k = 0; k < rules.length; k++) {
           var a = statVal(x.st, rules[k]), b = statVal(y.st, rules[k]);
@@ -801,7 +866,7 @@
         }
         return n >= needBetter && better >= needBetter;
       };
-      list.forEach(function (x) { var p = pinned(x); x._lp = p !== null ? p : target[x.lc + "|" + x.file + "|" + x.i]; });
+      list.forEach(function (x) { var p = pinned(x); x._lp = p !== null ? p : target[x.lc + "|" + x.file + "|" + x.i]; x._lp0 = x._lp; });
       // gaps bigger than 3x usually mean the pricier item has something the stats don't show
       // (explosive rounds, gas protection, a special effect), so those are only noted, never changed
       var GAP = Math.log(3);
@@ -818,9 +883,9 @@
           for (var j2 = list.length - 1; j2 > k2; j2--) {
             var x2 = list[j2];
             if (!beats(x2, y2) || x2._lp >= y2._lp - 1e-9) continue;
-            if (y2._lp - x2._lp > GAP) { noteOutlier(y2, x2); continue; }
+            if (y2._lp0 - x2._lp > GAP) { noteOutlier(y2, x2); continue; }
             if (pinned(y2) !== null) { y2._flag = "costs more than " + x2.cls + ", which beats it on every stat"; continue; }
-            y2._lp = x2._lp; y2._lowered = x2.cls;
+            y2._lp = x2._lp; y2._lowered = x2.cls; y2._by = x2; y2._byP = nice(Math.exp(x2._lp));
           }
         }
       } else {
@@ -828,9 +893,9 @@
           for (var j = 0; j < k; j++) {
             var y = list[j];
             if (!beats(x, y) || x._lp >= y._lp - 1e-9) continue;
-            if (y._lp - x._lp > GAP) { noteOutlier(y, x); continue; }
+            if (y._lp - x._lp0 > GAP) { noteOutlier(y, x); continue; } // measured from its own starting price, so raises can't stack past 3x
             if (pinned(x) !== null) { x._flag = "beats " + y.cls + " on every stat but your price for it is lower"; continue; }
-            x._lp = y._lp; x._clamped = y.cls;
+            x._lp = y._lp; x._clamped = y.cls; x._by = y; x._byP = nice(Math.exp(y._lp));
           }
         });
       }
@@ -840,11 +905,18 @@
         if (!(p > 0)) return;
         var ratio = x.min > 0 && x.max > 0 ? x.max / x.min : 1;
         var newMin = p, newMax = ratio === 1 ? p : (p === x.min ? x.max : nice(p * ratio));
-        var why = locks[x.lc] > 0 ? "your fixed price" : (mode === "anchors" && anchors[x.lc] > 0) ? "anchor" : x._clamped ? "raised: beats " + x._clamped + " on every stat but cost less" : x._lowered ? "lowered: " + x._lowered + " beats it on every stat but cost less" : mode === "anchors" ? "from anchors + stats" : "unchanged level";
+        var strength = x.score !== null && x.score !== undefined ? " It rates stronger than about " + Math.round(x.score * 100) + "% of " + gk + "." : "";
+        var why;
+        if (locks[x.lc] > 0) why = "Your fixed price, never changed.";
+        else if (mode === "anchors" && anchors[x.lc] > 0) why = "One of your weak/top anchor prices.";
+        else if (x._clamped) why = "Raised to match " + nm(x._by) + ", which costs " + money(x._byP) + ". This one " + diffText(x, x._by, rules) + ", so it shouldn't cost less." + strength;
+        else if (x._lowered) why = "Lowered to match " + nm(x._by) + " (" + money(x._byP) + "), which " + diffText(x._by, x, rules) + " but costs less." + strength;
+        else if (mode === "anchors") why = "Priced between your weak and top prices by its stats." + strength;
+        else why = "Price kept: nothing weaker costs more than it." + strength;
         var flags = []; if (x._flag) flags.push(x._flag);
-        if (x.min > 0 && (newMin / x.min > 3 || newMin / x.min < 1 / 3)) flags.push("big change (more than 3x), check it");
+        if (x.min > 0 && (newMin / x.min > 3 || newMin / x.min < 1 / 3)) flags.push("Big change: " + money(x.min) + " to " + money(newMin) + " (" + (newMin > x.min ? (newMin / x.min).toFixed(1) + "x more" : (x.min / newMin).toFixed(1) + "x less") + "). Its value may come from something the stats don't show, so check it before using.");
         props.push({ file: x.file, i: x.i, cls: x.cls, name: x.name, group: gk, score: x.score, rarity: x.rarity, oldMin: x.min, oldMax: x.max, newMin: newMin, newMax: newMax, why: why, flags: flags });
-        delete x._lp; delete x._clamped; delete x._lowered; delete x._flag;
+        delete x._lp; delete x._clamped; delete x._lowered; delete x._flag; delete x._by; delete x._byP;
       });
     });
     props.notes = notes;
@@ -913,7 +985,7 @@
         if (!(bp[0] > 0) || p[0] >= bp[0] * 1.5) return; // already priced well above the normal one
         var nMin = nice(bp[0] * k), nMax = bp[1] > bp[0] ? nice(bp[1] * k) : nMin;
         out.push({ kind: "special", file: l.file, i: l.i, cls: it.ClassName, name: name, group: "Special items", oldMin: p[0], oldMax: p[1], newMin: nMin, newMax: nMax,
-          why: "suggestion: " + m[2].toLowerCase() + " version of " + state.market[bl[0].file].obj.Items[bl[0].i].ClassName + " (" + bp[0] + "), so " + k + "x", flags: ["suggestion: tick it if you agree"] });
+          why: "Suggestion: this is the " + m[2].toLowerCase() + " version of " + state.market[bl[0].file].obj.Items[bl[0].i].ClassName + ", which costs " + money(bp[0]) + ". Gold and silver versions are rare show-off items, so " + (k === 3 ? "gold is suggested at 3x" : "silver at 2x") + " the normal one (" + money(bp[0] * k) + "). Same stats, so without this it would just be a normal item in a different colour.", flags: ["Suggestion only: tick it if you agree"] });
       });
     });
     // NBC / gas gear: worth more than normal clothing for the same body slot, because it gets you into gas zones.
@@ -940,7 +1012,7 @@
         if (p[0] >= floor) { out.push({ kind: "special", gas: true, file: l.file, i: l.i, cls: it.ClassName, name: st.name, group: "Gas zone gear", oldMin: p[0], oldMax: p[1], newMin: p[0], newMax: p[1], why: "gas zone gear, already priced well above normal " + (st.group || "clothing"), flags: [], info: true }); return; }
         var ratio = p[0] > 0 ? p[1] / p[0] : 1;
         out.push({ kind: "special", gas: true, file: l.file, i: l.i, cls: it.ClassName, name: st.name, group: "Gas zone gear", oldMin: p[0], oldMax: p[1], newMin: floor, newMax: ratio === 1 ? floor : nice(floor * ratio),
-          why: "suggestion: gets you into gas zones, so worth at least 2x a typical " + (st.group || "clothing") + " item (" + typical + ")", flags: ["suggestion: tick it if you agree"] });
+          why: "Suggestion: this gets players into gas zones, where the best loot is. The stats can't show that, so it's suggested at no less than 2x a typical " + (st.group || "clothing") + " item (" + money(typical) + "), which keeps gas zones something you work up to.", flags: ["Suggestion only: tick it if you agree"] });
       });
     }
     return out;
@@ -1043,6 +1115,134 @@
       added.push({ file: o.file, cls: o.cls, price: o.price });
     });
     return added;
+  }
+
+
+  // ---------------- colour versions (Variants) ----------------
+  // Items in the same market file that are the same item in another colour or pattern
+  // (same base item, same stats) can be listed once, with the others as its Variants.
+  // Players then pick the colour in one trader slot instead of scrolling past 12 copies.
+  var STAT_SKIP = { "Group": 1, "Built On": 1, "Sold At": 1, "Trader Category": 1, "Buy Price": 1, "Weight (g)": 1 };
+  function sameStats(a, b) {
+    if (!a || !b) return null;
+    var keys = {}; Object.keys(a.s).concat(Object.keys(b.s)).forEach(function (k) { if (!STAT_SKIP[k]) keys[k] = 1; });
+    return Object.keys(keys).every(function (k) { return String(a.s[k] == null ? "" : a.s[k]) === String(b.s[k] == null ? "" : b.s[k]); });
+  }
+  function variantBunches(state, opts) {
+    opts = opts || {};
+    var skip = opts.skipFiles || {}, out = [];
+    // classnames already listed as someone's variant anywhere are left alone
+    // donor names (from DONOR_GEAR_<Name> files): items with a donor's name are theirs alone, never bunched
+    var donors = [];
+    state.marketOrder.forEach(function (k) { var mm = /donor(?:_gear)?_(.+)$/i.exec(k.replace(/\.json$/i, "")); if (mm && mm[1].length >= 3 && !/brazz|pattern|backpack/i.test(mm[1])) donors.push(lc(mm[1])); });
+    var isDonor = function (c) { return donors.some(function (d) { var at = c.indexOf(d); return at >= 0 && (at === 0 || c[at - 1] === "_") && (at + d.length === c.length || c[at + d.length] === "_"); }); };
+    var isVariant = {};
+    state.marketOrder.forEach(function (k) { state.market[k].obj.Items.forEach(function (it) { (it.Variants || []).forEach(function (v) { isVariant[lc(v)] = 1; }); }); });
+    state.marketOrder.forEach(function (key) {
+      var m = state.market[key];
+      if (skip[key] || m.readOnly) return;
+      var fam = {}, byLc = {};
+      m.obj.Items.forEach(function (it, i) {
+        var c = lc(it.ClassName); if (!c || isVariant[c] || SKIP_ITEMS.test(c) || isDonor(c)) return;
+        var st = state.stats && state.stats[c];
+        // vehicles and boats are left alone: their parts and skins have to match
+        if (st && st.cat === "Vehicles" || /heli|boat|car_|_car\b|truck|vehicle|plane|bike|atv/i.test(key + " " + c)) return;
+        byLc[c] = i;
+        var base = st && st.s["Built On"] ? lc(st.s["Built On"]) : (/_/.test(c) ? c.replace(/_[^_]+$/, "") : c);
+        if (base.length < 3) return;
+        (fam[base] = fam[base] || []).push(i);
+      });
+      // the plain item (e.g. Shirt) joins its colours (Shirt_Red, Shirt_Blue) as the main one
+      Object.keys(fam).forEach(function (base) {
+        if (byLc[base] !== undefined && fam[base].indexOf(byLc[base]) < 0) {
+          var own = Object.keys(fam).filter(function (b) { return fam[b].indexOf(byLc[base]) >= 0; })[0];
+          if (own && fam[own].length === 1) delete fam[own];
+          if (own && fam[own]) fam[own] = fam[own].filter(function (x) { return x !== byLc[base]; });
+          fam[base].unshift(byLc[base]);
+        }
+      });
+      Object.keys(fam).forEach(function (base) {
+        var idx = fam[base]; if (!idx || idx.length < 2) return;
+        var items = idx.map(function (i) { return m.obj.Items[i]; });
+        var mainI = byLc[base] !== undefined && idx.indexOf(byLc[base]) >= 0 ? byLc[base] : idx.slice().sort(function (a, b) { return m.obj.Items[a].ClassName.length - m.obj.Items[b].ClassName.length || a - b; })[0];
+        var main = m.obj.Items[mainI];
+        var notes = [], ok = true;
+        var priceSame = items.every(function (it) { return +it.MinPriceThreshold === +main.MinPriceThreshold && +it.MaxPriceThreshold === +main.MaxPriceThreshold; });
+        if (!priceSame) { ok = false; notes.push("Prices differ (" + money(Math.min.apply(null, items.map(function (it) { return +it.MinPriceThreshold; }))) + " to " + money(Math.max.apply(null, items.map(function (it) { return +it.MaxPriceThreshold; }))) + "). Variants all use the main item's price."); }
+        var sellSame = items.every(function (it) { return +it.SellPricePercent === +main.SellPricePercent; });
+        if (!sellSame) { ok = false; notes.push("Sell percent differs between them."); }
+        var att = JSON.stringify(main.SpawnAttachments || []);
+        if (!items.every(function (it) { return JSON.stringify(it.SpawnAttachments || []) === att; })) { ok = false; notes.push("They come with different attachments; variants use the main item's."); }
+        var mst = state.stats && state.stats[lc(main.ClassName)], noStats = !mst, diff = [];
+        items.forEach(function (it) {
+          if (it === main) return;
+          var s2 = state.stats && state.stats[lc(it.ClassName)];
+          if (!s2) noStats = true; else if (mst && sameStats(mst, s2) === false) diff.push(it.ClassName);
+        });
+        if (diff.length) return; // different stats: really different items, never bunched
+        if (noStats) { ok = false; notes.push("No item stats for some of them, so it can't confirm they're the same item."); }
+        out.push({ id: key + "|" + lc(main.ClassName), file: key, fileName: m.name, main: main.ClassName, mainName: mst ? mst.name : main.ClassName,
+          price: [+main.MinPriceThreshold, +main.MaxPriceThreshold],
+          vars: items.filter(function (it) { return it !== main; }).map(function (it) { return { cls: it.ClassName, price: [+it.MinPriceThreshold, +it.MaxPriceThreshold] }; }),
+          ok: ok, notes: notes });
+      });
+    });
+    return out;
+  }
+  // Records the bunching on the file; the text is edited when the file is written.
+  function applyBunches(state, list) {
+    var done = [];
+    list.forEach(function (b) {
+      var m = state.market[b.file]; if (!m) return;
+      var main = m.obj.Items.find(function (x) { return lc(x.ClassName) === lc(b.main); }); if (!main) return;
+      var removed = [], newVars = (main.Variants || []).slice();
+      b.vars.forEach(function (v) {
+        var it = m.obj.Items.find(function (x) { return lc(x.ClassName) === lc(v.cls); }); if (!it) return;
+        removed.push(JSON.parse(JSON.stringify(it)));
+        [it.ClassName].concat(it.Variants || []).forEach(function (c) { if (!newVars.some(function (x) { return lc(x) === lc(c); })) newVars.push(c); });
+      });
+      if (!removed.length) return;
+      m.textOps = m.textOps || [];
+      removed.forEach(function (it) { m.textOps.push({ op: "remove", cls: it.ClassName }); });
+      m.textOps.push({ op: "variants", cls: main.ClassName, list: newVars });
+      m.dirty = true;
+      done.push({ f: m.name, main: main.ClassName, oldVars: (main.Variants || []).slice(), items: removed });
+    });
+    return done;
+  }
+  function objAt(text, cls) {
+    var re = new RegExp('"ClassName"\\s*:\\s*"' + cls.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"', "i"), mm = re.exec(text);
+    if (!mm) return null;
+    var s = text.lastIndexOf("{", mm.index); return { s: s, e: findClose(text, s) + 1 };
+  }
+  function runTextOps(text, m) {
+    (m.textOps || []).forEach(function (o) {
+      var at = objAt(text, o.cls); if (!at) return;
+      if (o.op === "remove") {
+        var b = at.s - 1; while (b >= 0 && /\s/.test(text[b])) b--;
+        if (text[b] === ",") { text = text.slice(0, b) + text.slice(at.e); return; }
+        var f = at.e; while (f < text.length && /\s/.test(text[f])) f++;
+        if (text[f] === ",") { f++; while (f < text.length && /\s/.test(text[f])) f++; text = text.slice(0, at.s) + text.slice(f); }
+        else { var b2 = at.s - 1; while (b2 >= 0 && /\s/.test(text[b2])) b2--; text = text.slice(0, b2 + 1) + text.slice(f); }
+      } else if (o.op === "variants") {
+        var seg = text.slice(at.s, at.e), vk = seg.search(/"Variants"\s*:\s*\[/);
+        if (vk < 0) return;
+        var open = at.s + seg.indexOf("[", vk), close = findClose(text, open);
+        var ls = text.lastIndexOf("\n", at.s + vk) + 1, ind = text.slice(ls, at.s + vk).replace(/\S.*$/, "");
+        var unit = typeof m.indent === "number" ? new Array(m.indent + 1).join(" ") : "\t";
+        var arr = o.list.length ? "[\n" + o.list.map(function (c) { return ind + unit + JSON.stringify(c); }).join(",\n") + "\n" + ind + "]" : "[]";
+        text = text.slice(0, open) + arr + text.slice(close + 1);
+      }
+    });
+    return text;
+  }
+  function expectedItems(m) {
+    var items = JSON.parse(JSON.stringify(m.obj.Items));
+    (m.textOps || []).forEach(function (o) {
+      var k = items.findIndex(function (x) { return lc(x.ClassName) === lc(o.cls); }); if (k < 0) return;
+      if (o.op === "remove") items.splice(k, 1); else items[k].Variants = o.list.slice();
+    });
+    return items;
   }
 
   // ---------------- applying & writing ----------------
@@ -1161,6 +1361,14 @@
       if (k < 0) { skipped++; return; }
       f.obj.Items.splice(k, 1); (f.removals = f.removals || []).push(k); f.dirty = true; done++;
     });
+    (entry.bunches || []).forEach(function (b) {
+      var f = byName[lc(b.f)]; if (!f) { skipped++; return; }
+      var main = f.obj.Items.find(function (x) { return lc(x.ClassName) === lc(b.main); });
+      if (!main || b.items.some(function (it) { return f.obj.Items.some(function (x) { return lc(x.ClassName) === lc(it.ClassName); }); })) { skipped++; return; }
+      f.textOps = f.textOps || []; f.textOps.push({ op: "variants", cls: main.ClassName, list: b.oldVars });
+      b.items.forEach(function (it) { var c = JSON.parse(JSON.stringify(it)); f.obj.Items.push(c); (f.adds = f.adds || []).push(c); });
+      f.dirty = true; done++;
+    });
     return { done: done, skipped: skipped };
   }
 
@@ -1173,6 +1381,7 @@
       if (m.dirty) {
         text = patchText(m);
         if (text === null) { text = JSON.stringify(m.obj, null, m.indent); if (m.eol === "\r\n") text = text.replace(/\n/g, "\r\n"); if (m.bom) text = "\uFEFF" + text; }
+        if (m.textOps && m.textOps.length) { var crlf = /\r\n/.test(text); text = runTextOps(text.replace(/\r\n/g, "\n"), m); if (crlf) text = text.replace(/\n/g, "\r\n"); }
       }
       out.push({ path: "Market/" + m.name, text: text, key: k });
     });
@@ -1186,12 +1395,13 @@
       if (!f.key) return;
       var o;
       try { o = JSON.parse(f.text.replace(/^﻿/, "")); } catch (e) { problems.push(f.path + ": not valid JSON (" + e.message + ")"); return; }
-      var want = state.market[f.key].obj.Items;
+      var want = expectedItems(state.market[f.key]);
       if (!Array.isArray(o.Items) || o.Items.length !== want.length) { problems.push(f.path + ": item count doesn't match"); return; }
       o.Items.forEach(function (it, i) {
         if (lc(it.ClassName) !== lc(want[i].ClassName)) problems.push(f.path + ": item " + (i + 1) + " is " + it.ClassName + ", expected " + want[i].ClassName);
         else if (+it.MinPriceThreshold !== +want[i].MinPriceThreshold || +it.MaxPriceThreshold !== +want[i].MaxPriceThreshold) problems.push(f.path + ": " + it.ClassName + " price didn't write correctly");
         else if (+it.MinStockThreshold !== +want[i].MinStockThreshold || +it.MaxStockThreshold !== +want[i].MaxStockThreshold) problems.push(f.path + ": " + it.ClassName + " stock didn't write correctly");
+        if (JSON.stringify((it.Variants || []).map(lc)) !== JSON.stringify((want[i].Variants || []).map(lc))) problems.push(f.path + ": " + it.ClassName + " variants didn't write correctly");
         if (+it.MinPriceThreshold > +it.MaxPriceThreshold) problems.push(f.path + ": " + it.ClassName + " min price is above max price");
       });
     });
@@ -1227,6 +1437,7 @@
 
   var api = { emptyState: emptyState, addFiles: addFiles, health: health, applyFixes: applyFixes, buildGroups: buildGroups, price: price,
     missing: missing, addMissing: addMissing, verify: verify, marketFromStats: marketFromStats, vehicleCheck: vehicleCheck, traderPack: traderPack, dbMarketFiles: dbMarketFiles, exploits: exploits, applyExploitFixes: applyExploitFixes, writeTraders: writeTraders, verifyTraders: verifyTraders, specials: specials, guided: guided, guidedDefaults: guidedDefaults, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
+    variantBunches: variantBunches, applyBunches: applyBunches,
     nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, SKIP_ITEMS: SKIP_ITEMS, GAS_GEAR: GAS_GEAR, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzEconomy = api;
 })(this);
