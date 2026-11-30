@@ -1097,16 +1097,6 @@
       <div id="minfo"><span class="muted">Click a marker, or anywhere on the map to get its coordinates and a link to the same spot on the XAM map.</span></div>
     </div>
   </div>
-    <div class="card" id="deerisle-credit" style="margin-top:18px">
-      <h3>Thank you, JohnMcLane</h3>
-      <p>Deer Isle is made by <b>JohnMcLane</b> and his team, and it's an amazing map to survive on. All credit for the map goes to them. Want to learn more about the island, or support the people who built it?</p>
-      <div class="btnrow" style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn" href="https://deerisle-wiki.jimdosite.com/" target="_blank" rel="noopener">Deer Isle Wiki →</a>
-        <a class="btn" href="https://discord.gg/fXtNDZV" target="_blank" rel="noopener">Deer Isle Discord →</a>
-        <a class="btn" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1602372402" target="_blank" rel="noopener">Steam Workshop →</a>
-        <a class="btn" href="https://shop.deerisle.de/" target="_blank" rel="noopener">Deer Isle merch →</a>
-      </div>
-    </div>
     <div class="card" id="fishing" style="margin-top:18px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Fishing (Gebs Fish)</h3><a class="btn" href="https://packjc.github.io/gebsfish/" target="_blank" rel="noopener">Full fishing guide: every fish, bait &amp; recipe →</a></div>
     <p class="muted" style="margin:6px 0 12px">The server runs the Gebs Fish mod, with dozens of species to catch. Here are the basics; the full guide has every fish, where it lives and what it bites on.</p>
@@ -1348,7 +1338,7 @@
 <section class="page" id="p-mods">
   <div class="pagehead">
     <h2>Mod <span>Updates</span></h2>
-    <p>Which mods the servers run and when each one last updated on the Steam Workshop. Checked automatically every 3 hours from the live servers, so it stays right when mods are added or removed.</p>
+    <p>Which mods the servers run and when each one last updated on the Steam Workshop. Checked automatically about every 15 minutes from the live servers, so it stays right when mods are added or removed.</p>
   </div>
   <div id="mods-wait" class="card muted">Loading the mod list...</div>
   <div id="mods-body" style="display:none">
@@ -2043,7 +2033,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["Spare keys for my vehicle", "Use your <b>Master Key</b> to pair spare keys. Keep the master in Personal Storage at Main Trader.", "x-keys", "spare key make key copy key pair key master key friend key teammate key"],
     ["Cover my vehicle / camo net", "Use a <b>camo net</b> to cover a parked vehicle; its cargo stays inside. Or store it in a parking garage.", "x-garage", "cover vehicle camo net camonet hide vehicle covered car tarp cover my car cover car cover heli cover truck"],
     ["Towing not working", "Towing works with vanilla and Expansion vehicles. With some modded vehicles it only works sometimes. Try again or relog.", "x-garage", "tow towing tow rope pull car winch not working"],
-    ["Who made Deer Isle?", "<b>JohnMcLane</b> and his team. Their wiki, Discord and Workshop page are linked on the Maps page.", "deerisle-credit", "deer isle map who made creator johnmclane wiki deerisle"],
+    ["Who made Deer Isle?", "<b>JohnMcLane</b> and his team. The map's Workshop page is linked at the bottom of every page.", "imap", "deer isle map who made creator johnmclane wiki deerisle"],
     ["Buying an expensive vehicle / not enough room for cash", "Drop a large item to make room, take the cash out (extra goes into a temporary container only you can see), hold that container in your hands, and <b>leave empty inventory space for the key</b> before you buy.", "x-bigbuy", "expensive vehicle buy vehicle buy heli buy truck cash money too much money no room inventory full temporary container money container key spawn where key buy car"],
     ["Can't place my flag / territory", "You're probably within <b>150 m of another player's flag</b> or inside a no-build zone. Move further away. Check the spot before you build.", "t-bubble", "cant place flag cant build flag flag wont place territory wont place too close another base bubble perimeter 150 can't build here no build zone flag red"],
     ["Make a territory / create territory", "Build the flagpole fully. Lower the flag if it's up, look at the pole and use the <b>scroll wheel</b> to create a territory, then raise the flag. You need a party first.", "building", "create territory make territory claim territory scroll wheel flag lower raise flag territory name"],
@@ -2113,7 +2103,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
     if (!target) return "";
-    var names = { "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", "deerisle-credit": "Deer Isle credits", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   // ---------- Item Database results in the search ----------
