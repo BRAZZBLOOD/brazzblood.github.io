@@ -1,26 +1,48 @@
 {
- "generated": 1795906663,
+ "generated": 1796081118,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1795906663,
+   "checked": 1796081118,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 8,
+   "players": 6,
    "maxPlayers": 40,
-   "modCount": 37
+   "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1795906663,
+   "checked": 1796081118,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 9,
+   "players": 0,
    "maxPlayers": 40,
-   "modCount": 37
+   "modCount": 38
   }
  },
  "mods": [
+  {
+   "id": "2572331007",
+   "name": "DayZ-Expansion-Bundle",
+   "title": "DayZ-Expansion-Bundle",
+   "updated": 1796074326,
+   "size": 2822361405,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "3848619665",
+   "name": "SHOTSx3_BBP_Universal_Fix",
+   "title": "SHOTSx3_BBP_Universal_Fix",
+   "updated": 1796049784,
+   "size": 930582,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "id": "3503947247",
    "name": "BRAZZ & BLOOD DONOR PACK",
@@ -49,17 +71,6 @@
    "title": "DNA Keycards",
    "updated": 1795718072,
    "size": 627793779,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "2572331007",
-   "name": "DayZ-Expansion-Bundle",
-   "title": "DayZ-Expansion-Bundle",
-   "updated": 1795192166,
-   "size": 2822352924,
    "servers": [
     "S1",
     "S2"
@@ -429,5 +440,26 @@
    ]
   }
  ],
- "changes": []
+ "changes": [
+  {
+   "t": 1796081118,
+   "type": "added",
+   "id": "3848619665",
+   "name": "SHOTSx3_BBP_Universal_Fix",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "t": 1796074326,
+   "type": "updated",
+   "id": "2572331007",
+   "name": "DayZ-Expansion-Bundle",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  }
+ ]
 }
