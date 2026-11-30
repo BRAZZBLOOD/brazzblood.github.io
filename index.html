@@ -1341,7 +1341,7 @@
 <section class="page" id="p-mods">
   <div class="pagehead">
     <h2>Mod <span>Updates</span></h2>
-    <p>Which mods the servers run and when each one last updated on the Steam Workshop. Checked automatically about every 15 minutes from the live servers, so it stays right when mods are added or removed.</p>
+    <p>Which mods the servers run and when each one last updated on the Steam Workshop. Checked live from the servers and Steam when you open this page (at most a few minutes old), so it stays right when mods are added or removed.</p>
   </div>
   <div id="mods-wait" class="card muted">Loading the mod list...</div>
   <div id="mods-body" style="display:none">
@@ -2192,8 +2192,10 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       return "<a href='" + wurl(m.id) + "' target='_blank' rel='noopener'><div class='w'>" + ago(m.updated) + " · " + svTag(m.servers) + "</div><div class='n'>" + esc(m.name) + "</div></a>";
     }).join("");
   }
-  fetch("mods.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.mods || !d.mods.length) throw 0;
+  // Live check: a free Cloudflare Worker asks Steam and the DZSA Launcher right now (see mods-worker.js).
+  // Paste its address between the quotes. Empty = only the GitHub check (mods.json) is used.
+  var MODS_LIVE = "https://brazz-mods.brazzblood.workers.dev";
+  function renderMods(d) {
     var mods = d.mods;
     var total = mods.reduce(function (a, m) { return a + (m.size || 0); }, 0);
     var wk = Date.now() / 1000 - 7 * 86400;
@@ -2204,9 +2206,10 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       "<div class='fact'><div class='k'>Mods on the servers</div><div class='v'>" + mods.length + (same ? " (same on both)" : "") + "</div></div>" +
       "<div class='fact'><div class='k'>Updated this week</div><div class='v'>" + nWeek + "</div></div>" +
       "<div class='fact'><div class='k'>Total download</div><div class='v'>" + (mb(total) || "?") + "</div></div>" +
-      "<div class='fact'><div class='k'>Last change found</div><div class='v'>" + ago(d.generated) + "</div></div>";
+      (d.live ? "<div class='fact'><div class='k'>Last checked</div><div class='v'>" + ago(d.generated) + " (live)</div></div>" : "<div class='fact'><div class='k'>Last change found</div><div class='v'>" + ago(d.generated) + "</div></div>");
+    Array.prototype.forEach.call(document.querySelectorAll(".mfail"), function (el) { el.remove(); });
     [s1, s2].forEach(function (s, i) {
-      if (s && s.ok === false) $("#mstat").insertAdjacentHTML("afterend", "<p class='muted small'>" + (i ? "Server 2" : "Server 1") + " couldn't be reached at the last check; showing its last known mod list.</p>");
+      if (s && s.ok === false) $("#mstat").insertAdjacentHTML("afterend", "<p class='muted small mfail'>" + (i ? "Server 2" : "Server 1") + " couldn't be reached at the last check; showing its last known mod list.</p>");
     });
     var rec = recentHtml(mods, 12);
     $("#mrecent").innerHTML = rec || "<p class='muted'>No mod updates in the last 7 days.</p>";
@@ -2223,14 +2226,40 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       }).join("") || "<p class='muted'>No mods match.</p>";
     }
     drawList("");
-    $("#mfilter").addEventListener("input", function () { drawList(this.value); });
+    $("#mfilter").oninput = function () { drawList(this.value); };
+    if ($("#mfilter").value) drawList($("#mfilter").value);
     var log = d.changes || [];
     $("#mlog").innerHTML = log.length ? log.slice(0, 30).map(function (c) {
       return "<div><span class='ty " + esc(c.type) + "'>" + esc(c.type) + "</span> " + esc(c.name) + " " + svTag(c.servers || []) + " <span class='muted small'>· " + ago(c.t) + "</span></div>";
     }).join("") : "<p class='muted small'>Nothing yet. Changes show up here after the next checks.</p>";
     $("#mods-wait").style.display = "none"; $("#mods-body").style.display = "";
-  }).catch(function () {
-    $("#mods-wait").innerHTML = "The mod list isn't available yet. It appears after the first automatic check. In the meantime, the DZSA Launcher shows the full mod list when you select the server.";
+  }
+  function mergeLive(base, L) {
+    var old = {}; ((base && base.mods) || []).forEach(function (m) { old[m.id] = m; });
+    var changes = ((base && base.changes) || []).slice();
+    var servers = {}; Object.keys(L.servers || {}).forEach(function (k) { var s = L.servers[k]; servers[k] = s.ok || !(base && base.servers && base.servers[k]) ? s : base.servers[k]; });
+    var allOk = Object.keys(L.servers || {}).every(function (k) { return L.servers[k].ok; });
+    var mods = L.mods.slice();
+    mods.forEach(function (m) {
+      var p = old[m.id];
+      if (p && m.updated && p.updated && m.updated > p.updated && !changes.some(function (c) { return c.id === m.id && c.type === "updated" && c.t === m.updated; }))
+        changes.push({ t: m.updated, type: "updated", id: m.id, name: m.name, servers: m.servers });
+      if (!p && base) changes.push({ t: L.generated, type: "added", id: m.id, name: m.name, servers: m.servers });
+    });
+    if (!allOk) Object.keys(old).forEach(function (id) { if (!mods.some(function (m) { return m.id === id; })) mods.push(old[id]); });
+    mods.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+    changes.sort(function (a, b) { return b.t - a.t; });
+    return { generated: L.generated, live: true, servers: servers, mods: mods, changes: changes };
+  }
+  var modsBase = null, modsShown = false;
+  var gotBase = fetch("mods.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.mods && d.mods.length) { modsBase = d; if (!modsShown) { renderMods(d); modsShown = "base"; } }
+  }).catch(function () {});
+  var gotLive = !MODS_LIVE ? Promise.resolve(null) : fetch(MODS_LIVE, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  Promise.all([gotBase, gotLive]).then(function (r) {
+    var L = r[1];
+    if (L && L.mods && L.mods.length) { renderMods(mergeLive(modsBase, L)); modsShown = "live"; }
+    if (!modsShown) $("#mods-wait").innerHTML = "The mod list isn't available yet. It appears after the first automatic check. In the meantime, the DZSA Launcher shows the full mod list when you select the server.";
   });
 
   // ---------- Quest list (reads quests.json, made by update-quests.html) ----------
