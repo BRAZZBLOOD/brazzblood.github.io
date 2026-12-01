@@ -93,9 +93,9 @@
   <div class="note warn small"><b>Always keep a backup</b> of your mission and Market folders before adding the new files.</div>
 
   <div class="card" id="m1">
-    <h2><span class="n">1</span>Your server files</h2>
-    <p class="small" style="margin:0 0 10px">Pick your <b>Market</b> folder (<code>profiles/ExpansionMod/Market</code>), then your <b>mission</b> folder (<code>mpmissions/your mission</code>). The prices and loot settings are copied from these. Item stats load by themselves.</p>
-    <label class="drop" id="drop"><b>Pick a folder</b><br><span class="small muted">Click for the Market folder, then again for the mission folder. Or drag both here.</span><input type="file" id="pick" webkitdirectory directory multiple></label>
+    <h2><span class="n">1</span>Your setup <span class="muted small" style="font-family:Inter,sans-serif;text-transform:none;letter-spacing:0">(remembered)</span></h2>
+    <p class="small" style="margin:0 0 10px"><b>You don't need to load anything each time.</b> Prices, trader categories and donor gear come from your item database automatically. Loot settings (types) are remembered on this PC after you load your <b>mission</b> folder <b>once</b>. Load it again only after big types changes. Loading your <b>Market</b> folder too is optional (it adds exact sell percentages).</p>
+    <label class="drop" id="drop"><b>Load mission folder (once)</b><br><span class="small muted">Click and pick <code>mpmissions/your mission</code>. Market folder optional. Or drag them here.</span><input type="file" id="pick" webkitdirectory directory multiple></label>
     <div class="grid4" id="loadStats"></div>
     <div class="small muted" id="loadNotes" style="margin-top:6px"></div>
   </div>
@@ -147,7 +147,19 @@
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
   function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
 
-  var RAW = [], TYPES = [], S = null, MOD = null, PLAN = null, SEL = {};
+  var TI = {}, RAW = [], TYPES = [], STORE = null, S = null, MOD = null, PLAN = null, SEL = {};
+  // remembered loot settings (IndexedDB, this PC only, never uploaded)
+  function idb(fn) {
+    return new Promise(function (ok, bad) {
+      if (!window.indexedDB) return bad();
+      var r = indexedDB.open("brazzMaker", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+      r.onsuccess = function () { var tx = r.result.transaction("kv", "readwrite"); fn(tx.objectStore("kv"), ok); tx.onerror = bad; };
+      r.onerror = bad;
+    });
+  }
+  function storeLoad() { return idb(function (s, ok) { var g = s.get("types"); g.onsuccess = function () { ok(g.result || null); }; }).catch(function () { return null; }); }
+  function storeSave(v) { return idb(function (s, ok) { s.put(v, "types").onsuccess = function () { ok(true); }; }).catch(function () { return false; }); }
 
   // ---------- 1. server files ----------
   function readServer(list) {
@@ -164,19 +176,29 @@
         if (/\.xml$/i.test(g.path)) { if (/<types>/i.test(g.text)) { TYPES = TYPES.filter(function (r) { return r.path !== g.path; }); TYPES.push(g); } return; }
         RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g);
       });
+      if (TYPES.length) {
+        var c = M.compactTypes(TYPES);
+        STORE = { at: Date.now(), types: c };
+        storeSave(STORE).then(function (ok) { toast(ok ? "Loot settings remembered on this PC" : "Couldn't remember them (browser storage off); they work for this visit"); rebuild(); });
+      }
       rebuild();
     });
   }
   function rebuild() {
     S = E.addFiles(E.emptyState(), RAW);
-    var nm = S.marketOrder.length, ti = M.typesIndex(TYPES), dix = M.donorIndex(S);
-    $("loadStats").innerHTML = st("Market files", fmt(nm), !nm) + st("Donor files", fmt(dix.names.length)) + st("Types entries", fmt(Object.keys(ti).length), !TYPES.length) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
+    var fromFiles = S.marketOrder.length > 0;
+    if (!fromFiles && S.statsCount) E.marketFromStats(S);
+    var nm = S.marketOrder.length, dix = M.donorIndex(S);
+    TI = TYPES.length ? M.typesIndex(TYPES) : M.typesIndexFromCompact(STORE && STORE.types);
+    var nT = Object.keys(TI).length;
+    $("loadStats").innerHTML = st(fromFiles ? "Market files" : "Prices (item database)", fmt(nm), !nm) + st("Donors found", fmt(dix.names.length)) + st("Loot settings" + (STORE && !TYPES.length ? " (remembered)" : ""), nT ? fmt(nT) : "not yet", !nT) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
     var notes = [];
-    if (!nm) notes.push("Load your Market folder.");
-    if (!TYPES.length) notes.push("Load your mission folder for the loot settings.");
+    if (!nm) notes.push("Loading your item database…");
+    if (!nT) notes.push("Load your mission folder once so new items get loot settings like your vanilla ones. Until then they get plain entries.");
+    if (STORE && !TYPES.length) notes.push("Loot settings remembered " + new Date(STORE.at).toLocaleDateString() + ".");
     $("loadNotes").textContent = notes.join(" ");
     $("donorList").innerHTML = dix.names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
-    if (nm && TYPES.length) ["m2", "m3"].forEach(function (id) { $(id).classList.remove("off"); });
+    if (nm) ["m2", "m3"].forEach(function (id) { $(id).classList.remove("off"); });
     replan();
   }
   $("pick").addEventListener("change", function () { readServer(this.files); this.value = ""; });
@@ -196,6 +218,7 @@
     });
   }
   dropper($("drop"), readServer);
+  storeLoad().then(function (v) { if (v && v.types) { STORE = v; rebuild(); } });
   (function loadStats() {
     var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
     (function tryNext(i) {
@@ -232,7 +255,7 @@
   $("modName").addEventListener("change", function () { replan(); });
   function replan() {
     if (!S || !MOD || !S.marketOrder.length) return;
-    PLAN = M.plan(MOD, S, TYPES, opts());
+    PLAN = M.plan(MOD, S, { idx: TI }, opts());
     PLAN.items.forEach(function (x) { if (!(x.cls in SEL)) SEL[x.cls] = x.pick; });
     ["m4", "m5"].forEach(function (id) { $(id).classList.remove("off"); });
     draw();
@@ -298,10 +321,10 @@
     if (bad.length) { $("goMsg").innerHTML = "<span class='up'><b>" + bad.length + " ticked items have no price:</b> " + esc(bad.slice(0, 8).map(function (x) { return x.cls; }).join(", ")) + ". Type a price or untick them.</span>"; return; }
     var name = o.modName.replace(/[^A-Za-z0-9_]+/g, "_");
     var donorAll = !!o.donor, dn = o.donor.replace(/[^A-Za-z0-9_]+/g, "_");
-    var folder = donorAll ? "SERVER_DONOR_TYPES_ce" : name + "_ce";
-    var tfile = donorAll ? "BRAZZ_" + dn + ".xml" : name + "_types.xml";
+    var folder = donorAll ? "SERVER_DONOR_TYPES_ce" : name.toUpperCase() + "_ce";
+    var tfile = "BRAZZ_" + (donorAll ? dn : name) + ".xml";
     var mfile = donorAll ? "DONOR_GEAR_" + dn + ".json" : name + ".json";
-    var sampleKey = S.marketOrder.filter(function (k) { return donorAll ? /donor/i.test(k) : !/donor/i.test(k); })[0] || S.marketOrder[0];
+    var sampleKey = S.marketOrder.filter(function (k) { return S.market[k].obj.m_Version && (donorAll ? /donor/i.test(k) : !/donor/i.test(k)); })[0] || S.marketOrder[0];
     var mtext = M.marketJson(pick, { modName: name, displayName: donorAll ? (o.donor + "'s Donor Gear") : name }, S.market[sampleKey]);
     var xml = M.typesXml(pick, o);
     var cat = mfile.replace(/\.json$/, "");
@@ -324,7 +347,8 @@
     var files = [
       { path: folder + "/" + tfile, text: xml },
       { path: "Market/" + mfile, text: mtext },
-      { path: "_READ_ME_FIRST.txt", text: readme.join("\r\n") }
+      { path: "_READ_ME_FIRST.txt", text: readme.join("\r\n") },
+      { path: "ALL_ITEMS_IN_THIS_MOD.txt", text: ["Every item players can have in this mod (scope 2): " + PLAN.items.length, "", "CLASSNAME | NAME | KIND | BUILT ON | ALREADY ON YOUR SERVER"].concat(PLAN.items.map(function (x) { return x.cls + " | " + x.name + " | " + x.kind + " | " + (x.chain[x.chain.length - 1] || "") + " | " + (x.inMarket ? "sold in " + x.inMarket : x.already ? "in types" : "new"); })).join("\r\n") }
     ];
     try { JSON.parse(mtext); } catch (e) { $("goMsg").textContent = "Market file check failed: " + e.message; return; }
     saveZip((donorAll ? "Donor_" + dn : name) + "_types_and_market_" + stamp() + ".zip", files);

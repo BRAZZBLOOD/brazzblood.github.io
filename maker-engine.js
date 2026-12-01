@@ -228,6 +228,35 @@
     });
     return idx;
   }
+  // Compact copy of every types entry, small enough to remember in the browser:
+  // name -> [nominal, lifetime, restock, min, quantmin, quantmax, cost, flags, category, usages, values, tags]
+  function compactTypes(files) {
+    var out = {}, idx = typesIndex(files);
+    Object.keys(idx).forEach(function (k) {
+      var t = idx[k].text, n = /name\s*=\s*"([^"]+)"/.exec(t)[1];
+      var num = function (tag) { var v = typesNumber(t, tag); return v === null ? -9 : v; };
+      var fl = /<flags\s+([^/>]*)\/?>/.exec(t), cat = /<category\s+name\s*=\s*"([^"]+)"/.exec(t);
+      var all = function (tag) { var re = new RegExp("<" + tag + "\\s+name\\s*=\\s*\"([^\"]+)\"", "g"), m, a = []; while ((m = re.exec(t))) a.push(m[1]); return a; };
+      out[n] = [num("nominal"), num("lifetime"), num("restock"), num("min"), num("quantmin"), num("quantmax"), num("cost"), fl ? fl[1].trim() : "", cat ? cat[1] : "", all("usage"), all("value"), all("tag")];
+    });
+    return out;
+  }
+  function blockFromCompact(name, a) {
+    var L = ['  <type name="' + name + '">'], tags = ["nominal", "lifetime", "restock", "min", "quantmin", "quantmax", "cost"];
+    tags.forEach(function (tg, i) { if (a[i] !== -9) L.push("    <" + tg + ">" + a[i] + "</" + tg + ">"); });
+    if (a[7]) L.push("    <flags " + a[7] + "/>");
+    if (a[8]) L.push('    <category name="' + a[8] + '"/>');
+    (a[11] || []).forEach(function (v) { L.push('    <tag name="' + v + '"/>'); });
+    (a[9] || []).forEach(function (v) { L.push('    <usage name="' + v + '"/>'); });
+    (a[10] || []).forEach(function (v) { L.push('    <value name="' + v + '"/>'); });
+    L.push("  </type>");
+    return L.join("\n");
+  }
+  function typesIndexFromCompact(store) {
+    var idx = {};
+    Object.keys(store || {}).forEach(function (n) { idx[lc(n)] = { text: blockFromCompact(n, store[n]), file: "", indent: "  " }; });
+    return idx;
+  }
   function typesNumber(block, tag) { var m = new RegExp("<" + tag + ">\\s*(-?\\d+)\\s*</" + tag + ">").exec(block); return m ? +m[1] : null; }
   function typesSetNumber(block, tag, v) { return block.replace(new RegExp("(<" + tag + ">\\s*)-?\\d+(\\s*</" + tag + ">)"), "$1" + v + "$2"); }
 
@@ -249,7 +278,7 @@
   function donorIndex(state) {
     var names = [], pieces = {}, files = [];
     state.marketOrder.forEach(function (k) {
-      var m = /donor(?:_gear)?_(.+?)(\.json)?$/i.exec(state.market[k].name); if (!m) return;
+      var m = /^(?:db_)?(.+?)_s_donor_gear(\.json)?$/i.exec(state.market[k].name) || /^donor(?:_gear)?_(.+?)(\.json)?$/i.exec(state.market[k].name); if (!m) return;
       names.push(m[1]); files.push(k);
     });
     files.forEach(function (k, n) {
@@ -315,7 +344,7 @@
      state: economy-engine state with market (+ stats); typesFiles: [{path, text}] */
   function plan(mod, state, typesFiles, opts) {
     opts = opts || {};
-    var list = items(mod), ti = typesIndex(typesFiles), mi = marketIndex(state), dix = donorIndex(state), stats = state.stats || {};
+    var list = items(mod), ti = typesFiles && typesFiles.idx ? typesFiles.idx : typesIndex(typesFiles), mi = marketIndex(state), dix = donorIndex(state), stats = state.stats || {};
     // colour versions: an item whose parent is another item in this mod, and that only changes looks
     var LOOKS = /^(scope|displayname|descriptionshort|hiddenselectionstextures|hiddenselectionsmaterials|color|model|hiddenselections|visibilitymodifier)$/;
     var byLc = {}; list.forEach(function (x) { byLc[lc(x.cls)] = x; });
@@ -384,6 +413,7 @@
   }
   function marketJson(list, opts, sample) {
     var main = list.filter(function (x) { return !x.variantOf || !list.some(function (y) { return lc(y.cls) === lc(x.variantOf); }); });
+    if (sample && !(sample.obj && sample.obj.m_Version)) sample = null;
     var head = sample ? JSON.parse(JSON.stringify(sample.obj)) : { m_Version: 12, DisplayName: "", Icon: "Deliver", Color: "FBFCFEFF", IsExchange: 0, InitStockPercent: 75, Items: [] };
     head.DisplayName = opts.displayName || opts.modName;
     head.Items = main.map(function (x) {
@@ -396,6 +426,6 @@
     return sample && sample.eol === "\r\n" ? t.replace(/\n/g, "\r\n") : t;
   }
 
-  var api = { readPbo: readPbo, readRap: readRap, readCpp: readCpp, readMod: readMod, items: items, plan: plan, typesXml: typesXml, marketJson: marketJson, donorIndex: donorIndex, donorPrice: donorPrice, typesIndex: typesIndex, stripName: stripName };
+  var api = { compactTypes: compactTypes, typesIndexFromCompact: typesIndexFromCompact, readPbo: readPbo, readRap: readRap, readCpp: readCpp, readMod: readMod, items: items, plan: plan, typesXml: typesXml, marketJson: marketJson, donorIndex: donorIndex, donorPrice: donorPrice, typesIndex: typesIndex, stripName: stripName };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzMaker = api;
 })(this);
