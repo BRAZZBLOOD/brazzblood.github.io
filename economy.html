@@ -669,7 +669,14 @@
     var fixes = H.filter(function (x) { return x.fixable; }).length, fixOff = H.filter(function (x) { return x.fixable && !fixOn[x.kind]; }).length;
     var warns = H.filter(function (x) { return (KIND[x.kind] || [])[1] === "warn"; });
     if (flagged) r.push("<b>" + flagged + " changes are not ticked</b> because they're big jumps or clash with a price you fixed. <b>How:</b> type <i>big change</i> in the filter box above, look at each one, and tick it if it's right. If not, lock a better price for it in step 4 and click <i>Work out new prices</i> again.");
-    var loose = E.specials(S).filter(function (s) { return !skip[s.file] && !/gold|silver|collect/i.test(s.file); });
+    // only real gold / silver items; vehicles, vehicle parts and gas gear stay where they are
+    var loose = E.specials(S).filter(function (s) {
+      if (skip[s.file] || /gold|silver|collect/i.test(s.file)) return false;
+      if (!/gold|silver/i.test(s.cls + " " + s.name)) return false;
+      var st = S.stats && S.stats[String(s.cls).toLowerCase()];
+      if (st && (st.cat === "Vehicles" || st.cat === "Vehicle Parts")) return false;
+      return !/car|heli|truck|vehicle|boat|plane|bike|atv|wheel|door|hood|trunk/i.test(s.file + " " + s.cls);
+    });
     var looseNames = []; loose.forEach(function (s) { if (looseNames.indexOf(s.name) < 0) looseNames.push(s.name); });
     if (looseNames.length) r.push("<b>" + looseNames.length + " gold / silver items are sitting in normal sections</b> (" + esc(looseNames.slice(0, 6).join(", ")) + (looseNames.length > 6 ? "…" : "") + "), mixed in with regular items. <b>Idea:</b> move them into your Gold section, like the rest, so they stand out and stay away from the normal ones. That's done in your Market and Traders files on the server.");
     var nGas = PROPS.filter(function (p) { return p.kind === "special" && p.gas; }).length;

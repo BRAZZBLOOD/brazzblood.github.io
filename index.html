@@ -409,6 +409,22 @@
   .shopitem h4 { margin: 0; font-size: 16px; }
   .shopitem .sk { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--brass); }
   .shopitem .go { margin-top: auto; }
+  .donorbar { position: relative; overflow: hidden; margin: 0 0 14px; border: 1px solid var(--brass-dim); border-radius: 999px; background: linear-gradient(90deg, rgba(163,32,28,.18), rgba(201,162,76,.12), rgba(163,32,28,.18)); padding: 8px 0; }
+  .dtrack { display: inline-flex; gap: 60px; white-space: nowrap; padding-left: 100%; animation: dscroll 38s linear infinite; font-size: 14.5px; }
+  .donorbar:hover .dtrack { animation-play-state: paused; }
+  .dtrack span b { color: var(--brass); font-family: Oswald, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+  .dtrack span i { font-style: normal; color: var(--muted); }
+  @keyframes dscroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .dtrack { animation: none; padding-left: 14px; white-space: normal; } }
+  .newsbox { border-color: var(--brass-dim); }
+  .npost { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+  .npost:first-child { border-top: 0; }
+  .npost .w { color: var(--brass); font-size: 12.5px; margin-bottom: 4px; }
+  .npost .tx { white-space: pre-line; font-size: 14.5px; max-height: 9.5em; overflow: hidden; }
+  .npost .tx.open { max-height: none; }
+  .npost img { width: 140px; max-height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+  .npost .more { background: none; border: 0; color: var(--brass); cursor: pointer; padding: 4px 0 0; font: inherit; font-size: 13px; }
+  @media (max-width: 640px) { .npost { grid-template-columns: 1fr; } .npost img { width: 100%; max-height: 180px; } }
   /* ---------- Trader guide ---------- */
   .tg { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; align-items: start; }
   .tplaces { display: grid; gap: 6px; }
@@ -574,6 +590,11 @@
 
 <!-- ======================= HOME ======================= -->
 <section class="page" id="p-home">
+  <div class="donorbar" id="donorbar" style="display:none" aria-live="polite"><div class="dtrack" id="dtrack"></div></div>
+  <div class="card newsbox" id="newsbox" style="display:none;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Announcements</h3><a class="btn" href="https://discord.com/channels/1267206839414816942/1269707990412562482" target="_blank" rel="noopener">Open in Discord →</a></div>
+    <div id="newslist"></div>
+  </div>
   <div class="qtimer" id="qtimer">
     <div>
       <div class="lbl">Weekly quests reset in</div>
@@ -2221,6 +2242,55 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     $$(".eg button", box).forEach(function (b) { b.addEventListener("click", function () { inp.value = b.textContent; answer(box, inp.value); }); });
   });
 
+  // ---------- New donor gear banner (shows for 3 days after the item database gets new donor gear) ----------
+  // Compares the item list now with the one from 3 days ago (GitHub keeps every version), finds new
+  // "<Name>'s Donor Gear" groups and thanks the donor. Only downloads the old list during those 3 days,
+  // and remembers the answer, so visitors download it at most once per update.
+  (function donorBanner() {
+    var DAYS = 3, cut = Date.now() - DAYS * 86400000, REPO = "BRAZZBLOOD/brazz-items";
+    function cats(d) {
+      var f = (d.fields || []).indexOf("Trader Category"), out = {};
+      if (f < 0) return out;
+      (d.items || []).forEach(function (it) {
+        var c = it.s && it.s[f]; if (!c) return; var m = /^(.+?)'s Donor Gear$/i.exec(c); if (!m) return;
+        (out[m[1]] = out[m[1]] || []).push(it.n || it.k);
+      });
+      return out;
+    }
+    function show(list) {
+      if (!list || !list.length) return;
+      $("#dtrack").innerHTML = list.map(function (d) {
+        var clean = [], who = d.name.toLowerCase();
+        d.items.forEach(function (n) {
+          var c = String(n).replace(/brazz\s*&\s*blood/ig, "").split(/\s+/).filter(function (w) { var l = w.toLowerCase().replace(/[^a-z0-9]/g, ""); return l && !who.split(/\s+/).some(function (p) { p = p.replace(/[^a-z0-9]/g, ""); return p.length >= 3 && l.indexOf(p) === 0; }); }).join(" ").replace(/^[\s\-\u2013(]+|[\s\-\u2013)]+$/g, "");
+          if (c && clean.indexOf(c) < 0) clean.push(c);
+        });
+        var names = clean.slice(0, 10).join(", ") + (clean.length > 10 ? " and more" : "");
+        return "<span><b>Thank you, " + esc(d.name) + "!</b> <i>New donor gear on the server:</i> " + esc(names) + "</span>";
+      }).join("") + "<span><i>Donations keep BRAZZ &amp; BLOOD running. Thank you for supporting the server.</i></span>";
+      $("#donorbar").style.display = "";
+    }
+    fetch("https://api.github.com/repos/" + REPO + "/commits?path=data.json&per_page=30").then(function (r) { return r.ok ? r.json() : []; }).then(function (cs) {
+      if (!cs.length) return;
+      var t = function (c) { return Date.parse(c.commit && c.commit.committer && c.commit.committer.date); };
+      if (t(cs[0]) < cut) return; // nothing added in the last 3 days
+      var base = cs.filter(function (c) { return t(c) < cut; })[0] || cs[cs.length - 1];
+      if (base === cs[0]) return;
+      var key = "brazzDonorNew:" + cs[0].sha + ":" + base.sha, saved = null;
+      try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+      if (saved) return show(saved);
+      Promise.all([
+        fetch("brazz-items/data.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
+        fetch("https://raw.githubusercontent.com/" + REPO + "/" + base.sha + "/data.json").then(function (r) { return r.json(); })
+      ]).then(function (v) {
+        var now = cats(v[0]), old = cats(v[1]), list = [];
+        Object.keys(now).forEach(function (n) { if (!old[n]) list.push({ name: n, items: now[n] }); });
+        try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+        show(list);
+      }).catch(function () {});
+    }).catch(function () {});
+  })();
+
   // ---------- Mod updates (reads mods.json written by the GitHub Action) ----------
   function ago(t) {
     if (!t) return "unknown";
@@ -2247,6 +2317,22 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   // Live check: a free Cloudflare Worker asks Steam and the DZSA Launcher right now (see mods-worker.js).
   // Paste its address between the quotes. Empty = only the GitHub check (mods.json) is used.
   var MODS_LIVE = "https://brazz-mods.brazzblood.workers.dev";
+  // ---------- Discord announcements (from the Cloudflare helper, last few days only) ----------
+  (function news() {
+    if (!MODS_LIVE) return;
+    fetch(MODS_LIVE.replace(/\/$/, "") + "/news", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.posts || !d.posts.length) return;
+      var md = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>").replace(/(https?:\/\/[^\s<]+)/g, "<a href='$1' target='_blank' rel='noopener'>$1</a>"); };
+      $("#newslist").innerHTML = d.posts.slice(0, 3).map(function (p, i) {
+        return "<div class='npost'><div><div class='w'>" + ago(p.t) + "</div><div class='tx' id='ntx" + i + "'>" + md(p.text) + "</div>" +
+          (p.text.length > 360 ? "<button class='more' data-ntx='" + i + "'>Read more</button> · " : "") + "<a class='small' href='" + esc(p.link) + "' target='_blank' rel='noopener'>View in Discord</a></div>" +
+          (p.img ? "<img src='" + esc(p.img) + "' alt='' loading='lazy'>" : "") + "</div>";
+      }).join("");
+      $("#newsbox").style.display = "";
+    }).catch(function () {});
+    $("#newslist").addEventListener("click", function (e) { var b = e.target.closest("[data-ntx]"); if (!b) return; $("#ntx" + b.dataset.ntx).classList.add("open"); b.remove(); });
+  })();
+
   function renderMods(d) {
     var mods = d.mods;
     var total = mods.reduce(function (a, m) { return a + (m.size || 0); }, 0);
