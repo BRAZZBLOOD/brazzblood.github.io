@@ -1,27 +1,23 @@
 {
- "generated": 1796170469,
+ "generated": 1796171001,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
-   "ok": false,
-   "checked": 1796081118,
+   "ok": true,
+   "checked": 1796171001,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 6,
+   "players": 0,
    "maxPlayers": 40,
-   "modCount": 38,
-   "lastError": "no mods in reply: Timeout has occurred",
-   "failedAt": 1796170469
+   "modCount": 37
   },
   "S2": {
    "label": "Server 2 (UK)",
-   "ok": false,
-   "checked": 1796081118,
+   "ok": true,
+   "checked": 1796171001,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
    "players": 0,
    "maxPlayers": 40,
-   "modCount": 38,
-   "lastError": "no mods in reply: Timeout has occurred",
-   "failedAt": 1796170469
+   "modCount": 37
   }
  },
  "mods": [
@@ -42,17 +38,6 @@
    "title": "DayZ-Expansion-Bundle",
    "updated": 1796074326,
    "size": 2822361405,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "3848619665",
-   "name": "SHOTSx3_BBP_Universal_Fix",
-   "title": "SHOTSx3_BBP_Universal_Fix",
-   "updated": 1796049784,
-   "size": 930582,
    "servers": [
     "S1",
     "S2"
@@ -445,6 +430,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1796171001,
+   "type": "removed",
+   "id": "3848619665",
+   "name": "SHOTSx3_BBP_Universal_Fix",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1796161517,
    "type": "updated",
