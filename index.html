@@ -2935,7 +2935,12 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function tLoad() {
     if (MK) return;
     fetch("market.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-      MK = d; $("#t-wait").style.display = "none"; $("#t-body").style.display = ""; tShow(0);
+      MK = d; $("#t-wait").style.display = "none"; $("#t-body").style.display = "";
+      // opened from the item database's "Where to buy it" (?tp=Trader name): show that trader
+      var want = new URLSearchParams(location.search).get("tp"), wi = 0;
+      if (want) MK.places.forEach(function (p, i) { if (p.n === want) wi = i; });
+      tShow(wi);
+      if (want) setTimeout(function () { $("#trader-guide").scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
       loadItemNames().then(function () { if ($("#tsearch").value) tSearch($("#tsearch").value); });
     }).catch(function () { $("#t-wait").textContent = "The trader guide isn't online yet."; });
   }
