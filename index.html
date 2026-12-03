@@ -229,6 +229,7 @@
   /* ---------- Banners & tips ---------- */
   .banner { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 18px; background: #000; }
   .banner img { width: 100%; height: auto; }
+  .banner .fire { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 2 / 1; pointer-events: none; mix-blend-mode: screen; }
   .banner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
                    background: linear-gradient(180deg, transparent 62%, rgba(13,12,10,.85)); box-shadow: inset 0 0 80px rgba(0,0,0,.55); }
   .banner .cap { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -615,6 +616,7 @@
   </div>
   <div class="banner">
     <img src="banner-main.jpg" alt="BRAZZ & BLOOD on Deer Isle" width="1800" height="900">
+    <canvas class="fire" id="bannerFire" aria-hidden="true"></canvas>
     <div class="cap">
       <button class="copy" data-copy="85.237.203.27:2491">Copy S1 IP · USA</button>
       <button class="copy" data-copy="194.50.234.85:3058">Copy S2 IP · UK</button>
@@ -2288,6 +2290,60 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     inp.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { answer(box, inp.value); }, 160); });
     $$(".eg button", box).forEach(function (b) { b.addEventListener("click", function () { inp.value = b.textContent; answer(box, inp.value); }); });
   });
+
+  // ---------- Live fire on the home banner's burn barrel ----------
+  // Flames, embers and a flickering glow drawn over the barrel in the picture (positions are in the
+  // picture's own 1800 x 900 space). Stops when the banner is off screen, and for "reduce motion" users.
+  (function bannerFire() {
+    var cv = document.getElementById("bannerFire"); if (!cv || !cv.getContext) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ctx = cv.getContext("2d"), W = 900, H = 450, S = W / 1800, parts = [], run = false, last = 0;
+    cv.width = W; cv.height = H;
+    var RIM = { x0: 80, x1: 345, y: 452 }, GLOW = { x: 210, y: 360 };
+    function spawn(ember) {
+      var x = RIM.x0 + Math.random() * (RIM.x1 - RIM.x0), mid = (RIM.x0 + RIM.x1) / 2;
+      var tall = 1 - Math.abs(x - mid) / ((RIM.x1 - RIM.x0) / 2); // taller in the middle
+      return ember
+        ? { e: 1, x: x, y: RIM.y - 30 - Math.random() * 60, vx: (Math.random() - .5) * 0.6, vy: -(0.8 + Math.random() * 1.6), life: 0, max: 70 + Math.random() * 90, r: 1 + Math.random() * 1.8 }
+        : { e: 0, x: x, y: RIM.y + Math.random() * 6, vx: (Math.random() - .5) * 0.5, vy: -(1.6 + Math.random() * 2.2) * (0.5 + tall), life: 0, max: 30 + Math.random() * 40 * (0.4 + tall), r: 5 + Math.random() * 9 * (0.5 + tall) };
+    }
+    function frame(t) {
+      if (!run) return;
+      requestAnimationFrame(frame);
+      if (t - last < 30) return; last = t; // about 30 frames a second is plenty
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      // flickering glow
+      var fl = 0.55 + Math.sin(t / 90) * 0.08 + Math.sin(t / 37) * 0.06 + Math.random() * 0.06;
+      var g = ctx.createRadialGradient(GLOW.x * S, GLOW.y * S, 0, GLOW.x * S, GLOW.y * S, 230 * S);
+      g.addColorStop(0, "rgba(255,130,40," + (0.2 * fl) + ")"); g.addColorStop(1, "rgba(255,80,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (var i = 0; i < 4; i++) parts.push(spawn(false));
+      if (Math.random() < 0.35) parts.push(spawn(true));
+      parts = parts.filter(function (p) {
+        p.life++; p.x += p.vx + Math.sin((p.life + p.x) / 7) * (p.e ? 0.5 : 0.35); p.y += p.vy;
+        if (!p.e) p.vy *= 0.99;
+        var k = p.life / p.max; if (k >= 1) return false;
+        if (p.e) {
+          ctx.fillStyle = "rgba(255," + Math.round(200 - 120 * k) + ",60," + (1 - k) + ")";
+          ctx.beginPath(); ctx.arc(p.x * S, p.y * S, p.r * S * 2, 0, 6.283); ctx.fill();
+        } else {
+          // tongue-shaped: narrow and tall, fading from yellow to deep orange as it rises
+          var r = p.r * (1 - k * 0.6) * S * 2, a = (k < 0.15 ? k / 0.15 : 1 - k) * 0.2;
+          ctx.save(); ctx.translate(p.x * S, p.y * S); ctx.scale(0.6, 1.5);
+          var gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+          gr.addColorStop(0, "rgba(255," + Math.round(200 - 140 * k) + "," + Math.round(90 - 85 * k) + "," + a + ")");
+          gr.addColorStop(1, "rgba(255,50,0,0)");
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill(); ctx.restore();
+        }
+        return true;
+      });
+    }
+    function setRun(v) { if (v && !run) { run = true; requestAnimationFrame(frame); } else if (!v) run = false; }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { setRun(es[0].isIntersecting && !document.hidden); }).observe(cv);
+    else setRun(true);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) setRun(false); else setRun(cv.getBoundingClientRect().bottom > 0); });
+  })();
 
   // ---------- New donor gear banner (shows for 3 days after the item database gets new donor gear) ----------
   // Compares the item list now with the one from 3 days ago (GitHub keeps every version), finds new
