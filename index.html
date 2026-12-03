@@ -2136,7 +2136,11 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var now = Date.now();
     if (now - last < 110000) return;
     last = now;
-    cards.forEach(function (img) { img.src = img.dataset.src + "?t=" + Math.floor(now / 120000); });
+    cards.forEach(function (img) {
+      var fresh = new Image(), url = img.dataset.src + "?t=" + Math.floor(now / 120000);
+      fresh.onload = function () { img.src = url; };
+      fresh.src = url;
+    });
   }
   setInterval(function () { if ($("#p-home").classList.contains("on") && !document.hidden) refreshCards(); }, 120000);
 
@@ -3077,6 +3081,17 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var pr = $("#tprog"); pr.classList.remove("run"); void pr.offsetWidth; pr.classList.add("run");
     clearTimeout(ttimer); ttimer = setTimeout(function () { tip(ti + 1); }, 8000);
   }
+  function sizeTips() {
+    var body = $("#tipbody"), probe = body.cloneNode(true), max = 0;
+    probe.removeAttribute("id"); probe.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;top:0;min-height:0";
+    body.parentNode.appendChild(probe);
+    TIPS.forEach(function (t) { probe.children[0].textContent = t[0]; probe.children[1].textContent = t[1]; max = Math.max(max, probe.offsetHeight); });
+    probe.remove();
+    if (max) body.style.minHeight = max + "px";
+  }
+  sizeTips();
+  var tipRs; window.addEventListener("resize", function () { clearTimeout(tipRs); tipRs = setTimeout(sizeTips, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTips);
   $("#tprev").addEventListener("click", function () { tip(ti - 1); });
   $("#tnext").addEventListener("click", function () { tip(ti + 1); });
   tip(ti);
