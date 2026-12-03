@@ -327,16 +327,38 @@
       if (!donorToo && /donor/i.test(r.fileName)) return; // donor prices are their own thing
       var st = stats && stats[k], score = 0;
       if (st && st.cat === it.kind) score += 2;
-      words.forEach(function (w) { if (k.indexOf(w) >= 0) score += 2; });
+      var toks = k.split(/[_\s]+/);
+      words.forEach(function (w) { if (toks.some(function (t) { return t === w || (w.length >= 5 && t.indexOf(w) === 0); })) score += 2; });
       if (stem.length >= 3 && (k === stem || k.indexOf(stem + "_") === 0)) score += 6;
       if (it.cargo && st && +st.s["Cargo Slots"] > 0) score += 2 - Math.min(2, Math.abs(+st.s["Cargo Slots"] - it.cargo) / Math.max(1, it.cargo));
       if (score >= 3) cands.push({ r: r, score: score, st: st });
     });
     cands.sort(function (a, b) { return b.score - a.score; });
     cands.slice(0, (max || 8) - out.length).forEach(function (c) {
-      out.push({ cls: c.r.cls, file: c.r.fileName, min: c.r.min, max: c.r.max, sell: c.r.sell, why: "similar" + (c.st && c.st.s["Cargo Slots"] ? " (" + c.st.s["Cargo Slots"] + " slots)" : "") });
+      out.push({ cls: c.r.cls, file: c.r.fileName, min: c.r.min, max: c.r.max, sell: c.r.sell, slots: c.st ? +c.st.s["Cargo Slots"] || 0 : 0, why: "similar" + (c.st && c.st.s["Cargo Slots"] ? " (" + c.st.s["Cargo Slots"] + " slots)" : "") });
     });
     return out.slice(0, max || 8);
+  }
+
+  // No similar item sold: estimate from what that kind of item usually costs on your server,
+  // scaled by its storage (cargo slots) when it has any. Never 0.
+  function estimate(mi, stats, it) {
+    var same = [], perSlot = [], all = [];
+    Object.keys(mi).forEach(function (k) {
+      var r = mi[k]; if (lc(r.cls) !== k || !(r.min > 0) || /donor/i.test(r.fileName)) return;
+      all.push(r.min);
+      var st = stats && stats[k]; if (!st || st.cat !== it.kind) return;
+      same.push(r.min);
+      var sl = +st.s["Cargo Slots"] || 0; if (sl > 0) perSlot.push(r.min / sl);
+    });
+    var med = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+    var nice = function (v) { if (v <= 0) return 100; var m = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.max(100, Math.round(v / m) * m); };
+    if (it.cargo > 0 && perSlot.length >= 5) {
+      var p = nice(med(perSlot) * it.cargo);
+      return { price: p, why: "Estimate: nothing similar is sold, so this uses your typical " + it.kind.toLowerCase() + " price per storage slot (" + Math.round(med(perSlot)) + " per slot) x its " + it.cargo + " slots. Check it." };
+    }
+    if (same.length) return { price: nice(med(same)), why: "Estimate: nothing similar is sold, so this is the typical price of " + it.kind.toLowerCase() + " on your server (middle of " + same.length + " items). Check it." };
+    return { price: nice(med(all) || 1000), why: "Estimate: nothing similar is sold, so this is the typical price of any item on your server. Check it." };
   }
 
   // ---------------- plan ----------------
@@ -383,8 +405,16 @@
       if (dp && ti[lc(dp.example.cls)]) { x.typesTpl = ti[lc(dp.example.cls)]; x.typesFrom = dp.example.cls; x.nominal = 0; x.min = 0; }
       x.isDonor = !!dp;
       if (dp) { x.price = [dp.min, dp.max]; x.sell = dp.sell; x.priceWhy = "Donor setup: the same piece costs " + dp.min + (dp.max !== dp.min ? "-" + dp.max : "") + " in " + dp.count + " of " + dp.of + " donor files (e.g. " + dp.example.cls + ")"; }
-      else if (x.similar.length) { var s0 = x.similar[0]; x.price = [s0.min, s0.max]; x.sell = s0.sell; x.priceWhy = "Same as " + s0.cls + " (" + s0.why + ")"; }
-      else { x.price = [0, 0]; x.sell = -1; x.priceWhy = "Nothing similar found: type a price"; }
+      else if (x.similar.length) {
+        var s0 = x.similar[0]; x.price = [s0.min, s0.max]; x.sell = s0.sell; x.priceWhy = "Same as " + s0.cls + " (" + s0.why + ")";
+        // more or fewer storage slots than the item it's matched to: scale the price (capped 0.6x to 1.6x)
+        if (x.cargo > 0 && s0.slots > 0 && x.cargo !== s0.slots) {
+          var k = Math.max(0.6, Math.min(1.6, x.cargo / s0.slots)), rd = function (v) { return Math.max(100, Math.round(v * k / 100) * 100); };
+          x.price = [rd(s0.min), rd(s0.max)];
+          x.priceWhy = "Based on " + s0.cls + " (" + s0.min + ", " + s0.slots + " slots), scaled for this item's " + x.cargo + " slots";
+        }
+      }
+      else { var est = estimate(mi, stats, x); x.price = [est.price, est.price]; x.sell = -1; x.priceWhy = est.why; x.estimated = true; }
       if (x.donorGuess) x.priceWhy += ". Looks like donor gear for " + x.donorGuess + ", so it won't spawn as loot";
       x.pick = !x.already && !x.inMarket && x.kind !== "Vehicles" || (opts.donor && !x.inMarket);
     });

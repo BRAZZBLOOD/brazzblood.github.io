@@ -416,15 +416,19 @@
   .dtrack span i { font-style: normal; color: var(--muted); }
   @keyframes dscroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
   @media (prefers-reduced-motion: reduce) { .dtrack { animation: none; padding-left: 14px; white-space: normal; } }
-  .newsbox { border-color: var(--brass-dim); }
-  .npost { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
-  .npost:first-child { border-top: 0; }
-  .npost .w { color: var(--brass); font-size: 12.5px; margin-bottom: 4px; }
-  .npost .tx { white-space: pre-line; font-size: 14.5px; max-height: 9.5em; overflow: hidden; }
-  .npost .tx.open { max-height: none; }
-  .npost img { width: 140px; max-height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
-  .npost .more { background: none; border: 0; color: var(--brass); cursor: pointer; padding: 4px 0 0; font: inherit; font-size: 13px; }
-  @media (max-width: 640px) { .npost { grid-template-columns: 1fr; } .npost img { width: 100%; max-height: 180px; } }
+  .newband { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; text-decoration: none; color: var(--text); margin: 0 0 18px; padding: 20px 22px; border-radius: 14px; border: 1px solid var(--brass-dim); background: radial-gradient(600px 160px at 100% 0, rgba(163,32,28,.22), transparent 60%), var(--panel); }
+  .newband:hover { border-color: var(--brass); }
+  .newband .k { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .newband .h { font-family: Oswald, sans-serif; font-size: 28px; text-transform: uppercase; } .newband .h span { color: var(--blood-bright); }
+  .newband p { margin: 4px 0 0; color: var(--muted); max-width: 640px; }
+  .steps24 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .s24 { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .s24 .n { width: 40px; height: 40px; border-radius: 50%; background: var(--blood); color: #fff; display: grid; place-items: center; font-family: Oswald, sans-serif; font-size: 20px; }
+  .s24 h4 { margin: 2px 0 4px; font-size: 17px; } .s24 p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .ask { background: radial-gradient(700px 200px at 0 0, rgba(201,162,76,.10), transparent 60%), var(--panel) !important; box-shadow: 0 0 0 1px rgba(201,162,76,.15), 0 10px 30px rgba(0,0,0,.35); }
+  .ask h3 { display: flex; align-items: center; gap: 10px; }
+  .ask input { font-size: 18px !important; padding: 16px 16px 16px 46px !important; }
+  .kbd { font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; color: var(--muted); }
   /* ---------- Trader guide ---------- */
   .tg { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; align-items: start; }
   .tplaces { display: grid; gap: 6px; }
@@ -572,6 +576,7 @@
 <nav class="tabs">
   <div class="wrap" id="tabs">
     <a class="tab" data-p="home" href="#home">Home</a>
+    <a class="tab" data-p="new" href="#new">New Here</a>
     <a class="tab" data-p="rules" href="#rules">Rules</a>
     <a class="tab" data-p="building" href="#building">Base Building</a>
     <a class="tab" data-p="maps" href="#maps">Maps &amp; DNA</a>
@@ -591,9 +596,13 @@
 <!-- ======================= HOME ======================= -->
 <section class="page" id="p-home">
   <div class="donorbar" id="donorbar" style="display:none" aria-live="polite"><div class="dtrack" id="dtrack"></div></div>
-  <div class="card newsbox" id="newsbox" style="display:none;margin-bottom:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Announcements</h3><a class="btn" href="https://discord.com/channels/1267206839414816942/1269707990412562482" target="_blank" rel="noopener">Open in Discord →</a></div>
-    <div id="newslist"></div>
+  <div class="ask" id="ask-home">
+    <h3>Search everything <span class="kbd" title="Press / to search">/</span></h3>
+    <p class="muted small" style="margin:-4px 0 10px">A problem, an item, a rule or a place, in plain words. Typos are fine. We search this site, the help answers and every item on the server.</p>
+    <div class="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="e.g. lost my car key, M4 price, how to make rope, no-build zones..." autocomplete="off" aria-label="Describe your problem"></div>
+    <div class="eg"><button>Stuck under the map</button><button>Can't find my car key</button><button>Flipped my car</button><button>Heli in the water</button><button>How do I build a flag</button><button>Can't see Discord channels</button><button>Someone took my vehicle</button></div>
+    <div class="ans" aria-live="polite"></div>
   </div>
   <div class="qtimer" id="qtimer">
     <div>
@@ -620,14 +629,6 @@
     </div>
   </div>
 
-  <div class="ask" id="ask-home">
-    <h3>What's your problem?</h3>
-    <p class="muted small" style="margin:-4px 0 10px">Type it in plain words. We'll find the fix on this site, or tell you to make a ticket.</p>
-    <div class="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" placeholder="Type your problem, e.g. under the map, lost my car key, flag won't build..." autocomplete="off" aria-label="Describe your problem"></div>
-    <div class="eg"><button>Stuck under the map</button><button>Can't find my car key</button><button>Flipped my car</button><button>Heli in the water</button><button>How do I build a flag</button><button>Can't see Discord channels</button><button>Someone took my vehicle</button></div>
-    <div class="ans" aria-live="polite"></div>
-  </div>
 
   <div class="grid g2">
     <div class="card srv">
@@ -683,6 +684,10 @@
     </div>
   </a>
 
+  <a class="newband" href="#new">
+    <div><div class="k">First time on BRAZZ &amp; BLOOD?</div><div class="h">Your first <span>24 hours</span></div><p>Joining, your first hour, groups, traders, your first base and what to do if something goes wrong, step by step.</p></div>
+    <span class="btn solid big">Start here →</span>
+  </a>
   <div class="grid g2">
     <div class="card">
       <h3>Discord: the heart of the community</h3>
@@ -695,30 +700,7 @@
       <hr class="sep">
       <p class="muted small">All support goes through <b>Discord tickets</b>, not DMs. Read the <a href="#help">Help page</a> first: most problems are fixed by a relog.</p>
     </div>
-    <div class="card">
-      <h3>New here? Start with these</h3>
-      <ol class="list">
-        <li>Pick your spawn on the loading screen: <b>Stonington</b>, or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. (Or the Paintball Arena.)</li>
-        <li>Read the <a href="#rules">server rules</a> (PvE only, no stealing, no underground bases).</li>
-        <li>Make a group first (press <b>B</b>, Party Management) before you build a <a href="#building">territory flag</a>.</li>
-        <li>Check the <a href="#maps">loot tier map</a> so you know where the good stuff is.</li>
-        <li>Keep your vehicle <b>Master Key</b> safe in your Personal Storage at Main Trader.</li>
-        <li>Record your gameplay. It helps a lot if anything goes wrong.</li>
-      </ol>
-    </div>
   </div>
-  <div class="card" id="first-day" style="margin-top:14px">
-      <h3>Your first day on Deer Isle</h3>
-      <ol class="list">
-        <li><b>You spawn in a tier 1 area, so expect tier 1 loot:</b> clothes, food, basic tools. That's normal.</li>
-        <li><b>Grab the basics:</b> a knife (or make a <a href="#crafting">stone knife</a>), something to carry water, food, and warm, dry clothes.</li>
-        <li><b>Drink from wells and pumps.</b> Ponds and streams give you <a href="#medical">cholera</a>.</li>
-        <li><b>Make fire:</b> a hand drill kit (short stick + bark) keeps you warm and cooks your food.</li>
-        <li><b>Move up the tiers.</b> Check the <a href="#maps">loot tier map</a> and head to better areas as your gear gets better.</li>
-        <li><b>Watch for red armbands.</b> AI guard the good areas and hit hard. Don't rush high-tier zones on day one.</li>
-        <li>Sell what you don't need at the <b>Main Trader</b> and save up. Make a <a href="#x-party">party</a> if you play with friends.</li>
-      </ol>
-    </div>
 
   <div class="card tips" style="margin-top:14px">
     <div class="head"><h3>Survivor tips</h3><div class="nav"><button id="tprev" aria-label="Previous tip">‹</button><span id="tnum"></span><button id="tnext" aria-label="Next tip">›</button></div></div>
@@ -778,6 +760,49 @@
 </section>
 
 <!-- ======================= RULES ======================= -->
+<section class="page" id="p-new">
+  <div class="headrow"><div class="pagehead">
+    <h2>Your first <span>24 hours</span></h2>
+    <p>Everything a new survivor needs, in the order you'll need it. Read it once and you'll skip the usual first-day mistakes.</p>
+  </div></div>
+  <div class="steps24">
+    <div class="s24"><div class="n">1</div><div><h4>Join the server</h4><p>Use the <b>DZSA Launcher</b> and search <b>BRAZZ</b>. It downloads every mod for you. Or add the IP by hand: <b>Server 1 (USA)</b> 85.237.203.27:2491, <b>Server 2 (UK)</b> 194.50.234.85:3058. If the launcher says mods are out of date, let it finish updating, then join again.</p></div></div>
+    <div class="s24"><div class="n">2</div><div><h4>Pick your spawn</h4><p>On the loading screen, pick <b>Stonington</b> or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. You start in a <b>tier 1</b> area, so expect basic loot. That's normal.</p></div></div>
+    <div class="s24"><div class="n">3</div><div><h4>Make a group, even if you play solo</h4><p>Press <b>B</b> and open <b>Party Management</b>. You need a group to build a base and for quests to work properly. Read <a href="#x-party">how groups work</a>.</p></div></div>
+    <div class="s24"><div class="n">4</div><div><h4>Survive the first hour</h4><p>Get a knife (or make a <a href="#crafting">stone knife</a>), water, food and warm dry clothes. Drink from wells and pumps, not ponds. Make a fire with a hand drill kit. The full list is below.</p></div></div>
+    <div class="s24"><div class="n">5</div><div><h4>Find the Main Trader</h4><p>Sell what you don't need and save up. Keep your vehicle <b>Master Key</b> in your Personal Storage there. Prices are in the <a href="https://brazzblood.github.io/brazz-items/" target="_blank" rel="noopener">Item Database</a>. Find it on the <a href="#maps">map</a>.</p></div></div>
+    <div class="s24"><div class="n">6</div><div><h4>Start quests</h4><p>Quest givers are on the <a href="#maps">map</a>. Weekly quests reset on Wednesday (see the <a href="#qtimer">timer</a>). See <a href="#quests">Quests &amp; Secrets</a>.</p></div></div>
+    <div class="s24"><div class="n">7</div><div><h4>Move up the tiers</h4><p>Use the <a href="#maps">loot tier map</a>: tap any spot to see its tier. Higher tiers have better loot and tougher AI. Don't rush red-armband areas on day one.</p></div></div>
+    <div class="s24"><div class="n">8</div><div><h4>Build your first base</h4><p>Read the <a href="#rules">rules</a> and <a href="#building">Base Building</a> first: one territory per group, no underground, floating or sky bases, and keep away from no-build zones.</p></div></div>
+    <div class="s24"><div class="n">9</div><div><h4>If something goes wrong</h4><p>Most problems are fixed by a <b>relog</b>. Check <a href="#help">Help &amp; Tickets</a>, then make a ticket in Discord. Recording your gameplay helps a lot.</p></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>The short version</h3>
+      <ol class="list">
+        <li>Pick your spawn on the loading screen: <b>Stonington</b>, or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. (Or the Paintball Arena.)</li>
+        <li>Read the <a href="#rules">server rules</a> (PvE only, no stealing, no underground bases).</li>
+        <li>Make a group first (press <b>B</b>, Party Management) before you build a <a href="#building">territory flag</a>.</li>
+        <li>Check the <a href="#maps">loot tier map</a> so you know where the good stuff is.</li>
+        <li>Keep your vehicle <b>Master Key</b> safe in your Personal Storage at Main Trader.</li>
+        <li>Record your gameplay. It helps a lot if anything goes wrong.</li>
+      </ol>
+    </div>
+  <div class="card" id="first-day">
+      <h3>Your first day on Deer Isle</h3>
+      <ol class="list">
+        <li><b>You spawn in a tier 1 area, so expect tier 1 loot:</b> clothes, food, basic tools. That's normal.</li>
+        <li><b>Grab the basics:</b> a knife (or make a <a href="#crafting">stone knife</a>), something to carry water, food, and warm, dry clothes.</li>
+        <li><b>Drink from wells and pumps.</b> Ponds and streams give you <a href="#medical">cholera</a>.</li>
+        <li><b>Make fire:</b> a hand drill kit (short stick + bark) keeps you warm and cooks your food.</li>
+        <li><b>Move up the tiers.</b> Check the <a href="#maps">loot tier map</a> and head to better areas as your gear gets better.</li>
+        <li><b>Watch for red armbands.</b> AI guard the good areas and hit hard. Don't rush high-tier zones on day one.</li>
+        <li>Sell what you don't need at the <b>Main Trader</b> and save up. Make a <a href="#x-party">party</a> if you play with friends.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
 <section class="page" id="p-rules">
   <div class="headrow">
     <div class="pagehead">
@@ -1975,7 +2000,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var pages = ["home", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "shop", "terms"];
+  var pages = ["home", "new", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "shop", "terms"];
 
   // Anchors inside a page (e.g. #r-base) map to the page that contains them
   function pageFor(id) {
@@ -2146,13 +2171,21 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   var STOP = "i my me a an the is it to of in on and or for with can cant can't do does how what why where when im i'm we our you your be was are this that at from get got have has not no keep keeps".split(" ");
   function words(s) {
     return s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(function (w) { return w && STOP.indexOf(w) < 0; })
-      .map(function (w) { return SYN[w] || w; });
+      .map(function (w) { w = SYN[w] || w; return w.length > 4 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; });
+  }
+  // one letter wrong, missing, extra or swapped = still a match (for words of 4+ letters)
+  function near(a, b) {
+    if (a === b) return true;
+    if (a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    var i = 0; while (i < a.length && a[i] === b[i]) i++;
+    if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
   }
   function score(q, item) {
     var qw = words(q), kw = words(item[3] + " " + item[0]), s = 0, ql = q.toLowerCase();
     qw.forEach(function (w) {
       if (kw.indexOf(w) >= 0) s += 2;
-      else if (w.length > 3 && kw.some(function (k) { return k.length > 3 && (k.indexOf(w) === 0 || w.indexOf(k) === 0); })) s += 1;
+      else if (w.length > 3 && kw.some(function (k) { return k.length > 3 && (k.indexOf(w) === 0 || w.indexOf(k) === 0 || near(w, k)); })) s += 1.5;
     });
     // bonus for multi-word phrases in the keywords that appear in the question
     var kws = item[3].split(" ");
@@ -2166,8 +2199,11 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var hits = [];
     $$(".page .card, .page .desc, .page .step").forEach(function (el) {
       if (el.closest(".ask")) return;
-      var t = el.textContent.toLowerCase(), n = 0;
-      qw.forEach(function (w) { if (t.indexOf(w) >= 0) n++; });
+      var t = el.textContent.toLowerCase(), n = 0, tw = null;
+      qw.forEach(function (w) {
+        if (t.indexOf(w) >= 0) { n++; return; }
+        tw = tw || t.split(/[^a-z0-9]+/); if (tw.some(function (x) { return near(w, x); })) n += 0.8;
+      });
       if (n && n >= Math.min(2, qw.length)) {
         var pg = el.closest(".page").id.slice(2);
         var h = el.querySelector("h3,h4");
@@ -2187,12 +2223,19 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   var CATN = { "Guns": "Gun", "Magazines": "Magazine", "Ammo": "Ammo", "Weapon Attachments": "Attachment", "Clothing And Armour": "Clothing & armour", "Food And Drink": "Food & drink", "Vehicles": "Vehicle", "Vehicle Parts": "Vehicle part", "Tools Medical And Other": "Tools, medical & other" };
   function itemHits(q) {
     if (!itemNames) return null;
-    var words = q.toLowerCase().replace(/[^a-z0-9\s.\-]/g, " ").split(/\s+/).filter(function (w) { return w.length >= 2 && ISTOP.indexOf(" " + w + " ") < 0; });
+    var stopList = ISTOP.trim().split(/\s+/);
+    var words = q.toLowerCase().replace(/[^a-z0-9\s.\-]/g, " ").split(/\s+/).filter(function (w) { return w.length >= 2 && ISTOP.indexOf(" " + w + " ") < 0 && !(w.length >= 4 && stopList.some(function (s) { return s.length >= 4 && near(w, s); })); });
     if (!words.length || !words.some(function (w) { return w.length >= 3 || /\d/.test(w); })) return [];
     var hits = [];
     Object.keys(itemNames).forEach(function (k) {
       var it = itemNames[k], hay = " " + (it.n + " " + it.k.replace(/_/g, " ")).toLowerCase().replace(/[^a-z0-9.\-]+/g, " ") + " ";
-      for (var i = 0; i < words.length; i++) if (hay.indexOf(" " + words[i]) < 0) return;
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (hay.indexOf(" " + w) >= 0) continue;
+        if (w.length > 4 && /s$/.test(w) && hay.indexOf(" " + w.slice(0, -1)) >= 0) continue;
+        if (w.length >= 4 && hay.split(" ").some(function (x) { return near(w, x); })) continue;
+        return;
+      }
       var exact = it.n.toLowerCase() === words.join(" ") ? 0 : 1;
       hits.push({ it: it, s: exact * 1000 + it.n.length });
     });
@@ -2223,7 +2266,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var ib = itemBlock(q);
     if (itemNames === null) loadItemNames().then(function (n) { if (n && $("input", box).value.trim() === q) answer(box, q); });
     if (ib && res.length && res[0].s < 4) html = ib + html; else html += ib;
-    if (!res.length && !ib) {
+    if (!res.length || res[0].s < 4) {
       pageHits(q).forEach(function (hh) {
         var snippet = hh.el.textContent.replace(/\s+/g, " ").trim().slice(0, 170);
         html += "<div class='a1 page'><div class='t'>" + (hh.title || "Found on the site") + "</div><p>" + snippet.replace(/</g, "&lt;") + "...</p><a class='more' href='#" + hh.pg + "'>Open that page →</a></div>";
@@ -2236,6 +2279,10 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     }
     out.innerHTML = html;
   }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || /input|textarea|select/i.test((document.activeElement || {}).tagName || "")) return;
+    e.preventDefault(); location.hash = "home"; var i = $("#ask-home input"); if (i) { i.focus(); i.scrollIntoView({ block: "center" }); }
+  });
   $$(".ask").forEach(function (box) {
     var inp = $("input", box), t;
     inp.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { answer(box, inp.value); }, 160); });
@@ -2317,22 +2364,6 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   // Live check: a free Cloudflare Worker asks Steam and the DZSA Launcher right now (see mods-worker.js).
   // Paste its address between the quotes. Empty = only the GitHub check (mods.json) is used.
   var MODS_LIVE = "https://brazz-mods.brazzblood.workers.dev";
-  // ---------- Discord announcements (from the Cloudflare helper, last few days only) ----------
-  (function news() {
-    if (!MODS_LIVE) return;
-    fetch(MODS_LIVE.replace(/\/$/, "") + "/news", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.posts || !d.posts.length) return;
-      var md = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>").replace(/(https?:\/\/[^\s<]+)/g, "<a href='$1' target='_blank' rel='noopener'>$1</a>"); };
-      $("#newslist").innerHTML = d.posts.slice(0, 3).map(function (p, i) {
-        return "<div class='npost'><div><div class='w'>" + ago(p.t) + "</div><div class='tx' id='ntx" + i + "'>" + md(p.text) + "</div>" +
-          (p.text.length > 360 ? "<button class='more' data-ntx='" + i + "'>Read more</button> · " : "") + "<a class='small' href='" + esc(p.link) + "' target='_blank' rel='noopener'>View in Discord</a></div>" +
-          (p.img ? "<img src='" + esc(p.img) + "' alt='' loading='lazy'>" : "") + "</div>";
-      }).join("");
-      $("#newsbox").style.display = "";
-    }).catch(function () {});
-    $("#newslist").addEventListener("click", function (e) { var b = e.target.closest("[data-ntx]"); if (!b) return; $("#ntx" + b.dataset.ntx).classList.add("open"); b.remove(); });
-  })();
-
   function renderMods(d) {
     var mods = d.mods;
     var total = mods.reduce(function (a, m) { return a + (m.size || 0); }, 0);

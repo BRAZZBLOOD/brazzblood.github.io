@@ -30,6 +30,21 @@
   .how ol { margin: 0 0 14px; padding-left: 22px; } .how li { margin: 8px 0; }
   .how code { background: var(--panel2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
   .how .sub { color: var(--muted); font-size: 14px; }
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 18px 0 8px; }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; }
+  .flow b { grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; background: var(--blood); color: #fff; display: grid; place-items: center; font-family: Oswald, sans-serif; }
+  .flow span { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); } .flow small { color: var(--muted); }
+  .tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .task { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+  a.task:hover { border-color: var(--brass); transform: translateY(-2px); }
+  .task.soon { opacity: .6; }
+  .task .tt { display: flex; gap: 12px; align-items: center; }
+  .task .ic { width: 38px; height: 38px; border-radius: 10px; background: rgba(201,162,76,.12); border: 1px solid var(--brass-dim, #8a6e30); color: var(--brass); display: grid; place-items: center; font-family: Oswald, sans-serif; font-size: 18px; }
+  .task .tt b { display: block; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .04em; font-size: 18px; }
+  .task em { font-style: normal; color: var(--muted); font-size: 13px; }
+  .task p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .task .need { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .task .need span { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -38,17 +53,58 @@
     <div><div class="muted" style="letter-spacing:.2em;font-family:Oswald,sans-serif;font-size:13px">BRAZZ &amp; BLOOD</div><h1>Admin <span>area</span></h1></div>
     <div><a class="btn" href="./">Home page</a> <button class="btn" id="lock">Lock</button></div>
   </div>
-  <p class="muted">Tools for running the server and keeping the website up to date. These pages only work on files you pick on your own PC. Nothing is uploaded.</p>
+  <p class="muted" style="max-width:860px">Everything for running the economy and keeping the website up to date. Pick what you want to do below; each tool explains itself step by step. They only read files you pick on your own PC and give you new files to download. <b>Nothing is uploaded and nothing on the server changes until you copy the files there yourself.</b></p>
 
-  <h2>Economy</h2>
-  <div class="grid">
-    <a class="card" href="economy.html"><b>Economy tool</b><span>Check and fix your Expansion Market files: fair prices from item stats, missing items, stock, a final check before download, and a change log with undo. Your item stats load by themselves.</span></a>
-    <div class="card" style="opacity:.75;cursor:default"><b>Quest maker <span style="font-size:12px;color:var(--blood-bright,#d23a31);letter-spacing:.1em">COMING SOON</span></b><span>Build Expansion quests by clicking: fetch, kill, deliver, travel and quest chains, with fair rewards worked out from item stats, ready-to-use quest files and a log with undo.</span></div>
-    <a class="card" href="maker.html"><b>Types &amp; Market maker</b><span>Adding a new mod? Drop in its .pbo files and get types.xml entries and a Market file for every item. Loot settings come from the closest vanilla item, donor gear is priced like your other donor files, and for everything else you see the similar items you already sell, with their prices, and pick.</span></a>
+  <div class="flow">
+    <div><b>1</b><span>Check</span><small>Server checks finds problems</small></div>
+    <div><b>2</b><span>Fix</span><small>Economy tool or maker makes the files</small></div>
+    <div><b>3</b><span>Compare</span><small>Server checks shows what changes</small></div>
+    <div><b>4</b><span>Upload</span><small>Copy the files to the server, restart</small></div>
   </div>
 
-  <h2>How to get a new data.json (item update)</h2>
-  <details class="how" open>
+  <h2>What do you want to do?</h2>
+  <div class="tasks">
+    <a class="task" href="checks.html">
+      <div class="tt"><span class="ic">1</span><div><b>Check my server</b><em>Start here</em></div></div>
+      <p>One report on everything: typos and broken entries, items that spawn but no trader sells (with a suggested price matched to similar items), money exploits, the real price of every vehicle with its parts, and game-breaking warnings like storage over 1,000 slots or cargo-in-cargo. Also compares two sets of files.</p>
+      <div class="need"><span>You need: Market, Traders and mission folders</span><span>You get: a report (.txt)</span></div>
+    </a>
+    <a class="task" href="economy.html">
+      <div class="tt"><span class="ic">2</span><div><b>Fix and balance prices</b><em>Economy tool</em></div></div>
+      <p>Fixes what the check found and balances prices from item stats: stronger never costs less, closes exploits, adds missing items, bunches colour versions, tunes stock. <b>Optimal auto run</b> does it all in one click; every change says why. Keeps a log with undo.</p>
+      <div class="need"><span>You need: Market, Traders and mission folders</span><span>You get: new Market and Trader files</span></div>
+    </a>
+    <a class="task" href="maker.html">
+      <div class="tt"><span class="ic">3</span><div><b>Add a new mod or donor gear</b><em>Types &amp; Market maker</em></div></div>
+      <p>Drop in a mod's .pbo (or config.cpp) and get types.xml and Market files for every item: loot settings copied from the closest vanilla item, donor gear priced like your other donors, everything else priced from similar items, scaled by storage. Remembers your setup, so usually you only drop the .pbo.</p>
+      <div class="need"><span>You need: the mod's .pbo files</span><span>You get: types, Market file, item list, read-me</span></div>
+    </a>
+    <div class="task soon">
+      <div class="tt"><span class="ic">+</span><div><b>Make quests</b><em>Coming soon</em></div></div>
+      <p>Build Expansion quests by clicking (fetch, kill, deliver, travel, chains) with fair rewards from item stats.</p>
+    </div>
+  </div>
+
+  <h2>Keep the website up to date</h2>
+  <div class="tasks">
+    <a class="task" href="update-quests.html">
+      <div class="tt"><span class="ic">Q</span><div><b>Quests, zones and traders</b><em>After changing quests, zones or traders</em></div></div>
+      <p>Turns your Expansion quest, zone and trader files into the files the website's quest list and map read.</p>
+      <div class="need"><span>You need: Expansion quest, zone and trader files</span><span>You get: website files to upload</span></div>
+    </a>
+    <a class="task" href="#itemupdate">
+      <div class="tt"><span class="ic">D</span><div><b>Item update (data.json)</b><em>After adding or removing mods or changing prices</em></div></div>
+      <p>The item database, home page search, donor banner and all these tools read one file. The steps to make and upload it are just below.</p>
+      <div class="need"><span>You need: the BRAZZ Item Database mod on the server</span><span>You get: a new data.json</span></div>
+    </a>
+    <a class="task" href="https://github.com/BRAZZBLOOD/brazzblood.github.io" target="_blank" rel="noopener">
+      <div class="tt"><span class="ic">W</span><div><b>Upload website files</b><em>When Claude sends you new files</em></div></div>
+      <p>Open the website on GitHub, click <b>Add file</b> then <b>Upload files</b>, drag them in and <b>Commit changes</b>. Never upload admin-gate.js (it holds your password).</p>
+    </a>
+  </div>
+
+  <h2 id="itemupdate">How to get a new data.json (item update)</h2>
+  <details class="how">
     <summary>Do this after adding or removing mods, or changing prices or types</summary>
     <p class="sub" style="margin-top:0">The item database, the home page search and the economy tool all read one file: <code>data.json</code>. The BRAZZ Item Database mod makes it on the server.</p>
     <ol>
@@ -65,13 +121,6 @@
     </ol>
     <p class="sub">The economy tool and the home page search pick up the new file by themselves. Nothing else to upload.</p>
   </details>
-
-  <h2>Update the website</h2>
-  <div class="grid">
-    <a class="card" href="update-quests.html"><b>Quests, zones &amp; traders</b><span>Turn your Expansion quest, zone and trader files into the files the website reads (README Parts 7–9).</span></a>
-    <a class="card" href="https://github.com/BRAZZBLOOD/brazz-items" target="_blank" rel="noopener"><b>Item database files</b><span>Upload a new data.json from the BRAZZ Item Database mod here after a mod run.</span></a>
-    <a class="card" href="https://github.com/BRAZZBLOOD/brazzblood.github.io" target="_blank" rel="noopener"><b>Home page files</b><span>Upload new website files (Add file › Upload files).</span></a>
-  </div>
 
   <div class="note">This password screen keeps visitors out of the admin pages, but it isn't real security (GitHub Pages can't check passwords on a server). Never put anything private on these pages. To change the password, see README Part 11.</div>
 </div>

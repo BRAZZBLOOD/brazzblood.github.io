@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server checks · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .card.off { opacity: .45; pointer-events: none; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  .stat.bad .v { color: var(--blood-bright); }
+  select, input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: rgba(201,162,76,.06); }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.fix { border-color: var(--brass-dim); color: var(--brass); } .tag.warn { border-color: var(--blood); color: #f0a49e; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; } .pill input:checked + span { color: #17130a; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .gmode { width: 120px; }
+  .help { margin-top: 16px; border-color: var(--brass-dim); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
+  .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+</style>
+<style>
+  .sim { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .sim button:hover { border-color: var(--brass); }
+  .sim button b { color: var(--brass); }
+  td input[type=number] { width: 90px; }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .tag.red { border-color: var(--blood); color: var(--blood-bright); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Server <span>checks</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">One report on your whole economy, <b>before</b> you upload anything: broken or mistyped entries, items that spawn but no trader sells (with a suggested price), money exploits, real vehicle prices with all their parts, and things that could break the game. It only reads your files and changes nothing. <b>Nothing is uploaded.</b></p>
+
+  <div class="card" id="c1">
+    <h2><span class="n">1</span>Load your files</h2>
+    <p class="small" style="margin:0 0 10px">Pick your <b>Market</b> folder, your <b>Traders</b> folder and your <b>mission</b> folder (each click adds one). Item stats load by themselves from your item database.</p>
+    <label class="drop" id="drop"><b>Pick a folder</b><br><span class="small muted">Market, Traders, mission. Or drag them all here.</span><input type="file" id="pick" webkitdirectory directory multiple></label>
+    <div class="grid4" id="loadStats"></div>
+  </div>
+
+  <div class="card off" id="c2">
+    <h2><span class="n">2</span>Your report</h2>
+    <div class="row" style="margin-bottom:10px"><button class="btn" id="dl">Download the report (.txt)</button><span class="small muted" id="sum"></span></div>
+    <div id="report"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Compare two sets of files <span class="muted small" style="font-family:Inter,sans-serif;text-transform:none;letter-spacing:0">(optional)</span></h2>
+    <p class="small" style="margin:0 0 10px">See exactly what a new set of files would change: for example your live Market folder against the one the economy tool or the maker gave you. Lists added and removed items, price changes and loot count changes.</p>
+    <div class="row">
+      <label class="btn ghost">Pick the CURRENT folder<input type="file" id="pickA" webkitdirectory directory multiple hidden></label>
+      <label class="btn ghost">Pick the NEW folder<input type="file" id="pickB" webkitdirectory directory multiple hidden></label>
+      <span class="small muted" id="cmpNote">Nothing picked yet.</span>
+    </div>
+    <div id="cmp" style="margin-top:10px"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="economy-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.BrazzEconomy, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var fmt = function (n) { return (+n || 0).toLocaleString("en-US"); };
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
+  var RAW = [], S = null, TXT = [];
+  function want(f) {
+    var p = "/" + (f.webkitRelativePath || f.name);
+    if (/\/(settings|missions|objects|p2pmarket|personalstorage|ai|quests|logs?|playerdata|storage_\d+)\//i.test(p)) return false;
+    if (/\.json$/i.test(f.name)) return /\/(market|traders)\//i.test(p) || /trader_?zones|\.map$/i.test(f.name);
+    return /\.xml$/i.test(f.name) && !/(spawnable|mapgroup|cfgevent|cfgenvironment|cfgweather|cfglimits|cfgrandom|cfgplayerspawn|cfgignore|areaflags)/i.test(f.name);
+  }
+  function read(list) {
+    var files = Array.prototype.slice.call(list).filter(want);
+    return Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }); }));
+  }
+  function add(got) { got.forEach(function (g) { RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g); }); run(); }
+  $("pick").addEventListener("change", function () { read(this.files).then(add); this.value = ""; });
+  (function () {
+    var el = $("drop");
+    ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove("over"); }); });
+    el.addEventListener("drop", function (e) {
+      e.preventDefault(); var items = e.dataTransfer.items, out = [], pending = 0;
+      function walk(en, path) { pending++; if (en.isFile) en.file(function (f) { Object.defineProperty(f, "webkitRelativePath", { value: path + f.name }); out.push(f); done(); }, done); else { var r = en.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(function (x) { walk(x, path + en.name + "/"); }); more(); }, done); })(); } }
+      function done() { if (--pending === 0) read(out).then(add); }
+      for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+    });
+  })();
+  (function stats() {
+    var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
+    (function next(i) { if (i >= urls.length) return; fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { RAW.push({ path: "BRAZZ-item-stats/data.json", text: t }); run(); }).catch(function () { next(i + 1); }); })(0);
+  })();
+
+  var HK = {
+    json: ["File can't be read", "A file has a formatting mistake (a missing comma or bracket). The server will skip the whole file. Open it and fix the line shown."],
+    minmax: ["Min price above max price", "The trader can't work out a price. Swap the two numbers."],
+    stock: ["Min stock above max stock", "Swap the two numbers."],
+    space: ["Class name with a space", "Class names can't have spaces. The trader will never find this item."],
+    notypes: ["Sold, but not in any types file or the game's item list", "Usually a typo or a removed mod: players will see an empty slot or nothing. Fine for kits and vehicle parts that never spawn."],
+    dupe: ["Sold in two places", "The same item is in two market files. Players see two different prices. Keep it in one file."],
+    varstand: ["Listed twice (own entry and as a colour of another)", "Remove one of them so it has one price."],
+    trader: ["Trader uses a market file that doesn't exist", "Fix the name in the trader's Categories list, or add the file."],
+    traderitem: ["Trader lists an item no market file has", "That item won't show in the trader. Add it to a market file or remove it from the trader."],
+    zero: ["Price is 0", "Free, or can only be sold. Make sure that's on purpose."]
+  };
+  function sec(title, intro, body, count, level) {
+    TXT.push("", "== " + title.toUpperCase() + " (" + count + ") ==", intro);
+    return "<details class='rsec'" + (count && level !== "ok" ? " open" : "") + "><summary><b>" + esc(title) + "</b> <span class='tag" + (count ? (level === "info" ? "" : " red") : "") + "'>" + (count ? fmt(count) : "all good") + "</span></summary><p class='small muted'>" + intro + "</p>" + body + "</details>";
+  }
+  function table(head, rows) { return rows.length ? "<div class='scroll' style='max-height:420px'><table><tr>" + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>" + rows.join("") + "</table></div>" : ""; }
+  function run() {
+    S = E.addFiles(E.emptyState(), RAW);
+    var nm = S.marketOrder.length, nt = Object.keys(S.traders).length, ny = Object.keys(S.types).length;
+    $("loadStats").innerHTML = st("Market files", fmt(nm), !nm) + st("Traders", fmt(nt), !nt) + st("Types entries", fmt(ny), !ny) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
+    if (!nm) return;
+    $("c2").classList.remove("off");
+    TXT = ["BRAZZ & BLOOD server checks - " + new Date().toString(), "Market files " + nm + ", traders " + nt + ", types entries " + ny];
+    var html = "", total = 0;
+    // 1. validation
+    var H = E.health(S), groups = {};
+    H.forEach(function (x) { (groups[x.kind] = groups[x.kind] || []).push(x); });
+    var body = Object.keys(groups).map(function (k) {
+      var g = groups[k], info = HK[k] || [k, ""];
+      g.forEach(function (x) { TXT.push("  [" + info[0] + "] " + (x.cls || "") + " " + (x.file ? "(" + (S.market[x.file] ? S.market[x.file].name : x.file) + ") " : "") + x.text); });
+      return "<div class='hk'><b>" + esc(info[0]) + "</b> <span class='muted small'>(" + g.length + ")</span><div class='small muted'>" + esc(info[1]) + "</div><div class='small'>" + esc(g.slice(0, 40).map(function (x) { return x.cls || x.text; }).join(", ")) + (g.length > 40 ? " …" : "") + "</div></div>";
+    }).join("");
+    var serious = H.filter(function (x) { return x.level !== "info"; }).length; total += serious;
+    html += sec("Validation", "Formatting mistakes, typos, duplicates and impossible numbers that stop things working. Grey items are notes only.", body, H.length, serious ? "warn" : "info");
+    // 2. missing items
+    var MI = E.missing(S);
+    MI.forEach(function (o) { TXT.push("  " + o.cls + " -> " + (S.market[o.file] ? S.market[o.file].name : "?") + " at " + o.price + " | " + o.reason + " | " + (o.priceWhy || "")); });
+    html += sec("Spawns, but no trader sells it", "Players find these but can't sell them. Each has a <b>suggested price</b> matched to the most similar items you already sell (same kind, closest main stat), and the market file it fits best. Add them with step 3 of the Economy tool.",
+      table(["Item", "Why", "Suggested price", "Goes in", "Matched to"], MI.map(function (o) { return "<tr><td><b>" + esc(o.cls) + "</b></td><td class='small'>" + esc(o.reason) + "</td><td><b>" + fmt(o.price) + "</b></td><td class='small'>" + esc(S.market[o.file] ? S.market[o.file].name : "") + "</td><td class='small muted'>" + esc(o.priceWhy || "") + "</td></tr>"; })), MI.length, "warn");
+    total += MI.length;
+    // 3. exploits
+    var X = E.exploits(S, {});
+    X.forEach(function (x) { TXT.push("  " + (x.cls || "") + " " + x.text); });
+    html += sec("Money exploits", "Ways players could make money from nothing: items that sell for more than they cost, buy-here-sell-there loops, and crafted or grown items that sell. Fix them in step 2 of the Economy tool.",
+      table(["Item", "Problem"], X.map(function (x) { return "<tr><td><b>" + esc(x.cls || "") + "</b></td><td class='small'>" + esc(x.text) + "</td></tr>"; })), X.length, "warn");
+    total += X.length;
+    // 4. vehicle prices
+    var V = E.vehiclePrices(S), off = V.filter(function (v) { return v.note || v.missingParts.length; });
+    V.forEach(function (v) { TXT.push("  " + v.name + ": " + v.base + " + parts " + v.partsTotal + " = " + v.total + (v.storage ? " | storage " + v.storage + " | similar vehicles suggest about " + v.suggest : "") + (v.note ? " | " + v.note : "") + (v.missingParts.length ? " | parts not sold: " + v.missingParts.join(", ") : "")); });
+    html += sec("Vehicle price calculator", "What each vehicle <b>really</b> costs a player: its price plus every part it comes with. The suggestion compares price per storage slot with your other vehicles (helis with helis). Donor vehicles are left out. Flagged rows are worth a look.",
+      table(["Vehicle", "Price", "Parts", "Real total", "Storage", "Suggested", "Note"], V.map(function (v) { return "<tr" + (v.note || v.missingParts.length ? " class='sel'" : "") + "><td><b>" + esc(v.name) + "</b></td><td>" + fmt(v.base) + "</td><td>" + fmt(v.partsTotal) + " <span class='muted small'>(" + v.parts.length + ")</span></td><td><b>" + fmt(v.total) + "</b></td><td>" + (v.storage || "?") + "</td><td>" + (v.suggest ? fmt(v.suggest) : "") + "</td><td class='small'>" + esc([v.note, v.missingParts.length ? v.missingParts.length + " part(s) aren't sold: " + v.missingParts.join(", ") : ""].filter(Boolean).join(". ")) + "</td></tr>"; })), off.length, "info");
+    // 5. warnings
+    var W = E.warnings(S);
+    W.forEach(function (w) { TXT.push("  " + w.text); });
+    html += sec("Warnings", "Things that can break the game or be abused: storage over 1,000 slots that isn't admin gear, huge containers that can be stacked inside each other (cargo in cargo), and spawning items that don't exist in the game.",
+      table(["Item", "Warning"], W.map(function (w) { return "<tr><td><b>" + esc(w.cls) + "</b></td><td class='small'>" + esc(w.text) + "</td></tr>"; })), W.length, "warn");
+    total += W.length;
+    $("report").innerHTML = html;
+    $("sum").textContent = total ? total + " things to look at (open each section)" : "Everything looks good";
+  }
+  $("dl").onclick = function () {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([TXT.join("\r\n")], { type: "text/plain" }));
+    a.download = "BRAZZ_server_checks_" + new Date().toISOString().slice(0, 10) + ".txt"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+  };
+  // compare
+  var A = null, B = null;
+  function cmpRun() {
+    $("cmpNote").textContent = (A ? "Current: " + A.length + " files. " : "") + (B ? "New: " + B.length + " files." : "");
+    if (!A || !B) return;
+    var sa = E.addFiles(E.emptyState(), A), sb = E.addFiles(E.emptyState(), B), C = E.compareStates(sa, sb);
+    var names = { added: "Added", removed: "Removed", price: "Price changed", sell: "Sell % changed", tadded: "New types entry", tnom: "Loot count changed", tremoved: "Types entry removed" };
+    $("cmp").innerHTML = C.length ? "<p class='small'><b>" + C.length + " differences.</b></p>" + table(["Change", "Item", "Details"], C.map(function (c) { return "<tr><td><span class='tag" + (c.kind === "removed" || c.kind === "tremoved" ? " red" : "") + "'>" + names[c.kind] + "</span></td><td><b>" + esc(c.cls) + "</b></td><td class='small'>" + esc(c.text) + "</td></tr>"; })) : "<p>No differences: the two sets are the same.</p>";
+  }
+  $("pickA").addEventListener("change", function () { read(this.files).then(function (g) { A = g; cmpRun(); }); });
+  $("pickB").addEventListener("change", function () { read(this.files).then(function (g) { B = g; cmpRun(); }); });
+})();
+</script>
+<style>
+  .rsec { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; margin: 10px 0; background: var(--panel2); }
+  .rsec summary { cursor: pointer; padding: 10px 0; font-size: 16px; }
+  .hk { padding: 8px 0; border-top: 1px dashed var(--line); }
+</style>
+</body>
+</html>

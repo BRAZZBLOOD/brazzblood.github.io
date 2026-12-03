@@ -1092,13 +1092,110 @@
         });
       });
     }
-    // price suggestion: median price of the target file, nudged by stats when possible
+    // price suggestion: the closest items you already sell (same kind, nearest main stat); else the file's median
     out.forEach(function (o) {
+      var s = suggestPrice(state, o.lc, ix);
+      if (s) { o.price = s.price; o.priceWhy = s.why; o.similar = s.similar; return; }
       var f = state.market[o.file];
       if (!f) { o.price = 0; return; }
       var prices = f.obj.Items.map(function (it) { return +it.MinPriceThreshold; }).filter(function (p) { return p > 0; });
       o.price = nice(median(prices)) || 0;
+      o.priceWhy = "typical price in " + f.name + " (no close match with stats)";
     });
+    return out;
+  }
+
+  // Suggest a price for an item from the most similar items already sold:
+  // same kind (and same group, e.g. Vest or Back), closest on the stat that matters most for that kind.
+  var MAIN_STAT = { "Guns": "Damage (Health)", "Ammo": "Damage (Health)", "Magazines": "Mag Capacity", "Clothing And Armour": "Cargo Slots", "Vehicles": "Total Storage", "Food And Drink": "Energy (whole item)" };
+  function suggestPrice(state, c, ix) {
+    var st = state.stats && state.stats[c]; if (!st) return null;
+    ix = ix || marketIndex(state);
+    var key = MAIN_STAT[st.cat] || "Cargo Slots";
+    if (st.cat === "Clothing And Armour" && isNum(st.s["Bullet Protection %"]) && +st.s["Bullet Protection %"] > 0) key = "Bullet Protection %";
+    var mine = isNum(st.s[key]) ? +st.s[key] : null, cands = [];
+    Object.keys(ix.items).forEach(function (k) {
+      var o = state.stats[k]; if (!o || o.cat !== st.cat || k === c) return;
+      var l = ix.items[k][0], it = state.market[l.file].obj.Items[l.i], pr = +it.MinPriceThreshold;
+      if (!(pr > 0) || DEFAULT_SKIP.test(l.file) || SKIP_ITEMS.test(k)) return;
+      var v = isNum(o.s[key]) ? +o.s[key] : null;
+      var d = (o.group === st.group ? 0 : 1) + (mine !== null && v !== null ? Math.abs(v - mine) / Math.max(1, Math.abs(mine), Math.abs(v)) : 0.5);
+      cands.push({ k: k, name: o.name, price: pr, v: v, d: d, file: state.market[l.file].name });
+    });
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return a.d - b.d; });
+    var top = cands.slice(0, 3), base = median(top.map(function (x) { return x.price; }));
+    // scale a little by the main stat when the neighbours differ from it (capped, so one odd stat can't run away)
+    var vs = top.filter(function (x) { return x.v > 0; }).map(function (x) { return x.v; });
+    if (mine > 0 && vs.length) { var ratio = mine / median(vs); base *= Math.max(0.6, Math.min(1.6, ratio)); }
+    return { price: nice(base), why: "matched to " + top.map(function (x) { return x.name + " (" + x.price + (x.v !== null ? ", " + x.v + " " + key.replace(/ \(.*\)| %/g, "").toLowerCase() : "") + ")"; }).join(", ") + (mine !== null ? "; this item: " + mine + " " + key.replace(/ \(.*\)| %/g, "").toLowerCase() : ""), similar: top };
+  }
+
+  // Vehicle price calculator: what a vehicle really costs with every part it comes with, and how it compares by storage
+  function vehiclePrices(state) {
+    if (!state.stats) return [];
+    var ix = marketIndex(state), out = [];
+    var priceOf = function (c) { c = lc(c); var l = ix.items[c] || (ix.variants[c] && ix.items[ix.variants[c]]); if (!l) return null; return +state.market[l[0].file].obj.Items[l[0].i].MinPriceThreshold || 0; };
+    Object.keys(ix.items).forEach(function (k) {
+      var st = state.stats[k]; if (!st || st.cat !== "Vehicles") return;
+      var l = ix.items[k][0]; if (DEFAULT_SKIP.test(l.file)) return; // donor / special files are priced on purpose
+      var it = state.market[l.file].obj.Items[l.i], base = +it.MinPriceThreshold || 0;
+      var parts = [], missing = [];
+      (it.SpawnAttachments || []).forEach(function (a) { var p = priceOf(a); if (p === null) missing.push(a); else parts.push({ c: a, p: p }); });
+      var partsTotal = parts.reduce(function (s, x) { return s + x.p; }, 0);
+      var storage = isNum(st.s["Total Storage"]) ? +st.s["Total Storage"] : null;
+      out.push({ cls: it.ClassName, name: st.name, file: state.market[l.file].name, base: base, parts: parts, partsTotal: partsTotal, missingParts: missing, total: base + partsTotal, storage: storage, seats: st.s["Seats"] || null, heli: /heli/i.test(st.group + " " + it.ClassName) });
+    });
+    // compare like with like: helis with helis, cars with cars, by price per storage slot
+    [true, false].forEach(function (heli) {
+      var g = out.filter(function (v) { return v.heli === heli && v.storage > 0 && v.total > 0; });
+      var per = median(g.map(function (v) { return v.total / v.storage; }));
+      g.forEach(function (v) {
+        v.suggest = nice(per * v.storage);
+        var r = v.total / v.suggest;
+        v.note = r > 1.6 ? "costs a lot for its storage compared with your other " + (heli ? "helis" : "vehicles") : r < 0.6 ? "cheap for its storage compared with your other " + (heli ? "helis" : "vehicles") : "";
+      });
+    });
+    return out.sort(function (a, b) { return b.total - a.total; });
+  }
+
+  // Warnings: things that can break the game or be abused
+  function warnings(state) {
+    var out = [], ix = marketIndex(state);
+    if (state.stats) {
+      Object.keys(state.stats).forEach(function (k) {
+        var st = state.stats[k], slots = +st.s["Cargo Slots"] || 0, sold = !!(ix.items[k] || ix.variants[k]);
+        if (st.cat === "Clothing And Armour" && slots > 1000 && !/admin/i.test(k + " " + st.name + " " + (st.s.Description || "")))
+          out.push({ kind: "bigcargo", cls: st.cls, name: st.name, text: st.name + " holds " + slots + " slots but isn't named or described as admin gear. If players can get it, it's a storage exploit.", sold: sold });
+        else if (st.cat !== "Vehicles" && st.cat !== "Clothing And Armour" && slots >= 500 && sold)
+          out.push({ kind: "bigbox", cls: st.cls, name: st.name, text: st.name + " is sold and holds " + slots + " slots. Huge containers can be stacked inside each other (cargo in cargo), making near-endless storage. Check it's meant to be sold." });
+      });
+      Object.keys(state.types).forEach(function (k) {
+        var ty = state.types[k];
+        if (ty.nominal > 0 && !state.stats[k]) out.push({ kind: "notingame", cls: ty.name, text: ty.name + " is set to spawn (nominal " + ty.nominal + ") but doesn't exist in the game's item list. The mod may be removed or the name misspelled. It spams the server log and spawns nothing." });
+      });
+    }
+    return out;
+  }
+
+  // File comparison: what changed between two sets of files (market prices/items, types loot counts)
+  function compareStates(a, b) {
+    var out = [], ia = marketIndex(a), ib = marketIndex(b);
+    var get = function (s, ix, c) { var l = ix.items[c]; return l ? s.market[l[0].file].obj.Items[l[0].i] : null; };
+    var all = {}; Object.keys(ia.items).concat(Object.keys(ib.items)).forEach(function (c) { all[c] = 1; });
+    Object.keys(all).forEach(function (c) {
+      var x = get(a, ia, c), y = get(b, ib, c);
+      if (x && !y) out.push({ kind: "removed", cls: x.ClassName, text: "removed from the market (was " + x.MinPriceThreshold + ")" });
+      else if (!x && y) out.push({ kind: "added", cls: y.ClassName, text: "added to the market at " + y.MinPriceThreshold + (y.MaxPriceThreshold !== y.MinPriceThreshold ? "-" + y.MaxPriceThreshold : "") });
+      else if (+x.MinPriceThreshold !== +y.MinPriceThreshold || +x.MaxPriceThreshold !== +y.MaxPriceThreshold) out.push({ kind: "price", cls: y.ClassName, text: "price " + x.MinPriceThreshold + "-" + x.MaxPriceThreshold + " -> " + y.MinPriceThreshold + "-" + y.MaxPriceThreshold, from: +x.MinPriceThreshold, to: +y.MinPriceThreshold });
+      else if (+x.SellPricePercent !== +y.SellPricePercent) out.push({ kind: "sell", cls: y.ClassName, text: "sell percent " + x.SellPricePercent + " -> " + y.SellPricePercent });
+    });
+    Object.keys(b.types).forEach(function (c) {
+      var x = a.types[c], y = b.types[c];
+      if (!x) out.push({ kind: "tadded", cls: y.name, text: "new types entry (nominal " + y.nominal + ")" });
+      else if (x.nominal !== y.nominal) out.push({ kind: "tnom", cls: y.name, text: "loot count (nominal) " + x.nominal + " -> " + y.nominal });
+    });
+    Object.keys(a.types).forEach(function (c) { if (!b.types[c]) out.push({ kind: "tremoved", cls: a.types[c].name, text: "types entry removed" }); });
     return out;
   }
 
@@ -1437,7 +1534,7 @@
 
   var api = { emptyState: emptyState, addFiles: addFiles, health: health, applyFixes: applyFixes, buildGroups: buildGroups, price: price,
     missing: missing, addMissing: addMissing, verify: verify, marketFromStats: marketFromStats, vehicleCheck: vehicleCheck, traderPack: traderPack, dbMarketFiles: dbMarketFiles, exploits: exploits, applyExploitFixes: applyExploitFixes, writeTraders: writeTraders, verifyTraders: verifyTraders, specials: specials, guided: guided, guidedDefaults: guidedDefaults, compareDb: compareDb, stock: stock, applyStock: applyStock, applyPrices: applyPrices, revert: revert, writeFiles: writeFiles, zip: zip, crc32: crc32,
-    variantBunches: variantBunches, applyBunches: applyBunches,
+    variantBunches: variantBunches, applyBunches: applyBunches, suggestPrice: suggestPrice, vehiclePrices: vehiclePrices, warnings: warnings, compareStates: compareStates,
     nice: nice, isotonic: isotonic, DEFAULT_SKIP: DEFAULT_SKIP, SKIP_ITEMS: SKIP_ITEMS, GAS_GEAR: GAS_GEAR, THEMES: THEMES, RARITY: RARITY, marketIndex: marketIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzEconomy = api;
 })(this);
