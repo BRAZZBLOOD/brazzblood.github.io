@@ -458,7 +458,16 @@
   .lbbar { height: 6px; background: #2a251c; border-radius: 3px; overflow: hidden; margin-top: 5px; } .lbbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
   .lbbar { display: flex; } .lbbar i.up { background: #6fbf5a; } .lbbar i.dn { background: repeating-linear-gradient(45deg, rgba(210,58,49,.85) 0 4px, rgba(210,58,49,.45) 4px 8px); }
   .lbtot em, .lbgstats em { font-style: normal; font-size: 12.5px; margin-left: 4px; } em.up { color: #8fd17a; } em.dn { color: #ff6b5f; }
-  .lbhand { margin-top: 6px; } .lbhk { border: 0 !important; padding-left: 0 !important; color: var(--brass) !important; font-size: 11.5px !important; letter-spacing: .06em; text-transform: uppercase; }
+  .lbhand { margin-top: 10px; max-width: 520px; } .lbhk { color: var(--brass); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .lbhrow { display: grid; grid-template-columns: 62px 1fr 64px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); margin: 4px 0; }
+  .lbhrow b { text-align: right; color: var(--text); font-weight: 600; }
+  .lbhand b.neg { color: #ff6b5f; } .lbhand b.pos { color: #8fd17a; }
+  .lbhbar { position: relative; height: 8px; background: #2a251c; border-radius: 4px; overflow: hidden; }
+  .lbhbar i { position: absolute; top: 0; bottom: 0; left: 0; display: block; }
+  .lbhbar i.f { background: linear-gradient(90deg, var(--blood), var(--brass)); border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .lbhbar i.g { animation: lbghost 2.6s ease forwards; } .lbhbar i.g.dn { background: #ff6b5f; } .lbhbar i.g.up { background: #8fd17a; }
+  .lbhbar i.m { width: 2px; background: rgba(255,255,255,.55); }
+  @keyframes lbghost { 0%, 55% { opacity: .95; } 100% { opacity: 0; } }
   .lbnote { font-size: 13px; background: rgba(201,162,76,.08); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; } .lbnote span { color: var(--muted); }
   .lbwarn { background: rgba(163,32,28,.15); border: 1px solid var(--blood); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin: 10px 0 0; }
   .lbok { color: #a9c487; font-size: 13px; margin: 10px 0 0; }
@@ -3179,23 +3188,39 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var s = g.s, mag = S.a[gi].Magazine, cap = mag ? mag.s.Capacity : s["Mag Capacity"];
     var prev = PREVG[gi] && PREVG[gi] !== g ? PREVG[gi] : null, pm = PREVCAP[gi];
     var num = function (o, k) { return o && isFinite(parseFloat(o.s[k])) ? parseFloat(o.s[k]) : null; };
-    var ch = function (now, was, lowerBetter) { if (now === null || was === null || now === was) return ""; var up = now > was, good = lowerBetter ? !up : up; return " <em class='" + (good ? "up" : "dn") + "'>" + (up ? "▲" : "▼") + "</em>"; };
+    var ch = function (now, was, lowerBetter) { if (REMOVED || now === null || was === null || now === was) return ""; var up = now > was, good = lowerBetter ? !up : up; return " <em class='" + (good ? "up" : "dn") + "'>" + (up ? "▲" : "▼") + "</em>"; };
     var bits = [["Damage", s["Damage (Health)"], ch(num(g, "Damage (Health)"), num(prev, "Damage (Health)"))], ["Fire rate", s["Fire Rate (rpm)"] ? s["Fire Rate (rpm)"] + " rpm" : "", ch(num(g, "Fire Rate (rpm)"), num(prev, "Fire Rate (rpm)"))], ["Modes", s["Fire Modes"], ""], [mag ? "Mag" : "Holds", (mag || !(g.t.Magazine && g.t.Magazine.length)) && cap ? cap + " rounds" : "", ch(cap ? +cap : null, pm !== undefined ? pm : null)], ["Speed", s["Muzzle Speed (m/s)"] ? s["Muzzle Speed (m/s)"] + " m/s" : "", ch(num(g, "Muzzle Speed (m/s)"), num(prev, "Muzzle Speed (m/s)"))], ["Range", s["Zeroing (m)"] ? s["Zeroing (m)"] + " m" : "", ""]];
     GUNCAP[gi] = cap ? +cap : null;
-    // handling from attachments (item database 1.4.2): recoil and sway multiply, spread adds up, noise from the suppressor
-    var hd = handling(gi), was = PREVH[gi], hb = [];
-    var pc = function (x) { return (x > 0 ? "+" : "") + Math.round(x) + "%"; };
-    var arrow = function (now, old) { if (old === undefined || old === null || Math.abs(now - old) < 0.05) return ""; return " <em class='" + (now < old ? "up" : "dn") + "'>" + (now < old ? "▼ " : "▲ +") + Math.abs(Math.round((now - old) * 10) / 10) + (arrow.u || "") + "</em>"; };
-    if (hd.any) {
-      if (hd.recoil !== 0 || (was && was.recoil !== 0)) { arrow.u = "%"; hb.push(["Recoil", pc(hd.recoil), arrow(hd.recoil, was && was.recoil)]); }
-      if (hd.sway !== 0 || (was && was.sway !== 0)) { arrow.u = "%"; hb.push(["Sway", pc(hd.sway), arrow(hd.sway, was && was.sway)]); }
-      if (hd.spread !== 0 || (was && was.spread !== 0)) { arrow.u = " MOA"; hb.push(["Spread", (hd.spread > 0 ? "+" : "") + Math.round(hd.spread * 10) / 10 + " MOA", arrow(hd.spread, was && was.spread)]); }
-      if (hd.noise !== 0 || (was && was.noise !== 0)) { arrow.u = "%"; hb.push(["Noise", pc(hd.noise), arrow(hd.noise, was && was.noise)]); }
-      if (hd.zoom) hb.push(["Zoom", hd.zoom + "x", ""]);
-    }
+    // handling from attachments (item database 1.4.3): recoil and sway multiply, spread adds up, noise from the suppressor.
+    // Shown as bars against the gun's normal (100%). Adding or swapping a part shows what it changed;
+    // removing one just slides the bar back with no extra marks.
+    var hd = handling(gi), same = PREVH[gi] && PREVH[gi].gun === g, was = !REMOVED && same ? PREVH[gi] : null, from = same ? PREVH[gi] : null;
+    hd.gun = g;
     GUNH[gi] = hd;
+    var hasNew = g.s["Recoil Multiplier"] !== undefined || hd.any;
+    var rows = [];
+    if (hasNew) {
+      rows.push(["Recoil", "recoil", "kick when firing"]);
+      rows.push(["Sway", "sway", "aim wobble"]);
+      if (g.t.Suppressor || hd.noise) rows.push(["Noise", "noise", "how far shots are heard"]);
+    }
+    var pc = function (x) { x = Math.round(x); return (x > 0 ? "+" : "") + x + "%"; };
+    var hrows = rows.map(function (r) {
+      var now = 100 + hd[r[1]], old = from ? 100 + from[r[1]] : now, chg = was ? 100 + was[r[1]] : now;
+      var W = function (v) { return Math.max(0, Math.min(100, v / 150 * 100)); };
+      var lo = W(Math.min(now, chg)), dw = W(Math.max(now, chg)) - lo;
+      var v = Math.round(hd[r[1]]), cls = v < 0 ? "neg" : v > 0 ? "pos" : "";
+      return "<div class='lbhrow' title='" + esc(r[2]) + ", compared with the gun on its own (the line)'><span class='k'>" + r[0] + "</span>" +
+        "<span class='lbhbar'><i class='f' data-w='" + W(now) + "' style='width:" + W(old) + "%'></i>" +
+        (dw > 0.3 ? "<i class='g " + (now < chg ? "dn" : "up") + "' style='left:" + lo + "%;width:" + dw + "%'></i>" : "") +
+        "<i class='m' style='left:" + W(100) + "%'></i></span><b class='" + cls + "'>" + (v ? pc(v) : "normal") + "</b></div>";
+    }).join("");
+    var chips = [];
+    if (hd.spread) chips.push(["Spread", (hd.spread > 0 ? "+" : "") + Math.round(hd.spread * 10) / 10 + " MOA", hd.spread < 0 ? "neg" : "pos"]);
+    if (hd.zoom) chips.push(["Zoom", hd.zoom + "x", ""]);
     return "<div class='lbgstats'>" + bits.filter(function (b) { return b[1]; }).map(function (b) { return "<span>" + b[0] + " <b>" + esc(b[1]) + "</b>" + b[2] + "</span>"; }).join("") + "</div>" +
-      (hb.length ? "<div class='lbgstats lbhand'><span class='lbhk'>With attachments</span>" + hb.map(function (b) { return "<span>" + b[0] + " <b>" + esc(b[1]) + "</b>" + b[2] + "</span>"; }).join("") + "</div>" : "");
+      (hrows || chips.length ? "<div class='lbhand'><div class='lbhk'>Handling with attachments</div>" + hrows +
+        (chips.length ? "<div class='lbgstats'>" + chips.map(function (c) { return "<span>" + c[0] + " <b class='" + c[2] + "'>" + esc(c[1]) + "</b></span>"; }).join("") + "</div>" : "") + "</div>" : "");
   }
   function handling(gi) {
     var g = S.g[gi], r = 1, sw = 1, sp = 0, no = 0, zoom = "", any = false;
@@ -3224,6 +3249,8 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       h += "</div>";
     });
     $("lb-guns").innerHTML = h;
+    // slide the handling bars from where they were to where they are now
+    requestAnimationFrame(function () { requestAnimationFrame(function () { document.querySelectorAll("#lb-guns .lbhbar i.f").forEach(function (e) { e.style.width = e.dataset.w + "%"; }); }); });
     $("lb-wear").innerHTML = WEAR.map(function (w) { return slotBtn("w:" + w[0], w[1], S.wear[w[0]]); }).join("");
     $("lb-extra").innerHTML = S.extra.length ? S.extra.map(function (x, i) { return "<div class='lbxrow'><a href='" + DBURL + "#item=" + encodeURIComponent(x.k) + "' target='_blank' rel='noopener'>" + esc(x.label) + "</a><span>" + (x.sold && x.price ? fmt(x.price) : "loot") + "</span><button data-xrm='" + i + "' aria-label='Remove'>×</button></div>"; }).join("") : "<p class='muted small' style='margin:0 0 8px'>Nothing extra yet.</p>";
     summary();
@@ -3235,7 +3262,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     return out.concat(S.extra);
   }
   // bars show what the last change did: green = went up, red = went down (with a note)
-  var LAST = null, NOTE = "";
+  var LAST = null, NOTE = "", REMOVED = false;
   function bar(v, max, key, unit, dec) {
     var p = LAST && LAST[key] !== undefined ? LAST[key] : v, a = Math.min(100, Math.min(v, p) / max * 100), d = Math.min(100, Math.max(v, p) / max * 100) - a;
     return "<div class='lbbar'><i style='width:" + a + "%'></i>" + (d > 0.01 ? "<i class='" + (v > p ? "up" : "dn") + "' style='width:" + d + "%'></i>" : "") + "</div>";
@@ -3338,7 +3365,9 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     }
   }
   function changed(desc, o, old) {
-    LAST = summary.cur || null;
+    REMOVED = !o || /^Removed /.test(desc || "");
+    // after a removal the bars just go back, with no red or green marks
+    LAST = REMOVED ? null : summary.cur || null;
     PREVCAP = GUNCAP.slice(); PREVH = GUNH.slice();
     NOTE = "";
     if (desc) {
