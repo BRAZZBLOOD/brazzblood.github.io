@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price check · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .card.off { opacity: .45; pointer-events: none; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  .stat.bad .v { color: var(--blood-bright); }
+  select, input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: rgba(201,162,76,.06); }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.fix { border-color: var(--brass-dim); color: var(--brass); } .tag.warn { border-color: var(--blood); color: #f0a49e; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; } .pill input:checked + span { color: #17130a; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .gmode { width: 120px; }
+  .help { margin-top: 16px; border-color: var(--brass-dim); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
+  .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+</style>
+<style>
+  .sim { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .sim button:hover { border-color: var(--brass); }
+  .sim button b { color: var(--brass); }
+  td input[type=number] { width: 90px; }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .tag.red { border-color: var(--blood); color: var(--blood-bright); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Price <span>check</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">Is every item priced for what it does? Each item gets a <b>power score</b> from its stats and is compared only with its <b>peers</b>: optics with optics, stocks with stocks, guns of the same calibre, ammo per round, food by how much it feeds you. Items far from the usual price for their power are flagged with the reason and a suggested price. Then it checks that <b>selling never pays more than buying</b> at any trader. Admin only; players never see any of this, and nothing is written to data.json.</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Your setup</h2>
+    <p class="small" style="margin:0 0 8px"><b>Prices and stats load by themselves</b> from your item database. For the <b>sell price check</b> and the <b>categories no trader sells</b>, also load your files below.</p>
+    <details><summary class="small"><b>Load your files</b> (Market, Traders and mission folders, plus ExpansionMod/Settings for MarketSettings.json)</summary>
+      <label class="drop" id="drop" style="margin-top:10px"><b>Pick a folder</b><br><span class="small muted">each click adds one, or drag them all here</span><input type="file" id="pick" webkitdirectory directory multiple></label>
+    </details>
+    <div class="grid4" id="loadStats" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card" id="pcCard">
+    <h2><span class="n">2</span>Priced for what it does?</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="small">Flag when more than <input type="number" id="thr" value="50" min="10" max="300" step="5" style="width:70px">% above or below the usual price</label>
+      <label class="small"><input type="checkbox" id="showFine"> Show items marked "fine as is"</label>
+      <input type="search" id="q" placeholder="Filter…" style="max-width:220px">
+    </div>
+    <div class="row" id="kinds" style="margin-bottom:10px"></div>
+    <div class="small muted" id="pcNote"></div>
+    <div id="pcList"></div>
+  </div>
+
+  <div class="card" id="sellCard">
+    <h2><span class="n">3</span>Selling never pays more than buying</h2>
+    <p class="small muted" style="margin:0 0 8px">For every item: the <b>highest</b> anyone can sell it for (its max price when stock is low, times the best sell percent of any zone it's sold in) must stay <b>below</b> the <b>lowest</b> anyone can buy it for (its min price when stock is full, times the cheapest zone's buy percent). Otherwise players can buy, sell and repeat for free money.</p>
+    <div id="sellOut" class="small">Load your Market, Traders and mission folders (step 1) to run this.</div>
+  </div>
+
+  <div class="card" id="catCard">
+    <h2><span class="n">4</span>Market categories no placed trader sells</h2>
+    <p class="small muted" style="margin:0 0 8px">Categories players can't buy from anywhere, and why. Most are on purpose; the ones marked <span class="tag red">check</span> may be mistakes.</p>
+    <div id="catOut" class="small">Load your Market, Traders and mission folders (step 1) to run this.</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="economy-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.BrazzEconomy, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var fmt = function (n) { return Math.round(+n || 0).toLocaleString("en-US"); };
+  var lc = function (s) { return String(s || "").toLowerCase(); };
+  var num = function (v) { var n = parseFloat(v); return isFinite(n) ? n : null; };
+  var nice = function (v) { if (!(v > 0)) return 0; var m = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return Math.max(5, Math.round(v / m) * m); };
+  function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
+  var DB = null, RAW = [], S = null, MSET = null, FINE = {};
+  try { FINE = JSON.parse(localStorage.getItem("brazzPriceFine") || "{}"); } catch (e) {}
+
+  // ---------- load ----------
+  fetch("brazz-items/data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DB = d; RAW.push({ path: "BRAZZ-item-stats/data.json", text: JSON.stringify(d) }); build(); }).catch(function () { $("pcNote").textContent = "Couldn't load the item database."; });
+  function want(f) {
+    var p = "/" + (f.webkitRelativePath || f.name);
+    if (/marketsettings\.json$/i.test(f.name)) return true;
+    if (/\/(missions|objects|p2pmarket|personalstorage|ai|quests|logs?|playerdata|storage_\d+)\//i.test(p)) return false;
+    if (/\.map$/i.test(f.name)) return true;
+    if (/\.json$/i.test(f.name)) return /\/(market|traders|traderzones)\//i.test(p);
+    return false;
+  }
+  function read(list) {
+    var files = Array.prototype.slice.call(list).filter(want);
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }); })).then(function (got) {
+      got.forEach(function (g) {
+        if (/marketsettings\.json$/i.test(g.path)) { try { MSET = JSON.parse(g.text.replace(/^﻿/, "")); } catch (e) {} return; }
+        RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g);
+      });
+      build();
+    });
+  }
+  $("pick").addEventListener("change", function () { read(this.files); this.value = ""; });
+  (function () {
+    var el = $("drop");
+    ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove("over"); }); });
+    el.addEventListener("drop", function (e) {
+      e.preventDefault(); var items = e.dataTransfer.items, out = [], pending = 0;
+      function walk(en, path) { pending++; if (en.isFile) en.file(function (f) { Object.defineProperty(f, "webkitRelativePath", { value: path + f.name }); out.push(f); done(); }, done); else { var r = en.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(function (x) { walk(x, path + en.name + "/"); }); more(); }, done); })(); } }
+      function done() { if (--pending === 0) read(out); }
+      for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+    });
+  })();
+
+  // ---------- power scores ----------
+  // Each kind: who its peers are, the score (higher = stronger), and the words for the reason.
+  function attKind(it) {
+    var k = lc(it.k + " " + (it.s.Group || ""));
+    if (it.s["Zoom (x)"] !== undefined || /optic|scope|acog|pso|kashtan|reflex|holo|kobra|m68|t3nrds|pu_|kazuar|longrange|starlight/.test(k)) return "Optics";
+    if (num(it.s["Noise Change %"]) !== null || /suppress|silenc|_supp/.test(k)) return "Suppressors";
+    if (/bttstck|stock/.test(k)) return "Stocks";
+    if (/hndgrd|handguard/.test(k)) return "Handguards";
+    return null; // lights, bayonets, wraps: not judged
+  }
+  function zoomMax(v) { var m = String(v || "").match(/[\d.]+/g); return m ? Math.max.apply(null, m.map(Number)) : 0; }
+  function score(it) {
+    var s = it.s, c = it.cat;
+    if (c === "Weapon Attachments") {
+      var kind = attKind(it); if (!kind) return null;
+      var rc = -(num(s["Recoil Change %"]) || 0), sw = -(num(s["Sway Change %"]) || 0), sp = -(num(s["Spread Change (MOA)"]) || 0), no = -(num(s["Noise Change %"]) || 0);
+      var sc, why;
+      if (kind === "Optics") { var z = zoomMax(s["Zoom (x)"]); sc = z * 10 + rc + sw / 2 + sp * 5; why = (z ? z + "x zoom" : "no zoom data") + (s["Optic Zeroing (m)"] ? ", zeroing " + s["Optic Zeroing (m)"] + " m" : ""); if (!z) return null; }
+      else if (kind === "Suppressors") { sc = no + rc / 2 + sp * 5; why = (no ? "cuts noise " + no + "%" : "") + (rc ? ", recoil " + (-rc) + "%" : ""); if (!no) return null; }
+      else { sc = rc + sw / 2 + sp * 5; why = [rc ? "cuts recoil " + rc + "%" : "", sw ? "sway " + (-sw) + "%" : "", sp ? "spread " + (-sp) + " MOA" : ""].filter(Boolean).join(", "); if (!(sc > 0)) return null; }
+      return { peer: kind, sc: sc, why: why, label: kind.toLowerCase() };
+    }
+    if (c === "Guns") {
+      var dmg = num(s["Damage (Health)"]); if (!dmg) return null;
+      var rpm = num(s["Fire Rate (rpm)"]) || 60, ms = num(s["Muzzle Speed (m/s)"]) || 400;
+      var cal = s["Takes Rounds"] ? String(s["Takes Rounds"]).split(",")[0].trim() : (s.Group || "guns");
+      return { peer: "Guns: " + cal, sc: dmg * Math.pow(rpm, 0.35) * Math.sqrt(ms / 400), why: dmg + " damage, " + rpm + " rpm", label: "guns for " + cal };
+    }
+    if (c === "Clothing And Armour") {
+      var bp = num(s["Bullet Protection %"]); if (!(bp > 0)) return null;
+      var slot = s["Worn Slot"] || "armour";
+      return { peer: "Armour: " + slot, sc: bp + 0.3 * (num(s["Bullet Shock Protection %"]) || 0) + 0.2 * (num(s["Melee Protection %"]) || 0) + 0.3 * (num(s["Cargo Slots"]) || 0), why: bp + "% bullet protection" + (num(s["Cargo Slots"]) ? ", " + s["Cargo Slots"] + " slots" : ""), label: lc(slot) + " armour" };
+    }
+    if (c === "Ammo") {
+      // bullets only: rockets, 40mm, smoke and flares do other jobs and are priced by hand
+      if (/rpg|law|m203|m79|40mm|rocket|missile|grenade|smoke|flare|teargas|chem|dart|paint|tranq/i.test(it.k + " " + (s.Group || ""))) return null;
+      var per = num(s["Rounds In Box"]) || 1, d2 = num(s["Damage (Health)"]);
+      if (!(d2 >= 15)) return null;
+      var boxed = per > 1; // loose rounds are priced per round already
+      return { peer: "Ammo", sc: d2 * Math.sqrt(d2 / 50), perUnit: boxed ? per : 1, why: d2 + " damage a round" + (boxed ? ", box of " + per : ""), label: "ammo (per round)" };
+    }
+    if (c === "Food And Drink") {
+      var en = num(s["Energy (whole item)"]) || num(s["Cooked Energy (whole item)"]) || 0, wa = num(s["Water (whole item)"]) || 0, nu = num(s["Nutrition Index"]) || 0;
+      var fu = num(s["Fullness Index"]);
+      if (!(en + wa > 0)) return { peer: "Food", sc: null, hand: true, why: "no energy or water: any special effect (stamina, warmth...) can't be read, check it by hand", label: "food" };
+      var val = en + wa * 0.6 + nu * 5;
+      if (fu > 0) val = val / Math.sqrt(fu); // filling your stomach fast is worth less
+      return { peer: "Food", sc: val, why: fmt(en) + " energy, " + fmt(wa) + " water" + (fu ? ", fills " + fu : ""), label: "food" };
+    }
+    return null;
+  }
+  function priceOf(it) {
+    var m = String(it.s["Buy Price"] || "").match(/\d+/g); if (!m) return null;
+    return { min: +m[0], max: m[1] ? +m[1] : +m[0] };
+  }
+
+  // ---------- 2. price check ----------
+  var KIND_ON = {}, ROWS = [];
+  function build() {
+    S = E.addFiles(E.emptyState(), RAW);
+    var nm = S.marketOrder.length, nt = Object.keys(S.traders).length, nz = Object.keys(S.zones).length, nmap = Object.keys(S.maps).length;
+    $("loadStats").innerHTML = st("Item stats", DB ? fmt(DB.items.length) : "loading…", !DB) + st("Market files", nm ? fmt(nm) : "optional") + st("Traders / .map", nt ? nt + " / " + nmap : "optional") + st("Zones / settings", nz ? nz + " / " + (MSET ? "yes" : "no") : "optional");
+    if (!DB) return;
+    var items = [];
+    DB.items.forEach(function (x) {
+      var s = {}; Object.keys(x.s || {}).forEach(function (k) { s[DB.fields[k]] = x.s[k]; });
+      var it = { k: x.k, n: x.n || x.k, cat: DB.cats[x.c], s: s };
+      if (/donor|glow|gold|silver|admin/i.test(it.k + " " + (s["Trader Category"] || ""))) return; // priced on purpose
+      var p = priceOf(it); if (!p || !(p.min > 0)) return;
+      var sc = score(it); if (!sc) return;
+      it.p = p; it.sc = sc; items.push(it);
+    });
+    var peers = {};
+    items.forEach(function (it) { (peers[it.sc.peer] = peers[it.sc.peer] || []).push(it); });
+    ROWS = [];
+    Object.keys(peers).forEach(function (pk) {
+      var g = peers[pk].filter(function (it) { return it.sc.sc > 0; });
+      if (g.length < 4) return;
+      // usual price for each power level: a smooth curve through what peers cost
+      // (fitted twice, the second time without the oddly priced ones, so they can't drag it)
+      var pts = g.map(function (it) { return [Math.log(it.sc.sc), Math.log(it.p.min / (it.sc.perUnit || 1))]; });
+      function fitLine(ps) {
+        var n = ps.length, mx = 0, my = 0; ps.forEach(function (q) { mx += q[0]; my += q[1]; }); mx /= n; my /= n;
+        var sxx = 0, sxy = 0; ps.forEach(function (q) { sxx += (q[0] - mx) * (q[0] - mx); sxy += (q[0] - mx) * (q[1] - my); });
+        var b = sxx > 1e-9 ? Math.max(0, Math.min(2, sxy / sxx)) : 0; return { a: my - b * mx, b: b };
+      }
+      var f1 = fitLine(pts), keep = pts.filter(function (q) { return Math.abs(q[1] - (f1.a + f1.b * q[0])) < 0.9; });
+      var F = keep.length >= 4 ? fitLine(keep) : f1;
+      var usual = function (sc) { return Math.exp(F.a + F.b * Math.log(sc)); };
+      peers[pk].forEach(function (it) {
+        if (it.sc.hand) { ROWS.push({ it: it, kind: pk, hand: true }); return; }
+        var unit = it.sc.perUnit || 1, priceU = it.p.min / unit;
+        // what the 5 closest peers cost, each scaled up or down to this item's power (stronger = higher)
+        var near5 = g.filter(function (x) { return x !== it; }).sort(function (a, b) { return Math.abs(Math.log(a.sc.sc / it.sc.sc)) - Math.abs(Math.log(b.sc.sc / it.sc.sc)); }).slice(0, 5)
+          .map(function (x) { return x.p.min / (x.sc.perUnit || 1) * Math.pow(it.sc.sc / x.sc.sc, F.b); }).sort(function (a, b) { return a - b; });
+        var exp = near5.length ? near5[Math.floor(near5.length / 2)] : usual(it.sc.sc);
+        // the 3 peers closest in power, for the "items this strong go for" part
+        var near = g.filter(function (x) { return x !== it; }).sort(function (a, b) { return Math.abs(Math.log(a.sc.sc / it.sc.sc)) - Math.abs(Math.log(b.sc.sc / it.sc.sc)); }).slice(0, 5);
+        var lo = Math.min.apply(null, near.map(function (x) { return x.p.min / (x.sc.perUnit || 1); })), hi = Math.max.apply(null, near.map(function (x) { return x.p.min / (x.sc.perUnit || 1); }));
+        var best = g.every(function (x) { return x.sc.sc <= it.sc.sc; }), rank = g.filter(function (x) { return x.sc.sc > it.sc.sc; }).length + 1;
+        ROWS.push({ it: it, kind: pk, label: it.sc.label, ratio: priceU / exp, exp: exp * unit, expU: exp, priceU: priceU, unit: unit, lo: lo, hi: hi, best: best, rank: rank, of: g.length });
+      });
+    });
+    var kinds = {}; ROWS.forEach(function (r) { var top = r.kind.split(":")[0]; kinds[top] = (kinds[top] || 0) + 1; });
+    if (!Object.keys(KIND_ON).length) Object.keys(kinds).forEach(function (k) { KIND_ON[k] = true; });
+    $("kinds").innerHTML = Object.keys(kinds).sort().map(function (k) { return "<label class='small'><input type='checkbox' data-kind='" + esc(k) + "'" + (KIND_ON[k] ? " checked" : "") + "> " + esc(k) + " (" + kinds[k] + ")</label>"; }).join("");
+    drawPc(); sellCheck(); catCheck();
+  }
+  function drawPc() {
+    var thr = Math.max(10, +$("thr").value || 50) / 100, q = lc($("q").value), showFine = $("showFine").checked;
+    var hasNew = DB.fields.indexOf("Recoil Change %") >= 0;
+    var list = ROWS.filter(function (r) {
+      if (!KIND_ON[r.kind.split(":")[0]]) return false;
+      if (q && lc(r.it.n + " " + r.it.k + " " + r.kind).indexOf(q) < 0) return false;
+      if (FINE[r.it.k] && !showFine) return false;
+      return true;
+    });
+    // "more than X% below" = under (1 - X/100) of the usual price
+    list = list.filter(function (r) { return r.hand || r.ratio > 1 + thr || r.ratio < 1 - Math.min(0.9, thr); });
+    list.sort(function (a, b) { return (a.hand - b.hand) || Math.abs(Math.log(b.ratio || 1)) - Math.abs(Math.log(a.ratio || 1)); });
+    $("pcNote").innerHTML = "<b>" + list.length + "</b> items to look at out of " + ROWS.length + " checked." + (hasNew ? "" : " <b>Attachments, explosives and food fullness light up after you upload the data.json from Item Database mod 1.4.2</b>; guns, armour, ammo and food work now.");
+    $("pcList").innerHTML = list.length ? "<div class='scroll' style='max-height:760px'><table><tr><th>Item</th><th>Price now</th><th>Why it's flagged</th><th>Suggested</th><th></th></tr>" + list.slice(0, 400).map(function (r) {
+      var it = r.it, u = r.unit > 1 ? " per round" : "";
+      if (r.hand) return "<tr><td><b>" + esc(it.n) + "</b><div class='small muted'>" + esc(it.k) + "</div></td><td>" + fmt(it.p.min) + "</td><td class='small'><span class='tag'>check by hand</span> " + esc(it.sc.why) + "</td><td></td><td>" + fineBtn(it) + "</td></tr>";
+      var high = r.ratio > 1, pct = Math.round(Math.abs(r.ratio - 1) * 100);
+      var why = (it.sc.why ? capital(it.sc.why) : "Stats") + (r.best ? ", the strongest of its " + r.of + " " + r.label : ", " + ordinal(r.rank) + " strongest of " + r.of + " " + r.label) + ", but costs " + fmt(r.priceU) + u + "; " + r.label + " this strong go for " + (r.lo === r.hi ? fmt(r.lo) : fmt(r.lo) + "-" + fmt(r.hi)) + u + ".";
+      var sug = nice(r.exp);
+      return "<tr><td><b>" + esc(it.n) + "</b><div class='small muted'>" + esc(it.k) + " · " + esc(r.kind) + "</div></td><td>" + fmt(it.p.min) + (it.p.max !== it.p.min ? "-" + fmt(it.p.max) : "") + "</td><td class='small'><span class='tag" + (high ? " red" : "") + "'>" + pct + "% " + (high ? "too high" : "too low") + "</span> " + esc(why) + "</td><td><b>" + fmt(sug) + "</b>" + (r.unit > 1 ? "<div class='small muted'>" + fmt(r.expU) + " a round x " + r.unit + "</div>" : "") + "</td><td>" + fineBtn(it) + "</td></tr>";
+    }).join("") + "</table></div>" : "<p>Nothing flagged at this setting.</p>";
+  }
+  function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function ordinal(n) { return n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"); }
+  function fineBtn(it) { return FINE[it.k] ? "<button class='btn ghost sm' data-unfine='" + esc(it.k) + "'>Flag again</button>" : "<button class='btn ghost sm' data-fine='" + esc(it.k) + "'>Fine as is</button>"; }
+  $("pcList").addEventListener("click", function (e) {
+    var f = e.target.closest("[data-fine]"), u = e.target.closest("[data-unfine]");
+    if (f) FINE[f.dataset.fine] = 1; else if (u) delete FINE[u.dataset.unfine]; else return;
+    try { localStorage.setItem("brazzPriceFine", JSON.stringify(FINE)); } catch (e2) {}
+    drawPc();
+  });
+  ["thr", "q", "showFine"].forEach(function (id) { $(id).addEventListener("input", drawPc); $(id).addEventListener("change", drawPc); });
+  $("kinds").addEventListener("change", function (e) { var k = e.target.dataset.kind; if (k) { KIND_ON[k] = e.target.checked; drawPc(); } });
+
+  // ---------- trader placement helpers ----------
+  function placed() {
+    // trader file -> where it stands (from .map files) and which trader zones those spots are in
+    var out = {};
+    Object.keys(S.maps).forEach(function (mk) {
+      S.maps[mk].lines.forEach(function (l) {
+        var t = lc(l.trader), p = String(l.pos).trim().split(/\s+/).map(Number);
+        var o = out[t] = out[t] || { zones: {} };
+        Object.keys(S.zones).forEach(function (zk) {
+          var z = S.zones[zk].obj, dx = p[0] - z.Position[0], dz = p[2] - z.Position[2];
+          if (dx * dx + dz * dz <= z.Radius * z.Radius) o.zones[zk] = 1;
+        });
+      });
+    });
+    return out;
+  }
+  function modeIn(tr, file, cls) {
+    // a mode on the single item beats its category's mode
+    var items = tr.obj.Items || {}, m = null;
+    Object.keys(items).forEach(function (k) { if (lc(k) === lc(cls)) m = +items[k]; });
+    if (m !== null) return m;
+    (tr.obj.Categories || []).forEach(function (c) { var p = String(c).split(":"); if (lc(p[0]) === lc(file)) m = p.length > 1 ? +p[1] : 1; });
+    return m;
+  }
+
+  // ---------- 3. sell never pays more than buy ----------
+  function sellCheck() {
+    if (!S.marketOrder.length || !Object.keys(S.traders).length) return;
+    var def = MSET && num(MSET.SellPricePercent) !== null ? num(MSET.SellPricePercent) : 65;
+    var PL = placed(), probs = [], zoneWarn = [];
+    Object.keys(S.zones).forEach(function (zk) {
+      var z = S.zones[zk].obj, used = Object.keys(PL).some(function (t) { return PL[t].zones[zk]; });
+      if (+z.BuyPricePercent === 0 && used) zoneWarn.push(S.zones[zk].name.replace(/\.json$/i, "") + ": buy percent is 0, so everything at the trader(s) standing here is FREE" + (+z.SellPricePercent !== 0 ? " and can be sold for money" : "") + ". Set BuyPricePercent to 100 unless that's on purpose (paintball, kill zones).");
+    });
+    S.marketOrder.forEach(function (key) {
+      var m = S.market[key];
+      m.obj.Items.forEach(function (it) {
+        var mn = +it.MinPriceThreshold, mx = +it.MaxPriceThreshold; if (!(mn > 0)) return;
+        var isp = +it.SellPricePercent >= 0 ? +it.SellPricePercent : def;
+        // zones where a placed trader sells (buy) / buys (sell) this item
+        var buyZ = {}, sellZ = {};
+        Object.keys(S.traders).forEach(function (tk) {
+          var md = modeIn(S.traders[tk], key, it.ClassName); if (md === null || md === 3) return;
+          var zs = PL[tk] ? Object.keys(PL[tk].zones) : []; if (!PL[tk]) return;
+          if (!zs.length) zs = ["(no zone)"];
+          zs.forEach(function (z) { if (md === 0 || md === 1) buyZ[z] = 1; if (md === 1 || md === 2) sellZ[z] = 1; });
+        });
+        var bz = Object.keys(buyZ), sz = Object.keys(sellZ); if (!bz.length || !sz.length) return;
+        var zb = function (z) { var o = S.zones[z] && S.zones[z].obj; return o ? +o.BuyPricePercent : 100; };
+        var zs2 = function (z) { var o = S.zones[z] && S.zones[z].obj; var v = o ? +o.SellPricePercent : -1; return v >= 0 ? v : isp; };
+        var lowBuy = null, lowZ = "", hiSell = null, hiZ = "";
+        bz.forEach(function (z) { var b = zb(z); if (!(b > 0)) return; var v = mn * b / 100; if (lowBuy === null || v < lowBuy) { lowBuy = v; lowZ = z; } });
+        sz.forEach(function (z) { var v = mx * zs2(z) / 100; if (hiSell === null || v > hiSell) { hiSell = v; hiZ = z; } });
+        if (lowBuy !== null && hiSell !== null && hiSell >= lowBuy) {
+          var sp = zs2(hiZ), fixMax = Math.floor(mn * zb(lowZ) / sp * 0.97);
+          var zsp = S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0;
+          var src = zsp ? "zone " + zname(hiZ) + " pays " + sp + "% when selling" : (+it.SellPricePercent >= 0 ? "item SellPricePercent set to " + sp + "%" : "default sell percent " + sp + "%");
+          probs.push({ src: src, cls: it.ClassName, file: m.name, text: "buy for " + fmt(lowBuy) + " at " + zname(lowZ) + " (min price " + fmt(mn) + " when stock is full), sell for " + fmt(hiSell) + " at " + zname(hiZ) + " (max price " + fmt(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + fmt(fixMax) + ", or lower the sell percent (" + (S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? "zone " + zname(hiZ) : "item SellPricePercent") + ")." });
+        }
+      });
+    });
+    function zname(z) { return S.zones[z] ? S.zones[z].name.replace(/\.json$/i, "") : z; }
+    var h = "<p>Default sell percent: <b>" + def + "%</b>" + (MSET ? " (from your MarketSettings.json)" : " (MarketSettings.json not loaded, using 65%)") + ". Damaged items: your Expansion version has no condition setting, so prices here assume normal condition.</p>";
+    var zl = Object.keys(S.zones).map(function (zk) { var z = S.zones[zk].obj; return zname(zk) + ": buy " + z.BuyPricePercent + "%, sell " + (+z.SellPricePercent >= 0 ? z.SellPricePercent + "%" : "item default"); });
+    h += "<details><summary>Your trader zones (" + zl.length + ")</summary><p class='small muted'>" + esc(zl.join(" · ")) + "</p></details>";
+    if (zoneWarn.length) h += "<div class='note warn'>" + zoneWarn.map(esc).join("<br>") + "</div>";
+    if (probs.length) {
+      var by = {}; probs.forEach(function (p) { by[p.src] = (by[p.src] || 0) + 1; });
+      h += "<p><b>" + probs.length + " items let players buy and sell for profit.</b> What causes it:</p><ul>" + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return "<li>" + esc(k) + ": <b>" + by[k] + "</b> items</li>"; }).join("") + "</ul><p class='small muted'>The gap between min and max price is too wide for that sell percent. Either narrow the gap (lower MaxPriceThreshold, the fix shown per item) or lower the sell percent.</p>";
+    }
+    h += probs.length ? "<p><b>Every item:</b></p><div class='scroll' style='max-height:420px'><table><tr><th>Item</th><th>File</th><th>Problem and fix</th></tr>" + probs.map(function (p) { return "<tr><td><b>" + esc(p.cls) + "</b></td><td class='small'>" + esc(p.file) + "</td><td class='small'>" + esc(p.text) + "</td></tr>"; }).join("") + "</table></div>" : "<p><b>All good:</b> nothing can be bought and sold back for profit at any trader.</p>";
+    $("sellOut").innerHTML = h;
+  }
+
+  // ---------- 4. categories no placed trader sells ----------
+  var MAYBE = /^(tents?|fire_supplies|books|bandanas|flags|diving|spraycans|teddy_bears|jmc_equipment|mmg_nbc|bbp_floors|bbp_plaster|bbp_wallpapers|bbp_brazz_wallpapers_murals|food_gebs|brazz_health_shot|arma_heli|arma_heli_parts|rffs_expansion_uh1h|rffs_helis_parts)/i;
+  function catCheck() {
+    if (!S.marketOrder.length || !Object.keys(S.traders).length || !Object.keys(S.maps).length) return;
+    var PL = placed(), rows = [];
+    S.marketOrder.forEach(function (key) {
+      var inFiles = [], buyable = false, notPlaced = [], sellOnly = [];
+      Object.keys(S.traders).forEach(function (tk) {
+        var tr = S.traders[tk], md = null;
+        (tr.obj.Categories || []).forEach(function (c) { var p = String(c).split(":"); if (lc(p[0]) === key) md = p.length > 1 ? +p[1] : 1; });
+        if (md === null) return;
+        inFiles.push(tr.name);
+        if (md === 0 || md === 1) { if (PL[tk]) buyable = true; else notPlaced.push(tr.name.replace(/\.json$/i, "")); }
+        else sellOnly.push(tr.name.replace(/\.json$/i, "") + " :" + md);
+      });
+      // single items listed buyable in a placed trader also count
+      if (!buyable) S.market[key].obj.Items.some(function (it) { return Object.keys(S.traders).some(function (tk) { var m = modeIn(S.traders[tk], key, it.ClassName); return PL[tk] && (m === 0 || m === 1) && (buyable = true); }); });
+      if (buyable) return;
+      var why = !inFiles.length ? "not in any trader file" : notPlaced.length ? "its trader isn't placed on the map: " + notPlaced.join(", ") : "only listed as sell-only (:2) or hidden (:3): " + sellOnly.join(", ");
+      rows.push({ key: key, name: S.market[key].name, why: why, maybe: MAYBE.test(key) });
+    });
+    rows.sort(function (a, b) { return (b.maybe - a.maybe) || a.key.localeCompare(b.key); });
+    $("catOut").innerHTML = "<p><b>" + rows.length + "</b> of " + S.marketOrder.length + " categories can't be bought anywhere.</p><div class='scroll' style='max-height:520px'><table><tr><th>Category</th><th>Why</th></tr>" + rows.map(function (r) { return "<tr><td><b>" + esc(r.name.replace(/\.json$/i, "")) + "</b> " + (r.maybe ? "<span class='tag red'>check</span>" : "") + "</td><td class='small'>" + esc(r.why) + "</td></tr>"; }).join("") + "</table></div>";
+  }
+})();
+</script>
+</body>
+</html>

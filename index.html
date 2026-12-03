@@ -458,6 +458,7 @@
   .lbbar { height: 6px; background: #2a251c; border-radius: 3px; overflow: hidden; margin-top: 5px; } .lbbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
   .lbbar { display: flex; } .lbbar i.up { background: #6fbf5a; } .lbbar i.dn { background: repeating-linear-gradient(45deg, rgba(210,58,49,.85) 0 4px, rgba(210,58,49,.45) 4px 8px); }
   .lbtot em, .lbgstats em { font-style: normal; font-size: 12.5px; margin-left: 4px; } em.up { color: #8fd17a; } em.dn { color: #ff6b5f; }
+  .lbhand { margin-top: 6px; } .lbhk { border: 0 !important; padding-left: 0 !important; color: var(--brass) !important; font-size: 11.5px !important; letter-spacing: .06em; text-transform: uppercase; }
   .lbnote { font-size: 13px; background: rgba(201,162,76,.08); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; } .lbnote span { color: var(--muted); }
   .lbwarn { background: rgba(163,32,28,.15); border: 1px solid var(--blood); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin: 10px 0 0; }
   .lbok { color: #a9c487; font-size: 13px; margin: 10px 0 0; }
@@ -3113,7 +3114,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   var WEAR = [["Head", "Headgear"], ["Face", "Face / mask"], ["Eyes", "Eyewear"], ["Top", "Top / jacket"], ["Vest", "Vest / armour"], ["Back", "Backpack"], ["Gloves", "Gloves"], ["Belt", "Belt"], ["Legs", "Pants"], ["Feet", "Boots"], ["Armband", "Armband"]];
   var SLOT_ORDER = ["Magazine", "Round", "Optics", "Suppressor", "Handguard", "Buttstock", "Flashlight", "Bayonet"];
   var SLOT_NAME = { Round: "Ammo", Optics: "Optic", Flashlight: "Light / laser", "Ghillie Wrap": "Ghillie wrap" };
-  var IT = [], BY = {}, started = false, ready = false, PREVG = [null, null], PREVCAP = [undefined, undefined], GUNCAP = [null, null];
+  var IT = [], BY = {}, started = false, ready = false, PREVG = [null, null], PREVCAP = [undefined, undefined], GUNCAP = [null, null], PREVH = [null, null], GUNH = [null, null];
   var S = { g: [null, null], a: [{}, {}], wear: {}, extra: [] };
 
   window.LBInit = function () { if (started) return; started = true; load(); };
@@ -3181,7 +3182,33 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var ch = function (now, was, lowerBetter) { if (now === null || was === null || now === was) return ""; var up = now > was, good = lowerBetter ? !up : up; return " <em class='" + (good ? "up" : "dn") + "'>" + (up ? "▲" : "▼") + "</em>"; };
     var bits = [["Damage", s["Damage (Health)"], ch(num(g, "Damage (Health)"), num(prev, "Damage (Health)"))], ["Fire rate", s["Fire Rate (rpm)"] ? s["Fire Rate (rpm)"] + " rpm" : "", ch(num(g, "Fire Rate (rpm)"), num(prev, "Fire Rate (rpm)"))], ["Modes", s["Fire Modes"], ""], [mag ? "Mag" : "Holds", (mag || !(g.t.Magazine && g.t.Magazine.length)) && cap ? cap + " rounds" : "", ch(cap ? +cap : null, pm !== undefined ? pm : null)], ["Speed", s["Muzzle Speed (m/s)"] ? s["Muzzle Speed (m/s)"] + " m/s" : "", ch(num(g, "Muzzle Speed (m/s)"), num(prev, "Muzzle Speed (m/s)"))], ["Range", s["Zeroing (m)"] ? s["Zeroing (m)"] + " m" : "", ""]];
     GUNCAP[gi] = cap ? +cap : null;
-    return "<div class='lbgstats'>" + bits.filter(function (b) { return b[1]; }).map(function (b) { return "<span>" + b[0] + " <b>" + esc(b[1]) + "</b>" + b[2] + "</span>"; }).join("") + "</div>";
+    // handling from attachments (item database 1.4.2): recoil and sway multiply, spread adds up, noise from the suppressor
+    var hd = handling(gi), was = PREVH[gi], hb = [];
+    var pc = function (x) { return (x > 0 ? "+" : "") + Math.round(x) + "%"; };
+    var arrow = function (now, old) { if (old === undefined || old === null || Math.abs(now - old) < 0.05) return ""; return " <em class='" + (now < old ? "up" : "dn") + "'>" + (now < old ? "▼ " : "▲ +") + Math.abs(Math.round((now - old) * 10) / 10) + (arrow.u || "") + "</em>"; };
+    if (hd.any) {
+      if (hd.recoil !== 0 || (was && was.recoil !== 0)) { arrow.u = "%"; hb.push(["Recoil", pc(hd.recoil), arrow(hd.recoil, was && was.recoil)]); }
+      if (hd.sway !== 0 || (was && was.sway !== 0)) { arrow.u = "%"; hb.push(["Sway", pc(hd.sway), arrow(hd.sway, was && was.sway)]); }
+      if (hd.spread !== 0 || (was && was.spread !== 0)) { arrow.u = " MOA"; hb.push(["Spread", (hd.spread > 0 ? "+" : "") + Math.round(hd.spread * 10) / 10 + " MOA", arrow(hd.spread, was && was.spread)]); }
+      if (hd.noise !== 0 || (was && was.noise !== 0)) { arrow.u = "%"; hb.push(["Noise", pc(hd.noise), arrow(hd.noise, was && was.noise)]); }
+      if (hd.zoom) hb.push(["Zoom", hd.zoom + "x", ""]);
+    }
+    GUNH[gi] = hd;
+    return "<div class='lbgstats'>" + bits.filter(function (b) { return b[1]; }).map(function (b) { return "<span>" + b[0] + " <b>" + esc(b[1]) + "</b>" + b[2] + "</span>"; }).join("") + "</div>" +
+      (hb.length ? "<div class='lbgstats lbhand'><span class='lbhk'>With attachments</span>" + hb.map(function (b) { return "<span>" + b[0] + " <b>" + esc(b[1]) + "</b>" + b[2] + "</span>"; }).join("") + "</div>" : "");
+  }
+  function handling(gi) {
+    var g = S.g[gi], r = 1, sw = 1, sp = 0, no = 0, zoom = "", any = false;
+    Object.keys(S.a[gi]).forEach(function (sl) {
+      var a = S.a[gi][sl]; if (!a) return;
+      var f = function (k) { var v = parseFloat(a.s[k]); return isFinite(v) ? v : null; };
+      if (f("Recoil Change %") !== null) { r *= 1 + f("Recoil Change %") / 100; any = true; }
+      if (f("Sway Change %") !== null) { sw *= 1 + f("Sway Change %") / 100; any = true; }
+      if (f("Spread Change (MOA)") !== null) { sp += f("Spread Change (MOA)"); any = true; }
+      if (f("Noise Change %") !== null) { no = f("Noise Change %"); any = true; }
+      if (a.s["Zoom (x)"]) { zoom = String(a.s["Zoom (x)"]).replace(/\s*-\s*/, "-"); any = true; }
+    });
+    return { any: any, recoil: (r - 1) * 100, sway: (sw - 1) * 100, spread: sp, noise: no, zoom: zoom };
   }
   function draw() {
     if (!ready) return;
@@ -3257,6 +3284,15 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var s = o.s, b = [];
     if (o.c === "Guns") { if (s["Damage (Health)"]) b.push(s["Damage (Health)"] + " dmg"); if (s["Fire Rate (rpm)"]) b.push(s["Fire Rate (rpm)"] + " rpm"); if (s.Group) b.push(s.Group); }
     else if (o.c === "Magazines" && s.Capacity) b.push(s.Capacity + " rounds");
+    else if (o.c === "Weapon Attachments") {
+      var sg = function (v) { v = parseFloat(v); return (v > 0 ? "+" : "") + v; };
+      if (s["Recoil Change %"] !== undefined) b.push(sg(s["Recoil Change %"]) + "% recoil");
+      if (s["Sway Change %"] !== undefined) b.push(sg(s["Sway Change %"]) + "% sway");
+      if (s["Spread Change (MOA)"] !== undefined) b.push(sg(s["Spread Change (MOA)"]) + " MOA spread");
+      if (s["Noise Change %"] !== undefined) b.push(sg(s["Noise Change %"]) + "% noise");
+      if (s["Zoom (x)"]) b.push(s["Zoom (x)"] + "x zoom");
+      if (!b.length && s.Group) b.push(s.Group);
+    }
     else if (o.c === "Clothing And Armour") { if (+s["Cargo Slots"]) b.push(s["Cargo Slots"] + " slots"); if (+s["Bullet Protection %"]) b.push(s["Bullet Protection %"] + "% bullet"); if (+s["Heat Isolation"]) b.push("warmth " + s["Heat Isolation"]); }
     else if (s.Group) b.push(s.Group);
     if (!o.sold) b.push("loot only");
@@ -3303,7 +3339,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   }
   function changed(desc, o, old) {
     LAST = summary.cur || null;
-    PREVCAP = GUNCAP.slice();
+    PREVCAP = GUNCAP.slice(); PREVH = GUNH.slice();
     NOTE = "";
     if (desc) {
       var bits = [];
