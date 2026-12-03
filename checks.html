@@ -92,10 +92,14 @@
   <p class="muted" style="margin:8px 0 0">One report on your whole economy, <b>before</b> you upload anything: broken or mistyped entries, items that spawn but no trader sells (with a suggested price), money exploits, real vehicle prices with all their parts, and things that could break the game. It only reads your files and changes nothing. <b>Nothing is uploaded.</b></p>
 
   <div class="card" id="c1">
-    <h2><span class="n">1</span>Load your files</h2>
-    <p class="small" style="margin:0 0 10px">Pick your <b>Market</b> folder, your <b>Traders</b> folder and your <b>mission</b> folder (each click adds one). Item stats load by themselves from your item database.</p>
+    <h2><span class="n">1</span>Your setup <span class="muted small" style="font-family:Inter,sans-serif;text-transform:none;letter-spacing:0">(automatic)</span></h2>
+    <p class="small" style="margin:0 0 6px"><b>The check runs by itself</b> from what the website already knows: prices and trader categories from your item database, and the loot settings (types) remembered on this PC from the Types &amp; Market maker. Nothing to load.</p>
+    <div class="note small" id="modeNote" style="margin:8px 0 10px">Loading your item database…</div>
+    <details><summary class="small"><b>Want an exact check? Use your real files instead</b> (finds formatting mistakes, trader file problems and real vehicle parts)</summary>
+    <p class="small" style="margin:8px 0 10px">Pick your <b>Market</b>, <b>Traders</b> and <b>mission</b> folders (each click adds one). Once loaded, the check uses them instead.</p>
     <label class="drop" id="drop"><b>Pick a folder</b><br><span class="small muted">Market, Traders, mission. Or drag them all here.</span><input type="file" id="pick" webkitdirectory directory multiple></label>
-    <div class="grid4" id="loadStats"></div>
+    </details>
+    <div class="grid4" id="loadStats" style="margin-top:10px"></div>
   </div>
 
   <div class="card off" id="c2">
@@ -125,7 +129,14 @@
   var fmt = function (n) { return (+n || 0).toLocaleString("en-US"); };
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
   function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
-  var RAW = [], S = null, TXT = [];
+  var RAW = [], S = null, TXT = [], STORE = null;
+  // loot settings remembered by the Types & Market maker on this PC (same browser storage)
+  (function () {
+    if (!window.indexedDB) return;
+    var r = indexedDB.open("brazzMaker", 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+    r.onsuccess = function () { try { var g = r.result.transaction("kv").objectStore("kv").get("types"); g.onsuccess = function () { if (g.result && g.result.types) { STORE = g.result; run(); } }; } catch (e) {} };
+  })();
   function want(f) {
     var p = "/" + (f.webkitRelativePath || f.name);
     if (/\/(settings|missions|objects|p2pmarket|personalstorage|ai|quests|logs?|playerdata|storage_\d+)\//i.test(p)) return false;
@@ -173,8 +184,13 @@
   function table(head, rows) { return rows.length ? "<div class='scroll' style='max-height:420px'><table><tr>" + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>" + rows.join("") + "</table></div>" : ""; }
   function run() {
     S = E.addFiles(E.emptyState(), RAW);
+    var fromFiles = S.marketOrder.length > 0, typesFromFiles = Object.keys(S.types).length > 0;
+    if (!fromFiles && S.statsCount) E.marketFromStats(S);
+    if (!typesFromFiles && STORE) Object.keys(STORE.types).forEach(function (n) { var a = STORE.types[n]; S.types[n.toLowerCase()] = { name: n, nominal: a[0] < 0 ? 0 : a[0], category: a[8] || "", file: "(remembered)" }; });
     var nm = S.marketOrder.length, nt = Object.keys(S.traders).length, ny = Object.keys(S.types).length;
-    $("loadStats").innerHTML = st("Market files", fmt(nm), !nm) + st("Traders", fmt(nt), !nt) + st("Types entries", fmt(ny), !ny) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
+    $("loadStats").innerHTML = st(fromFiles ? "Market files" : "Prices (item database)", fmt(nm), !nm) + st("Traders", fromFiles ? fmt(nt) : "from files only", false) + st("Loot settings" + (typesFromFiles ? "" : STORE ? " (remembered)" : ""), ny ? fmt(ny) : "not yet", !ny) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
+    $("modeNote").innerHTML = fromFiles ? "<b>Exact check:</b> using the files you loaded." :
+      S.statsCount ? "<b>Quick check:</b> prices from your item database" + (S.meta && S.meta.date ? " (updated " + esc(S.meta.date) + ")" : "") + (ny ? ", loot settings remembered " + (STORE ? new Date(STORE.at).toLocaleDateString() : "") + "." : ". <b>Loot settings aren't remembered yet:</b> open the Types &amp; Market maker once and load your mission folder, and the 'spawns but no trader sells it' section fills in.") + " Vehicle parts and trader files need your real files (below)." : "Loading your item database…";
     if (!nm) return;
     $("c2").classList.remove("off");
     TXT = ["BRAZZ & BLOOD server checks - " + new Date().toString(), "Market files " + nm + ", traders " + nt + ", types entries " + ny];
@@ -192,7 +208,7 @@
     // 2. missing items
     var MI = E.missing(S);
     MI.forEach(function (o) { TXT.push("  " + o.cls + " -> " + (S.market[o.file] ? S.market[o.file].name : "?") + " at " + o.price + " | " + o.reason + " | " + (o.priceWhy || "")); });
-    html += sec("Spawns, but no trader sells it", "Players find these but can't sell them. Each has a <b>suggested price</b> matched to the most similar items you already sell (same kind, closest main stat), and the market file it fits best. Add them with step 3 of the Economy tool.",
+    html += sec("Spawns, but no trader sells it", "Players find these but can't sell them. Each has a <b>suggested price</b> matched to the most similar items you already sell (same kind, closest main stat), and the market file it fits best. Add them with step 3 of the Economy tool." + (S.marketOrder.some(function (k) { return S.market[k].readOnly; }) ? " <b>Quick check:</b> a few may really be sold already (for example as a colour of another item); the exact check with your files is precise." : ""),
       table(["Item", "Why", "Suggested price", "Goes in", "Matched to"], MI.map(function (o) { return "<tr><td><b>" + esc(o.cls) + "</b></td><td class='small'>" + esc(o.reason) + "</td><td><b>" + fmt(o.price) + "</b></td><td class='small'>" + esc(S.market[o.file] ? S.market[o.file].name : "") + "</td><td class='small muted'>" + esc(o.priceWhy || "") + "</td></tr>"; })), MI.length, "warn");
     total += MI.length;
     // 3. exploits
