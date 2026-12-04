@@ -623,6 +623,29 @@
   #mylo .cur { background: rgba(201,162,76,.07); border-radius: 8px; padding: 9px 10px; border-bottom: 0; margin-bottom: 4px; }
   #mylo .xdel { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
   #mylo .xdel.sure { border-color: #d23a31; color: #ff6b5f; }
+  /* Server Rules picture: living scene (embers, smoke, firelight, lightning, slow push-in) and dripping blood on the logo */
+  .rfx-in { position: relative; line-height: 0; transform-origin: 46% 42%; animation: rfxPush 26s ease-in-out infinite alternate; }
+  .rfx-in > i, .rfx-c { position: absolute; pointer-events: none; display: block; }
+  .rfx-c { inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; }
+  .rfx-flash { inset: 0 0 45% 0; background: radial-gradient(ellipse at 62% 0%, rgba(215,225,255,.85), rgba(170,185,230,.25) 45%, transparent 75%); mix-blend-mode: screen; opacity: 0; animation: rfxFlash 11s linear infinite; }
+  .rfx-smoke { width: 70%; height: 45%; border-radius: 50%; background: radial-gradient(closest-side, rgba(200,195,185,.22), transparent); filter: blur(6px); opacity: .7; }
+  .rfx-smoke.s1 { left: -20%; top: 18%; animation: rfxDrift 32s linear infinite; }
+  .rfx-smoke.s2 { left: -30%; top: 52%; animation: rfxDrift 44s linear infinite; animation-delay: -20s; }
+  .rfx-glow { border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255,150,50,.55), rgba(255,90,20,.18) 55%, transparent); animation: rfxFlick 1.7s ease-in-out infinite alternate; }
+  .rfx-glow.g1 { left: -6%; top: 26%; width: 24%; height: 26%; }
+  .rfx-glow.g2 { left: 4%; top: 62%; width: 22%; height: 26%; animation-duration: 1.3s; animation-delay: -.6s; }
+  .rfx-drop { width: .6%; height: 0; padding-bottom: .9%; margin-left: -.3%; background: radial-gradient(circle at 40% 35%, #e0453b, #8e0f0b 70%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; transform-origin: 50% 0; opacity: 0; animation: rfxDrip 7.7s ease-in infinite; }
+  @keyframes rfxPush { from { transform: scale(1); } to { transform: scale(1.07); } }
+  @keyframes rfxFlash { 0%, 86%, 100% { opacity: 0; } 87% { opacity: .9; } 88% { opacity: .1; } 89.5% { opacity: .75; } 92% { opacity: 0; } }
+  @keyframes rfxDrift { from { transform: translateX(0); } to { transform: translateX(190%); } }
+  @keyframes rfxFlick { 0% { opacity: .55; transform: scale(.94); } 40% { opacity: .9; } 70% { opacity: .65; transform: scale(1.04); } 100% { opacity: 1; transform: scale(.98); } }
+  @keyframes rfxDrip { 0% { opacity: 0; transform: scale(.2, .2); } 8% { opacity: 1; } 55% { transform: scale(1, 1.15); } 66% { transform: translateY(0) scale(.85, 1.6); opacity: 1; } 82% { transform: translateY(900%) scale(.7, 1.3); opacity: .9; } 86%, 100% { transform: translateY(1000%) scale(.7, 1.3); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rfx-in, .rfx-in > i { animation: none !important; } .rfx-in > i { opacity: 0; } }
+  /* New Here picture: a day on Deer Isle, drawn and animated in the page (nh-scene.js) */
+  .nhscene { width: 375px; height: 250px; line-height: 0; }
+  .nhscene svg { width: 100%; height: 100%; display: block; }
+  .nhw { animation: nhw 3s ease-in-out infinite alternate; } @keyframes nhw { 0% { opacity: 1; } 50% { opacity: .7; } 100% { opacity: 1; } }
+  @media (max-width: 900px) { .nhscene { width: 100%; height: auto; aspect-ratio: 3 / 2; } }
 </style>
 </head>
 <body>
@@ -840,13 +863,14 @@
   <div class="headrow"><div class="pagehead">
     <h2>Your first <span>24 hours</span></h2>
     <p>Everything a new survivor needs, in the order you'll need it. Read it once and you'll skip the usual first-day mistakes.</p>
-  </div></div>
+  </div>
+  <div class="banner side"><div id="nhScene" class="nhscene"></div></div></div>
   <div class="steps24">
     <div class="s24"><div class="n">1</div><div><h4>Join the server</h4><p>Use the <b>DZSA Launcher</b> and search <b>BRAZZ</b>. It downloads every mod for you. Or add the IP by hand: <b>Server 1 (USA)</b> 85.237.203.27:2491, <b>Server 2 (UK)</b> 194.50.234.85:3058. If the launcher says mods are out of date, let it finish updating, then join again.</p></div></div>
-    <div class="s24"><div class="n">2</div><div><h4>Pick your spawn</h4><p>On the loading screen, pick <b>Stonington</b> or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. You start in a <b>tier 1</b> area, so expect basic loot. That's normal.</p></div></div>
+    <div class="s24" id="starter-kit"><div class="n">2</div><div><h4>Pick your spawn</h4><p>On the loading screen, pick <b>Stonington</b> or <b>parachute in</b> over Stonington Harbor, Stonington Coast or Ashville. You start in a <b>tier 1</b> area, so expect basic loot. That's normal.</p><p>You spawn with a <b>starter kit</b>: a bomber jacket, gloves, cargo pants, boots and a small bag, plus 4 rags, a can of bacon, a glass bottle, a glow stick, a <b>steak knife</b>, a <b>baseball bat</b> and a <b>Scan Me</b> book.</p></div></div>
     <div class="s24"><div class="n">3</div><div><h4>Make a group, even if you play solo</h4><p>Press <b>B</b> and open <b>Party Management</b>. You need a group to build a base and for quests to work properly. Read <a href="#x-party">how groups work</a>.</p></div></div>
-    <div class="s24"><div class="n">4</div><div><h4>Survive the first hour</h4><p>Get a knife (or make a <a href="#crafting">stone knife</a>), water, food and warm dry clothes. Drink from wells and pumps, not ponds. Make a fire with a hand drill kit. The full list is below.</p></div></div>
-    <div class="s24"><div class="n">5</div><div><h4>Find the Main Trader</h4><p>Sell what you don't need and save up. Keep your vehicle <b>Master Key</b> in your Personal Storage there. Prices are in the <a href="https://brazzblood.github.io/brazz-items/" target="_blank" rel="noopener">Item Database</a>. Find it on the <a href="#maps">map</a>.</p></div></div>
+    <div class="s24"><div class="n">4</div><div><h4>Survive the first hour</h4><p>You already have a knife and a bat from your starter kit. Find water, food and warm dry clothes. Drink from wells and pumps, not ponds. Make a fire with a hand drill kit. The full list is below.</p></div></div>
+    <div class="s24" id="starter-money"><div class="n">5</div><div><h4>Find the Main Trader</h4><p><b>Your bank account starts with 400,000.</b> Take it out at an <b>ATM</b> and spend it at the traders. Sell what you don't need and save up. Keep your vehicle <b>Master Key</b> in your Personal Storage there. Prices are in the <a href="https://brazzblood.github.io/brazz-items/" target="_blank" rel="noopener">Item Database</a>. Find it on the <a href="#maps">map</a>.</p></div></div>
     <div class="s24"><div class="n">6</div><div><h4>Start quests</h4><p>Quest givers are on the <a href="#maps">map</a>. Weekly quests reset on Wednesday (see the <a href="#qtimer">timer</a>). See <a href="#quests">Quests &amp; Secrets</a>.</p></div></div>
     <div class="s24"><div class="n">7</div><div><h4>Move up the tiers</h4><p>Use the <a href="#maps">loot tier map</a>: tap any spot to see its tier. Higher tiers have better loot and tougher AI. Don't rush red-armband areas on day one.</p></div></div>
     <div class="s24"><div class="n">8</div><div><h4>Build your first base</h4><p>Read the <a href="#rules">rules</a> and <a href="#building">Base Building</a> first: one territory per group, no underground, floating or sky bases, and keep away from no-build zones.</p></div></div>
@@ -885,7 +909,7 @@
       <h2>Server <span>Rules</span></h2>
       <p>Our goal is a friendly, fair PvE survival experience, free of toxicity, griefing and unfair play. By playing on BRAZZ &amp; BLOOD you agree to follow the in-game rules and the Discord rules.</p>
     </div>
-    <div class="banner side"><img src="banner-rules.jpg" alt="BRAZZ &amp; BLOOD survivor" loading="lazy" width="1536" height="1024"></div>
+    <div class="banner side rfx"><div class="rfx-in"><img src="banner-rules.jpg" alt="BRAZZ &amp; BLOOD survivor" loading="lazy" width="1536" height="1024"><i class="rfx-flash"></i><i class="rfx-smoke s1"></i><i class="rfx-smoke s2"></i><i class="rfx-glow g1"></i><i class="rfx-glow g2"></i><canvas class="rfx-c"></canvas><i class='rfx-drop' style='left:26.8%;top:90.8%;animation-delay:-0.0s'></i><i class='rfx-drop' style='left:31.1%;top:87.9%;animation-delay:-2.6s'></i><i class='rfx-drop' style='left:39.1%;top:89.8%;animation-delay:-5.1s'></i><i class='rfx-drop' style='left:51.4%;top:90.3%;animation-delay:-1.3s'></i><i class='rfx-drop' style='left:56.0%;top:88.4%;animation-delay:-3.9s'></i><i class='rfx-drop' style='left:64.3%;top:90.8%;animation-delay:-6.4s'></i></div></div>
   </div>
   <div class="jump">
     <a href="#r-short">Short version</a><a href="#r-community">Community</a><a href="#r-cheat">No cheating</a><a href="#r-base">Base building</a><a href="#r-pve">PvE &amp; theft</a><a href="#r-vehicles">Vehicles</a>
@@ -2260,6 +2284,10 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["How to make a torch", "<b>Short stick + rag</b> makes a torch; a long stick + rags makes a long torch. Light it like a fire.", "crafting", "torch light dark night craft torch"],
     ["How to make a bag or backpack", "<b>Burlap sack + rope</b> = courier bag. <b>Courier bag + 3 short sticks</b> = improvised backpack.", "crafting", "bag backpack courier bag improvised backpack burlap sack make bag craft backpack storage"],
     ["How to cook food", "Put meat on a <b>sharpened stick</b> over a fire, or use a pot or frying pan on the fire. Cook it all the way or you'll get sick.", "crafting", "cook cooking food meat raw meat cook meat frying pan pot stick eat hungry"],
+    ["Baked, boiled, dried or raw: which food is best?", "<b>Baked</b> (on a stick, in a frying pan or on the fire's cooking slot) gives the <b>most energy</b>. <b>Boiled</b> (in a pot with water) gives a bit less energy but the <b>most water</b>. <b>Dried</b> (smoked) gives about the same energy as boiled with little water, but it <b>lasts about twice as long</b> before it goes off, so it's best for carrying. Cooking makes a big difference: a beef steak gives about 250 energy raw and 1,500 baked, and a potato about 150 raw, 500 baked and 400 boiled or dried. <b>Burned</b> and <b>rotten</b> food give little and can poison you.", "crafting", "baked boiled dried smoked raw cooked best food which is better cook or boil dry food smoke food energy calories water hydration grilled fried"],
+    ["How do I dry or smoke food?", "Put meat, fish or veg in the <b>smoking slots</b> of a fireplace or a fire barrel (with holes) while it's lit. After a while it turns <b>Dried</b>. Dried food lasts the longest. Check on it so it doesn't burn.", "crafting", "dry food dried meat smoke smoking smoked meat smoking slot fire barrel preserve make food last longer jerky"],
+    ["Can I eat raw meat or fish?", "<b>Don't eat raw meat or fish</b>: it gives little energy and can make you sick (vomiting). Cook it first. Most fruit and veg is safe raw (even potatoes), but gives 2 to 3 times more energy baked.", "medical", "raw meat raw fish eat raw uncooked sick food poisoning vomit raw potato raw fruit raw vegetables"],
+    ["Spoiled or rotten food", "Food goes off over time: <b>raw food spoils fastest</b>, dried lasts longest. <b>Rotten or burned food</b> gives very little and can poison you, so throw it away. Unopened cans don't go off, but once a can is opened, eat it soon.", "medical", "rotten spoiled spoilt food gone off old food burned burnt food poison expired can opened can decay mouldy moldy"],
     ["Crafting help / how do I craft", "Hold one item in your hands, drag the other onto your hands, then pick the craft option with the scroll wheel. See the crafting cheat sheet.", "crafting", "craft crafting how to craft recipe recipes combine make spear"],
     ["My first day / what do I do first?", "You spawn in a <b>tier 1</b> area, so expect tier 1 loot. Grab a knife, water, food and warm clothes, drink from wells, make a fire, then use the loot tier map to <b>move to better areas</b> as your gear improves. Avoid red-armband AI zones on day one.", "first-day", "first day new player new start beginner just spawned what do i do where do i go starting tips tier 1 bad loot no loot better loot where loot"],
     ["When is the next wipe?", "We wipe roughly <b>every 4 months</b>, or sooner if a DayZ update requires it. A wipe is a <b>full wipe</b>: everything resets. Wipes are announced in Discord.", "help", "wipe wipes next wipe when wipe server wipe reset progress what gets wiped full wipe keep my stuff base wiped"],
@@ -2270,6 +2298,15 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["Can't place a tent, shelter or item", "Try flatter ground away from walls, trees and rocks. You also can't place things in no-build zones, and base items need a territory.", "t-bubble", "cant place tent shelter deploy place item placement red cant deploy wont place item red outline barrel crate"],
     ["Body stuck in a wall or the ground", "That's a DayZ glitch. We don't do body recovery or gear replacements for glitches, sorry. Your grave cross may still appear after about 3 minutes.", "r-cross", "body stuck wall ground terrain fell through body inside rock cant loot body"],
     ["Donations and cosmetics", "Optional, no pay-to-win. Cosmetic retextures only. Make a ticket in donation-support-info when you know what you want.", "support", "donate donation paypal cosmetic retexture support pay refund"],
+    ["What do I spawn with? / starter kit", "Every survivor spawns with a <b>starter kit</b>: bomber jacket, gloves, cargo pants, boots and a small bag, plus 4 rags, a can of bacon, a glass bottle, a glow stick, a <b>steak knife</b>, a <b>baseball bat</b> and a <b>Scan Me</b> book.", "starter-kit", "starter kit spawn with spawn gear starting gear starting loot start loot what do i get knife bat new character fresh spawn"],
+    ["Starting money / ATM / bank", "Every new survivor's bank account starts with <b>400,000</b>. Take it out at an <b>ATM</b> and spend it at the traders. At the ATM you can also send money to another player and use your party's shared locker.", "starter-money", "atm bank money starting money starter money starter loot cash deposit withdraw 400000 400k broke no money transfer send money party locker"],
+    ["Plan a loadout / Loadout Builder", "Use the <a href='#loadout'>Loadout Builder</a>: pick a gun and only the attachments, mags and ammo that fit it are offered. Add armour, clothes and a backpack and see the total price, weight, storage and protection add up.", "loadout", "loadout builder plan kit build loadout what should i buy total price weight storage protection kit planner"],
+    ["My saved loadouts", "Save a loadout in the <a href='#loadout'>Loadout Builder</a> with a name. Your saved loadouts show on the Home page under <a href='#mylo'>My saved loadouts</a> and in the Item Database. They're saved on that device and browser only.", "mylo", "saved loadouts my loadouts saved kit lost my loadout where are my loadouts load a loadout delete loadout"],
+    ["Which attachments cut recoil or sway?", "Open the <a href='#loadout'>Loadout Builder</a>, pick your gun and try attachments: the <b>Handling</b> bars show how much each part changes recoil, sway and noise. The <a href='https://brazzblood.github.io/brazz-items/'>Item Database</a> shows the same numbers on every attachment, plus scope zoom.", "loadout", "recoil sway less recoil best stock best buttstock best attachment suppressor silencer noise quiet zoom scope magnification accuracy spread handguard"],
+    ["Merch / shop", "BRAZZ &amp; BLOOD merch is in the <a href='#shop'>Shop</a>.", "shop", "shop merch store hoodie shirt tshirt clothes buy merch fourthwall"],
+    ["New player guide / first 24 hours", "Start with <a href='#new'>Your first 24 hours</a>: joining, your spawn and starter kit, groups, the first hour, the traders, quests and moving up the tiers, step by step.", "new", "new player new here guide beginner start started first 24 hours newbie noob help me start how to start tutorial"],
+    ["What loot tier is this area?", "Open the <a href='#mtiers'>loot tier map</a> on Maps &amp; DNA and tap any spot to see its tier. You can also show one tier at a time. Higher tiers have better loot and tougher AI.", "mtiers", "loot tier tiers tier map what tier best loot where good loot military loot red armband"],
+    ["Food: which is best?", "The <a href='https://brazzblood.github.io/brazz-items/'>Item Database</a> shows energy, water, fullness and nutrition for every food and drink. Closed cans show the values you get once they're opened.", "home", "food best food energy water calories fullness nutrition hungry thirsty cans canned food"],
   ];
   var SYN = { car: "vehicle", cars: "vehicle", truck: "vehicle", ride: "vehicle", chopper: "heli", helicopter: "heli", helo: "heli", armor: "armour", gun: "weapon", guns: "weapon",
               stuck: "stuck", glitched: "glitch", bugged: "glitch", bug: "glitch", dead: "died", die: "died", killed: "died", stolen: "stole", steal: "stole", took: "stole" };
@@ -2320,7 +2357,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
     if (!target) return "";
-    var names = { "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   // ---------- Item Database results in the search ----------
@@ -3494,5 +3531,46 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   draw();
 })();
 </script>
+
+<script>
+// ---------- Server Rules picture: embers rising off the fires ----------
+(function () {
+  var cv = document.querySelector(".rfx-c"); if (!cv || !cv.getContext) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var ctx = cv.getContext("2d"), P = [], W = 0, H = 0, on = false, raf = 0, last = 0;
+  // where the fires are in the picture (fractions of width and height)
+  var SRC = [[0.04, 0.42, 0.06], [0.13, 0.75, 0.08], [0.06, 0.6, 0.04]];
+  function size() { var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.max(1, W * d); cv.height = Math.max(1, H * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function spawn() {
+    var s = SRC[Math.random() < 0.45 ? 0 : Math.random() < 0.7 ? 1 : 2];
+    P.push({ x: (s[0] + (Math.random() - 0.5) * s[2]) * W, y: s[1] * H, vx: (0.15 + Math.random() * 0.5) * W / 400, vy: -(0.5 + Math.random() * 0.9) * H / 300, life: 0, max: 1.6 + Math.random() * 2.2, r: 0.6 + Math.random() * 1.4, w: Math.random() * 6.28 });
+  }
+  function tick(t) {
+    raf = 0; if (!on) return;
+    var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    if (cv.width < 2) size();
+    ctx.clearRect(0, 0, W, H);
+    if (P.length < 70 && Math.random() < 0.6) spawn();
+    for (var i = P.length - 1; i >= 0; i--) {
+      var p = P[i]; p.life += dt;
+      if (p.life > p.max) { P.splice(i, 1); continue; }
+      p.w += dt * 3; p.x += (p.vx + Math.sin(p.w) * 0.25) * 60 * dt; p.y += p.vy * 60 * dt;
+      var a = 1 - p.life / p.max, f = 0.6 + 0.4 * Math.sin(p.w * 3);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (W / 380), 0, 6.283);
+      ctx.fillStyle = "rgba(255," + (120 + 90 * a | 0) + ",40," + (a * f).toFixed(2) + ")";
+      ctx.shadowColor = "rgba(255,120,30,.9)"; ctx.shadowBlur = 6;
+      ctx.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { if (on) return; on = true; size(); last = 0; if (!raf) raf = requestAnimationFrame(tick); }
+  function stop() { on = false; }
+  window.addEventListener("resize", function () { if (on) size(); });
+  // only run while the picture is on screen
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.boundingClientRect.width) start(); else stop(); }); }).observe(cv);
+  else start();
+})();
+</script>
+<script src="nh-scene.js"></script>
 </body>
 </html>
