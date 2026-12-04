@@ -84,6 +84,11 @@
   td input[type=number] { width: 90px; }
   .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
   .tag.red { border-color: var(--blood); color: var(--blood-bright); }
+  label.btn { display: inline-block; }
+  td .pin { width: 96px; } tr.on td { background: rgba(201,162,76,.07); }
+  .adv { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 13.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .mgrp summary { display: flex; gap: 10px; align-items: center; } .mgrp table { margin-top: 6px; }
+  .flist { columns: 3 260px; font-size: 12.5px; color: var(--muted); margin: 6px 0 0; padding-left: 18px; }
 </style>
 </head>
 <body>
@@ -94,21 +99,34 @@
   <div class="card">
     <h2><span class="n">1</span>Your setup</h2>
     <p class="small" style="margin:0 0 8px"><b>Prices and stats load by themselves</b> from your item database. For the <b>sell price check</b> and the <b>categories no trader sells</b>, also load your files below.</p>
-    <details><summary class="small"><b>Load your files</b> (Market, Traders and mission folders, plus ExpansionMod/Settings for MarketSettings.json)</summary>
-      <label class="drop" id="drop" style="margin-top:10px"><b>Pick a folder</b><br><span class="small muted">each click adds one, or drag them all here</span><input type="file" id="pick" webkitdirectory directory multiple></label>
-    </details>
+    <ol class="small" style="margin:0 0 10px;padding-left:20px">
+      <li>Click <b>Pick a folder</b> and choose your <b>ExpansionMod</b> folder (it holds Market, Traders and Settings). Chrome asks "Upload files to this site?": click <b>Upload</b>. Nothing leaves your PC; the page only reads them.</li>
+      <li>Click it again and choose your <b>mission folder</b> (it holds the trader zones, the .map files and types.xml).</li>
+      <li>The boxes below fill in. Each click adds to what's loaded, so you can do it in any order. On a phone, use <b>Pick files</b> instead.</li>
+    </ol>
+    <div class="row">
+      <label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label>
+      <label class="btn ghost"><input type="file" id="pickFiles" multiple accept=".json,.map,.xml">Pick files</label>
+      <button class="btn ghost sm" id="clearFiles">Clear loaded files</button>
+    </div>
+    <div class="drop" id="drop" style="margin-top:10px;padding:14px"><span class="small muted">or drag the folders here</span></div>
+    <div class="note" id="loadMsg" style="display:none"></div>
     <div class="grid4" id="loadStats" style="margin-top:10px"></div>
+    <div id="fileList"></div>
   </div>
 
   <div class="card" id="pcCard">
     <h2><span class="n">2</span>Priced for what it does?</h2>
     <div class="row" style="margin-bottom:10px">
       <label class="small">Flag when more than <input type="number" id="thr" value="50" min="10" max="300" step="5" style="width:70px">% above or below the usual price</label>
+      <label class="small">Strong items cost up to <input type="number" id="prem" value="40" min="0" max="200" step="5" style="width:70px">% more <span class="muted">(the best protection, food, scopes... in each group)</span></label>
       <label class="small"><input type="checkbox" id="showFine"> Show items marked "fine as is"</label>
       <input type="search" id="q" placeholder="Filter…" style="max-width:220px">
     </div>
     <div class="row" id="kinds" style="margin-bottom:10px"></div>
     <div class="small muted" id="pcNote"></div>
+    <div id="pcAdvice"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="useShown">Use every suggestion shown</button><button class="btn ghost sm" id="untickShown">Untick the ones shown</button><span class="small muted">Tick an item to change its price, or type your own price in its box. Ticked changes go into the download in step 6.</span></div>
     <div id="pcList"></div>
   </div>
 
@@ -123,6 +141,21 @@
     <p class="small muted" style="margin:0 0 8px">Categories players can't buy from anywhere, and why. Most are on purpose; the ones marked <span class="tag red">check</span> may be mistakes.</p>
     <div id="catOut" class="small">Load your Market, Traders and mission folders (step 1) to run this.</div>
   </div>
+
+  <div class="card" id="missCard">
+    <h2><span class="n">5</span>Spawns as loot, but no trader sells it</h2>
+    <p class="small muted" style="margin:0 0 8px">Items that spawn on the map (nominal above 0 in your types) that players can't buy anywhere. That includes items that are in a market file no placed trader sells. Each gets a suggested market file (where items like it already are) and a price. Tick the ones to add.</p>
+    <div id="missOut" class="small">Load your Market folder and your mission folder (for types.xml) in step 1. If you've used the Types &amp; Market maker on this PC, your loot settings are remembered and this works with just the Market folder.</div>
+  </div>
+
+  <div class="card" id="dlCard">
+    <h2><span class="n">6</span>Download your changes</h2>
+    <p class="small muted" style="margin:0 0 8px">Everything you ticked above, written into your market files. Only the files that changed are in the download, plus CHANGES.txt listing every change (old price, new price). Your other settings in those files stay exactly as they were.</p>
+    <div id="dlList" class="small">Nothing ticked yet.</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="dlBtn" disabled>Download changed market files</button><button class="btn ghost sm" id="copyList">Copy the list</button><label class="small"><input type="checkbox" id="askWhere" checked> Ask me where to save</label><button class="btn ghost sm" id="clearChosen">Untick everything</button></div>
+    <div id="dlMsg" class="small" style="margin-top:8px"></div>
+    <details class="small"><summary>How to put them on the server</summary><ol style="margin:6px 0 0;padding-left:20px"><li>Stop the server (or do it during a restart).</li><li>Unzip the download. Copy the files from its <b>Market</b> folder into your server's <b>profiles/ExpansionMod/Market</b> folder and say yes to replace.</li><li>Start the server. Then run the Item Database mod so the website shows the new prices.</li></ol></details>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <script src="economy-engine.js"></script>
@@ -136,30 +169,56 @@
   var num = function (v) { var n = parseFloat(v); return isFinite(n) ? n : null; };
   var nice = function (v) { if (!(v > 0)) return 0; var m = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return Math.max(5, Math.round(v / m) * m); };
   function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
-  var DB = null, RAW = [], S = null, MSET = null, FINE = {};
+  var DB = null, RAW = [], S = null, MSET = null, FINE = {}, CHOSEN = {}, SELLFIX = {}, ADDS = {}, STORE = null, SKIPPED = 0;
+  // CHOSEN: classname -> new min price; SELLFIX: classname -> new max price; ADDS: classname -> {file, price}
   try { FINE = JSON.parse(localStorage.getItem("brazzPriceFine") || "{}"); } catch (e) {}
+  try { CHOSEN = JSON.parse(localStorage.getItem("brazzPriceChosen") || "{}"); } catch (e) {}
+  function keepChosen() { try { localStorage.setItem("brazzPriceChosen", JSON.stringify(CHOSEN)); } catch (e) {} }
+  var plain = function (n) { return String(Math.round(+n || 0)); }; // prices without commas, safe to copy and paste
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  function msg(h, warn) { var el = $("loadMsg"); el.style.display = h ? "block" : "none"; el.className = "note" + (warn ? " warn" : ""); el.innerHTML = h; }
 
   // ---------- load ----------
   fetch("brazz-items/data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DB = d; RAW.push({ path: "BRAZZ-item-stats/data.json", text: JSON.stringify(d) }); build(); }).catch(function () { $("pcNote").textContent = "Couldn't load the item database."; });
+  // loot settings remembered by the Types & Market maker on this PC
+  (function () {
+    if (!window.indexedDB) return;
+    try {
+      var r = indexedDB.open("brazzMaker", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+      r.onsuccess = function () { try { var g = r.result.transaction("kv").objectStore("kv").get("types"); g.onsuccess = function () { if (g.result && g.result.types) { STORE = g.result; build(); } }; } catch (e) {} };
+    } catch (e) {}
+  })();
   function want(f) {
-    var p = "/" + (f.webkitRelativePath || f.name);
+    var p = "/" + (f.webkitRelativePath || f.name).replace(/\\/g, "/");
     if (/marketsettings\.json$/i.test(f.name)) return true;
-    if (/\/(missions|objects|p2pmarket|personalstorage|ai|quests|logs?|playerdata|storage_\d+)\//i.test(p)) return false;
+    if (/\/(missions|objects|p2pmarket|personalstorage|ai|quests|logs?|playerdata|storage_\d+|backups?)\//i.test(p)) return false;
     if (/\.map$/i.test(f.name)) return true;
-    if (/\.json$/i.test(f.name)) return /\/(market|traders|traderzones)\//i.test(p);
+    if (/\.xml$/i.test(f.name)) return /types/i.test(f.name) && !/spawnable/i.test(f.name);
+    if (/\.json$/i.test(f.name)) return /\/(market|traders|traderzones|trader_zones)\//i.test(p) || /zone/i.test(f.name) || !f.webkitRelativePath;
     return false;
   }
   function read(list) {
-    var files = Array.prototype.slice.call(list).filter(want);
-    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }); })).then(function (got) {
+    var all = Array.prototype.slice.call(list || []), files = all.filter(want);
+    if (!all.length) { msg("No files came through. Try again, and click <b>Upload</b> when Chrome asks.", true); return; }
+    SKIPPED += all.length - files.length;
+    msg("Reading " + files.length + " of the " + all.length + " files (the rest aren't needed)…");
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: f.webkitRelativePath || f.name, text: t }; }, function () { return null; }); })).then(function (got) {
+      var n = 0;
       got.forEach(function (g) {
+        if (!g) return; n++;
         if (/marketsettings\.json$/i.test(g.path)) { try { MSET = JSON.parse(g.text.replace(/^﻿/, "")); } catch (e) {} return; }
         RAW = RAW.filter(function (r) { return r.path !== g.path; }); RAW.push(g);
       });
       build();
-    });
+      var bits = [];
+      if (S) { bits.push(S.marketOrder.length + " market files"); bits.push(Object.keys(S.traders).length + " traders"); bits.push(Object.keys(S.maps).length + " .map files"); bits.push(Object.keys(S.zones).length + " trader zones"); bits.push(S.typesFiles.length + " types files"); }
+      msg(n ? "<b>Loaded.</b> So far: " + bits.join(", ") + (MSET ? ", MarketSettings" : "") + ". " + (files.length ? "" : "") + (S && !S.marketOrder.length ? "<br><b>No market files yet:</b> pick your ExpansionMod folder (or its Market folder)." : "") + (S && S.marketOrder.length && !Object.keys(S.maps).length ? "<br><b>No .map files yet:</b> pick your mission folder so it knows where traders stand." : "") : "None of those files are ones this page uses. Pick your <b>ExpansionMod</b> folder and your <b>mission</b> folder.", !n);
+    }).catch(function (e) { msg("Couldn't read those files: " + esc(e && e.message || e), true); });
   }
   $("pick").addEventListener("change", function () { read(this.files); this.value = ""; });
+  $("pickFiles").addEventListener("change", function () { read(this.files); this.value = ""; });
+  $("clearFiles").addEventListener("click", function () { RAW = RAW.filter(function (r) { return /data\.json$/.test(r.path); }); MSET = null; SKIPPED = 0; msg(""); build(); });
   (function () {
     var el = $("drop");
     ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
@@ -168,6 +227,7 @@
       e.preventDefault(); var items = e.dataTransfer.items, out = [], pending = 0;
       function walk(en, path) { pending++; if (en.isFile) en.file(function (f) { Object.defineProperty(f, "webkitRelativePath", { value: path + f.name }); out.push(f); done(); }, done); else { var r = en.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(function (x) { walk(x, path + en.name + "/"); }); more(); }, done); })(); } }
       function done() { if (--pending === 0) read(out); }
+      msg("Reading the folders…");
       for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
     });
   })();
@@ -235,17 +295,35 @@
 
   // ---------- 2. price check ----------
   var KIND_ON = {}, ROWS = [];
+  function PREM() { return Math.max(0, +($("prem") && $("prem").value) || 0) / 100; }
+  var MIDX = null;
   function build() {
+    try { buildInner(); }
+    catch (e) { msg("<b>Something in your files stopped the check:</b> " + esc(e && e.message || e) + ". Send MCCAM's helper a screenshot of this line.", true); if (window.console) console.error(e); }
+  }
+  function buildInner() {
     S = E.addFiles(E.emptyState(), RAW);
+    if (!S.typesFiles.length && STORE) Object.keys(STORE.types).forEach(function (n) { var a = STORE.types[n]; S.types[n.toLowerCase()] = { name: n, nominal: a[0] < 0 ? 0 : a[0], category: a[8] || "", file: "(remembered)" }; });
+    MIDX = S.marketOrder.length ? E.marketIndex(S) : null;
+    var used = RAW.filter(function (r) { return !/data\.json$/.test(r.path); }).map(function (r) { return r.path; }).sort();
+    $("fileList").innerHTML = used.length ? "<details class='small'><summary>Files loaded (" + used.length + ")" + (SKIPPED ? ", " + SKIPPED + " others skipped because this page doesn't need them" : "") + "</summary><ul class='flist'>" + used.map(function (u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></details>" + (S.errors.length ? "<div class='note warn'>" + S.errors.map(function (x) { return esc(x.file + ": " + x.msg); }).join("<br>") + "</div>" : "") : "";
     var nm = S.marketOrder.length, nt = Object.keys(S.traders).length, nz = Object.keys(S.zones).length, nmap = Object.keys(S.maps).length;
-    $("loadStats").innerHTML = st("Item stats", DB ? fmt(DB.items.length) : "loading…", !DB) + st("Market files", nm ? fmt(nm) : "optional") + st("Traders / .map", nt ? nt + " / " + nmap : "optional") + st("Zones / settings", nz ? nz + " / " + (MSET ? "yes" : "no") : "optional");
+    $("loadStats").innerHTML = st("Item stats", DB ? fmt(DB.items.length) : "loading…", !DB) + st("Market files", nm ? fmt(nm) : "optional") + st("Traders / .map", nt ? nt + " / " + nmap : "optional") + st("Zones / settings", nz ? nz + " / " + (MSET ? "yes" : "no") : "optional") + st("Loot settings (types)", Object.keys(S.types).length ? fmt(Object.keys(S.types).length) + (S.typesFiles.length ? "" : " remembered") : "optional");
     if (!DB) return;
-    var items = [];
+    var items = [], OPENED = {};
+    DB.items.forEach(function (x) { if (/_opened$/i.test(x.k)) OPENED[lc(x.k)] = x; });
     DB.items.forEach(function (x) {
       var s = {}; Object.keys(x.s || {}).forEach(function (k) { s[DB.fields[k]] = x.s[k]; });
+      // closed cans: food values only exist on the opened can, so borrow them
+      var op = OPENED[lc(x.k) + "_opened"];
+      if (op) Object.keys(op.s || {}).forEach(function (k) { var f = DB.fields[k]; if (s[f] === undefined && /Energy|Water|Nutrition|Fullness|Digestib/.test(f)) s[f] = op.s[k]; });
       var it = { k: x.k, n: x.n || x.k, cat: DB.cats[x.c], s: s };
       if (/donor|glow|gold|silver|admin|paintball/i.test(it.k + " " + (s["Trader Category"] || ""))) return; // priced on purpose
-      var p = priceOf(it); if (!p || !(p.min > 0)) return;
+      var p = priceOf(it);
+      var at = MIDX && MIDX.items[lc(it.k)];
+      if (at) { var mi = S.market[at[0].file].obj.Items[at[0].i]; p = { min: +mi.MinPriceThreshold, max: +mi.MaxPriceThreshold }; it.where = at; it.file = S.market[at[0].file].name; }
+      else if (MIDX) return; // you loaded your market files and it isn't in them
+      if (!p || !(p.min > 0)) return;
       var sc = score(it); if (!sc) return;
       it.p = p; it.sc = sc; items.push(it);
     });
@@ -274,40 +352,54 @@
         var others = g.filter(function (x) { return x !== it; }), dist = function (x) { return Math.abs(Math.log(x.sc.sc / it.sc.sc)); };
         var near = others.filter(function (x) { return dist(x) < 0.1; });
         if (near.length < 5) near = others.sort(function (a, b) { return dist(a) - dist(b); }).slice(0, 5);
-        var scaled = near.map(function (x) { return x.p.min / (x.sc.perUnit || 1) * Math.pow(it.sc.sc / x.sc.sc, F.b); }).sort(function (a, b) { return a - b; });
+        var scaled = near.map(function (x) { return x.p.min / (x.sc.perUnit || 1) * Math.pow(it.sc.sc / x.sc.sc, Math.max(1, F.b)); }).sort(function (a, b) { return a - b; });
         var exp = scaled.length ? scaled[Math.floor(scaled.length / 2)] : usual(it.sc.sc);
+        // items that keep players alive (more protection, more food, a better scope) cost extra:
+        // the stronger it is among its peers, the bigger the premium, up to the setting for the very best
+        var weaker = g.filter(function (x) { return x.sc.sc < it.sc.sc; }).length / Math.max(1, g.length - 1);
+        var prem = 1 + PREM() * Math.max(0, weaker - 0.5) * 2; exp *= prem;
         var raw = near.map(function (x) { return x.p.min / (x.sc.perUnit || 1); }).sort(function (a, b) { return a - b; });
         var lo = raw[Math.floor((raw.length - 1) * 0.25)], hi = raw[Math.ceil((raw.length - 1) * 0.75)];
         var best = g.every(function (x) { return x.sc.sc <= it.sc.sc; }), rank = g.filter(function (x) { return x.sc.sc > it.sc.sc; }).length + 1;
-        ROWS.push({ it: it, kind: pk, label: it.sc.label, ratio: priceU / exp, exp: exp * unit, expU: exp, priceU: priceU, unit: unit, lo: lo, hi: hi, best: best, rank: rank, of: g.length });
+        ROWS.push({ prem: prem, it: it, kind: pk, label: it.sc.label, ratio: priceU / exp, exp: exp * unit, expU: exp, priceU: priceU, unit: unit, lo: lo, hi: hi, best: best, rank: rank, of: g.length });
       });
     });
     var kinds = {}; ROWS.forEach(function (r) { var top = r.kind.split(":")[0]; kinds[top] = (kinds[top] || 0) + 1; });
     if (!Object.keys(KIND_ON).length) Object.keys(kinds).forEach(function (k) { KIND_ON[k] = true; });
     $("kinds").innerHTML = Object.keys(kinds).sort().map(function (k) { return "<label class='small'><input type='checkbox' data-kind='" + esc(k) + "'" + (KIND_ON[k] ? " checked" : "") + "> " + esc(k) + " (" + kinds[k] + ")</label>"; }).join("");
-    drawPc(); sellCheck(); catCheck();
+    sellCheck(); catCheck(); missCheck(); drawPc();
   }
-  function drawPc() {
+  function rowsShown() {
     var thr = Math.max(10, +$("thr").value || 50) / 100, q = lc($("q").value), showFine = $("showFine").checked;
-    var hasNew = DB.fields.indexOf("Recoil Change %") >= 0;
-    var list = ROWS.filter(function (r) {
+    return ROWS.filter(function (r) {
       if (!KIND_ON[r.kind.split(":")[0]]) return false;
       if (q && lc(r.it.n + " " + r.it.k + " " + r.kind).indexOf(q) < 0) return false;
       if (FINE[r.it.k] && !showFine) return false;
-      return true;
+      return r.hand || r.ratio > 1 + thr || r.ratio < 1 - Math.min(0.9, thr);
     });
-    // "more than X% below" = under (1 - X/100) of the usual price
-    list = list.filter(function (r) { return r.hand || r.ratio > 1 + thr || r.ratio < 1 - Math.min(0.9, thr); });
+  }
+  function sugOf(r) { return Math.max(1, Math.round(nice(r.exp))); }
+  function drawPc() {
+    var list = rowsShown(), thr = Math.max(10, +$("thr").value || 50) / 100;
+    var hasNew = DB.fields.indexOf("Recoil Change %") >= 0;
     list.sort(function (a, b) { return (a.hand - b.hand) || Math.abs(Math.log(b.ratio || 1)) - Math.abs(Math.log(a.ratio || 1)); });
-    $("pcNote").innerHTML = "<b>" + list.length + "</b> items to look at out of " + ROWS.length + " checked." + (hasNew ? "" : " <b>Attachments, explosives and food fullness light up after you upload the data.json from Item Database mod 1.4.2</b>; guns, armour, ammo and food work now.");
-    $("pcList").innerHTML = list.length ? "<div class='scroll' style='max-height:760px'><table><tr><th>Item</th><th>Price now</th><th>Why it's flagged</th><th>Suggested</th><th></th></tr>" + list.slice(0, 400).map(function (r) {
+    $("pcNote").innerHTML = "<b>" + list.length + "</b> items to look at out of " + ROWS.length + " checked." + (MIDX ? " Prices are read from <b>your market files</b>, so changes you've made show here straight away." : " Prices are from the item database (from the last time the Item Database mod ran). <b>Load your ExpansionMod folder in step 1</b> to check your latest prices and download changes.") + (hasNew ? "" : " Attachments light up after the 1.4.2+ data.json is uploaded.");
+    // whole groups that need a clean-up: a lot of the group is off, so fix it in one go
+    var grp = {};
+    ROWS.forEach(function (r) { if (r.hand || !KIND_ON[r.kind.split(":")[0]]) return; var g = grp[r.kind] = grp[r.kind] || { all: 0, off: [] }; g.all++; if ((r.ratio > 1 + thr || r.ratio < 1 - Math.min(0.9, thr)) && !FINE[r.it.k]) g.off.push(r); });
+    var adv = Object.keys(grp).filter(function (k) { var g = grp[k]; return g.off.length >= 4 && g.off.length / g.all >= 0.25; }).sort(function (a, b) { return grp[b].off.length - grp[a].off.length; });
+    $("pcAdvice").innerHTML = adv.slice(0, 8).map(function (k) {
+      var g = grp[k], hi = g.off.filter(function (r) { return r.ratio > 1; }).length, done = g.off.filter(function (r) { return CHOSEN[r.it.k] !== undefined; }).length;
+      return "<div class='adv'><span><b>" + esc(k) + " needs a clean-up:</b> " + g.off.length + " of " + g.all + " are off (" + hi + " too high, " + (g.off.length - hi) + " too low)" + (done ? ", " + done + " ticked" : "") + ".</span><button class='btn sm' data-useg='" + esc(k) + "'>Use all " + g.off.length + " suggestions</button></div>";
+    }).join("");
+    $("pcList").innerHTML = list.length ? "<div class='scroll' style='max-height:760px'><table><tr><th></th><th>Item</th><th>Price now</th><th>Why it's flagged</th><th>New price</th><th></th></tr>" + list.slice(0, 500).map(function (r) {
       var it = r.it, u = r.unit > 1 ? " per round" : "";
-      if (r.hand) return "<tr><td><b>" + esc(it.n) + "</b><div class='small muted'>" + esc(it.k) + "</div></td><td>" + fmt(it.p.min) + "</td><td class='small'><span class='tag'>check by hand</span> " + esc(it.sc.why) + "</td><td></td><td>" + fineBtn(it) + "</td></tr>";
-      var high = r.ratio > 1, pct = Math.round(Math.abs(r.ratio - 1) * 100);
-      var why = (it.sc.why ? capital(it.sc.why) : "Stats") + (r.best ? ", the strongest of its " + r.of + " " + r.label : ", " + ordinal(r.rank) + " strongest of " + r.of + " " + r.label) + ", but costs " + fmt(r.priceU) + u + "; " + r.label + " this strong go for " + (r.lo === r.hi ? fmt(r.lo) : fmt(r.lo) + "-" + fmt(r.hi)) + u + ".";
-      var sug = nice(r.exp);
-      return "<tr><td><b>" + esc(it.n) + "</b><div class='small muted'>" + esc(it.k) + " · " + esc(r.kind) + "</div></td><td>" + fmt(it.p.min) + (it.p.max !== it.p.min ? "-" + fmt(it.p.max) : "") + "</td><td class='small'><span class='tag" + (high ? " red" : "") + "'>" + pct + "% " + (high ? "too high" : "too low") + "</span> " + esc(why) + "</td><td><b>" + fmt(sug) + "</b>" + (r.unit > 1 ? "<div class='small muted'>" + fmt(r.expU) + " a round x " + r.unit + "</div>" : "") + "</td><td>" + fineBtn(it) + "</td></tr>";
-    }).join("") + "</table></div>" : "<p>Nothing flagged at this setting.</p>";
+      if (r.hand) return "<tr><td></td><td><b>" + esc(it.n) + "</b><div class='small muted'>" + esc(it.k) + "</div></td><td>" + plain(it.p.min) + "</td><td class='small'><span class='tag'>check by hand</span> " + esc(it.sc.why) + "</td><td></td><td>" + fineBtn(it) + "</td></tr>";
+      var high = r.ratio > 1, pct = Math.round(Math.abs(r.ratio - 1) * 100), sug = sugOf(r), on = CHOSEN[it.k] !== undefined;
+      var why = (it.sc.why ? capital(it.sc.why) : "Stats") + (r.best ? ", the strongest of its " + r.of + " " + r.label : ", " + ordinal(r.rank) + " strongest of " + r.of + " " + r.label) + ", but costs " + plain(r.priceU) + u + "; " + r.label + " this strong go for " + (r.lo === r.hi ? plain(r.lo) : plain(r.lo) + "-" + plain(r.hi)) + u + (r.prem > 1.005 ? ", plus " + Math.round((r.prem - 1) * 100) + "% for being one of the strongest" : "") + ".";
+      return "<tr class='" + (on ? "on" : "") + "'><td><input type='checkbox' data-pick='" + esc(it.k) + "'" + (on ? " checked" : "") + " title='Change this price'></td><td><b>" + esc(it.n) + "</b><div class='small muted'>" + esc(it.k) + " · " + esc(r.kind) + (it.file ? " · " + esc(it.file) : "") + "</div></td><td>" + plain(it.p.min) + (it.p.max !== it.p.min ? " - " + plain(it.p.max) : "") + "</td><td class='small'><span class='tag" + (high ? " red" : "") + "'>" + pct + "% " + (high ? "too high" : "too low") + "</span> " + esc(why) + "</td><td><input type='number' class='pin' data-price='" + esc(it.k) + "' value='" + (on ? CHOSEN[it.k] : sug) + "' min='1'><div class='small muted'>suggested " + sug + (r.unit > 1 ? " (" + plain(r.expU) + " a round x " + r.unit + ")" : "") + "</div></td><td>" + fineBtn(it) + "</td></tr>";
+    }).join("") + "</table></div>" + (list.length > 500 ? "<p class='small muted'>Showing the 500 most off. Use the filter or the groups to see the rest.</p>" : "") : "<p>Nothing flagged at this setting.</p>";
+    drawDl();
   }
   function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function ordinal(n) { return n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"); }
@@ -318,7 +410,25 @@
     try { localStorage.setItem("brazzPriceFine", JSON.stringify(FINE)); } catch (e2) {}
     drawPc();
   });
+  $("pcList").addEventListener("change", function (e) {
+    var c = e.target.closest("[data-pick]"), pr = e.target.closest("[data-price]");
+    if (c) { var box = $("pcList").querySelector("[data-price='" + cssq(c.dataset.pick) + "']"); if (c.checked) CHOSEN[c.dataset.pick] = Math.max(1, Math.round(+box.value || 0)); else delete CHOSEN[c.dataset.pick]; c.closest("tr").classList.toggle("on", c.checked); }
+    else if (pr) { var v = Math.round(+pr.value || 0); if (v > 0) { CHOSEN[pr.dataset.price] = v; var cb = pr.closest("tr").querySelector("[data-pick]"); cb.checked = true; pr.closest("tr").classList.add("on"); } }
+    else return;
+    keepChosen(); drawDl();
+  });
+  function cssq(s) { return String(s).replace(/['\\]/g, "\\$&"); }
+  function useRows(list, on) { list.forEach(function (r) { if (r.hand) return; if (on) CHOSEN[r.it.k] = sugOf(r); else delete CHOSEN[r.it.k]; }); keepChosen(); drawPc(); }
+  $("useShown").onclick = function () { var l = rowsShown(); useRows(l, true); toast("Ticked " + l.filter(function (r) { return !r.hand; }).length + " suggestions"); };
+  $("untickShown").onclick = function () { useRows(rowsShown(), false); };
+  $("pcAdvice").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-useg]"); if (!b) return;
+    var thr = Math.max(10, +$("thr").value || 50) / 100;
+    var l = ROWS.filter(function (r) { return r.kind === b.dataset.useg && !r.hand && !FINE[r.it.k] && (r.ratio > 1 + thr || r.ratio < 1 - Math.min(0.9, thr)); });
+    useRows(l, true); toast("Ticked " + l.length + " in " + b.dataset.useg);
+  });
   ["thr", "q", "showFine"].forEach(function (id) { $(id).addEventListener("input", drawPc); $(id).addEventListener("change", drawPc); });
+  $("prem").addEventListener("change", build);
   $("kinds").addEventListener("change", function (e) { var k = e.target.dataset.kind; if (k) { KIND_ON[k] = e.target.checked; drawPc(); } });
 
   // ---------- trader placement helpers ----------
@@ -347,7 +457,9 @@
   }
 
   // ---------- 3. sell never pays more than buy ----------
+  var SELLINFO = {}, PROBS = [];
   function sellCheck() {
+    SELLINFO = {}; PROBS = [];
     if (!S.marketOrder.length || !Object.keys(S.traders).length) return;
     var def = MSET && num(MSET.SellPricePercent) !== null ? num(MSET.SellPricePercent) : 65;
     var PL = placed(), probs = [], zoneWarn = [];
@@ -374,11 +486,12 @@
         var lowBuy = null, lowZ = "", hiSell = null, hiZ = "";
         bz.forEach(function (z) { var b = zb(z); if (!(b > 0)) return; var v = mn * b / 100; if (lowBuy === null || v < lowBuy) { lowBuy = v; lowZ = z; } });
         sz.forEach(function (z) { var v = mx * zs2(z) / 100; if (hiSell === null || v > hiSell) { hiSell = v; hiZ = z; } });
+        if (lowBuy !== null && hiSell !== null) SELLINFO[lc(it.ClassName)] = { buy: zb(lowZ), sell: zs2(hiZ) };
         if (lowBuy !== null && hiSell !== null && hiSell >= lowBuy) {
           var sp = zs2(hiZ), fixMax = Math.floor(mn * zb(lowZ) / sp * 0.97);
           var zsp = S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0;
           var src = zsp ? "zone " + zname(hiZ) + " pays " + sp + "% when selling" : (+it.SellPricePercent >= 0 ? "item SellPricePercent set to " + sp + "%" : "default sell percent " + sp + "%");
-          probs.push({ src: src, cls: it.ClassName, file: m.name, text: "buy for " + fmt(lowBuy) + " at " + zname(lowZ) + " (min price " + fmt(mn) + " when stock is full), sell for " + fmt(hiSell) + " at " + zname(hiZ) + " (max price " + fmt(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + fmt(fixMax) + ", or lower the sell percent (" + (S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? "zone " + zname(hiZ) : "item SellPricePercent") + ")." });
+          probs.push({ src: src, cls: it.ClassName, fix: fixMax, file: m.name, text: "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? "zone " + zname(hiZ) : "item SellPricePercent") + ")." });
         }
       });
     });
@@ -391,13 +504,16 @@
       var by = {}; probs.forEach(function (p) { by[p.src] = (by[p.src] || 0) + 1; });
       h += "<p><b>" + probs.length + " items let players buy and sell for profit.</b> What causes it:</p><ul>" + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return "<li>" + esc(k) + ": <b>" + by[k] + "</b> items</li>"; }).join("") + "</ul><p class='small muted'>The gap between min and max price is too wide for that sell percent. Either narrow the gap (lower MaxPriceThreshold, the fix shown per item) or lower the sell percent.</p>";
     }
-    h += probs.length ? "<p><b>Every item:</b></p><div class='scroll' style='max-height:420px'><table><tr><th>Item</th><th>File</th><th>Problem and fix</th></tr>" + probs.map(function (p) { return "<tr><td><b>" + esc(p.cls) + "</b></td><td class='small'>" + esc(p.file) + "</td><td class='small'>" + esc(p.text) + "</td></tr>"; }).join("") + "</table></div>" : "<p><b>All good:</b> nothing can be bought and sold back for profit at any trader.</p>";
+    PROBS = probs;
+    h += probs.length ? "<div class='row' style='margin:8px 0'><button class='btn sm' id='sfixAll'>Tick all " + probs.length + " fixes</button><button class='btn ghost sm' id='sfixNone'>Untick all</button><span class='small muted'>A ticked fix lowers that item's max price so selling can't pay more than buying. It goes into the download in step 6.</span></div><div class='scroll' style='max-height:420px'><table><tr><th></th><th>Item</th><th>File</th><th>Problem and fix</th></tr>" + probs.map(function (p) { var k = lc(p.cls); return "<tr><td><input type='checkbox' data-sfix='" + esc(k) + "'" + (SELLFIX[k] ? " checked" : "") + "></td><td><b>" + esc(p.cls) + "</b></td><td class='small'>" + esc(p.file) + "</td><td class='small'>" + esc(p.text) + "</td></tr>"; }).join("") + "</table></div>" : "<p><b>All good:</b> nothing can be bought and sold back for profit at any trader.</p>";
     $("sellOut").innerHTML = h;
   }
 
   // ---------- 4. categories no placed trader sells ----------
   var MAYBE = /^(tents?|fire_supplies|books|bandanas|flags|diving|spraycans|teddy_bears|jmc_equipment|mmg_nbc|bbp_floors|bbp_plaster|bbp_wallpapers|bbp_brazz_wallpapers_murals|food_gebs|brazz_health_shot|arma_heli|arma_heli_parts|rffs_expansion_uh1h|rffs_helis_parts)/i;
+  var NOTBUY = {};
   function catCheck() {
+    NOTBUY = {};
     if (!S.marketOrder.length || !Object.keys(S.traders).length || !Object.keys(S.maps).length) return;
     var PL = placed(), rows = [];
     S.marketOrder.forEach(function (key) {
@@ -414,11 +530,185 @@
       if (!buyable) S.market[key].obj.Items.some(function (it) { return Object.keys(S.traders).some(function (tk) { var m = modeIn(S.traders[tk], key, it.ClassName); return PL[tk] && (m === 0 || m === 1) && (buyable = true); }); });
       if (buyable) return;
       var why = !inFiles.length ? "not in any trader file" : notPlaced.length ? "its trader isn't placed on the map: " + notPlaced.join(", ") : "only listed as sell-only (:2) or hidden (:3): " + sellOnly.join(", ");
+      NOTBUY[key] = why;
       rows.push({ key: key, name: S.market[key].name, why: why, maybe: MAYBE.test(key) });
     });
     rows.sort(function (a, b) { return (b.maybe - a.maybe) || a.key.localeCompare(b.key); });
     $("catOut").innerHTML = "<p><b>" + rows.length + "</b> of " + S.marketOrder.length + " categories can't be bought anywhere.</p><div class='scroll' style='max-height:520px'><table><tr><th>Category</th><th>Why</th></tr>" + rows.map(function (r) { return "<tr><td><b>" + esc(r.name.replace(/\.json$/i, "")) + "</b> " + (r.maybe ? "<span class='tag red'>check</span>" : "") + "</td><td class='small'>" + esc(r.why) + "</td></tr>"; }).join("") + "</table></div>";
   }
+  // ---------- 5. spawns as loot, but no trader sells it ----------
+  var MISS = [];
+  function missCheck() {
+    MISS = [];
+    if (!S.marketOrder.length) return;
+    if (!Object.keys(S.types).length) { $("missOut").innerHTML = "Load your <b>mission folder</b> in step 1 (it has types.xml), or open the Types &amp; Market maker once so your loot settings are remembered."; return; }
+    // count a market file as "not sold" when no placed trader sells it, so items only listed there show up too
+    var buyKeys = S.marketOrder.filter(function (k) { return !NOTBUY[k]; });
+    var S2 = Object.assign({}, S, { marketOrder: buyKeys });
+    var ix = E.marketIndex(S);
+    // never suggest selling things that would hand players an edge or break a system: keycards, keys, explosives, missiles, admin and event items
+    var NEVER = /^cia_|dna|keycard|key_?card|_key\b|^key|missile|rpg|law_|grenade|landmine|claymore|mine$|_mine|c4|explosive|plastic_?explosive|ied|admin|debug|zombie|infected|dummy|static|wreck|ruined|_base$|event|quest|collect|trophy|token|coin|gold|silver/i;
+    MISS = E.missing(S2, null).filter(function (o) {
+      if (!o.file || E.DEFAULT_SKIP.test(o.file) || NEVER.test(o.cls)) return false;
+      var w = E.marketIndex(S).items[o.lc];
+      // already in a file you hid or made sell-only on purpose: leave it
+      if (w && /sell-only|hidden/.test(NOTBUY[w[0].file] || "") && !MAYBE.test(w[0].file)) return false;
+      return true;
+    });
+    MISS.forEach(function (o) {
+      var where = ix.items[o.lc];
+      if (where) {
+        var w = S.market[where[0].file], it = w.obj.Items[where[0].i];
+        o.reason = "spawns as loot (nominal " + o.nominal + "). It's already in " + w.name.replace(/\.json$/i, "") + ", but no placed trader sells that file (" + NOTBUY[where[0].file] + ")";
+        if (+it.MinPriceThreshold > 0) { o.price = +it.MinPriceThreshold; o.priceWhy = "its price in " + w.name.replace(/\.json$/i, ""); }
+        o.already = w.name;
+      }
+      if (!(o.price > 0)) o.price = 100;
+    });
+    var info = {}, byGroup = {};
+    DB.items.forEach(function (x) { var s = {}; Object.keys(x.s || {}).forEach(function (k) { s[DB.fields[k]] = x.s[k]; }); info[lc(x.k)] = { cat: DB.cats[x.c], group: s.Group || "", slot: s["Worn Slot"] || "" }; });
+    Object.keys(ix.items).forEach(function (c) {
+      var inf = info[c]; if (!inf) return;
+      var at = ix.items[c][0], f = S.market[at.file]; if (E.DEFAULT_SKIP.test(f.name) || NOTBUY[at.file]) return;
+      var pr = +f.obj.Items[at.i].MinPriceThreshold; if (!(pr > 0)) return;
+      [inf.cat + "|" + inf.group + "|" + inf.slot, inf.cat + "|" + inf.group].forEach(function (k) { (byGroup[k] = byGroup[k] || []).push(pr); });
+    });
+    var med = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); return a[a.length >> 1]; };
+    MISS.forEach(function (o) {
+      if (o.already) return;
+      var inf = info[o.lc]; if (!inf) return;
+      var a = byGroup[inf.cat + "|" + inf.group + "|" + inf.slot], b = byGroup[inf.cat + "|" + inf.group];
+      var use = a && a.length >= 3 ? a : b && b.length >= 3 ? b : null;
+      if (use) { o.price = nice(med(use)); o.priceWhy = "the middle price of the " + use.length + " " + (inf.group || inf.cat).toLowerCase() + " items you already sell"; }
+    });
+    MISS.sort(function (a, b) { return a.file.localeCompare(b.file) || a.cls.localeCompare(b.cls); });
+    drawMiss();
+  }
+  function drawMiss() {
+    if (!MISS.length) { $("missOut").innerHTML = "<p><b>All good:</b> everything that spawns can be bought somewhere.</p>"; return; }
+    var opts = S.marketOrder.filter(function (k) { return !NOTBUY[k]; }).map(function (k) { return S.market[k].name.replace(/\.json$/i, ""); }).sort();
+    var groups = {};
+    MISS.forEach(function (o, i) { var f = S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : o.file; (groups[f] = groups[f] || []).push(i); });
+    var names = Object.keys(groups).sort(function (x, y) { return groups[y].length - groups[x].length; });
+    $("missOut").innerHTML = "<p><b>" + MISS.length + "</b> items spawn but players can't buy them, sorted by the market file items like them are in. Open a file to see its items. Change the file or price if you want, then tick it. Keycards, keys, explosives, collectibles and event items are left out on purpose.</p>" +
+      "<div class='row' style='margin:8px 0'><input type='search' id='missQ' placeholder='Filter, e.g. an item name' style='max-width:260px'><button class='btn ghost sm' id='missNone'>Untick all</button><span class='small muted'>Ticked items are added to that market file in the download (max price = min price, stock settings copied from that file). If the file isn't sold by a trader yet, add it to one.</span></div><div id='missTbl'>" +
+      names.map(function (g) {
+        var ids = groups[g], on = ids.filter(function (i) { return ADDS[MISS[i].lc]; }).length;
+        return "<details class='mgrp'><summary>" + esc(g) + " <span class='muted'>(" + ids.length + " items" + (on ? ", " + on + " ticked" : "") + ")</span> <button class='btn ghost sm' data-mall='" + esc(g) + "'>Tick all " + ids.length + "</button></summary><table><tr><th></th><th>Item</th><th>Why</th><th>Add to market file</th><th>Price</th></tr>" + ids.map(function (i) {
+          var o = MISS[i], a = ADDS[o.lc], f = a ? a.file : g;
+          return "<tr class='" + (a ? "on" : "") + "'><td><input type='checkbox' data-miss='" + i + "'" + (a ? " checked" : "") + "></td><td><b>" + esc(o.cls) + "</b></td><td class='small'>" + esc(o.reason) + (o.priceWhy ? "<div class='muted'>price: " + esc(o.priceWhy) + "</div>" : "") + "</td><td><select data-mfile='" + i + "'>" + opts.map(function (x) { return "<option" + (x === f ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></td><td><input type='number' class='pin' data-mprice='" + i + "' value='" + (a ? a.price : plain(o.price)) + "' min='1'></td></tr>";
+        }).join("") + "</table></details>";
+      }).join("") + "</div>";
+  }
+  function missRow(i) {
+    var o = MISS[i], tr = $("missOut").querySelector("[data-miss='" + i + "']").closest("tr");
+    return { file: tr.querySelector("[data-mfile]").value, price: Math.max(1, Math.round(+tr.querySelector("[data-mprice]").value || 0)), cls: o.cls };
+  }
+  $("missOut").addEventListener("change", function (e) {
+    var t = e.target, i = t.dataset.miss || t.dataset.mfile || t.dataset.mprice; if (i === undefined) return;
+    var cb = $("missOut").querySelector("[data-miss='" + i + "']");
+    if (t !== cb) cb.checked = true;
+    if (cb.checked) ADDS[MISS[i].lc] = missRow(i); else delete ADDS[MISS[i].lc];
+    cb.closest("tr").classList.toggle("on", cb.checked); drawDl();
+  });
+  $("missOut").addEventListener("click", function (e) {
+    var ma = e.target.closest("[data-mall]");
+    if (ma) { e.preventDefault(); var det = ma.closest("details"); det.querySelectorAll("[data-miss]").forEach(function (cb) { ADDS[MISS[+cb.dataset.miss].lc] = missRow(+cb.dataset.miss); }); drawMiss(); drawDl(); var d2 = Array.prototype.filter.call($("missTbl").querySelectorAll("details"), function (d) { return d.querySelector("[data-mall]").dataset.mall === ma.dataset.mall; })[0]; if (d2) d2.open = true; }
+    if (e.target.id === "missNone") { ADDS = {}; drawMiss(); drawDl(); }
+  });
+  function filterMiss() {
+    var q = lc($("missQ").value);
+    $("missTbl").querySelectorAll("details").forEach(function (d) {
+      var any = false;
+      d.querySelectorAll("tr").forEach(function (tr, i) { if (!i) return; var hit = !q || lc(tr.cells[1].textContent).indexOf(q) >= 0; tr.style.display = hit ? "" : "none"; any = any || hit; });
+      d.style.display = any ? "" : "none"; if (q && any) d.open = true;
+    });
+  }
+  $("missOut").addEventListener("input", function (e) { if (e.target.id === "missQ") filterMiss(); });
+  $("sellOut").addEventListener("change", function (e) { var k = e.target.dataset.sfix; if (!k) return; if (e.target.checked) SELLFIX[k] = 1; else delete SELLFIX[k]; drawDl(); });
+  $("sellOut").addEventListener("click", function (e) {
+    if (e.target.id === "sfixAll") { PROBS.forEach(function (p) { SELLFIX[lc(p.cls)] = 1; }); sellCheck(); drawDl(); }
+    if (e.target.id === "sfixNone") { SELLFIX = {}; sellCheck(); drawDl(); }
+  });
+
+  // ---------- 6. download the changes ----------
+  function plan() {
+    // works on a fresh copy of your files each time, so downloading twice never doubles a change
+    var W = E.addFiles(E.emptyState(), RAW), ix = E.marketIndex(W), props = [], log = [], adds = [];
+    var cap = function (c, mn) { var si = SELLINFO[c]; return si && si.sell > 0 ? Math.floor(mn * si.buy / si.sell * 0.97) : Infinity; };
+    var classes = {}; Object.keys(CHOSEN).forEach(function (k) { classes[lc(k)] = 1; }); Object.keys(SELLFIX).forEach(function (k) { classes[k] = 1; });
+    var chosenLc = {}; Object.keys(CHOSEN).forEach(function (k) { chosenLc[lc(k)] = CHOSEN[k]; });
+    Object.keys(classes).forEach(function (c) {
+      (ix.items[c] || []).forEach(function (at) {
+        var it = W.market[at.file].obj.Items[at.i], omn = +it.MinPriceThreshold, omx = +it.MaxPriceThreshold;
+        var mn = chosenLc[c] !== undefined ? chosenLc[c] : omn;
+        // keep the same gap between min and max as before
+        var mx = omn > 0 ? Math.round(mn * omx / omn) : mn;
+        var why = [];
+        if (chosenLc[c] !== undefined && mn !== omn) why.push("new price");
+        var cp = cap(c, mn);
+        if ((SELLFIX[c] || chosenLc[c] !== undefined) && mx > cp) { mx = Math.max(mn, cp); why.push("max lowered so selling can't pay more than buying"); }
+        if (mx < mn) mx = mn;
+        if (mn === omn && mx === omx) return;
+        props.push({ file: at.file, i: at.i, cls: it.ClassName, newMin: mn, newMax: mx });
+        log.push({ file: W.market[at.file].name, cls: it.ClassName, o: omn + " - " + omx, n: mn + " - " + mx, why: why.join(", ") });
+      });
+    });
+    E.applyPrices(W, props);
+    var addList = Object.keys(ADDS).map(function (k) {
+      var a = ADDS[k], key = W.marketOrder.filter(function (x) { return lc(W.market[x].name.replace(/\.json$/i, "")) === lc(a.file); })[0];
+      return key ? { file: key, cls: a.cls, price: a.price } : null;
+    }).filter(Boolean).filter(function (a) { return !W.market[a.file].obj.Items.some(function (x) { return lc(x.ClassName) === lc(a.cls); }); });
+    adds = E.addMissing(W, addList);
+    adds.forEach(function (a) { log.push({ file: W.market[a.file].name, cls: a.cls, o: "not sold", n: a.price + " - " + a.price, why: "added (spawns as loot)" }); });
+    return { W: W, log: log };
+  }
+  function logText(log) {
+    var by = {}; log.forEach(function (l) { (by[l.file] = by[l.file] || []).push(l); });
+    return "BRAZZ & BLOOD price changes, " + new Date().toLocaleString() + "\r\n" + log.length + " changes in " + Object.keys(by).length + " market files\r\n\r\n" +
+      Object.keys(by).sort().map(function (f) { return f + "\r\n" + by[f].map(function (l) { return "  " + l.cls + ": " + l.o + "  ->  " + l.n + (l.why ? "   (" + l.why + ")" : ""); }).join("\r\n"); }).join("\r\n\r\n") + "\r\n";
+  }
+  var LASTLOG = [];
+  function drawDl() {
+    var nC = Object.keys(CHOSEN).length, nS = Object.keys(SELLFIX).length, nA = Object.keys(ADDS).length;
+    if (!nC && !nS && !nA) { $("dlList").innerHTML = "Nothing ticked yet."; $("dlBtn").disabled = true; LASTLOG = []; return; }
+    if (!S || !S.marketOrder.length) {
+      LASTLOG = Object.keys(CHOSEN).map(function (k) { return { file: "(load Market folder)", cls: k, o: "", n: String(CHOSEN[k]), why: "new price" }; });
+      $("dlList").innerHTML = "<b>" + nC + "</b> new prices ticked. <b>To get ready-to-use files, load your ExpansionMod folder in step 1.</b> Until then you can copy the list.";
+      $("dlBtn").disabled = true; return;
+    }
+    var p = plan(); LASTLOG = p.log;
+    var files = {}; p.log.forEach(function (l) { files[l.file] = 1; });
+    $("dlList").innerHTML = "<b>" + p.log.length + "</b> changes in <b>" + Object.keys(files).length + "</b> market files (" + nC + " new prices, " + nS + " sell fixes, " + nA + " added items)." +
+      "<div class='scroll' style='max-height:300px'><table><tr><th>File</th><th>Item</th><th>Old price</th><th>New price</th><th>Why</th></tr>" + p.log.map(function (l) { return "<tr><td class='small'>" + esc(l.file) + "</td><td><b>" + esc(l.cls) + "</b></td><td>" + esc(l.o) + "</td><td><b>" + esc(l.n) + "</b></td><td class='small muted'>" + esc(l.why) + "</td></tr>"; }).join("") + "</table></div>";
+    $("dlBtn").disabled = !p.log.length;
+  }
+  function saveZip(name, files) {
+    var blob = new Blob(E.zip(files), { type: "application/zip" });
+    if (window.showSaveFilePicker && $("askWhere").checked) {
+      window.showSaveFilePicker({ suggestedName: name, types: [{ description: "Zip file", accept: { "application/zip": [".zip"] } }] })
+        .then(function (h) { return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }); })
+        .then(function () { toast("Saved " + name); })
+        .catch(function (e) { if (e && e.name !== "AbortError") toast("Couldn't save there: " + e.message); });
+      return;
+    }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  function stamp() { var d = new Date(), q = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + q(d.getMonth() + 1) + "-" + q(d.getDate()) + "_" + q(d.getHours()) + q(d.getMinutes()); }
+  $("dlBtn").onclick = function () {
+    var p = plan(), files = E.writeFiles(p.W, true);
+    var bad = E.verify(p.W, files);
+    if (bad.length) { $("dlMsg").innerHTML = "<span style='color:#f0a49e'><b>Stopped, nothing downloaded:</b> " + bad.slice(0, 5).map(esc).join("<br>") + "</span>"; return; }
+    files.push({ path: "CHANGES.txt", text: logText(p.log) });
+    saveZip("BRAZZ_price_changes_" + stamp() + ".zip", files.map(function (f) { return { path: f.path, text: f.text }; }));
+    $("dlMsg").innerHTML = "<b>Downloaded " + (files.length - 1) + " market files</b> with " + p.log.length + " changes, checked before saving (valid files, same items, prices written right). Your ticks stay, so after you upload and reload the page you can untick everything.";
+  };
+  $("copyList").onclick = function () {
+    var t = logText(LASTLOG);
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("List copied"); }, function () { toast("Couldn't copy"); });
+  };
+  $("clearChosen").onclick = function () { CHOSEN = {}; SELLFIX = {}; ADDS = {}; keepChosen(); build(); };
 })();
 </script>
 </body>
