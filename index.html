@@ -614,6 +614,15 @@
     .banner .cap { position: static; padding: 10px; background: var(--panel); }
     .banner::after { display: none; }
   }
+  #mylo .lorow { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+  #mylo .lorow:last-child { border-bottom: 0; }
+  #mylo .lorow b { font-family: Oswald, sans-serif; font-weight: 500; font-size: 17px; letter-spacing: .02em; }
+  #mylo .lorow .m { grid-column: 1; font-size: 12.5px; color: var(--muted); }
+  #mylo .lorow .acts { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; }
+  #mylo .lolist { max-height: 250px; overflow: auto; margin-top: 4px; }
+  #mylo .cur { background: rgba(201,162,76,.07); border-radius: 8px; padding: 9px 10px; border-bottom: 0; margin-bottom: 4px; }
+  #mylo .xdel { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  #mylo .xdel.sure { border-color: #d23a31; color: #ff6b5f; }
 </style>
 </head>
 <body>
@@ -762,6 +771,10 @@
       </div>
       <hr class="sep">
       <p class="muted small">All support goes through <b>Discord tickets</b>, not DMs. Read the <a href="#help">Help page</a> first: most problems are fixed by a relog.</p>
+    </div>
+    <div class="card" id="mylo">
+      <h3>My saved loadouts</h3>
+      <div id="myloBody"></div>
     </div>
   </div>
 
@@ -3153,6 +3166,12 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     window.addEventListener("storage", function (e) { if (ready && (e.key === "brazzLoadout" || e.key === "brazzLoadouts")) { if (e.key === "brazzLoadout") fromList(stored()); draw(); } });
   }
   function stored() { try { return JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) { return []; } }
+  // used by "My saved loadouts" on the home page: open a saved list in the builder
+  window.brazzOpenLoadout = function (items) {
+    try { localStorage.setItem("brazzLoadout", JSON.stringify(items || [])); } catch (e) {}
+    if (ready) { fromList(items || []); changed(); }
+    location.hash = "#loadout";
+  };
   function savedList() { try { return JSON.parse(localStorage.getItem("brazzLoadouts") || "[]"); } catch (e) { return []; } }
   function toList() {
     var out = [];
@@ -3416,6 +3435,63 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && PICK) closePick(); });
   window.toastLB = function (msg) { var el = document.querySelector(".toast"); if (!el) return; el.textContent = msg; el.classList.add("on"); setTimeout(function () { el.classList.remove("on"); }, 2600); };
   if (/^#loadout/.test(location.hash)) window.LBInit();
+})();
+</script>
+
+<script>
+// ---------- My saved loadouts (home page) ----------
+(function () {
+  var el = document.getElementById("myloBody"); if (!el) return;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var get = function (k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+  var INFO = null, asked = false, SURE = -1;
+  function info() {
+    if (asked) return; asked = true;
+    fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return;
+      var bp = d.fields.indexOf("Buy Price"); INFO = {};
+      d.items.forEach(function (x) { var m = bp >= 0 && x.s ? /\d+/.exec(String(x.s[bp] || "")) : null; INFO[x.k.toLowerCase()] = { n: x.n || x.k, gun: d.cats[x.c] === "Guns", p: m ? +m[0] : 0 }; });
+      draw();
+    }).catch(function () {});
+  }
+  function sum(items) {
+    var price = 0, loot = 0, guns = [];
+    items.forEach(function (k) { var o = INFO && INFO[String(k).toLowerCase()]; if (!o) return; if (o.p) price += o.p; else loot++; if (o.gun) guns.push(o.n); });
+    var bits = [items.length + " item" + (items.length === 1 ? "" : "s")];
+    if (INFO) { bits.push("about " + price.toLocaleString("en-US") + " at traders" + (loot ? " (+" + loot + " loot only)" : "")); if (guns.length) bits.push(guns.slice(0, 2).join(" + ")); }
+    return bits.join(" · ");
+  }
+  function draw() {
+    var saved = get("brazzLoadouts"), cur = get("brazzLoadout");
+    var curSaved = cur.length && saved.some(function (s) { return JSON.stringify(s.items) === JSON.stringify(cur); });
+    if (!saved.length && !cur.length) {
+      el.innerHTML = "<p class='muted small'>Plan your kit in the <b>Loadout Builder</b>: pick a gun, attachments, armour and a backpack, and see the total price, weight and protection. Save it with a name and it shows up here, ready for your next trader run.</p><a class='btn solid' href='#loadout'>Open the Loadout Builder</a><p class='muted small' style='margin-top:10px'>Saved on this device and browser only.</p>";
+      return;
+    }
+    if (saved.length || cur.length) info();
+    var h = "";
+    if (cur.length && !curSaved) h += "<div class='lorow cur'><b>Current loadout <span class='muted small'>(not saved)</span></b><div class='m'>" + esc(sum(cur)) + "</div><div class='acts'><button class='btn solid sm' data-locur>Open</button></div></div>";
+    h += "<div class='lolist'>" + saved.map(function (s, i) {
+      return "<div class='lorow'><b>" + esc(s.name) + "</b><div class='m'>" + esc(sum(s.items || [])) + "</div><div class='acts'><button class='btn solid sm' data-loopen='" + i + "'>Open</button><button class='xdel" + (SURE === i ? " sure" : "") + "' data-lodel='" + i + "' title='Delete'>" + (SURE === i ? "Delete?" : "×") + "</button></div></div>";
+    }).join("") + "</div>";
+    h += "<p class='muted small' style='margin:8px 0 0'>" + (saved.length ? saved.length + " saved. " : "No saved loadouts yet: open the builder and use Save. ") + "Saved on this device and browser only. <a href='#loadout'>Loadout Builder</a></p>";
+    el.innerHTML = h;
+  }
+  el.addEventListener("click", function (e) {
+    var o = e.target.closest("[data-loopen]"), c = e.target.closest("[data-locur]"), d = e.target.closest("[data-lodel]");
+    if (o) { var s = get("brazzLoadouts")[+o.dataset.loopen]; if (s && window.brazzOpenLoadout) window.brazzOpenLoadout(s.items); return; }
+    if (c) { location.hash = "#loadout"; return; }
+    if (d) {
+      var i = +d.dataset.lodel;
+      if (SURE !== i) { SURE = i; draw(); setTimeout(function () { if (SURE === i) { SURE = -1; draw(); } }, 3000); return; }
+      var sv = get("brazzLoadouts"); sv.splice(i, 1); SURE = -1;
+      try { localStorage.setItem("brazzLoadouts", JSON.stringify(sv)); } catch (e2) {}
+      draw();
+    }
+  });
+  window.addEventListener("storage", function (e) { if (e.key === "brazzLoadout" || e.key === "brazzLoadouts") draw(); });
+  window.addEventListener("hashchange", draw);
+  draw();
 })();
 </script>
 </body>
