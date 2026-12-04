@@ -1,26 +1,37 @@
 {
- "generated": 1796358218,
+ "generated": 1796396122,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1796358218,
+   "checked": 1796396122,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 6,
+   "players": 1,
    "maxPlayers": 40,
    "modCount": 37
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1796358218,
+   "checked": 1796396122,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 0,
+   "players": 3,
    "maxPlayers": 40,
    "modCount": 37
   }
  },
  "mods": [
+  {
+   "id": "2572331007",
+   "name": "DayZ-Expansion-Bundle",
+   "title": "DayZ-Expansion-Bundle",
+   "updated": 1796394784,
+   "size": 2830181464,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "id": "3503947247",
    "name": "BRAZZ & BLOOD DONOR PACK",
@@ -38,17 +49,6 @@
    "title": "BaseBuildingPlus",
    "updated": 1796161517,
    "size": 320451289,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "2572331007",
-   "name": "DayZ-Expansion-Bundle",
-   "title": "DayZ-Expansion-Bundle",
-   "updated": 1796074326,
-   "size": 2822361405,
    "servers": [
     "S1",
     "S2"
@@ -430,6 +430,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1796394784,
+   "type": "updated",
+   "id": "2572331007",
+   "name": "DayZ-Expansion-Bundle",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1796340963,
    "type": "updated",
