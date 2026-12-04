@@ -283,7 +283,7 @@
       var fu = num(s["Fullness Index"]);
       // containers hold liquids, and pills are medicine: neither is food, so they're not priced as food
       if (/bottle|canteen|cauldron|^pot$|canister|flask|jerry|thermos|tablets|pills|antibiotic|vitamin|charcoal|chelating|purification|painkiller|tetracycline|morphine|epinephrine|saline/i.test(it.k)) return null;
-      if (!(en + wa > 0)) return { peer: "Food", sc: null, hand: true, why: "no energy or water: any special effect (stamina, warmth...) can't be read, check it by hand", label: "food" };
+      if (!(en + wa > 0)) return null; // bottles, canteens, pots, jerrycans: they hold liquids, nothing to price as food
       var val = en + wa * 0.6 + nu * 5;
       if (fu > 0) val = val / Math.sqrt(fu); // filling your stomach fast is worth less
       return { peer: "Food", sc: val, why: fmt(en) + " energy, " + fmt(wa) + " water" + (fu ? ", fills " + fu : ""), label: "food" };
