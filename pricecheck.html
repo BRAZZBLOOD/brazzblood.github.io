@@ -281,6 +281,8 @@
     if (c === "Food And Drink") {
       var en = num(s["Energy (whole item)"]) || num(s["Cooked Energy (whole item)"]) || 0, wa = num(s["Water (whole item)"]) || 0, nu = num(s["Nutrition Index"]) || 0;
       var fu = num(s["Fullness Index"]);
+      // containers hold liquids, and pills are medicine: neither is food, so they're not priced as food
+      if (/bottle|canteen|cauldron|^pot$|canister|flask|jerry|thermos|tablets|pills|antibiotic|vitamin|charcoal|chelating|purification|painkiller|tetracycline|morphine|epinephrine|saline/i.test(it.k)) return null;
       if (!(en + wa > 0)) return { peer: "Food", sc: null, hand: true, why: "no energy or water: any special effect (stamina, warmth...) can't be read, check it by hand", label: "food" };
       var val = en + wa * 0.6 + nu * 5;
       if (fu > 0) val = val / Math.sqrt(fu); // filling your stomach fast is worth less
