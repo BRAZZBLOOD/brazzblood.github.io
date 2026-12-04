@@ -197,8 +197,9 @@
     <div id="vehicles"></div>
   </div>
 
-  <!-- 3 MISSING -->
-  <div class="card off" id="s3">
+  <!-- 3 MISSING: now done in Price check (step 5), so it lives in one place -->
+  <div class="card"><h2><span class="n">3</span>Items nobody sells</h2><p class="small" style="margin:0">Adding items that spawn but no trader sells now lives in one place: <a href="pricecheck.html">Price check, step 5</a> (grouped by file, with prices from what you already charge). <a href="build.html">Build / check my server</a> shows how many there are.</p></div>
+  <div class="card off" id="s3" style="display:none">
     <h2><span class="n">3</span>Sell these missing items?</h2>
     <p class="muted small" style="margin:0"><b>What this does:</b> finds items that <b>spawn as loot</b> (nominal 1 or more) but no trader sells, plus <b>parts for vehicles you sell</b> that aren't sold yet. <b>How:</b> tick the ones you want traders to sell. The page suggests a market file (where similar items are) and a price (the usual price in that file). Change either if you like. Nothing is added unless you tick it.</p>
     <div class="row" style="margin-top:10px"><input type="search" id="missQ" placeholder="Filter…"><button class="btn ghost sm" id="missAll">Tick all shown</button><button class="btn ghost sm" id="missNone">Untick all</button></div>

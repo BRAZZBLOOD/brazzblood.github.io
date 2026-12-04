@@ -45,6 +45,14 @@
   .task p { margin: 0; color: var(--muted); font-size: 14.5px; }
   .task .need { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
   .task .need span { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
+  .hero { display: flex; gap: 18px; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; background: linear-gradient(135deg, rgba(163,32,28,.28), rgba(201,162,76,.10)); border: 1px solid var(--brass-dim); border-radius: 14px; padding: 20px 22px; margin: 6px 0 22px; }
+  .hero:hover { border-color: var(--brass); }
+  .hero .k { font-family: Oswald, sans-serif; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; color: var(--brass); }
+  .hero .h { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: 30px; letter-spacing: .04em; }
+  .hero .h span { color: var(--blood-bright, #d23a31); }
+  .hero p { margin: 6px 0 0; color: var(--muted); max-width: 760px; font-size: 14.5px; }
+  @media (max-width: 700px) { .hero { flex-direction: column; align-items: flex-start; } }
+  .btn.solid { background: var(--brass); color: #17130a; font-weight: 600; border-color: var(--brass); }
 </style>
 </head>
 <body>
@@ -55,34 +63,39 @@
   </div>
   <p class="muted" style="max-width:860px">Everything for running the economy and keeping the website up to date. Pick what you want to do below; each tool explains itself step by step. They only read files you pick on your own PC and give you new files to download. <b>Nothing is uploaded and nothing on the server changes until you copy the files there yourself.</b></p>
 
-  <div class="flow">
-    <div><b>1</b><span>Check</span><small>Server checks finds problems</small></div>
-    <div><b>2</b><span>Fix</span><small>Economy tool or maker makes the files</small></div>
-    <div><b>3</b><span>Compare</span><small>Server checks shows what changes</small></div>
-    <div><b>4</b><span>Upload</span><small>Copy the files to the server, restart</small></div>
-  </div>
+  <a class="hero" href="build.html">
+    <div><div class="k">All in one</div><div class="h">Build / check my <span>server</span></div>
+    <p>Load a mission folder and a profiles folder (a fresh vanilla server, yours or a test build). It works out the map, runs every check in order, can move your loot setup to another map (tiers squeezed to fit, places swapped), repairs broken XML, and shows step by step how to get from that setup to your BRAZZ &amp; BLOOD setup. One download at the end with the fixed files and a checklist.</p></div>
+    <span class="btn solid">Start &rarr;</span>
+  </a>
 
-  <h2>What do you want to do?</h2>
+  <h2>Or do one job on its own</h2>
+  <p class="muted small" style="margin:-4px 0 12px">Each job has one home. The all-in-one page above runs the checks from all of them and points here to fix things.</p>
   <div class="tasks">
     <a class="task" href="checks.html">
-      <div class="tt"><span class="ic">1</span><div><b>Check my server</b><em>Start here</em></div></div>
-      <p>One report on everything: typos and broken entries, items that spawn but no trader sells (with a suggested price matched to similar items), money exploits, the real price of every vehicle with its parts, and game-breaking warnings like storage over 1,000 slots or cargo-in-cargo. Also compares two sets of files.</p>
-      <div class="need"><span>You need: Market, Traders and mission folders</span><span>You get: a report (.txt)</span></div>
+      <div class="tt"><span class="ic">1</span><div><b>Find problems</b><em>Server checks</em></div></div>
+      <p>The full read-only report: typos and broken entries, money exploits, the real price of every vehicle with its parts, storage over 1,000 slots, cargo-in-cargo. Also compares two sets of files to show exactly what changed.</p>
+      <div class="need"><span>You need: Market, Traders and mission folders (or nothing: quick mode uses your item database)</span><span>You get: a report (.txt)</span></div>
+    </a>
+    <a class="task" href="pricecheck.html">
+      <div class="tt"><span class="ic">2</span><div><b>Price each item right</b><em>Price check</em></div></div>
+      <p>Compares every gun, attachment, armour, ammo and food item with its peers and suggests fair prices (stronger items cost more). Fixes buy-cheap-sell-dear, adds items that spawn but nobody sells, and downloads only the changed market files with a list of every change.</p>
+      <div class="need"><span>You need: your ExpansionMod folder (and mission folder for zones)</span><span>You get: changed Market files</span></div>
     </a>
     <a class="task" href="economy.html">
-      <div class="tt"><span class="ic">2</span><div><b>Fix and balance prices</b><em>Economy tool</em></div></div>
-      <p>Fixes what the check found and balances prices from item stats: stronger never costs less, closes exploits, adds missing items, bunches colour versions, tunes stock. <b>Optimal auto run</b> does it all in one click; every change says why. Keeps a log with undo.</p>
+      <div class="tt"><span class="ic">3</span><div><b>Rebalance the whole market</b><em>Economy tool</em></div></div>
+      <p>Reprices everything at once from item stats (hardcore, balanced or generous), tunes stock, bunches colour versions into one trader slot, and makes trader files for a new map. Keeps a log with undo.</p>
       <div class="need"><span>You need: Market, Traders and mission folders</span><span>You get: new Market and Trader files</span></div>
     </a>
     <a class="task" href="maker.html">
-      <div class="tt"><span class="ic">3</span><div><b>Add a new mod or donor gear</b><em>Types &amp; Market maker</em></div></div>
-      <p>Drop in a mod's .pbo (or config.cpp) and get types.xml and Market files for every item: loot settings copied from the closest vanilla item, donor gear priced like your other donors, everything else priced from similar items, scaled by storage. Remembers your setup, so usually you only drop the .pbo.</p>
+      <div class="tt"><span class="ic">4</span><div><b>Add a new mod or donor gear</b><em>Types &amp; Market maker</em></div></div>
+      <p>Drop in a mod's .pbo (or config.cpp) and get types.xml and Market files for every item, with BRAZZ naming, loot settings from the closest vanilla item and prices from similar items. Remembers your setup.</p>
       <div class="need"><span>You need: the mod's .pbo files</span><span>You get: types, Market file, item list, read-me</span></div>
     </a>
-    <a class="task" href="pricecheck.html">
-      <div class="tt"><span class="ic">4</span><div><b>Is everything priced right?</b><em>Price check</em></div></div>
-      <p>Scores every gun, attachment, armour, ammo and food item from its stats and compares it only with its peers (optics with optics, guns of the same calibre, ammo per round). Flags anything far above or below the usual price, says why and suggests a price; "fine as is" hides it. Also checks that selling never pays more than buying at any trader, and lists market categories no placed trader sells. Players never see any of this.</p>
-      <div class="need"><span>Works now from your item database; add Market, Traders and mission folders for the sell and category checks</span><span>You get: a list to fix in the Economy tool</span></div>
+    <a class="task" href="build.html">
+      <div class="tt"><span class="ic">5</span><div><b>Move to another map</b><em>Part of Build / check</em></div></div>
+      <p>Pick Chernarus, Livonia, Sakhal or Nasdara. Your 9 tiers are spread evenly onto the new map's tiers, Deer Isle-only places are swapped or turned off, and the checklist lists every file that holds map positions to redo.</p>
+      <div class="need"><span>You need: your mission folder</span><span>You get: moved types and limits files, checklist</span></div>
     </a>
     <div class="task soon">
       <div class="tt"><span class="ic">+</span><div><b>Make quests</b><em>Coming soon</em></div></div>
