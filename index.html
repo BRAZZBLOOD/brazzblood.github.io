@@ -114,21 +114,45 @@
   .sg-soon p { margin: 0; color: #d8d1c2; }
   @media (max-width: 900px) { .sg-pts, .sg-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sg-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 760px) { .sg-grid, .sg-pts, .sg-tips, .sg-links { grid-template-columns: 1fr; } .sg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sg-hero h2 { font-size: 32px; } .sg-hero { padding: 22px 18px; } }
+  .sg-split { border-color: var(--blood); background: radial-gradient(ellipse at 100% 100%, rgba(163,32,28,.22), transparent 60%), var(--panel); }
+  .sg-splitgrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: center; }
+  .sg-steps { margin: 6px 0 0; padding-left: 22px; } .sg-steps > li { margin: 0 0 10px; } .sg-steps ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); } .sg-steps ul li { margin: 3px 0; }
+  .sg-steps b { color: var(--brass); }
+  kbd { background: #0f0e0b; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font: 600 12.5px Inter, sans-serif; color: var(--text); }
+  .sg-demo { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 10px; border-radius: 12px; background: #0b0a08; border: 1px solid var(--line); }
+  .sg-win { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 12.5px; min-height: 170px; }
+  .sg-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: #12100c; border-bottom: 1px solid var(--line); }
+  .sg-bar i { width: 7px; height: 7px; border-radius: 50%; background: #3a332a; } .sg-bar span { margin-left: 6px; color: var(--muted); font-size: 11.5px; }
+  .sg-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-bottom: 1px dashed var(--line); }
+  .sg-row.sm { color: #cfc7b6; } .sg-row em { font-style: normal; color: var(--brass); border: 1px solid var(--brass-dim); border-radius: 999px; padding: 0 7px; font-size: 11px; }
+  .sg-row em.p { width: 16px; height: 16px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+  .sg-new { color: var(--brass); animation: sgIn 4s ease-in-out infinite; }
+  .sg-tot { display: flex; justify-content: space-between; padding: 6px 9px; } .sg-tot b { font-family: Oswald, sans-serif; color: var(--brass); }
+  .sg-cnt::after { content: "30,000"; animation: sgCnt 4s steps(1) infinite; }
+  .sg-hb { display: flex; align-items: center; gap: 8px; padding: 2px 9px 8px; color: var(--muted); font-size: 11.5px; } .sg-hb i { flex: 1; height: 6px; background: #2c271d; border-radius: 3px; overflow: hidden; } .sg-hb u { display: block; height: 100%; width: 70%; background: linear-gradient(90deg, var(--blood), var(--brass)); animation: sgBar 4s ease-in-out infinite; }
+  .sg-fly { position: absolute; left: 22%; top: 43%; background: var(--brass); color: #17130a; font-weight: 700; font-size: 11.5px; border-radius: 999px; padding: 2px 9px; box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: 0; animation: sgFly 4s ease-in-out infinite; pointer-events: none; }
+  @keyframes sgFly { 0%, 12% { opacity: 0; transform: translate(0, 0) scale(.8); } 18% { opacity: 1; transform: translate(0, 0) scale(1); } 45% { opacity: 1; transform: translate(150%, -10px) scale(1); } 52%, 100% { opacity: 0; transform: translate(165%, -10px) scale(.7); } }
+  @keyframes sgIn { 0%, 48% { opacity: 0; } 55%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes sgCnt { 0%, 49% { content: "30,000"; } 50%, 100% { content: "42,500"; } }
+  @keyframes sgBar { 0%, 49% { width: 70%; } 58%, 92% { width: 52%; } 100% { width: 70%; } }
+  @media (max-width: 900px) { .sg-splitgrid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .sg-fly { display: none; } .sg-new, .sg-hb u, .sg-cnt::after { animation: none; } .sg-new { opacity: 1; } }
   /* ---------- bloody tabs ---------- */
-  .tab, .stab { position: relative; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
-  .tab::after, .stab::after { content: ""; position: absolute; left: 50%; top: calc(100% - 2px); width: 6px; height: 0; margin-left: -3px; background: linear-gradient(180deg, #a3201c, #d23a31); border-radius: 0 0 4px 4px; opacity: 0; transition: height .35s cubic-bezier(.5,1.6,.5,1), opacity .2s; pointer-events: none; }
-  .tab:hover, .stab:hover { border-color: var(--blood-bright); color: #f3e0dc; box-shadow: 0 0 0 1px rgba(210,58,49,.25), 0 6px 18px rgba(163,32,28,.35); }
-  .tab:hover::after, .stab:hover::after { height: 9px; opacity: 1; }
-  .tab.on, .stab.on { box-shadow: 0 0 14px rgba(201,162,76,.45), inset 0 -2px 0 rgba(163,32,28,.55); animation: tabEmber 2.8s ease-in-out infinite; }
-  .tab.on::after, .stab.on::after { height: 11px; opacity: 1; width: 7px; margin-left: -3.5px; background: linear-gradient(180deg, #8a1714, #d23a31); animation: tabDrip 3.2s ease-in-out infinite; }
-  @keyframes tabEmber { 0%, 100% { box-shadow: 0 0 10px rgba(201,162,76,.35), inset 0 -2px 0 rgba(163,32,28,.55); } 50% { box-shadow: 0 0 20px rgba(210,58,49,.55), inset 0 -2px 0 rgba(210,58,49,.8); } }
-  @keyframes tabDrip { 0%, 100% { height: 8px; } 55% { height: 14px; } 70% { height: 9px; } }
-  .tab.hot, .stab.hot { border-color: var(--blood-bright); color: #fff1ec; background: linear-gradient(110deg, rgba(163,32,28,.55) 0%, rgba(163,32,28,.2) 40%, rgba(255,190,120,.35) 50%, rgba(163,32,28,.2) 60%, rgba(163,32,28,.55) 100%); background-size: 260% 100%; animation: tabShine 3.4s linear infinite; font-weight: 600; }
-  .tab.hot.on, .stab.hot.on { background: var(--brass); color: #17130a; animation: tabEmber 2.8s ease-in-out infinite; }
-  .tab.hot b, .stab.hot b { font-size: 10px; letter-spacing: .08em; background: #d23a31; color: #fff; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
-  @keyframes tabShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
-  nav.tabs { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--blood) 15%, var(--blood-bright) 50%, var(--blood) 85%, transparent) 1; }
-  @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::after, .stab::after { animation: none !important; transition: none; } }
+  .tab, .stab { position: relative; flex: 1 1 auto; text-align: center; padding: 9px 16px; font-size: 14.5px; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
+  .tab::before, .stab::before { content: ""; position: absolute; left: 8%; right: 8%; top: calc(100% - 3px); height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235e0b09'/%3E%3Cstop offset='.45' stop-color='%23a3161a'/%3E%3Cstop offset='1' stop-color='%23d42a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0,0H100V3C96,3 95,5 94.5,9C94,13.5 91.8,13.5 91.4,9C91,5 88,4 80,4C72,4 70.5,6 70,14C69.5,22 65.5,22 65,14C64.6,6 62,4 52,4C44,4 42.4,5 42,8.5C41.6,12 39.2,12 38.8,8.5C38.4,5 34,3.6 26,3.6C18,3.6 16.4,5 16,11C15.6,17.5 12.2,17.5 11.8,11C11.4,5 8,3 0,3Z'/%3E%3Cpath fill='%23ff8a7a' opacity='.35' d='M66.2,9C66.4,13 67.4,15 68.2,13C68.6,11 68,9 67,8.5Z'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; transform: scaleY(0); transform-origin: top; transition: transform .55s cubic-bezier(.55,0,.75,.6); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); z-index: 2; }
+  .tab::after, .stab::after { content: ""; position: absolute; left: 68%; top: calc(100% + 8px); width: 5px; height: 7px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 35% 30%, #ff7a6a, #c21f1c 45%, #6d0c0a); opacity: 0; pointer-events: none; z-index: 2; }
+  .tab:hover, .stab:hover { border-color: var(--blood-bright); color: #f6e2de; box-shadow: 0 0 0 1px rgba(210,58,49,.3), 0 6px 18px rgba(163,32,28,.4); }
+  .tab:hover::before, .stab:hover::before { transform: scaleY(1); }
+  .tab:hover::after, .stab:hover::after { animation: bDrop 1.6s .5s ease-in 1 both; }
+  .tab.on, .stab.on { box-shadow: 0 0 14px rgba(201,162,76,.4), inset 0 -3px 0 #8e1412; animation: tabEmber 3s ease-in-out infinite; }
+  .tab.on::before, .stab.on::before { transform: scaleY(1); animation: bOoze 4.5s ease-in-out infinite; }
+  .tab.on::after, .stab.on::after { animation: bDrop 3.2s 1s ease-in infinite; }
+  @keyframes tabEmber { 0%, 100% { box-shadow: 0 0 10px rgba(201,162,76,.35), inset 0 -3px 0 #8e1412; } 50% { box-shadow: 0 0 22px rgba(210,58,49,.6), inset 0 -3px 0 #c21f1c; } }
+  @keyframes bOoze { 0%, 100% { transform: scaleY(.85); } 45% { transform: scaleY(1.25); } 60% { transform: scaleY(.95); } }
+  @keyframes bDrop { 0% { opacity: 0; transform: translateY(-6px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 55% { opacity: 1; transform: translateY(2px) scale(1, 1.15); } 100% { opacity: 0; transform: translateY(26px) scale(.8, 1.3); } }
+  nav.tabs { position: sticky; border-bottom: 0; }
+  nav.tabs::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath fill='%238e1412' d='M0,0H240V2.5C228,2.5 226,3.5 225.5,6C225,9 222.6,9 222.2,6C221.8,3.5 214,3 196,3C178,3 176.5,4 176,9C175.5,14.5 172,14.5 171.6,9C171.2,4 166,3 140,3C116,3 114.5,4 114,6.5C113.6,9 111.6,9 111.2,6.5C110.8,4 104,2.8 80,2.8C60,2.8 58.6,4 58.2,10.5C57.8,15.5 54.4,15.5 54,10.5C53.6,4 50,2.5 30,2.5C14,2.5 12.4,3.4 12,5.5C11.6,7.6 9.6,7.6 9.2,5.5C8.8,3.4 6,2.5 0,2.5Z'/%3E%3C/svg%3E") left top / 240px 12px repeat-x; pointer-events: none; opacity: .9; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::before, .stab::before, .tab::after, .stab::after { animation: none !important; transition: none; } }
 
   /* ---------- Layout ---------- */
   main .wrap { padding-top: 22px; padding-bottom: 60px; }
@@ -721,7 +745,7 @@
 <nav class="tabs">
   <div class="wrap" id="tabs">
     <a class="tab" data-p="home" href="#home">Home</a>
-    <a class="tab hot" data-p="guide" href="#guide">Site Guide<b>NEW</b></a>
+    <a class="tab" data-p="guide" href="#guide">Site Guide</a>
     <a class="tab" data-p="new" href="#new">New Here</a>
     <a class="tab" data-p="rules" href="#rules">Rules</a>
     <a class="tab" data-p="building" href="#building">Base Building</a>
@@ -958,10 +982,43 @@
         <div><b>Warnings</b> when something doesn't fit or clashes.</div>
         <div><b>Save loadouts</b> by name and load them again any time.</div>
         <div><b>Share link:</b> send your build to a friend.</div>
-        <div><b>Two-tab mode:</b> what you add in the Item Database shows up in the builder straight away.</div>
+        <div><b>Two screens:</b> put the Item Database and the builder side by side and watch it build live (how, below).</div>
         <div><b>Quick add +:</b> on a gun in your loadout, each attachment gets a + while its slot is empty.</div>
       </div>
       <div class="sg-go"><a href="#mylo">My saved loadouts →</a></div>
+    </div>
+
+    <div class="card sg-big sg-split">
+      <div class="sg-h"><span>★</span><h3>Two screens: watch your loadout build live</h3></div>
+      <div class="sg-splitgrid">
+        <ol class="sg-steps">
+          <li><b>Open the <a href="https://brazzblood.github.io/brazz-items/">Item Database</a></b> and click any item. A gun is a good start.</li>
+          <li><b>Press + Add to Loadout Builder.</b> The Loadout Builder opens in a new browser tab with that item in it.</li>
+          <li><b>Split them side by side.</b> Drag the new tab out of your browser's tab bar so it becomes its own window. Then:
+            <ul>
+              <li><b>Windows:</b> click one window and press <kbd>Win</kbd> + <kbd>&larr;</kbd>, click the other and press <kbd>Win</kbd> + <kbd>&rarr;</kbd>.</li>
+              <li><b>Mac:</b> hover the green button at the top left of the window and pick <i>Tile Window to Left of Screen</i>, then choose the other window for the right.</li>
+            </ul>
+          </li>
+          <li><b>Keep adding from the Item Database.</b> Every item you add, and every little <b>+</b> next to an attachment on your gun, appears in the builder straight away. Price, weight, handling bars and warnings update live, and the builder page doesn't jump.</li>
+        </ol>
+        <div class="sg-demo" aria-hidden="true">
+          <div class="sg-win"><div class="sg-bar"><i></i><i></i><i></i><span>Item Database</span></div>
+            <div class="sg-row">AUG A3 Green <em>+ Add</em></div>
+            <div class="sg-row sm">KAC Foregrip <em class="p">+</em></div>
+            <div class="sg-row sm">Acog Optic <em class="p">+</em></div>
+            <div class="sg-row sm">40rd Mag-C <em class="p">+</em></div>
+          </div>
+          <div class="sg-fly">KAC Foregrip</div>
+          <div class="sg-win"><div class="sg-bar"><i></i><i></i><i></i><span>Loadout Builder</span></div>
+            <div class="sg-row">AUG A3 Green</div>
+            <div class="sg-row sm sg-new">+ KAC Foregrip</div>
+            <div class="sg-tot"><span>Total</span><b class="sg-cnt"></b></div>
+            <div class="sg-hb"><span>Recoil</span><i><u></u></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="sg-go"><a href="https://brazzblood.github.io/brazz-items/#cat=Guns">Pick a gun →</a><a href="#loadout">Open the Loadout Builder →</a></div>
     </div>
 
     <div class="card">
@@ -1040,7 +1097,7 @@
 
   <h3 style="margin-top:28px">Hidden tricks most players miss</h3>
   <div class="sg-tips">
-    <div><b>Two screens, one loadout.</b> Keep the Item Database and the builder side by side. Adds show up live, and the page doesn't jump.</div>
+    <div><b>Two screens, one loadout.</b> Drag the builder tab into its own window and put it beside the Item Database. Adds show up live. <a href="#guide" data-goto="guide">How, above</a>.</div>
     <div><b>The little +.</b> Drop an attachment straight into your loadout without leaving the gun's page.</div>
     <div><b>Condition matters.</b> Traders pay full price for pristine, less for worn or damaged, and nothing for ruined. Repair first.</div>
     <div><b>Links remember.</b> Copy the Item Database address and your friend sees the same search or item.</div>

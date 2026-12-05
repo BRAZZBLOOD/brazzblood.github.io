@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make quests · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span.r { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 18px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  select, input[type=text], input[type=number], input[type=search], textarea { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  textarea { width: 100%; resize: vertical; min-height: 62px; }
+  input[type=number] { width: 110px; }
+  input.wide, select.wide { width: 100%; }
+  label.f { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 3px; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .note.good { border-left-color: var(--good); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 800px) { .two, .three { grid-template-columns: 1fr; } }
+  .qtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .qtab { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 14px; }
+  .qtab.on { background: var(--brass); color: #17130a; border-color: var(--brass); font-weight: 600; }
+  .qtab .id { opacity: .7; font-size: 12px; margin-right: 6px; }
+  .obj { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--blood); border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+  .obj .oh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .obj .oh b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); }
+  .x { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 2px 9px; cursor: pointer; font: inherit; }
+  .x:hover { border-color: var(--blood-bright); color: #f0a49e; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #12100c; border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 11px; font-size: 13px; }
+  .chip input { width: 70px; padding: 2px 6px; font-size: 13px; }
+  .chip small { color: var(--muted); }
+  .sugg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sg { background: none; border: 1px dashed var(--brass-dim); color: var(--text); border-radius: 999px; padding: 3px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .sg:hover { border-style: solid; border-color: var(--brass); color: var(--brass); }
+  .sg small { color: var(--muted); }
+  .pick { position: relative; }
+  .pick .res { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; background: #12100c; border: 1px solid var(--brass-dim); border-radius: 8px; max-height: 300px; overflow: auto; display: none; }
+  .pick .res.on { display: block; }
+  .pick .res button { display: flex; width: 100%; justify-content: space-between; gap: 10px; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); padding: 7px 10px; text-align: left; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .pick .res button:hover { background: rgba(201,162,76,.1); }
+  .pick .res small { color: var(--muted); white-space: nowrap; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 14px; cursor: pointer; }
+  .money { font-family: Oswald, sans-serif; font-size: 26px; color: var(--brass); }
+  .why { font-size: 13px; color: var(--muted); }
+  .why li { margin: 2px 0; }
+  .files { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: #0f0e0b; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; }
+  .chk-list li { margin: 3px 0; }
+  .ok { color: var(--good); } .bad { color: #f0a49e; }
+  pre.json { max-height: 380px; overflow: auto; background: #0f0e0b; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12.5px; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .npcs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .npcs label { background: #12100c; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; cursor: pointer; }
+  .npcs label:has(input:checked) { border-color: var(--brass); color: var(--brass); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Make <span>quests</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">Build Expansion quests by clicking. Every file comes out in exactly the shape Expansion writes itself (quest version 22, objective version 28, the same fields in the same order as your own quest files). New quest and objective numbers never clash with the ones you already have, and it remembers where you left off.</p>
+
+  <!-- ========== 1. load ========== -->
+  <div class="card">
+    <h2><span class="n">1</span>Load your quests</h2>
+    <ol class="small" style="margin:0 0 10px;padding-left:20px">
+      <li>Click <b>Pick a folder</b> and choose your <b>ExpansionMod</b> folder from the server profiles (or just its <b>Quests</b> folder). Chrome asks "Upload files to this site?": click <b>Upload</b>. Nothing leaves your PC; the page only reads them.</li>
+      <li>Optional: click it again and choose your <b>mission folder</b>. Then it knows how rare each item spawns (from types.xml) and can suggest scarce collectables.</li>
+    </ol>
+    <div class="row">
+      <label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label>
+      <label class="btn ghost"><input type="file" id="pickf" multiple accept=".json,.JSON,.xml">Pick files</label>
+      <span id="loadmsg" class="small muted">Item list: loading…</span>
+    </div>
+    <div class="grid4" id="stats"></div>
+    <div id="loadwarn"></div>
+    <div class="row" style="margin-top:14px">
+      <div><label class="f" for="startid">First new quest number</label><input type="number" id="startid" min="1"></div>
+      <div class="small muted" id="startinfo" style="max-width:640px;padding-top:18px"></div>
+    </div>
+  </div>
+
+  <!-- ========== 2. build ========== -->
+  <div class="card">
+    <h2><span class="n">2</span>Build your quests</h2>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="chain"> These quests are a <b>chain</b> (each one unlocks the next)</label>
+      <button class="btn sm" id="addq">+ Add a quest</button>
+      <button class="btn ghost sm" id="clearall">Start over</button>
+    </div>
+    <div class="qtabs" id="qtabs"></div>
+    <div id="editor"></div>
+  </div>
+
+  <!-- ========== 3. check & download ========== -->
+  <div class="card">
+    <h2><span class="n">3</span>Check and download</h2>
+    <div id="checks"></div>
+    <h3>Files you'll get</h3>
+    <div class="files" id="filelist"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="dl">Download the quest files (.zip)</button>
+      <button class="btn ghost sm" id="showjson">Show the JSON</button>
+    </div>
+    <div id="jsonbox"></div>
+    <div class="note small">
+      <b>Putting them on the server:</b> unzip, then copy the <code>Quests</code> folder's contents into <code>profiles/ExpansionMod/Quests</code> on the server (it only adds new files, it never replaces yours). Restart the server. Then run <a href="update-quests.html">Quests, zones and traders</a> so the website's quest list shows them too.
+    </div>
+  </div>
+</div>
+
+<script src="economy-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function lc(s) { return String(s || "").toLowerCase(); }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+  // ---------- Expansion formats (checked against DayZ-Expansion-Scripts and your own files) ----------
+  var QUEST_VERSION = 22, OBJ_VERSION = 28, MONEY = "ExpansionBanknoteHryvnia", MONEY_STACK = 50000;
+  var KINDS = {
+    travel:  { t: 3,  folder: "Travel",     pre: "Objective_T_",   label: "Go to a place" },
+    kill:    { t: 2,  folder: "Target",     pre: "Objective_TA_",  label: "Kill" },
+    collect: { t: 4,  folder: "Collection", pre: "Objective_C_",   label: "Collect (fetch)" },
+    deliver: { t: 5,  folder: "Delivery",   pre: "Objective_D_",   label: "Deliver" },
+    craft:   { t: 11, folder: "Crafting",   pre: "Objective_CR_",  label: "Craft" },
+    camp:    { t: 8,  folder: "AICamp",     pre: "Objective_AIC_", label: "Clear a bandit camp" }
+  };
+  var TYPE_FOLDER = { 2: "Target", 3: "Travel", 4: "Collection", 5: "Delivery", 6: "TreasureHunt", 7: "AIPatrol", 8: "AICamp", 9: "AIVIP", 10: "Action", 11: "Crafting" };
+  // kill lists copied from your own Target objectives
+  var KILL = {"infected":["ZmbM_CitizenASkinny_Base","ZmbM_CitizenASkinny_LT_Base","ZmbM_CitizenBFat_Base","ZmbM_ClerkFat_Base","ZmbM_ClerkFat_LT_Base","ZmbM_CommercialPilotOld_Base","ZmbM_CommercialPilotOld_LT_Base","ZmbM_ConstrWorkerNormal_Base","ZmbM_DoctorFat_Base","ZmbM_FarmerFat_Base","ZmbM_FarmerFat_LT_Base","ZmbM_FirefighterNormal_Base","ZmbM_FishermanOld_Base","ZmbM_HandymanNormal_Base","ZmbM_HeavyIndustryWorker_Base","ZmbM_HermitSkinny_Base","ZmbM_HikerSkinny_Base","ZmbM_HunterOld_Base","ZmbM_Jacket_Base","ZmbM_Jacket_LT_Base","ZmbM_JoggerSkinny_Base","ZmbM_Runner_Base","ZmbM_JournalistSkinny_Base","ZmbM_MechanicSkinny_Base","ZmbM_MotobikerFat_Base","ZmbM_OffshoreWorker_Base","ZmbM_ParamedicNormal_Base","ZmbM_PatientSkinny_Base","ZmbM_PolicemanFat_Base","ZmbM_PolicemanSpecForce_Base","ZmbM_priestPopSkinny_Base","ZmbM_PrisonerSkinny_Base","ZmbM_SkaterYoung_Base","ZmbM_SkaterYoung_LT_Base","ZmbM_SurvivorDean_Base","ZmbM_VillagerOld_Base","ZmbM_VillagerOld_LT_Base","ZmbF_BlueCollarFat_Base","ZmbF_CitizenANormal_Base","ZmbF_CitizenANormal_LT_Base","ZmbF_CitizenBSkinny_Base","ZmbF_Clerk_Normal_Base","ZmbF_ClerkFat_Base","ZmbF_Clerk_Normal_LT_Base","ZmbF_DoctorSkinny_Base","ZmbF_HikerSkinny_Base","ZmbF_JoggerSkinny_Base","ZmbF_Runner_Base","ZmbF_JournalistNormal_Base","ZmbF_JournalistNormal_LT_Base","ZmbF_MechanicNormal_Base","ZmbF_MilkMaidOld_Base","ZmbF_MilkMaidOld_LT_Base","ZmbF_NurseFat_Base","ZmbF_ParamedicNormal_Base","ZmbF_PatientOld_Base","ZmbF_PoliceWomanNormal_Base","ZmbF_ShortSkirt_Base","ZmbF_ShortSkirt_LT_Base","ZmbF_SkaterYoung_Base","ZmbF_SkaterYoung_LT_Base","ZmbF_SurvivorNormal_Base","ZmbF_SurvivorNormal_LT_Base","ZmbF_VillagerOld_Base","ZmbF_VillagerOld_LT_Base"],"military":["ZmbM_PatrolNormal_Base","ZmbM_Soldier_Base","ZmbM_SoldierNormal_Base","ZmbM_usSoldier_normal_Base"],"ai":["eAI_SurvivorF_Eva","eAI_SurvivorF_Frida","eAI_SurvivorF_Gabi","eAI_SurvivorF_Helga","eAI_SurvivorF_Irena","eAI_SurvivorF_Judy","eAI_SurvivorF_Keiko","eAI_SurvivorF_Linda","eAI_SurvivorF_Maria","eAI_SurvivorF_Naomi","eAI_SurvivorF_Baty","eAI_SurvivorM_Boris","eAI_SurvivorM_Cyril","eAI_SurvivorM_Denis","eAI_SurvivorM_Elias","eAI_SurvivorM_Francis","eAI_SurvivorM_Guo","eAI_SurvivorM_Hassan","eAI_SurvivorM_Indar","eAI_SurvivorM_Jose","eAI_SurvivorM_Kaito","eAI_SurvivorM_Lewis","eAI_SurvivorM_Manua","eAI_SurvivorM_Mirek","eAI_SurvivorM_Niki","eAI_SurvivorM_Oliver","eAI_SurvivorM_Peter","eAI_SurvivorM_Quinn","eAI_SurvivorM_Rolf","eAI_SurvivorM_Seth","eAI_SurvivorM_Taiki"],"aiMale":["eAI_SurvivorM_Boris","eAI_SurvivorM_Denis","eAI_SurvivorM_Francis","eAI_SurvivorM_Guo","eAI_SurvivorM_Hassan","eAI_SurvivorM_Indar","eAI_SurvivorM_Jose","eAI_SurvivorM_Kaito","eAI_SurvivorM_Lewis","eAI_SurvivorM_Mirek","eAI_SurvivorM_Oliver","eAI_SurvivorM_Peter","eAI_SurvivorM_Quinn","eAI_SurvivorM_Rolf","eAI_SurvivorM_Seth","eAI_SurvivorM_Taiki"],"aiFemale":["eAI_SurvivorF_Eva","eAI_SurvivorF_Frida","eAI_SurvivorF_Gabi","eAI_SurvivorF_Helga","eAI_SurvivorF_Irena","eAI_SurvivorF_Judy","eAI_SurvivorF_Keiko","eAI_SurvivorF_Linda","eAI_SurvivorF_Maria","eAI_SurvivorF_Naomi","eAI_SurvivorF_Baty","eAI_SurvivorM_Cyril","eAI_SurvivorM_Elias","eAI_SurvivorM_Manua","eAI_SurvivorM_Niki"],"bear":["Animal_UrsusArctos"],"wolf":["Animal_CanisLupus_Winter","Animal_CanisLupus_White","Animal_CanisLupus_Grey"],"boar":["Animal_SusScrofa"],"pig":["Animal_SusDomesticus"],"cow":["Animal_BosTaurusF_Brown","Animal_BosTaurusF_White","Animal_BosTaurusF_Spotted","Animal_BosTaurus_Brown","Animal_BosTaurus_White","Animal_BosTaurus_Spotted"],"stag":["Animal_CervusElaphus","Animal_CervusElaphusF"],"reindeer":["Animal_RangiferTarandus","Animal_RangiferTarandusF","Animal_RangiferTarandus_Xmas"]};
+  var KILL_LABEL = { infected: "Infected (any)", military: "Military / NBC infected", ai: "AI bandits (any)", aiMale: "AI bandits, male", aiFemale: "AI bandits, female", bear: "Bear", wolf: "Wolf", boar: "Wild boar", pig: "Pig", cow: "Cow", stag: "Stag / red deer", reindeer: "Reindeer" };
+  // a bandit spawn copied from your own camp quest (Old Town); used when your files aren't loaded
+  var SPAWN_TPL = {"Name":"Old Town Quest Bandit","Persist":0,"Faction":"Shamans","Formation":"RANDOM","FormationScale":0,"FormationLooseness":0,"Loadout":"BanditLoadout","Units":["eAI_SurvivorF_Eva","eAI_SurvivorF_Frida","eAI_SurvivorF_Gabi","eAI_SurvivorF_Helga","eAI_SurvivorF_Irena","eAI_SurvivorF_Judy","eAI_SurvivorF_Keiko","eAI_SurvivorF_Linda","eAI_SurvivorF_Maria","eAI_SurvivorF_Naomi","eAI_SurvivorF_Baty","eAI_SurvivorM_Boris","eAI_SurvivorM_Cyril","eAI_SurvivorM_Denis","eAI_SurvivorM_Elias","eAI_SurvivorM_Francis","eAI_SurvivorM_Guo","eAI_SurvivorM_Hassan","eAI_SurvivorM_Indar","eAI_SurvivorM_Jose","eAI_SurvivorM_Kaito","eAI_SurvivorM_Lewis","eAI_SurvivorM_Manua","eAI_SurvivorM_Mirek","eAI_SurvivorM_Niki","eAI_SurvivorM_Oliver","eAI_SurvivorM_Peter","eAI_SurvivorM_Quinn","eAI_SurvivorM_Rolf","eAI_SurvivorM_Seth","eAI_SurvivorM_Taiki"],"NumberOfAI":1,"Behaviour":"ALTERNATE","LootingBehaviour":"","Speed":"1.0","UnderThreatSpeed":"SPRINT","CanBeLooted":1,"UnlimitedReload":1,"SniperProneDistanceThreshold":300,"AccuracyMin":0.8500000014901161,"AccuracyMax":0.900000023841858,"ThreatDistanceLimit":400,"NoiseInvestigationDistanceLimit":-1,"DamageMultiplier":1,"DamageReceivedMultiplier":1,"CanBeTriggeredByAI":0,"MinDistRadius":50,"MaxDistRadius":150,"DespawnRadius":880,"MinSpreadRadius":0,"MaxSpreadRadius":0,"Chance":1,"DespawnTime":1,"RespawnTime":1,"LoadBalancingCategory":"","ObjectClassName":"","WaypointInterpolation":"","UseRandomWaypointAsStartPoint":1,"Waypoints":[[2055.02,9.215,9040.38]]};
+  // never suggested as prizes
+  var NO_PRIZE = /explos|grenade|missile|rocket|launcher|\bc4\b|claymore|landmine|_mine\b|carkey|keychain|lockpick|codelock|plastic_explosive|ied/i;
+
+  // ---------- loaded data ----------
+  var S = { quests: {}, npcs: {}, obj: {}, files: 0, upper: [], bad: [], types: {}, rewardUse: {}, collectUse: {}, spawnTpl: null, factions: {}, loadouts: {}, spots: [] };
+  Object.keys(TYPE_FOLDER).forEach(function (t) { S.obj[TYPE_FOLDER[t]] = {}; });
+  var DB = { items: [], by: {}, pr: {}, def: 60 };   // item database
+  var MADE = store("brazzQuestMade") || { quests: [], obj: {} };   // what this page already gave out
+  var RATES_DEF = { infected: 1000, military: 2500, ai: 5000, bear: 50000, wolf: 15000, animal: 10000, camp: 30000, perKm: 10000, travelMin: 5000, collectMult: 1.3, lootValue: 25000, craftBase: 10000, weapon: 1.5, head: 1.5, group: 1.0 };
+  var RATES = Object.assign({}, RATES_DEF, store("brazzQuestRates") || {});
+
+  // ---------- the item database (prices, names, loot only) ----------
+  fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) throw 0;
+    var f = d.fields || [], fi = {}; f.forEach(function (n, i) { fi[n] = String(i); });
+    d.items.forEach(function (it) {
+      var s = it.s || {};
+      var o = { k: it.k, n: it.n, cat: d.cats[it.c], sold: !!s[fi["Sold At"]], price: +s[fi["Buy Price"]] || 0, tcat: s[fi["Trader Category"]] || "" };
+      DB.items.push(o); DB.by[lc(it.k)] = o;
+    });
+    DB.pr = d.prices || {};
+    if (d.meta && d.meta["Default Sell Percent"] > 0) DB.def = +d.meta["Default Sell Percent"];
+    $("loadmsg").textContent = "Item list: " + fmt(DB.items.length) + " items with trader prices.";
+    render();
+  }).catch(function () { $("loadmsg").textContent = "Couldn't load the item list. You can still type class names."; });
+
+  function priceOf(cls) { var r = DB.pr[lc(cls)]; if (r) return r[3] ? r[0] : r[0]; var o = DB.by[lc(cls)]; return o && o.price || 0; }
+  function sellOf(cls) { var r = DB.pr[lc(cls)]; var p = priceOf(cls); var pct = r && r[2] >= 0 ? r[2] : DB.def; return p * pct / 100; }
+  var QI_NAMES = { expansionquestitempackage: "the package", expansionquestitempaper: "the note", expansionquestitembook: "the book" };
+  function nameOf(cls) { var o = DB.by[lc(cls)]; return o ? o.n : (QI_NAMES[lc(cls)] || cls); }
+  function realCls(cls) { var o = DB.by[lc(cls)]; return o ? o.k : cls; }
+
+  // ---------- reading your files ----------
+  function addFiles(list) {
+    var jobs = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], p = (f.webkitRelativePath || f.name).replace(/\\/g, "/");
+      if (/\/(playerdata|groupdata|logs|atm|groups|personalstorage)\//i.test("/" + p)) continue;   // never read player data
+      if (!/\.(json|xml)$/i.test(p)) continue;
+      jobs.push(f.text().then((function (p) { return function (t) { return { p: p, t: t }; }; })(p), function () { return null; }));
+    }
+    $("loadmsg").textContent = "Reading " + jobs.length + " files…";
+    Promise.all(jobs).then(function (got) {
+      got.forEach(function (g) { if (g) readOne(g.p, g.t); });
+      $("loadmsg").textContent = "Read " + S.files + " quest files" + (Object.keys(S.types).length ? " and " + fmt(Object.keys(S.types).length) + " loot types." : ".");
+      setStart(); render();
+    });
+  }
+  function readOne(p, t) {
+    var low = lc(p), name = p.split("/").pop();
+    if (/\.xml$/i.test(p)) {
+      if (t.indexOf("<types") < 0) return;
+      t.replace(/<type\s+name="([^"]+)"([\s\S]*?)<\/type>/g, function (m, n, body) { var nm = /<nominal>\s*(\d+)/.exec(body); S.types[lc(n)] = nm ? +nm[1] : 0; return m; });
+      return;
+    }
+    var j; try { j = JSON.parse(t); } catch (e) { if (/quests\//i.test(low)) S.bad.push(p); return; }
+    if (!j || typeof j !== "object") return;
+    var isUpper = /\.JSON$/.test(name);
+    if (/\/quests\/quests\//i.test("/" + low) || (j.Objectives && j.QuestGiverIDs !== undefined)) {
+      if (j.ID === undefined) return;
+      S.quests[j.ID] = { id: j.ID, title: j.Title, file: p }; S.files++; if (isUpper) S.upper.push(p);
+      (j.Rewards || []).forEach(function (r) { if (r.ClassName && r.ClassName !== MONEY) S.rewardUse[r.ClassName] = (S.rewardUse[r.ClassName] || 0) + 1; });
+      return;
+    }
+    if (/\/quests\/npcs\//i.test("/" + low) || (j.NPCName !== undefined && j.Position)) {
+      if (j.ID === undefined) return;
+      S.npcs[j.ID] = { id: j.ID, name: j.NPCName, pos: j.Position, cls: j.ClassName }; S.files++; if (isUpper) S.upper.push(p);
+      return;
+    }
+    if (j.ObjectiveType !== undefined && j.ID !== undefined) {
+      var folder = TYPE_FOLDER[j.ObjectiveType]; if (!folder) return;
+      S.obj[folder][j.ID] = { id: j.ID, text: j.ObjectiveText, file: p }; S.files++; if (isUpper) S.upper.push(p);
+      if (j.Collections) j.Collections.forEach(function (c) { if (j.ObjectiveType === 4) S.collectUse[c.ClassName] = (S.collectUse[c.ClassName] || 0) + 1; });
+      if (j.ObjectiveType === 3 && Array.isArray(j.Position)) S.spots.push({ n: (j.MarkerName || j.ObjectiveText || "Travel " + j.ID), pos: j.Position });
+      if (j.ObjectiveType === 8 && j.AISpawns && j.AISpawns.length) {
+        if (!S.spawnTpl) S.spawnTpl = JSON.parse(JSON.stringify(j.AISpawns[0]));
+        j.AISpawns.forEach(function (s) { if (s.Faction) S.factions[s.Faction] = 1; if (s.Loadout) S.loadouts[s.Loadout] = 1; });
+      }
+    }
+  }
+  $("pick").onchange = function (e) { addFiles(e.target.files); e.target.value = ""; };
+  $("pickf").onchange = function (e) { addFiles(e.target.files); e.target.value = ""; };
+
+  // ---------- numbers: never clash, remember where we left off ----------
+  function usedQuest() { var u = {}; Object.keys(S.quests).forEach(function (k) { u[k] = 1; }); MADE.quests.forEach(function (k) { u[k] = 1; }); return u; }
+  function usedObj(folder) { var u = {}; Object.keys(S.obj[folder] || {}).forEach(function (k) { u[k] = 1; }); (MADE.obj[folder] || []).forEach(function (k) { u[k] = 1; }); return u; }
+  function highest(u, below) { var m = 0; Object.keys(u).forEach(function (k) { k = +k; if (k < below && k > m) m = k; }); return m; }
+  function setStart() {
+    var u = usedQuest(), hi = highest(u, 1e9), remembered = MADE.next || 0;
+    var want = Math.max(remembered, hi + 1, 1);
+    if (!$("startid").value || +$("startid").value < want && !$("startid").dataset.touched) $("startid").value = want;
+    var msg = Object.keys(S.quests).length ? "Your highest quest number is <b>" + hi + "</b>." : "Load your quest folder so it can see the numbers you already use.";
+    if (remembered) msg += " Last time this page stopped at <b>" + (remembered - 1) + "</b>.";
+    msg += " Numbers that are already taken are skipped automatically.";
+    $("startinfo").innerHTML = msg;
+  }
+  $("startid").oninput = function () { this.dataset.touched = 1; render(); };
+  function questIds(n) {
+    var u = usedQuest(), id = Math.max(1, +$("startid").value || 1), out = [];
+    while (out.length < n) { if (!u[id]) out.push(id); id++; }
+    return out;
+  }
+  function objIds(folder, n) {
+    var u = usedObj(folder), id = highest(u, 1000) + 1, out = [];   // your 8000s (airdrop) range is left alone
+    while (out.length < n) { if (!u[id]) out.push(id); id++; }
+    return out;
+  }
+
+  // ---------- the draft (kept in this browser so nothing is lost) ----------
+  var DRAFT = store("brazzQuestDraft") || { chain: false, sel: 0, quests: [] };
+  if (!DRAFT.quests.length) DRAFT.quests.push(newQuest());
+  function save() { store("brazzQuestDraft", DRAFT); }
+  function newQuest() {
+    return { title: "", desc: ["", "", ""], objText: "", givers: [], turnins: [], repeat: "weekly", group: false, cancelDeath: false, auto: false, rep: 100, pre: "", objs: [], moneyAuto: true, money: 0, prizes: [], qitems: [], pick: "all", seq: true };
+  }
+  function newObj(kind) {
+    var o = { kind: kind, text: "" };
+    if (kind === "travel") { o.pos = ""; o.radius = 20; o.marker = ""; o.show = true; }
+    if (kind === "kill") { o.preset = "ai"; o.amount = 10; o.weapons = []; o.head = false; o.pos = ""; o.radius = -1; }
+    if (kind === "collect") { o.items = []; o.any = false; o.show = true; }
+    if (kind === "deliver") { o.items = [{ cls: "ExpansionQuestItemPackage", amt: 1 }]; o.radius = 10; o.marker = "Deliver Items"; }
+    if (kind === "craft") { o.items = []; o.amount = 1; }
+    if (kind === "camp") { o.positions = ""; o.faction = "Shamans"; o.loadout = "BanditLoadout"; o.name = "Quest Bandit"; }
+    return o;
+  }
+  function cur() { return DRAFT.quests[Math.min(DRAFT.sel, DRAFT.quests.length - 1)]; }
+
+  // ---------- positions ----------
+  function parsePos(s) {
+    var n = String(s || "").replace(/[<>\[\]]/g, " ").split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (n.length === 3 && n.every(isFinite)) return n;
+    return null;
+  }
+  function dist2d(a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[2] - b[2]) * (a[2] - b[2])); }
+
+  // ---------- fair rewards from item prices ----------
+  function suggest(q) {
+    var why = [], total = 0, giver = q.givers.length && S.npcs[q.givers[0]] ? S.npcs[q.givers[0]].pos : null;
+    q.objs.forEach(function (o) {
+      var v = 0, line = "";
+      if (o.kind === "kill") {
+        var per = { infected: RATES.infected, military: RATES.military, ai: RATES.ai, aiMale: RATES.ai, aiFemale: RATES.ai, bear: RATES.bear, wolf: RATES.wolf }[o.preset] || RATES.animal;
+        var m = 1; if (o.weapons.length) m *= RATES.weapon; if (o.head) m *= RATES.head;
+        v = per * (+o.amount || 0) * m;
+        line = (+o.amount || 0) + " × " + (KILL_LABEL[o.preset] || o.preset) + " at " + fmt(per) + (m > 1 ? " × " + m.toFixed(2) + " (weapon or headshot rule)" : "");
+      } else if (o.kind === "collect") {
+        var parts = [];
+        o.items.forEach(function (it) {
+          var each = priceOf(it.cls) ? sellOf(it.cls) * RATES.collectMult : RATES.lootValue;
+          var nom = S.types[lc(it.cls)]; if (nom !== undefined && nom > 0 && nom <= 3) each *= 2;
+          if (o.any) each = each; v += each * (+it.amt || 1);
+          parts.push((+it.amt || 1) + " × " + nameOf(it.cls) + " (" + (priceOf(it.cls) ? "sells for " + fmt(sellOf(it.cls)) : "loot only") + (nom !== undefined && nom > 0 && nom <= 3 ? ", rare spawn" : "") + ")");
+        });
+        if (o.any && o.items.length) v = v / o.items.length;
+        line = "Collect " + (parts.join(", ") || "nothing yet") + (o.any ? ", any one of them" : "");
+      } else if (o.kind === "travel" || o.kind === "deliver") {
+        var p = o.kind === "travel" ? parsePos(o.pos) : (q.turnins.length && S.npcs[q.turnins[0]] ? S.npcs[q.turnins[0]].pos : null);
+        var km = giver && p ? dist2d(giver, p) / 1000 : 0;
+        v = Math.max(RATES.travelMin, km * RATES.perKm);
+        line = (o.kind === "travel" ? "Travel" : "Delivery") + (km ? " about " + km.toFixed(1) + " km" : "") + " (" + fmt(RATES.perKm) + " per km, at least " + fmt(RATES.travelMin) + ")";
+      } else if (o.kind === "craft") {
+        o.items.forEach(function (it) { v += Math.max(RATES.craftBase, priceOf(it.cls) ? sellOf(it.cls) : 0); });
+        v *= (+o.amount || 1);
+        line = "Craft " + (o.items.map(function (it) { return nameOf(it.cls); }).join(" or ") || "nothing yet");
+      } else if (o.kind === "camp") {
+        var n = String(o.positions || "").split(/\n/).filter(function (l) { return parsePos(l); }).length;
+        v = n * RATES.camp; line = n + " bandits at " + fmt(RATES.camp) + " each";
+      }
+      total += v; why.push(line + ": " + fmt(v));
+    });
+    if (q.group && RATES.group !== 1) { total *= RATES.group; why.push("Group quest × " + RATES.group); }
+    var prizeVal = q.prizes.reduce(function (a, p) { return a + (priceOf(p.cls) ? sellOf(p.cls) : 0) * (+p.amt || 1); }, 0);
+    if (prizeVal) why.push("Minus what the item prizes sell for: " + fmt(prizeVal));
+    var money = Math.max(0, Math.round((total - prizeVal) / 5000) * 5000);
+    return { money: money, why: why, total: total };
+  }
+
+  // ---------- suggestions: prizes and collectables ----------
+  function prizeIdeas(budget) {
+    var out = [], seen = {};
+    // the prizes you already use, most used first
+    Object.keys(S.rewardUse).sort(function (a, b) { return S.rewardUse[b] - S.rewardUse[a]; }).slice(0, 14).forEach(function (c) { if (!NO_PRIZE.test(c)) { out.push({ cls: c, why: "you use it " + S.rewardUse[c] + "×" }); seen[lc(c)] = 1; } });
+    // valuable things players can buy, close to the reward budget
+    var b = Math.max(budget || 50000, 20000);
+    DB.items.filter(function (o) { var p = priceOf(o.k); return p >= b * 0.3 && p <= b * 1.2 && !NO_PRIZE.test(o.k) && !/donor/i.test(o.tcat) && /Guns|Clothing|Tools|Weapon Attachments|Vehicle/.test(o.cat); })
+      .sort(function (a, b2) { return priceOf(b2.k) - priceOf(a.k); }).slice(0, 14).forEach(function (o) { if (!seen[lc(o.k)]) { out.push({ cls: o.k, why: "worth " + fmt(priceOf(o.k)) }); seen[lc(o.k)] = 1; } });
+    return out;
+  }
+  function collectIdeas() {
+    var out = [], seen = {};
+    Object.keys(S.collectUse).sort(function (a, b) { return S.collectUse[b] - S.collectUse[a]; }).slice(0, 10).forEach(function (c) { out.push({ cls: c, why: "in " + S.collectUse[c] + " of your quests" }); seen[lc(c)] = 1; });
+    var haveTypes = Object.keys(S.types).length > 0;
+    var pool = DB.items.filter(function (o) {
+      if (seen[lc(o.k)] || NO_PRIZE.test(o.k)) return false;
+      if (!/Tools Medical And Other|Clothing And Armour|Food And Drink/.test(o.cat)) return false;
+      if (haveTypes) { var n = S.types[lc(o.k)]; return n !== undefined && n > 0 && n <= 4; }   // spawns, but rarely
+      return !o.sold;                                                                          // loot only
+    });
+    pool.sort(function (a, b) { return (haveTypes ? (S.types[lc(a.k)] - S.types[lc(b.k)]) : 0) || (priceOf(b.k) - priceOf(a.k)) || a.n.localeCompare(b.n); });
+    pool.slice(0, 18).forEach(function (o) { out.push({ cls: o.k, why: haveTypes ? "spawns " + S.types[lc(o.k)] + " on the map" : "loot only" }); });
+    var pricey = DB.items.filter(function (o) { return !seen[lc(o.k)] && priceOf(o.k) >= 100000 && !NO_PRIZE.test(o.k) && !/donor/i.test(o.tcat) && (!haveTypes || S.types[lc(o.k)] > 0); }).sort(function (a, b) { return priceOf(b.k) - priceOf(a.k); }).slice(0, 8);
+    pricey.forEach(function (o) { out.push({ cls: o.k, why: "valuable, " + fmt(priceOf(o.k)) }); });
+    return out;
+  }
+
+  // ---------- item picker ----------
+  function pickerHtml(path, ph, filter) {
+    return "<div class='pick'><input type='search' class='wide' data-pick='" + path + "' data-filter='" + (filter || "") + "' placeholder='" + esc(ph || "Search an item by name or class…") + "' autocomplete='off'><div class='res'></div></div>";
+  }
+  function searchItems(q, filter) {
+    q = lc(q).trim(); if (q.length < 2) return [];
+    var w = q.split(/\s+/), out = [];
+    for (var i = 0; i < DB.items.length && out.length < 40; i++) {
+      var o = DB.items[i];
+      if (filter === "weapon" && !/Guns|Tools/.test(o.cat)) continue;
+      var hay = lc(o.n + " " + o.k);
+      if (w.every(function (x) { return hay.indexOf(x) >= 0; })) out.push(o);
+    }
+    if (!out.length && /^[a-z0-9_]+$/i.test(q)) out.push({ k: q, n: q + " (type it exactly)", cat: "", custom: true });
+    return out;
+  }
+
+  // ---------- render ----------
+  function render() {
+    // stats
+    var nObj = 0; Object.keys(S.obj).forEach(function (f) { nObj += Object.keys(S.obj[f]).length; });
+    $("stats").innerHTML = [["Quests found", Object.keys(S.quests).length], ["Quest NPCs", Object.keys(S.npcs).length], ["Objectives found", nObj], ["Made on this page", MADE.quests.length]]
+      .map(function (s) { return "<div class='stat'><div class='k'>" + s[0] + "</div><div class='v'>" + fmt(s[1]) + "</div></div>"; }).join("");
+    var w = "";
+    if (S.upper.length) w += "<div class='note warn small'><b>" + S.upper.length + " file(s) end in capital .JSON.</b> Expansion can skip those on some servers. Rename them to .json: " + S.upper.slice(0, 6).map(function (p) { return "<code>" + esc(p.split("/").pop()) + "</code>"; }).join(" ") + (S.upper.length > 6 ? " …" : "") + "</div>";
+    if (S.bad.length) w += "<div class='note warn small'><b>" + S.bad.length + " quest file(s) aren't valid JSON</b>, so Expansion ignores them: " + S.bad.slice(0, 6).map(function (p) { return "<code>" + esc(p.split("/").pop()) + "</code>"; }).join(" ") + "</div>";
+    $("loadwarn").innerHTML = w;
+    if (!$("startid").value) setStart();
+    $("chain").checked = !!DRAFT.chain;
+    // tabs
+    var ids = questIds(DRAFT.quests.length);
+    $("qtabs").innerHTML = DRAFT.quests.map(function (q, i) { return "<button class='qtab" + (i === DRAFT.sel ? " on" : "") + "' data-tab='" + i + "'><span class='id'>#" + ids[i] + "</span>" + esc(q.title || "New quest") + "</button>"; }).join("") + (DRAFT.chain && DRAFT.quests.length > 1 ? "<span class='small muted' style='align-self:center'>Chain: " + ids.join(" → ") + "</span>" : "");
+    renderEditor(); renderChecks();
+  }
+
+  function npcBoxes(field, q) {
+    var ids = Object.keys(S.npcs);
+    if (!ids.length) return "<div class='small muted'>Load your quest folder to pick NPCs, or type NPC numbers: <input type='text' data-f='" + field + "Text' value='" + esc(q[field].join(", ")) + "' style='width:140px'></div>";
+    return "<div class='npcs'>" + ids.sort(function (a, b) { return a - b; }).map(function (id) { var n = S.npcs[id]; return "<label><input type='checkbox' data-npc='" + field + "' value='" + id + "'" + (q[field].indexOf(+id) >= 0 ? " checked" : "") + "> #" + id + " " + esc(n.name) + "</label>"; }).join("") + "</div>";
+  }
+  function itemChips(path, list, withAmt) {
+    return "<div class='chips'>" + list.map(function (it, i) {
+      var p = priceOf(it.cls);
+      return "<span class='chip'>" + esc(nameOf(it.cls)) + " <small>" + esc(it.cls) + (p ? " · " + fmt(p) : " · loot only") + "</small>" + (withAmt ? "<input type='number' min='1' value='" + (+it.amt || 1) + "' data-amt='" + path + "." + i + "'>" : "") + "<button class='x' data-rm='" + path + "." + i + "' aria-label='Remove'>×</button></span>";
+    }).join("") + "</div>";
+  }
+  function suggHtml(path, ideas) {
+    if (!ideas.length) return "";
+    return "<div class='sugg'>" + ideas.map(function (s) { return "<button class='sg' data-add='" + path + "' data-cls='" + esc(s.cls) + "'>+ " + esc(nameOf(s.cls)) + " <small>" + esc(s.why) + "</small></button>"; }).join("") + "</div>";
+  }
+
+  function renderEditor() {
+    var q = cur(), qi = DRAFT.sel, ids = questIds(DRAFT.quests.length), sg = suggest(q);
+    var h = "";
+    h += "<div class='two'><div><label class='f'>Quest title</label><input type='text' class='wide' data-f='title' value='" + esc(q.title) + "' placeholder='e.g. GOLD RUSH'></div>";
+    h += "<div><label class='f'>Short objective line (shown in the quest log)</label><input type='text' class='wide' data-f='objText' value='" + esc(q.objText) + "' placeholder='e.g. Bring 3 gold bars to Peter'></div></div>";
+    h += "<div class='three'>" +
+      "<div><label class='f'>1. What the NPC says when offering it</label><textarea data-desc='0'>" + esc(q.desc[0]) + "</textarea></div>" +
+      "<div><label class='f'>2. Shown while the quest is active</label><textarea data-desc='1'>" + esc(q.desc[1]) + "</textarea></div>" +
+      "<div><label class='f'>3. Shown when handing it in</label><textarea data-desc='2'>" + esc(q.desc[2]) + "</textarea></div></div>";
+    h += "<div class='small muted'>Tip: <code>%1</code> in the text becomes the player's name, like in your Peter quest.</div>";
+
+    h += "<h3>Who gives it and who takes it back</h3><div class='two'><div><label class='f'>Quest giver(s)</label>" + npcBoxes("givers", q) + "</div><div><label class='f'>Hand it in to</label>" + npcBoxes("turnins", q) + "</div></div>";
+
+    h += "<h3>Settings</h3><div class='row'>" +
+      "<label class='f' style='margin:0'>How often</label><select data-f='repeat'>" + [["once", "One time"], ["daily", "Daily (repeatable)"], ["weekly", "Weekly (repeatable)"], ["repeat", "Repeatable any time"]].map(function (o) { return "<option value='" + o[0] + "'" + (q.repeat === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
+      "<label class='chk'><input type='checkbox' data-b='group'" + (q.group ? " checked" : "") + "> Group quest</label>" +
+      "<label class='chk'><input type='checkbox' data-b='cancelDeath'" + (q.cancelDeath ? " checked" : "") + "> Cancel if the player dies</label>" +
+      "<label class='chk'><input type='checkbox' data-b='auto'" + (q.auto ? " checked" : "") + "> Finish by itself (no hand-in)</label>" +
+      "<label class='chk'><input type='checkbox' data-b='seq'" + (q.seq ? " checked" : "") + "> Objectives in order</label>" +
+      "<label class='f' style='margin:0'>Reputation</label><input type='number' data-f='rep' value='" + (+q.rep || 0) + "' style='width:90px'>" +
+      (DRAFT.chain && qi > 0 ? "" : "<label class='f' style='margin:0'>Needs quest # done first</label><input type='text' data-f='pre' value='" + esc(q.pre) + "' placeholder='e.g. 88' style='width:90px'>") +
+      "</div>";
+
+    h += "<h3>Objectives</h3><div class='row'>" + Object.keys(KINDS).map(function (k) { return "<button class='btn ghost sm' data-addobj='" + k + "'>+ " + KINDS[k].label + "</button>"; }).join("") + "</div>";
+    q.objs.forEach(function (o, i) { h += objHtml(o, i, q); });
+    if (!q.objs.length) h += "<div class='note small'>Add at least one objective. You can mix them, like your Old Town quest (travel there, then clear the camp).</div>";
+
+    h += "<h3>Rewards</h3><div class='two'><div>";
+    h += "<label class='chk'><input type='checkbox' data-b='moneyAuto'" + (q.moneyAuto ? " checked" : "") + "> Use the fair money reward</label>";
+    h += "<div class='row'><span class='money'>" + fmt(q.moneyAuto ? sg.money : +q.money || 0) + "</span><span class='muted small'>" + MONEY + ", paid in stacks of " + fmt(MONEY_STACK) + "</span></div>";
+    if (!q.moneyAuto) h += "<label class='f'>Your money reward</label><input type='number' step='5000' min='0' data-f='money' value='" + (+q.money || 0) + "'>";
+    h += "<ul class='why'>" + sg.why.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    h += "<details><summary class='small'>Reward rates</summary><div class='small muted'>Used for every quest you make here, and remembered.</div><div class='grid4'>" +
+      [["infected", "Per infected"], ["military", "Per military infected"], ["ai", "Per AI bandit kill"], ["camp", "Per camp bandit"], ["bear", "Per bear"], ["wolf", "Per wolf"], ["animal", "Per other animal"], ["perKm", "Travel, per km"], ["travelMin", "Travel, at least"], ["collectMult", "Collect: × sell price"], ["lootValue", "Loot-only item worth"], ["craftBase", "Craft, at least"], ["weapon", "Set weapon ×"], ["head", "Headshots only ×"], ["group", "Group quest ×"]]
+      .map(function (r) { return "<label class='small'>" + r[1] + "<br><input type='number' step='any' data-rate='" + r[0] + "' value='" + RATES[r[0]] + "'></label>"; }).join("") + "</div><button class='btn ghost sm' data-resetrates='1' style='margin-top:8px'>Back to the defaults</button></details>";
+    h += "</div><div>";
+    h += "<label class='f'>Item prizes</label>" + itemChips("prizes", q.prizes, true) + pickerHtml("prizes", "Add a prize item…");
+    h += "<div class='small muted' style='margin-top:8px'>Good prizes: your usual ones first, then valuable items near the reward:</div>" + suggHtml("prizes", prizeIdeas(sg.total));
+    if (q.prizes.length > 1) h += "<label class='f'>With more than one prize</label><select data-f='pick'><option value='all'" + (q.pick === "all" ? " selected" : "") + ">Player gets all of them</option><option value='choose'" + (q.pick === "choose" ? " selected" : "") + ">Player picks one</option><option value='random'" + (q.pick === "random" ? " selected" : "") + ">One at random</option></select>";
+    h += "<label class='f'>Items given when the quest starts (optional)</label>" + itemChips("qitems", q.qitems, true) + pickerHtml("qitems", "Add a start item, like a shovel…");
+    h += "</div></div>";
+    h += "<div class='row' style='margin-top:14px'>" + (DRAFT.quests.length > 1 ? "<button class='btn red sm' data-delq='1'>Delete this quest</button>" : "") + "<button class='btn ghost sm' data-dupq='1'>Copy this quest</button></div>";
+    $("editor").innerHTML = h;
+  }
+
+  function objHtml(o, i, q) {
+    var k = KINDS[o.kind], p = "objs." + i, h = "<div class='obj'><div class='oh'><b>" + (i + 1) + ". " + k.label + "</b><input type='text' data-o='" + i + ".text' value='" + esc(o.text) + "' placeholder='What it says (empty = " + esc(autoText(o)) + ")' style='flex:1;min-width:220px'><button class='x' data-delobj='" + i + "'>Remove</button></div>";
+    if (o.kind === "travel") {
+      h += "<div class='two'><div><label class='f'>Position (X Y Z, paste from your admin tool)</label><input type='text' class='wide' data-o='" + i + ".pos' value='" + esc(o.pos) + "' placeholder='6682.57 595.5 1198.21'>" + posNote(o.pos) + spotSelect(i) + "</div>";
+      h += "<div class='row'><label class='small'>Radius (m)<br><input type='number' data-o='" + i + ".radius' value='" + o.radius + "'></label><label class='small'>Map marker name<br><input type='text' data-o='" + i + ".marker' value='" + esc(o.marker) + "' style='width:180px'></label><label class='chk'><input type='checkbox' data-ob='" + i + ".show'" + (o.show ? " checked" : "") + "> Show distance</label></div></div>";
+    }
+    if (o.kind === "kill") {
+      h += "<div class='row'><label class='small'>What<br><select data-o='" + i + ".preset'>" + Object.keys(KILL_LABEL).map(function (x) { return "<option value='" + x + "'" + (o.preset === x ? " selected" : "") + ">" + KILL_LABEL[x] + "</option>"; }).join("") + "</select></label><label class='small'>How many<br><input type='number' min='1' data-o='" + i + ".amount' value='" + o.amount + "'></label><label class='chk'><input type='checkbox' data-ob='" + i + ".head'" + (o.head ? " checked" : "") + "> Headshots only</label></div>";
+      h += "<label class='f'>Only with these weapons (optional)</label>" + itemChips(p + ".weapons", o.weapons, false) + pickerHtml(p + ".weapons", "Add a weapon…", "weapon");
+      h += "<details><summary class='small'>Only in one area (optional)</summary><div class='row'><label class='small'>Position X Y Z<br><input type='text' data-o='" + i + ".pos' value='" + esc(o.pos) + "' style='width:240px'></label><label class='small'>Radius (m), -1 = anywhere<br><input type='number' data-o='" + i + ".radius' value='" + o.radius + "'></label></div>" + posNote(o.pos, true) + "</details>";
+    }
+    if (o.kind === "collect") {
+      h += "<label class='f'>Items to bring</label>" + itemChips(p + ".items", o.items, true) + pickerHtml(p + ".items", "Add an item to collect…");
+      h += "<div class='small muted' style='margin-top:8px'>Scarce and valuable collectables" + (Object.keys(S.types).length ? " (from your types.xml)" : " (load your mission folder to see real spawn counts)") + ":</div>" + suggHtml(p + ".items", collectIdeas());
+      h += "<div class='row' style='margin-top:6px'><label class='chk'><input type='checkbox' data-ob='" + i + ".any'" + (o.any ? " checked" : "") + "> Any one of these is enough</label><label class='chk'><input type='checkbox' data-ob='" + i + ".show'" + (o.show ? " checked" : "") + "> Show distance</label></div>";
+    }
+    if (o.kind === "deliver") {
+      h += "<div class='small muted'>The player is given these items when the quest starts and must bring them to the hand-in NPC.</div>" + itemChips(p + ".items", o.items, true) + pickerHtml(p + ".items", "Add an item to deliver…");
+      h += "<div class='sugg'>" + ["ExpansionQuestItemPackage", "ExpansionQuestItemPaper", "ExpansionQuestItemBook"].map(function (c) { return "<button class='sg' data-add='" + p + ".items' data-cls='" + c + "'>+ " + c + "</button>"; }).join("") + "</div>";
+      h += "<div class='row' style='margin-top:6px'><label class='small'>Hand-in radius (m)<br><input type='number' data-o='" + i + ".radius' value='" + o.radius + "'></label><label class='small'>Map marker name<br><input type='text' data-o='" + i + ".marker' value='" + esc(o.marker) + "'></label></div>";
+      if (!q.turnins.length) h += "<div class='note warn small'>Pick a <b>Hand it in to</b> NPC above: deliveries go to that NPC.</div>";
+    }
+    if (o.kind === "craft") {
+      h += "<label class='f'>Craft any of these</label>" + itemChips(p + ".items", o.items, false) + pickerHtml(p + ".items", "Add an item to craft…") + "<div class='row'><label class='small'>How many times<br><input type='number' min='1' data-o='" + i + ".amount' value='" + o.amount + "'></label></div>";
+    }
+    if (o.kind === "camp") {
+      var fac = Object.keys(S.factions).length ? Object.keys(S.factions) : ["Shamans", "Mercenaries"], lo = Object.keys(S.loadouts).length ? Object.keys(S.loadouts) : ["BanditLoadout", "WinterLoadout"];
+      var n = String(o.positions || "").split(/\n/).filter(function (l) { return l.trim(); }), okN = n.filter(function (l) { return parsePos(l); }).length;
+      h += "<div class='two'><div><label class='f'>One bandit per line: X Y Z (paste from your admin tool)</label><textarea data-o='" + i + ".positions' rows='6' placeholder='2055.02 9.215 9040.38&#10;2061.40 9.30 9032.10'>" + esc(o.positions) + "</textarea><div class='small " + (okN === n.length ? "muted" : "bad") + "'>" + okN + " bandit position(s)" + (okN !== n.length ? ", " + (n.length - okN) + " line(s) aren't X Y Z" : "") + "</div></div>";
+      h += "<div><label class='small'>Faction<br><select data-o='" + i + ".faction'>" + fac.map(function (x) { return "<option" + (o.faction === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label> <label class='small'>Loadout<br><select data-o='" + i + ".loadout'>" + lo.map(function (x) { return "<option" + (o.loadout === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label><label class='f'>Bandit name</label><input type='text' data-o='" + i + ".name' value='" + esc(o.name) + "'><div class='small muted' style='margin-top:6px'>Every other bandit setting is copied from " + (S.spawnTpl ? "your own camp quest" : "your Old Town camp") + ", so they act the same as your other camps.</div></div></div>";
+    }
+    return h + "</div>";
+  }
+  // the text used when you leave an objective's text empty: says what it really is
+  function autoText(o) {
+    var names = function (l) { return l.map(function (it) { return ((+it.amt || 1) > 1 ? (+it.amt) + " × " : "") + nameOf(it.cls); }).join(", "); };
+    if (o.kind === "travel") return "Go to " + (o.marker || "the marked location");
+    if (o.kind === "kill") return "Kill " + (+o.amount || 1) + " " + (KILL_LABEL[o.preset] || "targets") + (o.head ? " with headshots" : "") + (o.weapons.length ? " with " + o.weapons.map(function (w) { return nameOf(w.cls); }).join(" or ") : "");
+    if (o.kind === "collect") return "Collect " + (o.any ? "any of: " : "") + (names(o.items) || "the items");
+    if (o.kind === "deliver") return "Deliver " + (names(o.items) || "the items");
+    if (o.kind === "craft") return "Craft " + (o.items.map(function (it) { return nameOf(it.cls); }).join(" or ") || "the item") + ((+o.amount || 1) > 1 ? " × " + o.amount : "");
+    if (o.kind === "camp") return "Clear the bandit camp";
+    return "";
+  }
+  function placeholderText(o) { return { travel: "Go to the old lighthouse", kill: "Kill 10 bandits", collect: "Find 3 gold bars", deliver: "Bring the package to Steve", craft: "Craft a fishing rod", camp: "Clear the bandit camp" }[o.kind]; }
+  function posNote(s, optional) { if (!s && optional) return ""; return parsePos(s) ? "" : "<div class='small bad'>Needs three numbers: X (east), Y (height), Z (north).</div>"; }
+  function spotSelect(i) {
+    var opts = [];
+    Object.keys(S.npcs).forEach(function (id) { opts.push(["NPC #" + id + " " + S.npcs[id].name, S.npcs[id].pos]); });
+    S.spots.forEach(function (s) { opts.push(["Your travel spot: " + s.n, s.pos]); });
+    if (!opts.length) return "";
+    return "<select data-spot='" + i + "' class='wide' style='margin-top:6px'><option value=''>…or pick a place you already use</option>" + opts.map(function (o) { return "<option value='" + o[1].join(" ") + "'>" + esc(o[0]) + "</option>"; }).join("") + "</select>";
+  }
+
+  // ---------- editing ----------
+  function getPath(path) { var parts = path.split("."), o = cur(); for (var i = 0; i < parts.length; i++) o = o[isNaN(parts[i]) ? parts[i] : +parts[i]]; return o; }
+  var ed = $("editor");
+  ed.addEventListener("input", function (e) {
+    var t = e.target, q = cur();
+    if (t.dataset.f) { var f = t.dataset.f; if (f === "giversText" || f === "turninsText") q[f.replace("Text", "")] = t.value.split(/[\s,]+/).filter(Boolean).map(Number); else q[f] = t.type === "number" ? +t.value : t.value; }
+    else if (t.dataset.desc) q.desc[+t.dataset.desc] = t.value;
+    else if (t.dataset.o) { var a = t.dataset.o.split("."); q.objs[+a[0]][a[1]] = t.type === "number" ? +t.value : t.value; }
+    else if (t.dataset.amt) { var b = t.dataset.amt.split("."), idx = +b.pop(); getPath(b.join("."))[idx].amt = Math.max(1, +t.value || 1); }
+    else if (t.dataset.rate) { RATES[t.dataset.rate] = +t.value; store("brazzQuestRates", RATES); }
+    else if (t.dataset.pick !== undefined) { showResults(t); return; }
+    save(); softRefresh(t);
+  });
+  ed.addEventListener("change", function (e) {
+    var t = e.target, q = cur();
+    if (t.dataset.b) { q[t.dataset.b] = t.checked; }
+    else if (t.dataset.ob) { var a = t.dataset.ob.split("."); q.objs[+a[0]][a[1]] = t.checked; }
+    else if (t.dataset.npc) { var f = t.dataset.npc, id = +t.value; if (t.checked) { if (q[f].indexOf(id) < 0) q[f].push(id); } else q[f] = q[f].filter(function (x) { return x !== id; }); }
+    else if (t.dataset.spot !== undefined && t.value) { q.objs[+t.dataset.spot].pos = t.value; }
+    else if (t.tagName === "SELECT" && (t.dataset.f || t.dataset.o)) { /* handled by input */ }
+    else return;
+    save(); render();
+  });
+  // redraw what depends on numbers without losing the cursor
+  var softTimer;
+  function softRefresh(t) {
+    clearTimeout(softTimer);
+    softTimer = setTimeout(function () {
+      var tag = t.tagName, structural = tag === "SELECT" || (t.dataset.o && /preset|positions/.test(t.dataset.o));
+      if (structural) { render(); return; }
+      var active = document.activeElement, key = active && (active.dataset.f || active.dataset.o || active.dataset.desc || active.dataset.amt || active.dataset.rate), pos = active && active.selectionStart;
+      render();
+      if (key) { var sel = ed.querySelector("[data-f='" + key + "'],[data-o='" + key + "'],[data-desc='" + key + "'],[data-amt='" + key + "'],[data-rate='" + key + "']"); if (sel) { sel.focus(); try { if (pos != null) sel.setSelectionRange(pos, pos); } catch (e2) {} } }
+    }, 450);
+  }
+  function showResults(input) {
+    var box = input.nextElementSibling, list = searchItems(input.value, input.dataset.filter);
+    box.innerHTML = list.map(function (o) { var p = priceOf(o.k); return "<button data-choose='" + input.dataset.pick + "' data-cls='" + esc(o.k) + "'>" + esc(o.n) + " <small>" + esc(o.k) + " · " + (o.custom ? "" : p ? fmt(p) : "loot only") + "</small></button>"; }).join("");
+    box.classList.toggle("on", list.length > 0);
+  }
+  function addItem(path, cls) {
+    var list = getPath(path), weaponOrCraft = /weapons$/.test(path) || (/objs\.\d+\.items$/.test(path) && cur().objs[+path.split(".")[1]].kind === "craft");
+    cls = realCls(cls);
+    if (list.some(function (x) { return lc(x.cls) === lc(cls); })) return;
+    list.push(weaponOrCraft ? { cls: cls } : { cls: cls, amt: 1 });
+    save(); render();
+  }
+  ed.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    var q = cur();
+    if (t.dataset.choose) return addItem(t.dataset.choose, t.dataset.cls);
+    if (t.dataset.add) return addItem(t.dataset.add, t.dataset.cls);
+    if (t.dataset.rm) { var a = t.dataset.rm.split("."), idx = +a.pop(); getPath(a.join(".")).splice(idx, 1); save(); return render(); }
+    if (t.dataset.addobj) { q.objs.push(newObj(t.dataset.addobj)); save(); return render(); }
+    if (t.dataset.delobj !== undefined) { q.objs.splice(+t.dataset.delobj, 1); save(); return render(); }
+    if (t.dataset.delq) { if (!confirmLike(t)) return; DRAFT.quests.splice(DRAFT.sel, 1); DRAFT.sel = Math.max(0, DRAFT.sel - 1); save(); return render(); }
+    if (t.dataset.dupq) { var c = JSON.parse(JSON.stringify(q)); c.title = (c.title || "Quest") + " (copy)"; DRAFT.quests.splice(DRAFT.sel + 1, 0, c); DRAFT.sel++; save(); return render(); }
+    if (t.dataset.resetrates) { RATES = Object.assign({}, RATES_DEF); store("brazzQuestRates", RATES); return render(); }
+  });
+  // a second click confirms, instead of a pop-up
+  function confirmLike(btn) { if (btn.dataset.sure) return true; btn.dataset.sure = 1; btn.textContent = "Click again to delete"; setTimeout(function () { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = "Delete this quest"; } }, 3000); return false; }
+  document.addEventListener("click", function (e) { if (!e.target.closest(".pick")) document.querySelectorAll(".pick .res.on").forEach(function (r) { r.classList.remove("on"); }); });
+  $("qtabs").onclick = function (e) { var b = e.target.closest("[data-tab]"); if (!b) return; DRAFT.sel = +b.dataset.tab; save(); render(); };
+  $("addq").onclick = function () { var q = newQuest(); var prev = DRAFT.quests[DRAFT.quests.length - 1]; if (DRAFT.chain && prev) { q.givers = prev.turnins.slice(); q.turnins = prev.turnins.slice(); q.repeat = prev.repeat; } DRAFT.quests.push(q); DRAFT.sel = DRAFT.quests.length - 1; save(); render(); };
+  $("chain").onchange = function () { DRAFT.chain = this.checked; save(); render(); };
+  $("clearall").onclick = function () { if (this.dataset.sure) { DRAFT = { chain: false, sel: 0, quests: [newQuest()] }; save(); delete this.dataset.sure; this.textContent = "Start over"; return render(); } this.dataset.sure = 1; this.textContent = "Click again to clear everything"; var b = this; setTimeout(function () { delete b.dataset.sure; b.textContent = "Start over"; }, 3000); };
+
+  // ---------- build the files, exactly as Expansion writes them ----------
+  function slug(s) { return String(s || "QUEST").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "QUEST"; }
+  function J(o) { return JSON.stringify(o, null, 4); }
+  function reward(cls, amt) { return { ClassName: cls, Amount: amt, Attachments: [], DamagePercent: 0, HealthPercent: 0, QuestID: -1, Chance: 1.0 }; }
+  function collection(it) { return { Amount: +it.amt || 1, ClassName: realCls(it.cls), QuantityPercent: -1, MinQuantityPercent: -1 }; }
+  function objFile(o, id, q) {
+    var k = KINDS[o.kind], text = o.text || autoText(o);
+    var base = { ConfigVersion: OBJ_VERSION, ID: id, ObjectiveType: k.t, ObjectiveText: text, TimeLimit: -1, Active: 1 };
+    if (o.kind === "travel") return Object.assign(base, { Position: parsePos(o.pos) || [0, 0, 0], MaxDistance: +o.radius || 20, MarkerName: o.marker || text, ShowDistance: o.show ? 1 : 0, TriggerOnEnter: 1, TriggerOnExit: 0 });
+    if (o.kind === "kill") return Object.assign(base, { Position: parsePos(o.pos) || [0, 0, 0], MaxDistance: parsePos(o.pos) ? (+o.radius || -1) : -1, MinDistance: -1, Amount: +o.amount || 1, ClassNames: (KILL[o.preset] || []).slice(), CountSelfKill: 0, AllowedWeapons: o.weapons.map(function (w) { return realCls(w.cls); }), ExcludedClassNames: [], CountAIPlayers: /^ai/.test(o.preset) ? 1 : 0, AllowedTargetFactions: [], AllowedDamageZones: o.head ? ["Head"] : [] });
+    if (o.kind === "collect") return Object.assign(base, { Collections: o.items.map(collection), ShowDistance: o.show ? 1 : 0, AddItemsToNearbyMarketZone: 0, NeedAnyCollection: o.any ? 1 : 0 });
+    if (o.kind === "deliver") return Object.assign(base, { Collections: o.items.map(collection), ShowDistance: 1, AddItemsToNearbyMarketZone: 0, MaxDistance: +o.radius || 10, MarkerName: o.marker || "Deliver Items" });
+    if (o.kind === "craft") return Object.assign(base, { ItemNames: o.items.map(function (x) { return realCls(x.cls); }), ExecutionAmount: +o.amount || 1 });
+    if (o.kind === "camp") {
+      var tpl = S.spawnTpl || SPAWN_TPL;
+      var spawns = String(o.positions || "").split(/\n/).map(parsePos).filter(Boolean).map(function (p) {
+        var s = JSON.parse(JSON.stringify(tpl)); s.Name = o.name || "Quest Bandit"; s.Faction = o.faction; s.Loadout = o.loadout; s.NumberOfAI = 1; s.Waypoints = [p];
+        return s;
+      });
+      return Object.assign(base, { InfectedDeletionRadius: 10, MaxDistance: -1, MinDistance: -1, AllowedWeapons: [], AllowedDamageZones: [], AISpawns: spawns });
+    }
+  }
+  function build() {
+    var qids = questIds(DRAFT.quests.length), files = [], objNext = {}, plan = [];
+    Object.keys(KINDS).forEach(function (k) { var f = KINDS[k].folder; if (!objNext[f]) objNext[f] = objIds(f, 200); });
+    DRAFT.quests.forEach(function (q, qi) {
+      var id = qids[qi], sg = suggest(q), objRefs = [];
+      q.objs.forEach(function (o) {
+        var f = KINDS[o.kind].folder, oid = objNext[f].shift();
+        var body = objFile(o, oid, q);
+        files.push({ path: "Quests/Objectives/" + f + "/" + KINDS[o.kind].pre + oid + "_" + slug(q.title) + ".json", text: J(body), quest: id, kind: o.kind, objId: oid, folder: f, body: body });
+        objRefs.push({ ConfigVersion: OBJ_VERSION, ID: oid, ObjectiveType: KINDS[o.kind].t });
+      });
+      var money = q.moneyAuto ? sg.money : Math.max(0, +q.money || 0), rewards = [];
+      for (var left = money; left > 0; left -= MONEY_STACK) rewards.push(reward(MONEY, Math.min(MONEY_STACK, left)));
+      q.prizes.forEach(function (p) { rewards.push(reward(realCls(p.cls), +p.amt || 1)); });
+      var qitems = q.qitems.map(function (x) { return { ClassName: realCls(x.cls), Amount: +x.amt || 1 }; });
+      q.objs.forEach(function (o) { if (o.kind === "deliver") o.items.forEach(function (x) { if (!qitems.some(function (y) { return lc(y.ClassName) === lc(x.cls); })) qitems.push({ ClassName: realCls(x.cls), Amount: +x.amt || 1 }); }); });
+      var pre = DRAFT.chain && qi > 0 ? [qids[qi - 1]] : String(q.pre || "").split(/[\s,]+/).filter(Boolean).map(Number).filter(isFinite);
+      var quest = {
+        ConfigVersion: QUEST_VERSION, ID: id, Type: 1, Title: q.title || "New quest",
+        Descriptions: [q.desc[0] || "", q.desc[1] || "", q.desc[2] || ""], ObjectiveText: q.objText || (q.objs[0] ? (q.objs[0].text || autoText(q.objs[0])) : ""),
+        FollowUpQuest: DRAFT.chain && qi < DRAFT.quests.length - 1 ? qids[qi + 1] : -1,
+        Repeatable: q.repeat === "once" ? 0 : 1, IsDailyQuest: q.repeat === "daily" ? 1 : 0, IsWeeklyQuest: q.repeat === "weekly" ? 1 : 0,
+        CancelQuestOnPlayerDeath: q.cancelDeath ? 1 : 0, Autocomplete: q.auto ? 1 : 0, IsGroupQuest: q.group ? 1 : 0, ObjectSetFileName: "",
+        QuestItems: qitems, Rewards: rewards,
+        NeedToSelectReward: q.prizes.length > 1 && q.pick === "choose" ? 1 : 0, RandomReward: q.prizes.length > 1 && q.pick === "random" ? 1 : 0, RandomRewardAmount: q.prizes.length > 1 && q.pick === "random" ? 1 : -1,
+        RewardsForGroupOwnerOnly: 0, RewardBehavior: 0,
+        QuestGiverIDs: q.givers.slice(), QuestTurnInIDs: q.turnins.slice(), IsAchievement: 0, Objectives: objRefs,
+        QuestColor: 0, ReputationReward: +q.rep || 0, ReputationRequirement: -1, PreQuestIDs: pre, RequiredFaction: "", FactionReward: "",
+        PlayerNeedQuestItems: 1, DeleteQuestItems: 1, SequentialObjectives: q.seq ? 1 : 0, FactionReputationRequirements: {}, FactionReputationRewards: {},
+        SuppressQuestLogOnCompetion: 0, Active: 1
+      };
+      files.unshift({ path: "Quests/Quests/Quest_" + id + "_" + slug(q.title) + ".json", text: J(quest), quest: id, body: quest, isQuest: true });
+      plan.push({ id: id, q: q, quest: quest });
+    });
+    files.sort(function (a, b) { return (b.isQuest ? 1 : 0) - (a.isQuest ? 1 : 0) || a.path.localeCompare(b.path); });
+    return { files: files, plan: plan };
+  }
+
+  // ---------- checks ----------
+  function checks(B) {
+    var out = [], usedQ = {}; Object.keys(S.quests).forEach(function (k) { usedQ[k] = 1; });
+    B.plan.forEach(function (p) {
+      var q = p.q, name = "#" + p.id + " " + (q.title || "New quest"), bad = function (m) { out.push([0, name + ": " + m]); }, warn = function (m) { out.push([1, name + ": " + m]); };
+      if (usedQ[p.id]) bad("quest number " + p.id + " is already used by " + S.quests[p.id].file);
+      if (!q.title) bad("give it a title");
+      if (!q.objs.length) bad("add at least one objective (Expansion turns off a quest with none)");
+      var first = !DRAFT.chain || B.plan.indexOf(p) === 0;
+      if (!q.givers.length && first) warn("no quest giver, so nobody can hand it out");
+      if (!q.turnins.length && !q.auto) bad("pick a hand-in NPC, or tick Finish by itself");
+      q.givers.concat(q.turnins).forEach(function (id) { if (Object.keys(S.npcs).length && !S.npcs[id]) bad("NPC #" + id + " isn't in your NPCs folder"); });
+      if (!q.desc[0]) warn("description 1 is empty (what the NPC says)");
+      q.objs.forEach(function (o, i) {
+        var n = "objective " + (i + 1) + " (" + KINDS[o.kind].label + ")";
+        if (o.kind === "travel" && !parsePos(o.pos)) bad(n + " needs a position with X Y Z");
+        if (o.kind === "kill" && o.pos && !parsePos(o.pos)) bad(n + " area position needs X Y Z");
+        if ((o.kind === "collect" || o.kind === "deliver" || o.kind === "craft") && !o.items.length) bad(n + " has no items");
+        if (o.kind === "deliver" && !q.turnins.length) bad(n + ": deliveries go to the hand-in NPC, so pick one");
+        if (o.kind === "camp" && !String(o.positions || "").split(/\n/).filter(function (l) { return parsePos(l); }).length) bad(n + " needs at least one bandit position");
+        (o.items || []).concat(o.weapons || []).forEach(function (it) { if (DB.items.length && !DB.by[lc(it.cls)] && !/^ExpansionQuestItem/i.test(it.cls)) warn(n + ": " + it.cls + " isn't in the item database, check the spelling"); });
+      });
+      q.prizes.forEach(function (it) { if (DB.items.length && !DB.by[lc(it.cls)]) warn("prize " + it.cls + " isn't in the item database, check the spelling"); if (NO_PRIZE.test(it.cls)) warn("prize " + it.cls + " is an explosive, key or similar: make sure you want that"); });
+      var money = p.quest.Rewards.filter(function (r) { return r.ClassName === MONEY; }).reduce(function (a, r) { return a + r.Amount; }, 0);
+      if (!money && !q.prizes.length && !(+q.rep)) warn("no reward at all");
+      var sg = suggest(q); if (!q.moneyAuto && sg.money && money > sg.money * 2.5) warn("money reward " + fmt(money) + " is far above the fair amount (" + fmt(sg.money) + ")");
+    });
+    B.files.forEach(function (f) { if (f.folder && usedObj(f.folder)[f.objId] && S.obj[f.folder][f.objId]) out.push([0, f.path + ": objective number already used"]); });
+    return out;
+  }
+  function renderChecks() {
+    var B = build(), c = checks(B);
+    var bad = c.filter(function (x) { return x[0] === 0; }), warn = c.filter(function (x) { return x[0] === 1; });
+    var h = "";
+    if (!Object.keys(S.quests).length) h += "<div class='note warn small'>Your quest folder isn't loaded, so it can only avoid the numbers this page gave out before (" + (MADE.quests.length ? MADE.quests.join(", ") : "none yet") + "). Load it in step 1 to be safe.</div>";
+    h += bad.length ? "<div class='note warn'><b>Fix these first:</b><ul class='chk-list'>" + bad.map(function (x) { return "<li class='bad'>" + esc(x[1]) + "</li>"; }).join("") + "</ul></div>" : "<div class='note good'><b>Ready.</b> Every file is in Expansion's own format, and no numbers clash.</div>";
+    if (warn.length) h += "<div class='note small'><b>Worth a look:</b><ul class='chk-list'>" + warn.map(function (x) { return "<li>" + esc(x[1]) + "</li>"; }).join("") + "</ul></div>";
+    $("checks").innerHTML = h;
+    $("filelist").textContent = B.files.map(function (f) { return f.path; }).join("\n") + "\nCHECKLIST.txt";
+    $("dl").disabled = bad.length > 0;
+    if ($("jsonbox").dataset.on) $("jsonbox").innerHTML = B.files.map(function (f) { return "<h3 style='font-size:13px'>" + esc(f.path) + "</h3><pre class='json'>" + esc(f.text) + "</pre>"; }).join("");
+  }
+  $("showjson").onclick = function () { var b = $("jsonbox"); if (b.dataset.on) { delete b.dataset.on; b.innerHTML = ""; this.textContent = "Show the JSON"; } else { b.dataset.on = 1; this.textContent = "Hide the JSON"; renderChecks(); } };
+
+  $("dl").onclick = function () {
+    var B = build(); if (checks(B).some(function (x) { return x[0] === 0; })) return;
+    var list = ["BRAZZ & BLOOD quest files, made " + new Date().toLocaleString(), "",
+      "1. Copy everything inside the Quests folder into profiles/ExpansionMod/Quests on the server.",
+      "   These are new files only. None of your existing quests are replaced.", "2. Restart the server.",
+      "3. On the website, open Admin > Quests, zones and traders, and load your quest folder so the quest list shows the new ones.", "",
+      "Quests in this pack:"];
+    B.plan.forEach(function (p) { list.push("  #" + p.id + "  " + p.quest.Title + "  (" + p.quest.Objectives.map(function (o) { return TYPE_FOLDER[o.ObjectiveType] + " " + o.ID; }).join(", ") + ")" + (p.quest.FollowUpQuest > 0 ? "  -> unlocks #" + p.quest.FollowUpQuest : "")); });
+    var zipFiles = B.files.map(function (f) { return { path: f.path, text: f.text }; }).concat([{ path: "CHECKLIST.txt", text: list.join("\r\n") + "\r\n" }]);
+    var blob = new Blob(BrazzEconomy.zip(zipFiles), { type: "application/zip" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "quests_" + B.plan[0].id + (B.plan.length > 1 ? "-" + B.plan[B.plan.length - 1].id : "") + ".zip"; document.body.appendChild(a); a.click(); a.remove();
+    // remember the numbers we gave out, so the next batch carries on from here
+    B.plan.forEach(function (p) { if (MADE.quests.indexOf(p.id) < 0) MADE.quests.push(p.id); });
+    B.files.forEach(function (f) { if (f.folder) { MADE.obj[f.folder] = MADE.obj[f.folder] || []; if (MADE.obj[f.folder].indexOf(f.objId) < 0) MADE.obj[f.folder].push(f.objId); } });
+    MADE.next = Math.max.apply(null, B.plan.map(function (p) { return p.id; })) + 1;
+    store("brazzQuestMade", MADE);
+    $("startid").value = MADE.next; delete $("startid").dataset.touched;
+    $("checks").insertAdjacentHTML("afterbegin", "<div class='note good'><b>Downloaded.</b> Next time this page starts at quest <b>" + MADE.next + "</b>. Your draft is still here if you want to change something; <b>Start over</b> clears it.</div>");
+    setStart(); render();
+  };
+
+  setStart(); render();
+})();
+</script>
+</body>
+</html>
