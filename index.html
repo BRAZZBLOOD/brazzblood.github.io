@@ -485,8 +485,25 @@
   #minfo .btn { margin: 4px 6px 0 0; padding: 7px 12px; font-size: 13px; }
   @media (max-width: 900px) {
     .imapwrap { grid-template-columns: 1fr; }
-    .imap { height: 68vh; }
+    .imap { height: auto; aspect-ratio: 1 / 1; min-height: 0; max-height: 82vh; }
   }
+  .mymk { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .mymk-b { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .mymk-b .btn { padding: 7px 12px; font-size: 13px; }
+  .mymk-b .btn.on { background: var(--blood); border-color: var(--blood-bright); color: #fff; }
+  #mk-list .mk { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  #mk-list .mk button { background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; padding: 0; text-align: left; flex: 1; }
+  #mk-list .mk button:hover { color: var(--brass); }
+  #mk-list .mk .del { flex: none; color: var(--muted); font-size: 12px; } #mk-list .mk .del:hover { color: #f0a49e; }
+  .mk-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 800; color: #0d0c0a; flex: none; }
+  .mkform input[type=text] { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; margin: 6px 0; }
+  .mktypes { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 8px; }
+  .mktypes button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); border-radius: 999px; padding: 4px 10px 4px 5px; font: inherit; font-size: 13px; cursor: pointer; }
+  .mktypes button.on { border-color: var(--brass); color: var(--brass); }
+  .mkshared { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--brass-dim); border-radius: 10px; background: rgba(201,162,76,.08); font-size: 14px; }
+  .imap.adding { cursor: crosshair; }
+  .imap.adding .mhint { background: var(--blood); color: #fff; }
+  .pin.mine svg, .pin.shared svg { width: 30px; height: 38px; }
   .tierchips { display: flex; flex-wrap: wrap; gap: 5px; }
   .tierchips button { min-width: 34px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: inherit; font-family: Oswald, sans-serif; font-size: 15px; cursor: pointer; }
   .tierchips button:hover { border-color: var(--brass-dim); }
@@ -711,6 +728,46 @@
   #mylo .cur { background: rgba(201,162,76,.07); border-radius: 8px; padding: 9px 10px; border-bottom: 0; margin-bottom: 4px; }
   #mylo .xdel { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
   #mylo .xdel.sure { border-color: #d23a31; color: #ff6b5f; }
+  /* ---------- Maps & DNA picture: a living sunset (fire, embers, sun on the water, fog, lighthouse, gulls, leaves) ---------- */
+  .dfx-in { position: relative; line-height: 0; transform-origin: 62% 52%; animation: dfxPush 30s ease-in-out infinite alternate; }
+  .dfx-in img { display: block; }
+  .dfx-in > i, .dfx-in > svg, .dfx-c { position: absolute; pointer-events: none; display: block; }
+  .dfx-c { inset: 0; width: 100%; height: 100%; }
+  .dfx-sun { left: 66%; top: 30%; width: 16%; height: 30%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255,236,170,.95), rgba(255,170,70,.45) 40%, rgba(255,110,40,.12) 70%, transparent); animation: dfxSun 6s ease-in-out infinite alternate; }
+  .dfx-rays { left: 44%; top: -10%; width: 60%; height: 120%; mix-blend-mode: screen; opacity: .35; background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,210,140,.22) 0deg 4deg, transparent 4deg 13deg); -webkit-mask: radial-gradient(closest-side at 50% 46%, #000 10%, transparent 75%); mask: radial-gradient(closest-side at 50% 46%, #000 10%, transparent 75%); animation: dfxRays 60s linear infinite; }
+  .dfx-glit { left: 70.5%; top: 46.5%; width: 7%; height: 18%; mix-blend-mode: screen; background: repeating-linear-gradient(180deg, rgba(255,215,140,.9) 0 2px, transparent 2px 7px); -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 40%, #000 20%, transparent 80%); mask: radial-gradient(ellipse 50% 50% at 50% 40%, #000 20%, transparent 80%); opacity: .55; animation: dfxGlit 1.6s steps(6) infinite; }
+  .dfx-mist { border-radius: 50%; filter: blur(8px); background: radial-gradient(closest-side, rgba(235,225,215,.42), rgba(235,225,215,.12) 60%, transparent); }
+  .dfx-mist.m1 { left: 28%; top: 46%; width: 42%; height: 10%; animation: dfxMist 38s ease-in-out infinite alternate; }
+  .dfx-mist.m2 { left: 62%; top: 50%; width: 38%; height: 9%; animation: dfxMist 46s ease-in-out infinite alternate-reverse; }
+  .dfx-mist.m3 { left: 44%; top: 58%; width: 36%; height: 12%; opacity: .8; animation: dfxMist 52s ease-in-out infinite alternate; animation-delay: -18s; }
+  .dfx-mist.m4 { left: 12%; top: 52%; width: 30%; height: 9%; opacity: .6; animation: dfxMist 41s ease-in-out infinite alternate-reverse; animation-delay: -9s; }
+  .dfx-lh { left: 88.2%; top: 50.6%; width: 0; height: 0; transform: scaleY(.22); }
+  .dfx-beam { position: absolute; left: 0; top: -3px; width: 9vw; max-width: 120px; height: 6px; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(255,245,210,.85), rgba(255,240,200,.25) 45%, transparent); filter: blur(1.5px); mix-blend-mode: screen; animation: dfxBeam 7s linear infinite; }
+  .dfx-lhdot { left: 87.6%; top: 49.6%; width: 1.2%; height: 2.4%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, #fff8dc, rgba(255,230,160,.4) 50%, transparent); animation: dfxLhDot 7s linear infinite; }
+  .dfx-fire { left: -4%; top: 64%; width: 22%; height: 40%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255,170,60,.7), rgba(255,90,20,.25) 55%, transparent); animation: dfxFlick 1.4s ease-in-out infinite alternate; }
+  .dfx-fire.f2 { left: 0%; top: 72%; width: 13%; height: 26%; animation-duration: .9s; animation-delay: -.4s; }
+  .dfx-warm { left: 12%; top: 40%; width: 26%; height: 50%; border-radius: 50%; mix-blend-mode: soft-light; background: radial-gradient(closest-side, rgba(255,140,50,.55), transparent); animation: dfxFlick 2.1s ease-in-out infinite alternate; animation-delay: -1s; }
+  .dfx-steam { left: 20.2%; top: 72%; width: 1.4%; height: 7%; border-radius: 50%; filter: blur(2px); background: radial-gradient(closest-side, rgba(255,255,255,.55), transparent); opacity: 0; animation: dfxSteam 4.5s ease-out infinite; }
+  .dfx-steam.s2 { left: 20.8%; animation-delay: -1.5s; } .dfx-steam.s3 { left: 19.8%; animation-delay: -3s; }
+  .dfx-smoke { left: 2%; top: 50%; width: 14%; height: 26%; border-radius: 50%; filter: blur(7px); background: radial-gradient(closest-side, rgba(170,160,150,.32), transparent); opacity: 0; animation: dfxSmoke 9s ease-out infinite; }
+  .dfx-smoke.k2 { animation-delay: -4.5s; left: 4%; }
+  .dfx-bird { width: 2.3%; height: auto; fill: #160f0c; opacity: 0; }
+  .dfx-bird path { transform-origin: 50% 60%; animation: dfxFlap .45s ease-in-out infinite alternate; }
+  .dfx-bird.b1 { top: 36%; animation: dfxFly1 22s linear infinite; animation-delay: 3s; }
+  .dfx-bird.b2 { top: 39%; width: 1.7%; animation: dfxFly1 22s linear infinite; animation-delay: 4.2s; }
+  @keyframes dfxPush { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes dfxSun { from { opacity: .75; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+  @keyframes dfxRays { to { transform: rotate(360deg); } }
+  @keyframes dfxGlit { 0% { background-position: 0 0; opacity: .45; } 50% { opacity: .7; } 100% { background-position: 0 7px; opacity: .5; } }
+  @keyframes dfxMist { from { transform: translateX(-6%) scaleX(1); opacity: .55; } to { transform: translateX(8%) scaleX(1.15); opacity: 1; } }
+  @keyframes dfxBeam { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes dfxLhDot { 0%, 20%, 34%, 100% { opacity: .35; transform: scale(.8); } 27% { opacity: 1; transform: scale(1.6); } }
+  @keyframes dfxFlick { 0% { opacity: .55; transform: scale(.95); } 35% { opacity: .9; } 65% { opacity: .65; transform: scale(1.05); } 100% { opacity: 1; transform: scale(.98); } }
+  @keyframes dfxSteam { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 25% { opacity: .55; } 100% { opacity: 0; transform: translate(.6vw, -2.4vw) scale(1.6, 2); } }
+  @keyframes dfxSmoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: .7; } 100% { opacity: 0; transform: translate(4vw, -6vw) scale(1.8); } }
+  @keyframes dfxFlap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+  @keyframes dfxFly1 { 0% { left: 103%; opacity: 0; transform: translateY(0); } 4% { opacity: .85; } 50% { transform: translateY(-1.2vw); } 62% { left: 46%; opacity: .85; } 70%, 100% { left: 36%; opacity: 0; transform: translateY(-.4vw); } }
+  @media (prefers-reduced-motion: reduce) { .dfx-in, .dfx-in > i, .dfx-in > i > i, .dfx-in svg, .dfx-in svg path { animation: none !important; } .dfx-bird, .dfx-steam, .dfx-smoke, .dfx-beam { display: none !important; } }
   /* Server Rules picture: living scene (embers, smoke, firelight, lightning, slow push-in) and dripping blood on the logo */
   .rfx-in { position: relative; line-height: 0; transform-origin: 46% 42%; animation: rfxPush 26s ease-in-out infinite alternate; }
   .rfx-in > i, .rfx-c { position: absolute; pointer-events: none; display: block; }
@@ -1045,6 +1102,8 @@
         <div><b>Switch on:</b> traders and quest givers, garages, quest spots, no-build, trade and safe zones, trader areas, the Paintball Arena and DNA rooms.</div>
         <div><b>Coordinates:</b> tap anywhere for X and Y, plus a link to the same spot on the XAM map.</div>
         <div><b>Can I build here?</b> Tap a spot or type its coordinates for a straight yes or no, the nearest no-build zone and what else to check.</div>
+        <div><b>My markers:</b> mark your base, DNA rooms you've found, stashes, your car or a meet-up spot. Saved on your device, and you can share them with a link.</div>
+        <div><b>Remembers your layers:</b> the map opens clean, then remembers what you switch on.</div>
       </div>
       <div class="sg-go"><a href="#imap">Open the map →</a><a href="#buildcheck">Can I build here? →</a><a href="#maps">Maps &amp; DNA →</a></div>
     </div>
@@ -1503,7 +1562,7 @@
       <h2>Maps <span>&amp; DNA</span></h2>
       <p>Zoom in on the loot tiers or the points of interest, see every trader and quest location, and check where you can't build.</p>
     </div>
-    <div class="banner side"><img src="banner-deerisle.jpg" alt="Deer Isle at sunset" loading="lazy" width="1600" height="800"></div>
+    <div class="banner side dfx"><div class="dfx-in"><img src="banner-deerisle.jpg" alt="Deer Isle at sunset" loading="lazy" width="1600" height="800"><i class="dfx-rays"></i><i class="dfx-sun"></i><i class="dfx-glit"></i><i class="dfx-mist m1"></i><i class="dfx-mist m2"></i><i class="dfx-mist m3"></i><i class="dfx-mist m4"></i><i class="dfx-lh"><i class="dfx-beam"></i></i><i class="dfx-lhdot"></i><i class="dfx-fire"></i><i class="dfx-fire f2"></i><i class="dfx-warm"></i><i class="dfx-steam s1"></i><i class="dfx-steam s2"></i><i class="dfx-steam s3"></i><i class="dfx-smoke k1"></i><i class="dfx-smoke k2"></i><canvas class="dfx-c"></canvas><svg class="dfx-bird b1" viewBox="0 0 40 16" aria-hidden="true"><path d="M1 9 Q10 1 20 8 Q30 1 39 9 Q30 5 20 11 Q10 5 1 9Z"/></svg><svg class="dfx-bird b2" viewBox="0 0 40 16" aria-hidden="true"><path d="M1 9 Q10 1 20 8 Q30 1 39 9 Q30 5 20 11 Q10 5 1 9Z"/></svg></div></div>
   </div>
   <div class="imapwrap">
     <div class="imap" id="imap" aria-label="Interactive Deer Isle map">
@@ -1525,9 +1584,9 @@
         <div class="muted small" style="margin-bottom:6px">Show tier: <span class="muted">(tap to highlight, higher = better loot)</span></div>
         <div class="tierchips" id="tierchips"></div>
       </div>
-      <label class="mchk"><input type="checkbox" id="mshow-traders" checked><span class="sw" style="background:#c9a24c"></span>Traders &amp; quest givers</label>
-      <label class="mchk"><input type="checkbox" id="mshow-garages" checked><span class="sw" style="background:#5096e6"></span>Parking garages</label>
-      <label class="mchk"><input type="checkbox" id="mshow-quests" checked><span class="sw" style="background:#d23a31"></span>Quest locations</label>
+      <label class="mchk"><input type="checkbox" id="mshow-traders"><span class="sw" style="background:#c9a24c"></span>Traders &amp; quest givers</label>
+      <label class="mchk"><input type="checkbox" id="mshow-garages"><span class="sw" style="background:#5096e6"></span>Parking garages</label>
+      <label class="mchk"><input type="checkbox" id="mshow-quests"><span class="sw" style="background:#d23a31"></span>Quest locations</label>
       <label class="mchk"><input type="checkbox" id="mshow-nobuild"><span class="sw" style="background:rgba(210,58,49,.35);border:2px solid #d23a31;width:10px;height:10px"></span>No-build zones</label>
       <label class="mchk"><input type="checkbox" id="mshow-trade"><span class="sw" style="background:rgba(201,162,76,.35);border:2px solid #c9a24c;width:10px;height:10px"></span>Trade zones</label>
       <label class="mchk"><input type="checkbox" id="mshow-safe"><span class="sw" style="background:rgba(111,190,74,.35);border:2px solid #6fbe4a;width:10px;height:10px"></span>Safe zones</label>
@@ -1535,6 +1594,16 @@
       <label class="mchk"><input type="checkbox" id="mshow-paintball"><span class="sw" style="background:rgba(201,162,76,.35);border:2px solid #e7c35a;width:10px;height:10px"></span>Paintball Arena</label>
       <label class="mchk" id="dnachk"><input type="checkbox" id="mshow-dna"><span class="sw" style="background:#7a3fd1"></span>DNA rooms</label>
       <div class="dnapop" id="dnapop" role="status" aria-live="polite"></div>
+      <div class="mymk">
+        <div class="mymk-h"><label class="mchk" style="margin:0"><input type="checkbox" id="mshow-mine" checked><span class="sw" style="background:#fff;border:2px solid var(--brass)"></span>My markers <span class="muted" id="mk-count"></span></label></div>
+        <div class="mymk-b">
+          <button class="btn" id="mk-add">+ Add a marker</button>
+          <button class="btn" id="mk-share" disabled>Share</button>
+        </div>
+        <div id="mk-list"></div>
+        <div class="muted small" style="margin-top:6px">Mark your base, DNA rooms you've found, stashes, your car or a meet-up spot. They're saved on this device only. Share sends a link with them, so only share with people you trust.</div>
+        <div id="mk-shared"></div>
+      </div>
       <div id="minfo"><span class="muted">Click a marker, or anywhere on the map to get its coordinates and a link to the same spot on the XAM map.</span></div>
     </div>
   </div>
@@ -2610,6 +2679,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["What do I spawn with? / starter kit", "Every survivor spawns with a <b>starter kit</b>: bomber jacket, gloves, cargo pants, boots and a small bag, plus 4 rags, a can of bacon, a glass bottle, a glow stick, a <b>steak knife</b>, a <b>baseball bat</b> and a <b>Scan Me</b> book.", "starter-kit", "starter kit spawn with spawn gear starting gear starting loot start loot what do i get knife bat new character fresh spawn"],
     ["Starting money / ATM / bank", "Every new survivor's bank account starts with <b>400,000</b>. Take it out at an <b>ATM</b> and spend it at the traders. At the ATM you can also send money to another player and use your party's shared locker.", "starter-money", "atm bank money starting money starter money starter loot cash deposit withdraw 400000 400k broke no money transfer send money party locker"],
     ["What can this website do? / Site Guide", "The <a href='#guide'>Site Guide</a> lists everything the site and the Item Database can do, with a link to each part.", "guide", "site guide features what can the site do website tools everything cheat sheet overview what is on the website"],
+    ["Mark my base / DNA rooms on the map / my markers", "Open the <a href='#imap'>interactive map</a> and press <b>+ Add a marker</b>, then tap the spot. Pick a type (base, DNA room, stash, vehicle, meet-up, danger, other) and a name. Markers are saved on your device; <b>Share</b> copies a link with them for your friends.", "imap", "mark marker markers pin my base dna room found stash save map share meet up car location mark map"],
     ["Can I build here? / where can I build my base", "Use <a href='#buildcheck'>Can I build here?</a> under the map: click a spot or type its coordinates and get a yes or no, the nearest no-build zone and what else to check (150 m from other flags, roads, wells).", "buildcheck", "can i build here where can i build base location spot allowed no build zone flag place territory check coordinates build spot"],
     ["Plan a loadout / Loadout Builder", "Use the <a href='#loadout'>Loadout Builder</a>: pick a gun and only the attachments, mags and ammo that fit it are offered. Add armour, clothes and a backpack and see the total price, weight, storage and protection add up.", "loadout", "loadout builder plan kit build loadout what should i buy total price weight storage protection kit planner"],
     ["My saved loadouts", "Save a loadout in the <a href='#loadout'>Loadout Builder</a> with a name. Your saved loadouts show on the Home page under <a href='#mylo'>My saved loadouts</a>. In the Item Database, <b>+ Add to Loadout Builder</b> on any item puts it straight into the builder. They're saved on that device and browser only.", "mylo", "saved loadouts my loadouts saved kit lost my loadout where are my loadouts load a loadout delete loadout"],
@@ -3227,6 +3297,8 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       e.stopPropagation(); if (selPin) selPin.classList.remove("sel"); selPin = d; d.classList.add("sel");
       $("#minfo").innerHTML = typeof info === "function" ? info() : info;
     });
+    var box = document.getElementById("mshow-" + group);
+    if (box && !box.checked) d.style.display = "none";
     $("#mpins").appendChild(d); return d;
   }
   // ---------- Loot tiers (traced from loot-tiers.jpg, in its 1024 x 1024 picture space) ----------
@@ -3285,6 +3357,11 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function placeInfo(title, x, y, body) {
     return "<div class='t'>" + esc(title) + "</div><div class='xy'>X " + Math.round(x) + " · Y " + Math.round(y) + "</div>" + tierLine(x, y) + (body || "") +
       "<a class='btn' href='" + xamUrl(x, y) + "' target='_blank' rel='noopener'>Open on XAM map</a><button class='btn' data-copyxy='" + Math.round(x) + " / " + Math.round(y) + "'>Copy coordinates</button>";
+  }
+  function saveLayers() {
+    var L = {}; ["traders", "garages", "quests", "mine", "nobuild", "trade", "safe", "area", "paintball"].forEach(function (k) { var cb = $("#mshow-" + k); if (cb) L[k] = cb.checked ? 1 : 0; });
+    var b = $("[data-layer].on"); L.base = b ? b.dataset.layer : "tiers";
+    try { localStorage.setItem("brazzMapLayers", JSON.stringify(L)); } catch (e) {}
   }
   function zToggle(c, on) {
     $$("#mzones .zl[data-z='" + c + "']").forEach(function (g) { g.style.display = on ? "" : "none"; });
@@ -3362,7 +3439,8 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
         var w = toWorld(e.clientX, e.clientY);
         if (w[0] >= 0 && w[0] <= W && w[1] >= 0 && w[1] <= W) {
           if (selPin) { selPin.classList.remove("sel"); selPin = null; }
-          $("#minfo").innerHTML = placeInfo("Map spot", w[0], w[1], zonesAt(w[0], w[1]) + "<p class='small' style='margin:0 0 6px'><a href='#buildcheck'>Full build check for this spot ↓</a></p>");
+          if (window.mkAdding) { window.mkPlace(w[0], w[1]); return; }
+          $("#minfo").innerHTML = placeInfo("Map spot", w[0], w[1], zonesAt(w[0], w[1]) + "<p class='small' style='margin:0 0 6px'><a href='#buildcheck'>Full build check for this spot ↓</a></p>") + "<button class='btn' data-mkhere='" + Math.round(w[0]) + "," + Math.round(w[1]) + "'>Add a marker here</button>";
           bcCheck(w[0], w[1], false); var bi = $("#bc-in"); if (bi) bi.value = Math.round(w[0]) + " " + Math.round(w[1]);
         }
       }
@@ -3378,9 +3456,17 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       $("#tierbox").style.display = b.dataset.layer === "tiers" ? "" : "none";
       $("#mtiers").style.display = b.dataset.layer === "tiers" ? "" : "none";
     }); });
-    function grp(id, g) { $(id).addEventListener("change", function () { var on = this.checked; $$(".pin[data-g='" + g + "']").forEach(function (p) { p.style.display = on ? "" : "none"; }); }); }
-    grp("#mshow-traders", "traders"); grp("#mshow-quests", "quests"); grp("#mshow-garages", "garages");
-    ["nobuild", "trade", "safe", "area", "paintball"].forEach(function (c) { $("#mshow-" + c).addEventListener("change", function () { zToggle(c, this.checked); }); });
+    function grp(id, g) { $(id).addEventListener("change", function () { var on = this.checked; $$(".pin[data-g='" + g + "']").forEach(function (p) { p.style.display = on ? "" : "none"; }); saveLayers(); }); }
+    grp("#mshow-traders", "traders"); grp("#mshow-quests", "quests"); grp("#mshow-garages", "garages"); grp("#mshow-mine", "mine");
+    ["nobuild", "trade", "safe", "area", "paintball"].forEach(function (c) { $("#mshow-" + c).addEventListener("change", function () { zToggle(c, this.checked); saveLayers(); }); });
+    $$("[data-layer]").forEach(function (b) { b.addEventListener("click", saveLayers); });
+    // put back what this player had ticked last time (saved on this device)
+    (function () {
+      var L = null; try { L = JSON.parse(localStorage.getItem("brazzMapLayers") || "null"); } catch (e) {}
+      if (!L) return;
+      ["traders", "garages", "quests", "mine", "nobuild", "trade", "safe", "area", "paintball"].forEach(function (k) { var cb = $("#mshow-" + k); if (cb && L[k] !== undefined) cb.checked = !!L[k]; });
+      if (L.base === "poi") { var bt = $("[data-layer='poi']"); if (bt) bt.click(); }
+    })();
     document.addEventListener("click", function (e) {
       var a = e.target.closest("[data-nbmap]"); if (!a) return;
       e.preventDefault(); location.hash = "maps";
@@ -3394,6 +3480,103 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     window.addEventListener("resize", function () { if (mapReady && $("#p-maps").classList.contains("on")) mFit(); });
   }
   bindMap();
+
+  // ---------- My markers: base, DNA rooms, stashes… saved on this device, shareable by link ----------
+  (function () {
+    var TYPES = [
+      { k: "base", n: "My base", c: "#c9a24c", g: "B" }, { k: "dna", n: "DNA room", c: "#9b5de5", g: "D" }, { k: "stash", n: "Stash", c: "#6fbe4a", g: "S" },
+      { k: "car", n: "Vehicle", c: "#5096e6", g: "V" }, { k: "meet", n: "Meet-up", c: "#ffffff", g: "M" }, { k: "danger", n: "Danger", c: "#d23a31", g: "!" }, { k: "other", n: "Other", c: "#e88a3a", g: "•" }
+    ];
+    var TY = {}; TYPES.forEach(function (t) { TY[t.k] = t; });
+    var KEY = "brazzMapMarks", MARKS = [], SHARED = [], pins = [], spins = [], form = null;
+    try { MARKS = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { MARKS = []; }
+    function store() { try { localStorage.setItem(KEY, JSON.stringify(MARKS)); } catch (e) {} }
+    function svg(t) { return '<svg viewBox="0 0 26 34"><path d="M13 33C13 33 2 20 2 12.5a11 11 0 0 1 22 0C24 20 13 33 13 33z" fill="' + t.c + '" stroke="#0d0c0a" stroke-width="2"/><circle cx="13" cy="12.5" r="7" fill="#0d0c0a" opacity=".8"/><text x="13" y="16.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="800" fill="' + t.c + '">' + t.g + '</text></svg>'; }
+    function dot(t) { return "<span class='mk-dot' style='background:" + t.c + "'>" + t.g + "</span>"; }
+    function pinFor(m, shared, idx) {
+      var t = TY[m.t] || TY.other;
+      var d = addPin(m.x, m.y, t.c, m.n, function () {
+        var body = "<p class='small' style='margin:0 0 8px'>" + dot(t) + " " + esc(t.n) + (shared ? " · from a shared link" : " · saved on this device") + "</p>" + zonesAt(m.x, m.y);
+        var btns = shared ? "<button class='btn' data-mksave1='" + idx + "'>Save to my markers</button>" : "<button class='btn' data-mkedit='" + idx + "'>Rename or change type</button><button class='btn' data-mkshare1='" + idx + "'>Share this one</button><button class='btn' data-mkdel='" + idx + "'>Delete</button>";
+        return placeInfo(m.n, m.x, m.y, body) + btns;
+      }, shared ? "shared" : "mine");
+      d.classList.add(shared ? "shared" : "mine");
+      d.querySelector("svg").outerHTML = svg(t);
+      if (!shared) { var box = $("#mshow-mine"); d.style.display = box && !box.checked ? "none" : ""; }
+      return d;
+    }
+    function draw() {
+      pins.forEach(function (p) { p.remove(); }); pins = MARKS.map(function (m, i) { return pinFor(m, false, i); });
+      spins.forEach(function (p) { p.remove(); }); spins = SHARED.map(function (m, i) { return pinFor(m, true, i); });
+      $("#mk-count").textContent = MARKS.length ? "(" + MARKS.length + ")" : "";
+      $("#mk-share").disabled = !MARKS.length;
+      $("#mk-list").innerHTML = MARKS.map(function (m, i) { var t = TY[m.t] || TY.other; return "<div class='mk'>" + dot(t) + "<button data-mkgo='" + i + "'>" + esc(m.n) + "</button><button class='del' data-mkdel='" + i + "' aria-label='Delete " + esc(m.n) + "'>Delete</button></div>"; }).join("");
+      $("#mk-shared").innerHTML = SHARED.length ? "<div class='mkshared'><b>" + SHARED.length + " shared marker" + (SHARED.length > 1 ? "s" : "") + "</b> from the link you opened.<div class='mymk-b' style='margin-bottom:0'><button class='btn' data-mksaveall='1'>Save them to my markers</button><button class='btn' data-mkhide='1'>Hide them</button></div></div>" : "";
+      if (typeof mApply === "function") mApply();
+    }
+    function setAdding(on) {
+      window.mkAdding = on; $("#imap").classList.toggle("adding", on);
+      $("#mk-add").classList.toggle("on", on); $("#mk-add").textContent = on ? "Cancel adding" : "+ Add a marker";
+      var h = $("#imap .mhint"); if (h) h.textContent = on ? "Tap the map where you want your marker" : "Scroll or pinch to zoom · drag to move · click anything";
+    }
+    function showForm(x, y, idx) {
+      var m = idx !== undefined ? MARKS[idx] : { x: x, y: y, t: "base", n: "" };
+      form = { x: m.x, y: m.y, idx: idx, t: m.t };
+      $("#minfo").innerHTML = "<div class='mkform'><div class='t'>" + (idx !== undefined ? "Edit marker" : "New marker") + "</div><div class='xy'>X " + Math.round(m.x) + " · Y " + Math.round(m.y) + "</div>" +
+        "<div class='mktypes'>" + TYPES.map(function (t) { return "<button data-mktype='" + t.k + "' class='" + (t.k === m.t ? "on" : "") + "'>" + dot(t) + t.n + "</button>"; }).join("") + "</div>" +
+        "<input type='text' id='mk-name' maxlength='40' placeholder='Name it, e.g. Home base, DNA room 3' value='" + esc(m.n) + "'>" +
+        "<button class='btn solid' data-mksave='1'>Save marker</button><button class='btn' data-mkcancel='1'>Cancel</button></div>";
+      setTimeout(function () { var n = $("#mk-name"); if (n) n.focus(); }, 30);
+    }
+    window.mkPlace = function (x, y) { setAdding(false); if (!$("#mshow-mine").checked) { $("#mshow-mine").checked = true; saveLayers(); } showForm(x, y); };
+    function saveForm() {
+      if (!form) return;
+      var name = ($("#mk-name").value || "").trim() || (TY[form.t] || TY.other).n;
+      var m = { x: Math.round(form.x), y: Math.round(form.y), t: form.t, n: name.slice(0, 40) };
+      if (form.idx !== undefined) MARKS[form.idx] = m; else { if (MARKS.length >= 100) { flash("You can keep up to 100 markers"); return; } MARKS.push(m); }
+      store(); form = null; draw(); flash("Marker saved");
+      $("#minfo").innerHTML = "<span class='muted'>Saved <b>" + esc(m.n) + "</b>. Tap it on the map any time.</span>";
+    }
+    // share: the markers go in the link itself, nothing is uploaded anywhere
+    function encode(list) {
+      var s = JSON.stringify(list.map(function (m) { return [m.x, m.y, m.t, m.n]; }));
+      return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function decode(str) {
+      try { var s = decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/")))); return (JSON.parse(s) || []).slice(0, 100).filter(function (a) { return isFinite(a[0]) && isFinite(a[1]) && a[0] >= 0 && a[0] <= W && a[1] >= 0 && a[1] <= W; }).map(function (a) { return { x: +a[0], y: +a[1], t: TY[a[2]] ? a[2] : "other", n: String(a[3] || "Marker").slice(0, 40) }; }); } catch (e) { return []; }
+    }
+    function share(list) {
+      var url = location.origin + location.pathname + "?mk=" + encode(list) + "#maps";
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { flash("Link copied. Paste it to your friends"); }, function () { prompt("Copy this link:", url); });
+    }
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest("button,[data-mkgo]"); if (!t) return;
+      var d = t.dataset;
+      if (t.id === "mk-add") { setAdding(!window.mkAdding); if (window.mkAdding) $("#imap").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (t.id === "mk-share") { if (MARKS.length) share(MARKS); return; }
+      if (d.mkhere) { var xy = d.mkhere.split(","); return showForm(+xy[0], +xy[1]); }
+      if (d.mktype) { form && (form.t = d.mktype); $$(".mktypes button").forEach(function (b) { b.classList.toggle("on", b === t); }); return; }
+      if (d.mksave) return saveForm();
+      if (d.mkcancel) { form = null; $("#minfo").innerHTML = "<span class='muted'>Cancelled.</span>"; return; }
+      if (d.mkedit !== undefined) return showForm(0, 0, +d.mkedit);
+      if (d.mkdel !== undefined) {
+        if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = "Sure?"; setTimeout(function () { if (t.isConnected) { delete t.dataset.sure; t.textContent = "Delete"; } }, 2500); return; }
+        MARKS.splice(+d.mkdel, 1); store(); draw(); $("#minfo").innerHTML = "<span class='muted'>Marker deleted.</span>"; return;
+      }
+      if (d.mkshare1 !== undefined) return share([MARKS[+d.mkshare1]]);
+      if (d.mkgo !== undefined) { var m = MARKS[+d.mkgo]; if (!$("#mshow-mine").checked) { $("#mshow-mine").checked = true; $("#mshow-mine").dispatchEvent(new Event("change")); } mFocus(m.x, m.y); var pn = pins[+d.mkgo]; if (pn) pn.querySelector("button").click(); return; }
+      if (d.mksave1 !== undefined) { MARKS.push(SHARED[+d.mksave1]); SHARED.splice(+d.mksave1, 1); store(); draw(); flash("Saved to your markers"); return; }
+      if (d.mksaveall) { MARKS = MARKS.concat(SHARED).slice(0, 100); SHARED = []; store(); draw(); flash("Saved to your markers"); return; }
+      if (d.mkhide) { SHARED = []; draw(); return; }
+    });
+    document.addEventListener("keydown", function (e) { if (e.target.id === "mk-name" && e.key === "Enter") saveForm(); if (e.key === "Escape" && window.mkAdding) setAdding(false); });
+    // a shared link: ?mk=… shows those markers
+    var q = /[?&]mk=([^&#]+)/.exec(location.search); if (q) SHARED = decode(q[1]);
+    var drawn = false;
+    function ready() { if (drawn) return; drawn = true; draw(); if (SHARED.length) setTimeout(function () { mFocus(SHARED[0].x, SHARED[0].y); var p = spins[0]; if (p) p.querySelector("button").click(); }, 400); }
+    var old = mBuild; mBuild = function () { var first = !mapReady; old(); if (first) ready(); };
+    if (mapReady) ready();
+  })();
 
   // ---------- Trader guide (reads brazz-items/data.json; falls back to market.json) ----------
   var MK = null, tSel = 0, namesP = null;
@@ -3974,6 +4157,60 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function stop() { on = false; }
   window.addEventListener("resize", function () { if (on) size(); });
   // only run while the picture is on screen
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.boundingClientRect.width) start(); else stop(); }); }).observe(cv);
+  else start();
+})();
+</script>
+<script>
+// ---------- Maps & DNA picture: embers off the campfire, sparkles on the sea, falling leaves ----------
+(function () {
+  var cv = document.querySelector(".dfx-c"); if (!cv || !cv.getContext) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var ctx = cv.getContext("2d"), E = [], G = [], L = [], W = 0, H = 0, on = false, raf = 0, last = 0;
+  var LEAF = ["#d4561e", "#e08a2b", "#b8321c", "#f0a83a", "#8f2a14"];
+  function size() { var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.max(1, W * d); cv.height = Math.max(1, H * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
+  // the sea: open water right of the town, and the sun's path
+  function inSea(fx, fy) { return (fx > 0.63 && fy > 0.47 && fy < 0.7 && !(fx > 0.67 && fx < 0.92 && fy > 0.505 && fy < 0.565)) || (fx > 0.3 && fx < 0.66 && fy > 0.47 && fy < 0.52); }
+  function ember() { E.push({ x: (0.03 + Math.random() * 0.07) * W, y: (0.8 + Math.random() * 0.06) * H, vx: (0.2 + Math.random() * 0.6) * W / 500, vy: -(0.6 + Math.random() * 1.1) * H / 260, life: 0, max: 1.2 + Math.random() * 2.2, r: 0.5 + Math.random() * 1.3, w: Math.random() * 6.28 }); }
+  function glint() { for (var k = 0; k < 8; k++) { var fx = 0.3 + Math.random() * 0.7, fy = 0.47 + Math.random() * 0.23; if (!inSea(fx, fy)) continue; var nearSun = Math.abs(fx - 0.74) < 0.05; if (!nearSun && Math.random() < 0.5) continue; G.push({ x: fx * W, y: fy * H, life: 0, max: 0.35 + Math.random() * 0.7, r: (nearSun ? 1.4 : 0.8) + Math.random() * 1.2, sun: nearSun }); return; } }
+  function leaf() { var right = Math.random() < 0.3; L.push({ x: (right ? 0.9 + Math.random() * 0.1 : Math.random() * 0.24) * W, y: (right ? 0.45 : 0) * H + Math.random() * 0.25 * H, vx: (0.15 + Math.random() * 0.35) * W / 600, vy: (0.25 + Math.random() * 0.35) * H / 300, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 3, sw: Math.random() * 6.28, s: (0.7 + Math.random() * 0.8) * W / 260, c: LEAF[Math.random() * LEAF.length | 0], life: 0 }); }
+  function tick(t) {
+    raf = 0; if (!on) return;
+    var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    if (cv.width < 2) size();
+    ctx.clearRect(0, 0, W, H);
+    if (E.length < 55 && Math.random() < 0.55) ember();
+    if (G.length < 40 && Math.random() < 0.9) glint();
+    if (L.length < 7 && Math.random() < 0.015) leaf();
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = G.length - 1; i >= 0; i--) {
+      var g = G[i]; g.life += dt; if (g.life > g.max) { G.splice(i, 1); continue; }
+      var a = Math.sin(g.life / g.max * Math.PI);
+      ctx.fillStyle = g.sun ? "rgba(255,225,150," + (a * 0.9).toFixed(2) + ")" : "rgba(255,200,140," + (a * 0.55).toFixed(2) + ")";
+      ctx.fillRect(g.x - g.r * 1.6, g.y - 0.4, g.r * 3.2, 0.9); ctx.fillRect(g.x - 0.4, g.y - g.r * 0.6, 0.9, g.r * 1.2);
+    }
+    for (i = E.length - 1; i >= 0; i--) {
+      var p = E[i]; p.life += dt; if (p.life > p.max) { E.splice(i, 1); continue; }
+      p.w += dt * 3; p.x += (p.vx + Math.sin(p.w) * 0.3) * 60 * dt; p.y += p.vy * 60 * dt;
+      var f = 1 - p.life / p.max, fl = 0.6 + 0.4 * Math.sin(p.w * 3);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (W / 420), 0, 6.283);
+      ctx.fillStyle = "rgba(255," + (110 + 100 * f | 0) + ",40," + (f * fl).toFixed(2) + ")"; ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    for (i = L.length - 1; i >= 0; i--) {
+      var l = L[i]; l.life += dt; l.sw += dt * 1.6; l.a += l.va * dt;
+      l.x += (l.vx + Math.sin(l.sw) * 0.6 * W / 600) * 60 * dt; l.y += l.vy * 60 * dt;
+      if (l.y > H + 10 || l.x > W + 10) { L.splice(i, 1); continue; }
+      ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.a); ctx.scale(1, 0.55 + 0.45 * Math.cos(l.sw * 1.3));
+      ctx.fillStyle = l.c; ctx.globalAlpha = Math.min(1, l.life * 2) * 0.9;
+      ctx.beginPath(); ctx.moveTo(0, -l.s); ctx.quadraticCurveTo(l.s * 0.8, 0, 0, l.s); ctx.quadraticCurveTo(-l.s * 0.8, 0, 0, -l.s); ctx.fill();
+      ctx.restore();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { if (on) return; on = true; size(); last = 0; if (!raf) raf = requestAnimationFrame(tick); }
+  function stop() { on = false; }
+  window.addEventListener("resize", function () { if (on) size(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.boundingClientRect.width) start(); else stop(); }); }).observe(cv);
   else start();
 })();
