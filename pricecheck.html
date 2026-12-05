@@ -473,6 +473,10 @@
       var m = S.market[key];
       m.obj.Items.forEach(function (it) {
         var mn = +it.MinPriceThreshold, mx = +it.MaxPriceThreshold; if (!(mn > 0)) return;
+        // Expansion: with static stock (min stock = max stock, like 1 and 1) or max stock 0, the price is ALWAYS the min price.
+        // Only items with a real stock range move between min (stock full) and max (stock low).
+        var dyn = !(+it.MaxStockThreshold > 0 && +it.MinStockThreshold === +it.MaxStockThreshold) && +it.MaxStockThreshold !== 0;
+        if (!dyn) mx = mn;
         var isp = +it.SellPricePercent >= 0 ? +it.SellPricePercent : def;
         // zones where a placed trader sells (buy) / buys (sell) this item
         var buyZ = {}, sellZ = {};
@@ -489,21 +493,21 @@
         var lowBuy = null, lowZ = "", hiSell = null, hiZ = "";
         bz.forEach(function (z) { var b = zb(z); if (!(b > 0)) return; var v = mn * b / 100; if (lowBuy === null || v < lowBuy) { lowBuy = v; lowZ = z; } });
         sz.forEach(function (z) { var v = mx * zs2(z) / 100; if (hiSell === null || v > hiSell) { hiSell = v; hiZ = z; } });
-        if (lowBuy !== null && hiSell !== null) SELLINFO[lc(it.ClassName)] = { buy: zb(lowZ), sell: zs2(hiZ) };
-        if (lowBuy !== null && hiSell !== null && hiSell >= lowBuy) {
-          var sp = zs2(hiZ), fixMax = Math.floor(mn * zb(lowZ) / sp * 0.97);
+        if (lowBuy !== null && hiSell !== null) SELLINFO[lc(it.ClassName)] = { buy: zb(lowZ), sell: zs2(hiZ), dyn: dyn };
+        if (lowBuy !== null && hiSell !== null && hiSell > lowBuy) { // equal is break-even, not profit
+          var sp = zs2(hiZ), fixMax = dyn ? Math.floor(mn * zb(lowZ) / sp * 0.97) : 0;
           var own = +it.SellPricePercent >= 0, zsp = !own && S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0;
           var kind = own ? "item" : zsp ? "zone" : "default", src = own ? "item SellPricePercent set to " + sp + "%" : zsp ? "zone " + zname(hiZ) + " pays " + sp + "% when selling" : "default sell percent " + sp + "%";
           // the highest sell percent that would make this item safe
           var safe = Math.floor(lowBuy / mx * 100 * 0.97);
           // with its own percent removed (-1), would the zone/default be safe?
           var zv = S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? +S.zones[hiZ].obj.SellPricePercent : def;
-          probs.push({ kind: kind, zone: zsp ? zname(hiZ) : "", sp: sp, safe: safe, okIfReset: own && zv <= safe, src: src, cls: it.ClassName, fix: fixMax, file: m.name, text: "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (own ? "the item's own SellPricePercent " + sp + "% in " + m.name + ", which beats the zone's" : zsp ? "zone " + zname(hiZ) : "default in MarketSettings.json") + ")." });
+          probs.push({ kind: kind, zone: zsp ? zname(hiZ) : "", sp: sp, safe: safe, okIfReset: own && zv <= safe, src: src, cls: it.ClassName, fix: fixMax, file: m.name, dyn: dyn, text: dyn ? "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " when stock is low, x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (own ? "the item's own SellPricePercent " + sp + "% in " + m.name + ", which beats the zone's" : zsp ? "zone " + zname(hiZ) : "default in MarketSettings.json") + ")." : "static stock, so it's always " + plain(mn) + ": buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (" + zb(lowZ) + "% buy), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (" + sp + "% sell). The sell percent is above the buy percent. Fix by hand: lower the sell percent (" + (own ? "the item's own SellPricePercent " + sp + "% in " + m.name : zsp ? "zone " + zname(hiZ) : "default in MarketSettings.json") + ") below " + zb(lowZ) + "%. Changing its max price does nothing." });
         }
       });
     });
     function zname(z) { return S.zones[z] ? S.zones[z].name.replace(/\.json$/i, "") : z; }
-    var h = "<p>Default sell percent: <b>" + def + "%</b>" + (MSET ? " (from your MarketSettings.json)" : " (MarketSettings.json not loaded, using 65%)") + ". Damaged items: your Expansion version has no condition setting, so prices here assume normal condition.</p>";
+    var h = "<div class='note small'><b>How Expansion prices work:</b> if an item's <b>MinStockThreshold and MaxStockThreshold are the same</b> (like 1 and 1, static stock), its price is <b>always its min price</b>, and the max price is never used. Only items with a real stock range move: min price when the trader's stock is full, max price when it's low, on a curve in between. Selling also pays less for worn (75%), damaged (50%) and badly damaged (25%) items, and nothing for ruined ones. The checks below use the best case: pristine.</div><p>Default sell percent: <b>" + def + "%</b>" + (MSET ? " (from your MarketSettings.json)" : " (MarketSettings.json not loaded, using 65%)") + ".</p>";
     var zl = Object.keys(S.zones).map(function (zk) { var z = S.zones[zk].obj; return zname(zk) + ": buy " + z.BuyPricePercent + "%, sell " + (+z.SellPricePercent >= 0 ? z.SellPricePercent + "%" : "item default"); });
     h += "<details><summary>Your trader zones (" + zl.length + ")</summary><p class='small muted'>" + esc(zl.join(" · ")) + "</p></details>";
     if (zoneWarn.length) h += "<div class='note warn'>" + zoneWarn.map(esc).join("<br>") + "</div>";
@@ -535,12 +539,12 @@
       }
       steps.push("<li><b>Whatever is left:</b> tick the fixes below (or <b>Tick all</b>). Each one lowers that item's max price just enough, and goes into the download in step 6. Do steps 1 to 3 first, then load your files again: the list here gets much shorter.</li>");
       var by = {}; probs.forEach(function (p) { by[p.src] = (by[p.src] || 0) + 1; });
-      h += "<p><b>" + probs.length + " items let players buy and sell for profit.</b> Why: an item's price goes from its min (stock full) to its max (stock low). If a player buys at the min in one zone and sells at the max in another, and the sell percent is higher than min &divide; max, they make money every trip.</p>" +
+      h += "<p><b>" + probs.length + " items let players buy and sell for profit.</b> Why: for items with a stock range, the price goes from its min (stock full) to its max (stock low). If a player buys at the min in one zone and sells at the max in another, and the sell percent is higher than min &divide; max, they make money every trip. Items with static stock can only go wrong if the sell percent is as high as the buy percent.</p>" +
         "<div class='note'><b>How to fix it, easiest first:</b><ol style='margin:6px 0 0;padding-left:20px'>" + steps.join("") + "</ol></div>" +
         "<details class='small'><summary>What causes each one</summary><ul>" + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return "<li>" + esc(k) + ": <b>" + by[k] + "</b> items</li>"; }).join("") + "</ul></details>";
     }
     PROBS = probs;
-    h += probs.length ? "<div class='row' style='margin:8px 0'><button class='btn sm' id='sfixAll'>Tick all " + probs.length + " fixes</button><button class='btn ghost sm' id='sfixNone'>Untick all</button><span class='small muted'>A ticked fix lowers that item's max price so selling can't pay more than buying. It goes into the download in step 6.</span></div><div class='scroll' style='max-height:420px'><table><tr><th></th><th>Item</th><th>File</th><th>Problem and fix</th></tr>" + probs.map(function (p) { var k = lc(p.cls); return "<tr><td><input type='checkbox' data-sfix='" + esc(k) + "'" + (SELLFIX[k] ? " checked" : "") + "></td><td><b>" + esc(p.cls) + "</b></td><td class='small'>" + esc(p.file) + "</td><td class='small'>" + esc(p.text) + "</td></tr>"; }).join("") + "</table></div>" : "<p><b>All good:</b> nothing can be bought and sold back for profit at any trader.</p>";
+    h += probs.length ? "<div class='row' style='margin:8px 0'><button class='btn sm' id='sfixAll'>Tick all " + probs.filter(function (p) { return p.dyn; }).length + " fixes</button><button class='btn ghost sm' id='sfixNone'>Untick all</button><span class='small muted'>A ticked fix lowers that item's max price so selling can't pay more than buying. It goes into the download in step 6.</span></div><div class='scroll' style='max-height:420px'><table><tr><th></th><th>Item</th><th>File</th><th>Problem and fix</th></tr>" + probs.map(function (p) { var k = lc(p.cls); return "<tr><td>" + (p.dyn ? "<input type='checkbox' data-sfix='" + esc(k) + "'" + (SELLFIX[k] ? " checked" : "") + ">" : "<span class='small muted' title='Static stock: fix the sell percent by hand'>by hand</span>") + "</td><td><b>" + esc(p.cls) + "</b></td><td class='small'>" + esc(p.file) + "</td><td class='small'>" + esc(p.text) + "</td></tr>"; }).join("") + "</table></div>" : "<p><b>All good:</b> nothing can be bought and sold back for profit at any trader.</p>";
     $("sellOut").innerHTML = h;
   }
 
@@ -677,7 +681,7 @@
   $("missOut").addEventListener("input", function (e) { if (e.target.id === "missQ") filterMiss(); });
   $("sellOut").addEventListener("change", function (e) { var k = e.target.dataset.sfix; if (!k) return; if (e.target.checked) SELLFIX[k] = 1; else delete SELLFIX[k]; drawDl(); });
   $("sellOut").addEventListener("click", function (e) {
-    if (e.target.id === "sfixAll") { PROBS.forEach(function (p) { SELLFIX[lc(p.cls)] = 1; }); sellCheck(); drawDl(); }
+    if (e.target.id === "sfixAll") { PROBS.forEach(function (p) { if (p.dyn) SELLFIX[lc(p.cls)] = 1; }); sellCheck(); drawDl(); }
     if (e.target.id === "sfixNone") { SELLFIX = {}; sellCheck(); drawDl(); }
   });
 
@@ -685,7 +689,7 @@
   function plan() {
     // works on a fresh copy of your files each time, so downloading twice never doubles a change
     var W = E.addFiles(E.emptyState(), RAW), ix = E.marketIndex(W), props = [], log = [], adds = [];
-    var cap = function (c, mn) { var si = SELLINFO[c]; return si && si.sell > 0 ? Math.floor(mn * si.buy / si.sell * 0.97) : Infinity; };
+    var cap = function (c, mn) { var si = SELLINFO[c]; return si && si.dyn && si.sell > 0 ? Math.floor(mn * si.buy / si.sell * 0.97) : Infinity; };
     var classes = {}; Object.keys(CHOSEN).forEach(function (k) { classes[lc(k)] = 1; }); Object.keys(SELLFIX).forEach(function (k) { classes[k] = 1; });
     var chosenLc = {}; Object.keys(CHOSEN).forEach(function (k) { chosenLc[lc(k)] = CHOSEN[k]; });
     Object.keys(classes).forEach(function (c) {
