@@ -3050,7 +3050,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   }
   bindMap();
 
-  // ---------- Trader guide (reads market.json, made by update-quests.html) ----------
+  // ---------- Trader guide (reads brazz-items/data.json; falls back to market.json) ----------
   var MK = null, tSel = 0, namesP = null;
   function loadItemNames() {
     if (!namesP) namesP = fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (db) {
@@ -3107,7 +3107,14 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   }
   function tLoad() {
     if (MK) return;
-    fetch("market.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    // traders, menus and prices come from the item database's data.json (mod 1.6+); older data.json: use market.json
+    fetch("brazz-items/data.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (db) {
+      if (db && Array.isArray(db.traders) && db.traders.length && Array.isArray(db.menus)) return { places: db.traders, menus: db.menus, pr: db.prices, def: db.meta && db.meta["Default Sell Percent"] };
+      throw 0;
+    }).catch(function () {
+      return fetch("market.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    }).then(function (d) {
+      if (!d || !d.places) throw 0;
       MK = d; $("#t-wait").style.display = "none"; $("#t-body").style.display = "";
       // opened from the item database's "Where to buy it" (?tp=Trader name): show that trader
       var want = new URLSearchParams(location.search).get("tp"), wi = 0;
