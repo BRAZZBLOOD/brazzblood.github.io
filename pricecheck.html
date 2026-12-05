@@ -513,9 +513,9 @@
 
   // ---------- 4. categories no placed trader sells ----------
   var MAYBE = /^(tents?|fire_supplies|books|bandanas|flags|diving|spraycans|teddy_bears|jmc_equipment|mmg_nbc|bbp_floors|bbp_plaster|bbp_wallpapers|bbp_brazz_wallpapers_murals|food_gebs|brazz_health_shot|arma_heli|arma_heli_parts|rffs_expansion_uh1h|rffs_helis_parts)/i;
-  var NOTBUY = {};
+  var NOTBUY = {}, NOTBUYK = {};
   function catCheck() {
-    NOTBUY = {};
+    NOTBUY = {}; NOTBUYK = {};
     if (!S.marketOrder.length || !Object.keys(S.traders).length || !Object.keys(S.maps).length) return;
     var PL = placed(), rows = [];
     S.marketOrder.forEach(function (key) {
@@ -533,13 +533,16 @@
       if (buyable) return;
       var why = !inFiles.length ? "not in any trader file" : notPlaced.length ? "its trader isn't placed on the map: " + notPlaced.join(", ") : "only listed as sell-only (:2) or hidden (:3): " + sellOnly.join(", ");
       NOTBUY[key] = why;
+      // what kind: not in any trader, trader not on the map, sell-only (:2) somewhere, or only hidden (:3)
+      NOTBUYK[key] = !inFiles.length ? "none" : notPlaced.length ? "notplaced" : sellOnly.some(function (s) { return / :2$/.test(s); }) ? "sell" : "hidden";
       rows.push({ key: key, name: S.market[key].name, why: why, maybe: MAYBE.test(key) });
     });
     rows.sort(function (a, b) { return (b.maybe - a.maybe) || a.key.localeCompare(b.key); });
     $("catOut").innerHTML = "<p><b>" + rows.length + "</b> of " + S.marketOrder.length + " categories can't be bought anywhere.</p><div class='scroll' style='max-height:520px'><table><tr><th>Category</th><th>Why</th></tr>" + rows.map(function (r) { return "<tr><td><b>" + esc(r.name.replace(/\.json$/i, "")) + "</b> " + (r.maybe ? "<span class='tag red'>check</span>" : "") + "</td><td class='small'>" + esc(r.why) + "</td></tr>"; }).join("") + "</table></div>";
   }
   // ---------- 5. spawns as loot, but no trader sells it ----------
-  var MISS = [];
+  var MISS = [], MCOUNT = { sell: 0, hidden: 0 }, MOPT = { hidden: false, sell: false };
+  try { MOPT = JSON.parse(localStorage.getItem("brazzMissOpt") || "null") || MOPT; } catch (e) {}
   function missCheck() {
     MISS = [];
     if (!S.marketOrder.length) return;
@@ -550,18 +553,24 @@
     var ix = E.marketIndex(S);
     // never suggest selling things that would hand players an edge or break a system: keycards, keys, explosives, missiles, admin and event items
     var NEVER = /^cia_|dna|keycard|key_?card|_key\b|^key|missile|rpg|law_|grenade|landmine|claymore|mine$|_mine|c4|explosive|plastic_?explosive|ied|admin|debug|zombie|infected|dummy|static|wreck|ruined|_base$|event|quest|collect|trophy|token|coin|gold|silver/i;
+    var incHidden = $("missHidden") ? $("missHidden").checked : MOPT.hidden, incSell = $("missSell") ? $("missSell").checked : MOPT.sell;
+    MOPT = { hidden: incHidden, sell: incSell }; try { localStorage.setItem("brazzMissOpt", JSON.stringify(MOPT)); } catch (e) {}
+    MCOUNT = { sell: 0, hidden: 0 };
     MISS = E.missing(S2, null).filter(function (o) {
       if (!o.file || E.DEFAULT_SKIP.test(o.file) || NEVER.test(o.cls)) return false;
-      var w = E.marketIndex(S).items[o.lc];
-      // already in a file you hid or made sell-only on purpose: leave it
-      if (w && /sell-only|hidden/.test(NOTBUY[w[0].file] || "") && !MAYBE.test(w[0].file)) return false;
+      var w = ix.items[o.lc];
+      o.status = w ? NOTBUYK[w[0].file] || "none" : "new";
+      // sell-only (:2) and hidden (:3) files are often on purpose: they only show when ticked
+      if (o.status === "sell") { MCOUNT.sell++; if (!incSell) return false; }
+      if (o.status === "hidden") { MCOUNT.hidden++; if (!incHidden) return false; }
       return true;
     });
     MISS.forEach(function (o) {
       var where = ix.items[o.lc];
       if (where) {
         var w = S.market[where[0].file], it = w.obj.Items[where[0].i];
-        o.reason = "spawns as loot (nominal " + o.nominal + "). It's already in " + w.name.replace(/\.json$/i, "") + ", but no placed trader sells that file (" + NOTBUY[where[0].file] + ")";
+        var wn = w.name.replace(/\.json$/i, "");
+        o.reason = "spawns as loot (nominal " + o.nominal + "). " + (o.status === "sell" ? "It's in " + wn + ", which traders only buy from players (sell-only :2), so players can sell it but not buy it" : o.status === "hidden" ? "It's in " + wn + ", which is hidden (:3) at every trader" : o.status === "notplaced" ? "It's in " + wn + ", but that file's trader isn't placed on the map" : "It's in " + wn + ", but no trader file lists it") + " (" + NOTBUY[where[0].file] + ")";
         if (+it.MinPriceThreshold > 0) { o.price = +it.MinPriceThreshold; o.priceWhy = "its price in " + w.name.replace(/\.json$/i, ""); }
         o.already = w.name;
       }
@@ -587,17 +596,20 @@
     drawMiss();
   }
   function drawMiss() {
-    if (!MISS.length) { $("missOut").innerHTML = "<p><b>All good:</b> everything that spawns can be bought somewhere.</p>"; return; }
+    var opts0 = "<div class='row' style='margin:8px 0 0'><label class='small'><input type='checkbox' id='missSell'" + (MOPT.sell ? " checked" : "") + "> Show sell-only (:2) items (" + MCOUNT.sell + ")</label><label class='small'><input type='checkbox' id='missHidden'" + (MOPT.hidden ? " checked" : "") + "> Show hidden (:3) items (" + MCOUNT.hidden + ")</label></div>";
+    if (!MISS.length) { $("missOut").innerHTML = "<p><b>All good:</b> everything that spawns can be bought somewhere" + (MCOUNT.sell + MCOUNT.hidden ? ", apart from sell-only and hidden items (tick below to see them)" : "") + ".</p>" + opts0; return; }
     var opts = S.marketOrder.filter(function (k) { return !NOTBUY[k]; }).map(function (k) { return S.market[k].name.replace(/\.json$/i, ""); }).sort();
     var groups = {};
-    MISS.forEach(function (o, i) { var f = S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : o.file; (groups[f] = groups[f] || []).push(i); });
-    var names = Object.keys(groups).sort(function (x, y) { return groups[y].length - groups[x].length; });
+    var SELLG = "Sell-only (:2): in the market, players can sell these but not buy them", HIDG = "Hidden (:3): in the market, hidden at every trader";
+    MISS.forEach(function (o, i) { var f = o.status === "sell" ? SELLG : o.status === "hidden" ? HIDG : S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : o.file; (groups[f] = groups[f] || []).push(i); });
+    var names = Object.keys(groups).sort(function (x, y) { var sx = x === SELLG || x === HIDG, sy = y === SELLG || y === HIDG; return (sx - sy) || groups[y].length - groups[x].length; });
     $("missOut").innerHTML = "<p><b>" + MISS.length + "</b> items spawn but players can't buy them, sorted by the market file items like them are in. Open a file to see its items. Change the file or price if you want, then tick it. Keycards, keys, explosives, collectibles and event items are left out on purpose.</p>" +
+      "<div class='row' style='margin:8px 0 0'><label class='small'><input type='checkbox' id='missSell'" + (MOPT.sell ? " checked" : "") + "> Show sell-only (:2) items (" + MCOUNT.sell + ")</label><label class='small'><input type='checkbox' id='missHidden'" + (MOPT.hidden ? " checked" : "") + "> Show hidden (:3) items (" + MCOUNT.hidden + ")</label></div>" +
       "<div class='row' style='margin:8px 0'><input type='search' id='missQ' placeholder='Filter, e.g. an item name' style='max-width:260px'><button class='btn ghost sm' id='missNone'>Untick all</button><span class='small muted'>Ticked items are added to that market file in the download (max price = min price, stock settings copied from that file). If the file isn't sold by a trader yet, add it to one.</span></div><div id='missTbl'>" +
       names.map(function (g) {
         var ids = groups[g], on = ids.filter(function (i) { return ADDS[MISS[i].lc]; }).length;
         return "<details class='mgrp'><summary>" + esc(g) + " <span class='muted'>(" + ids.length + " items" + (on ? ", " + on + " ticked" : "") + ")</span> <button class='btn ghost sm' data-mall='" + esc(g) + "'>Tick all " + ids.length + "</button></summary><table><tr><th></th><th>Item</th><th>Why</th><th>Add to market file</th><th>Price</th></tr>" + ids.map(function (i) {
-          var o = MISS[i], a = ADDS[o.lc], f = a ? a.file : g;
+          var o = MISS[i], a = ADDS[o.lc], f = a ? a.file : (S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : g);
           return "<tr class='" + (a ? "on" : "") + "'><td><input type='checkbox' data-miss='" + i + "'" + (a ? " checked" : "") + "></td><td><b>" + esc(o.cls) + "</b></td><td class='small'>" + esc(o.reason) + (o.priceWhy ? "<div class='muted'>price: " + esc(o.priceWhy) + "</div>" : "") + "</td><td><select data-mfile='" + i + "'>" + opts.map(function (x) { return "<option" + (x === f ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></td><td><input type='number' class='pin' data-mprice='" + i + "' value='" + (a ? a.price : plain(o.price)) + "' min='1'></td></tr>";
         }).join("") + "</table></details>";
       }).join("") + "</div>";
@@ -607,6 +619,7 @@
     return { file: tr.querySelector("[data-mfile]").value, price: Math.max(1, Math.round(+tr.querySelector("[data-mprice]").value || 0)), cls: o.cls };
   }
   $("missOut").addEventListener("change", function (e) {
+    if (e.target.id === "missSell" || e.target.id === "missHidden") { missCheck(); drawDl(); return; }
     var t = e.target, i = t.dataset.miss || t.dataset.mfile || t.dataset.mprice; if (i === undefined) return;
     var cb = $("missOut").querySelector("[data-miss='" + i + "']");
     if (t !== cb) cb.checked = true;
