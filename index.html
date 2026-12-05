@@ -646,6 +646,9 @@
   .nhscene svg { width: 100%; height: 100%; display: block; }
   .nhw { animation: nhw 3s ease-in-out infinite alternate; } @keyframes nhw { 0% { opacity: 1; } 50% { opacity: .7; } 100% { opacity: 1; } }
   @media (max-width: 900px) { .nhscene { width: 100%; height: auto; aspect-ratio: 3 / 2; } }
+  .ask .sugg .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ask .sugg .chips button { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .ask .sugg .chips button:hover { border-color: var(--brass); color: var(--brass); }
 </style>
 </head>
 <body>
@@ -2338,10 +2341,14 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
   }
   function score(q, item) {
-    var qw = words(q), kw = words(item[3] + " " + item[0]), s = 0, ql = q.toLowerCase();
-    qw.forEach(function (w) {
-      if (kw.indexOf(w) >= 0) s += 2 + (words(item[0]).indexOf(w) >= 0 ? 1 : 0);
-      else if (w.length > 3 && kw.some(function (k) { return k.length > 3 && (k.indexOf(w) === 0 || w.indexOf(k) === 0 || near(w, k)); })) s += 1.5;
+    var qw = words(q), kw = words(item[3] + " " + item[0]), tw = words(item[0]), s = 0, ql = q.toLowerCase();
+    // the last word may still be half typed ("parach", "gra"), so it also counts if a keyword starts with it
+    var typing = !/\s$/.test(q);
+    qw.forEach(function (w, i) {
+      var last = typing && i === qw.length - 1;
+      if (kw.indexOf(w) >= 0) s += 2 + (tw.indexOf(w) >= 0 ? 1 : 0);
+      else if ((last ? w.length >= 2 : w.length >= 3) && kw.some(function (k) { return k.indexOf(w) === 0; })) s += 1.5 + (tw.some(function (k) { return k.indexOf(w) === 0; }) ? 0.5 : 0);
+      else if (w.length > 3 && kw.some(function (k) { return k.length > 3 && (w.indexOf(k) === 0 || near(w, k)); })) s += 1.5;
     });
     // bonus for multi-word phrases in the keywords that appear in the question
     var kws = item[3].split(" ");
@@ -2411,14 +2418,19 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   }
   function answer(box, q) {
     var out = $(".ans", box);
-    q = q.trim();
-    if (q.length < 3) { out.innerHTML = ""; return; }
-    var res = FAQ.map(function (f) { return { f: f, s: score(q, f) }; }).filter(function (r) { return r.s >= 2; })
+    var raw = q; q = q.trim();
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    var oneWord = words(q).length <= 1, need = oneWord ? 1.5 : 2;
+    var all = FAQ.map(function (f) { return { f: f, s: score(raw, f) }; }).filter(function (r) { return r.s >= need; })
       .sort(function (a, b) { return b.s - a.s; });
-    if (res.length) { var top = res[0].s; res = res.filter(function (r) { return r.s >= Math.max(2, top * 0.6); }).slice(0, 3); }
+    var res = all.slice();
+    if (res.length) { var top = res[0].s; res = res.filter(function (r) { return r.s >= Math.max(need, top * 0.6); }).slice(0, 3); }
+    // other close matches, as quick picks you can tap (like a search box guessing what you mean)
+    var more = all.filter(function (r) { return res.indexOf(r) < 0; }).slice(0, 6);
     var html = res.map(function (r) {
       return "<div class='a1'><div class='t'>" + r.f[0] + "</div><p>" + r.f[1] + "</p>" + linkFor(r.f[2]) + "</div>";
     }).join("");
+    if (more.length) html += "<div class='a1 sugg'><div class='t'>Also matching</div><div class='chips'>" + more.map(function (r) { return "<button type='button' data-sugg='" + esc(r.f[0]) + "'>" + r.f[0].replace(/<[^>]+>/g, "") + "</button>"; }).join("") + "</div></div>";
     var ib = itemBlock(q);
     if (itemNames === null) loadItemNames().then(function (n) { if (n && $("input", box).value.trim() === q) answer(box, q); });
     if (ib && res.length && res[0].s < 4) html = ib + html; else html += ib;
@@ -2443,6 +2455,13 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     var inp = $("input", box), t;
     inp.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { answer(box, inp.value); }, 160); });
     $$(".eg button", box).forEach(function (b) { b.addEventListener("click", function () { inp.value = b.textContent; answer(box, inp.value); }); });
+    // tapping an "Also matching" pick shows that answer
+    $(".ans", box).addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sugg]"); if (!b) return;
+      var f = FAQ.filter(function (x) { return x[0] === b.getAttribute("data-sugg"); })[0]; if (!f) return;
+      var card = document.createElement("div"); card.className = "a1"; card.innerHTML = "<div class='t'>" + f[0] + "</div><p>" + f[1] + "</p>" + linkFor(f[2]);
+      $(".ans", box).insertBefore(card, $(".ans", box).firstChild); b.remove();
+    });
   });
 
   // ---------- Live fire on the home banner's burn barrel ----------
