@@ -498,7 +498,7 @@
           var safe = Math.floor(lowBuy / mx * 100 * 0.97);
           // with its own percent removed (-1), would the zone/default be safe?
           var zv = S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? +S.zones[hiZ].obj.SellPricePercent : def;
-          probs.push({ kind: kind, zone: zsp ? zname(hiZ) : "", sp: sp, safe: safe, okIfReset: own && zv <= safe, src: src, cls: it.ClassName, fix: fixMax, file: m.name, text: "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? "zone " + zname(hiZ) : "item SellPricePercent") + ")." });
+          probs.push({ kind: kind, zone: zsp ? zname(hiZ) : "", sp: sp, safe: safe, okIfReset: own && zv <= safe, src: src, cls: it.ClassName, fix: fixMax, file: m.name, text: "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (own ? "the item's own SellPricePercent " + sp + "% in " + m.name + ", which beats the zone's" : zsp ? "zone " + zname(hiZ) : "default in MarketSettings.json") + ")." });
         }
       });
     });
