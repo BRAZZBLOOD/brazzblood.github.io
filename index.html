@@ -80,6 +80,55 @@
   .tab.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
   .tab.db { border-color: var(--blood); color: #f0d6d3; background: rgba(163,32,28,.18); margin-left: auto; }
   .tab.db:hover { background: rgba(163,32,28,.32); }
+  /* ---------- site guide page ---------- */
+  .sg-hero { position: relative; border: 1px solid var(--brass-dim); border-radius: 14px; padding: 30px 30px 24px; margin-bottom: 18px; background: radial-gradient(ellipse at 100% 0%, rgba(163,32,28,.42), transparent 55%), radial-gradient(ellipse at 0% 100%, rgba(201,162,76,.14), transparent 50%), #120f0c; overflow: hidden; }
+  .sg-kick { font-family: Oswald, sans-serif; letter-spacing: .3em; font-size: 13px; color: var(--brass); text-transform: uppercase; }
+  .sg-hero h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: 46px; line-height: 1; margin: 10px 0 12px; letter-spacing: .02em; }
+  .sg-hero h2 span, .sg-soon h2 span { color: var(--blood-bright); }
+  .sg-hero p { margin: 0; max-width: 780px; color: #d8d1c2; font-size: 16.5px; }
+  .sg-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+  .sg-stats div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .sg-stats b { display: block; font-family: Oswald, sans-serif; font-size: 30px; color: var(--brass); line-height: 1.1; }
+  .sg-stats span { color: var(--muted); font-size: 13px; }
+  .sg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .sg-grid .card { display: flex; flex-direction: column; }
+  .sg-big { grid-column: 1 / -1; border-color: var(--brass-dim); }
+  .sg-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .sg-h span { font-family: Oswald, sans-serif; color: var(--blood-bright); font-size: 19px; }
+  .sg-h h3 { margin: 0; font-size: 21px; color: var(--text); letter-spacing: .05em; }
+  .sg-h h3 em { font-style: normal; font-size: 11px; letter-spacing: .1em; color: var(--blood-bright); border: 1px solid var(--blood-bright); border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 3px; font-family: Inter, sans-serif; }
+  .sg-h a { margin-left: auto; font-weight: 600; }
+  .sg-grid .card > p { margin: 2px 0 12px; }
+  .sg-pts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 22px; }
+  .sg-list { display: grid; gap: 7px; }
+  .sg-pts b, .sg-list b, .sg-tips b { color: var(--brass); }
+  .sg-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+  .sg-links a, .sg-go a { font-weight: 600; text-decoration: none; }
+  .sg-links a:hover, .sg-go a:hover { text-decoration: underline; }
+  .sg-go { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; padding-top: 12px; }
+  .sg-tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sg-tips div { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--blood); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; }
+  .sg-soon { margin-top: 22px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; border: 1px solid var(--brass-dim); border-radius: 14px; padding: 24px 26px; background: radial-gradient(ellipse at 100% 0%, rgba(163,32,28,.38), transparent 55%), var(--panel); }
+  .sg-soon > div { flex: 1 1 520px; }
+  .sg-soon h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: 32px; margin: 6px 0 8px; }
+  .sg-soon p { margin: 0; color: #d8d1c2; }
+  @media (max-width: 900px) { .sg-pts, .sg-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sg-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .sg-grid, .sg-pts, .sg-tips, .sg-links { grid-template-columns: 1fr; } .sg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sg-hero h2 { font-size: 32px; } .sg-hero { padding: 22px 18px; } }
+  /* ---------- bloody tabs ---------- */
+  .tab, .stab { position: relative; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
+  .tab::after, .stab::after { content: ""; position: absolute; left: 50%; top: calc(100% - 2px); width: 6px; height: 0; margin-left: -3px; background: linear-gradient(180deg, #a3201c, #d23a31); border-radius: 0 0 4px 4px; opacity: 0; transition: height .35s cubic-bezier(.5,1.6,.5,1), opacity .2s; pointer-events: none; }
+  .tab:hover, .stab:hover { border-color: var(--blood-bright); color: #f3e0dc; box-shadow: 0 0 0 1px rgba(210,58,49,.25), 0 6px 18px rgba(163,32,28,.35); }
+  .tab:hover::after, .stab:hover::after { height: 9px; opacity: 1; }
+  .tab.on, .stab.on { box-shadow: 0 0 14px rgba(201,162,76,.45), inset 0 -2px 0 rgba(163,32,28,.55); animation: tabEmber 2.8s ease-in-out infinite; }
+  .tab.on::after, .stab.on::after { height: 11px; opacity: 1; width: 7px; margin-left: -3.5px; background: linear-gradient(180deg, #8a1714, #d23a31); animation: tabDrip 3.2s ease-in-out infinite; }
+  @keyframes tabEmber { 0%, 100% { box-shadow: 0 0 10px rgba(201,162,76,.35), inset 0 -2px 0 rgba(163,32,28,.55); } 50% { box-shadow: 0 0 20px rgba(210,58,49,.55), inset 0 -2px 0 rgba(210,58,49,.8); } }
+  @keyframes tabDrip { 0%, 100% { height: 8px; } 55% { height: 14px; } 70% { height: 9px; } }
+  .tab.hot, .stab.hot { border-color: var(--blood-bright); color: #fff1ec; background: linear-gradient(110deg, rgba(163,32,28,.55) 0%, rgba(163,32,28,.2) 40%, rgba(255,190,120,.35) 50%, rgba(163,32,28,.2) 60%, rgba(163,32,28,.55) 100%); background-size: 260% 100%; animation: tabShine 3.4s linear infinite; font-weight: 600; }
+  .tab.hot.on, .stab.hot.on { background: var(--brass); color: #17130a; animation: tabEmber 2.8s ease-in-out infinite; }
+  .tab.hot b, .stab.hot b { font-size: 10px; letter-spacing: .08em; background: #d23a31; color: #fff; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+  @keyframes tabShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+  nav.tabs { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--blood) 15%, var(--blood-bright) 50%, var(--blood) 85%, transparent) 1; }
+  @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::after, .stab::after { animation: none !important; transition: none; } }
 
   /* ---------- Layout ---------- */
   main .wrap { padding-top: 22px; padding-bottom: 60px; }
@@ -598,7 +647,7 @@
     .brand h1 { font-size: 36px; }
     .brand h1.logo img { height: 58px; }
     .g2, .g3 { grid-template-columns: 1fr; }
-    nav.tabs .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav.tabs .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 16px; }
     nav.tabs .wrap::-webkit-scrollbar { display: none; }
     .tab.db { margin-left: 0; }
     .pagehead h2 { font-size: 28px; }
@@ -672,6 +721,7 @@
 <nav class="tabs">
   <div class="wrap" id="tabs">
     <a class="tab" data-p="home" href="#home">Home</a>
+    <a class="tab hot" data-p="guide" href="#guide">Site Guide<b>NEW</b></a>
     <a class="tab" data-p="new" href="#new">New Here</a>
     <a class="tab" data-p="rules" href="#rules">Rules</a>
     <a class="tab" data-p="building" href="#building">Base Building</a>
@@ -858,6 +908,153 @@
     <a class="card hov" href="#quests"><h4>Quests &amp; secrets</h4><p>Deer Isle quest walkthrough (spoilers), the hidden warp door and new quests.</p><span class="go">Go questing →</span></a>
     <a class="card hov" href="#paintball"><h4>Paintball Arena</h4><p>Free gear, team corners, automatic scoring. Drop in any time.</p><span class="go">Arena rules →</span></a>
     <a class="card hov" href="#support"><h4>Support the server</h4><p>Optional donations. No in-game shop, no rewards list and no pay-to-win.</p><span class="go">Support →</span></a>
+  </div>
+</section>
+
+<!-- ======================= SITE GUIDE ======================= -->
+<section class="page" id="p-guide">
+  <div class="sg-hero">
+    <div class="sg-kick">Player cheat sheet</div>
+    <h2>Everything this site <span>does for you</span></h2>
+    <p>Two sites, one toolkit: this site and the <a href="https://brazzblood.github.io/brazz-items/">Item Database</a>. Every item on the server, a loadout planner, a live map, every trader menu, every quest and answers to almost anything. Here's what's on them, with a link to each part.</p>
+    <div class="sg-stats">
+      <div><b id="sg-items">8,000+</b><span>items in the database</span></div>
+      <div><b id="sg-traders">12</b><span>traders with full menus</span></div>
+      <div><b id="sg-quests">100</b><span>server quests listed</span></div>
+      <div><b id="sg-mods">37</b><span>mods tracked for updates</span></div>
+      <div><b>9</b><span>map layers to switch on</span></div>
+    </div>
+  </div>
+
+  <div class="sg-grid">
+    <div class="card sg-big">
+      <div class="sg-h"><span>01</span><h3>Item Database</h3><a href="https://brazzblood.github.io/brazz-items/">Open it →</a></div>
+      <p class="muted">Every item on our servers in one list, updated straight from the server, so it's what's really in game.</p>
+      <div class="sg-pts">
+        <div><b>Search anything:</b> item name, classname or mod. Typos are fine.</div>
+        <div><b>Filters:</b> type, mod, donor gear, sold at a trader or loot only.</div>
+        <div><b>Sort by any stat:</b> damage, fire rate, protection, cargo, energy and more.</div>
+        <div><b>Buy and sell prices</b> at every trader that stocks the item.</div>
+        <div><b>Tap a trader</b> to see it on the map with its full menu.</div>
+        <div><b>Stat bars</b> compare an item with everything like it.</div>
+        <div><b>Attachments that fit:</b> every slot on a gun or vehicle and every part for it.</div>
+        <div><b>Mags and ammo:</b> mags show the guns they fit, ammo shows its mags and boxes.</div>
+        <div><b>Food facts:</b> energy and water, and closed cans show what's inside once opened.</div>
+        <div><b>+ Add to Loadout Builder</b> on any item.</div>
+        <div><b>Copy the classname</b> with one click, handy for tickets.</div>
+        <div><b>Share a link:</b> any search, filter or item stays in the address bar.</div>
+      </div>
+      <div class="sg-go"><a href="https://brazzblood.github.io/brazz-items/#cat=Guns">Guns →</a><a href="https://brazzblood.github.io/brazz-items/#cat=Clothing%20And%20Armour">Clothing &amp; armour →</a><a href="https://brazzblood.github.io/brazz-items/#cat=Food%20And%20Drink">Food &amp; drink →</a><a href="https://brazzblood.github.io/brazz-items/#cat=Vehicles">Vehicles →</a></div>
+    </div>
+
+    <div class="card sg-big">
+      <div class="sg-h"><span>02</span><h3>Loadout Builder <em>Live</em></h3><a href="#loadout">Open it →</a></div>
+      <p class="muted">Build a whole kit and see what it costs before you spend a coin. Pick a gun, and it only offers the parts that fit it.</p>
+      <div class="sg-pts">
+        <div><b>Two guns:</b> a main gun and a second, each with its own slots.</div>
+        <div><b>Handling bars:</b> see each part change recoil, sway and noise.</div>
+        <div><b>Full body:</b> 11 clothing slots, one per slot like in game.</div>
+        <div><b>Running totals:</b> price, weight, storage, head protection and warmth.</div>
+        <div><b>Warnings</b> when something doesn't fit or clashes.</div>
+        <div><b>Save loadouts</b> by name and load them again any time.</div>
+        <div><b>Share link:</b> send your build to a friend.</div>
+        <div><b>Two-tab mode:</b> what you add in the Item Database shows up in the builder straight away.</div>
+        <div><b>Quick add +:</b> on a gun in your loadout, each attachment gets a + while its slot is empty.</div>
+      </div>
+      <div class="sg-go"><a href="#mylo">My saved loadouts →</a></div>
+    </div>
+
+    <div class="card">
+      <div class="sg-h"><span>03</span><h3>Interactive map</h3></div>
+      <p class="muted">Zoom, drag and tap anything for details.</p>
+      <div class="sg-list">
+        <div><b>Loot tier layer:</b> tap a tier to light up the better loot areas.</div>
+        <div><b>Points of interest</b> layer with a legend.</div>
+        <div><b>Switch on:</b> traders and quest givers, garages, quest spots, no-build, trade and safe zones, trader areas, the Paintball Arena and DNA rooms.</div>
+        <div><b>Coordinates:</b> tap anywhere for X and Y, plus a link to the same spot on the XAM map.</div>
+      </div>
+      <div class="sg-go"><a href="#imap">Open the map →</a><a href="#maps">Maps &amp; DNA →</a></div>
+    </div>
+
+    <div class="card">
+      <div class="sg-h"><span>04</span><h3>Trader guide</h3></div>
+      <p class="muted">Every trader on the island and everything on their menus.</p>
+      <div class="sg-list">
+        <div><b>Pick a trader</b> and open any menu section.</div>
+        <div><b>Search an item</b> to see every trader that has it, and whether you can buy it, sell it or both.</div>
+        <div><b>Linked to the map,</b> so you know where to go.</div>
+        <div><b>Starter info:</b> your spawn kit and your starting bank money.</div>
+      </div>
+      <div class="sg-go"><a href="#trader-guide">Trader guide →</a><a href="#starter-kit">Starter kit →</a><a href="#starter-money">Bank &amp; ATM →</a></div>
+    </div>
+
+    <div class="card">
+      <div class="sg-h"><span>05</span><h3>Quests &amp; secrets</h3></div>
+      <div class="sg-list">
+        <div><b>Every server quest:</b> the story, who gives it and where to hand it in.</div>
+        <div><b>Filter</b> by weekly, daily, one time, group or quest chain, or search by name.</div>
+        <div><b>Weekly reset countdown</b> on the home page.</div>
+        <div><b>Deer Isle walkthrough</b> (spoilers hidden until you open them): Alcatraz keycard, the Altar, the Staff, the gas zone teleport, Thor's Hammer, the Bear Fur Ghillie, the Arctic Temple, the Aircraft Carrier and the hidden warp door.</div>
+      </div>
+      <div class="sg-go"><a href="#quest-list">All quests →</a><a href="#quests">Walkthrough →</a><a href="#qtimer">Reset timer →</a></div>
+    </div>
+
+    <div class="card">
+      <div class="sg-h"><span>06</span><h3>Search &amp; help</h3></div>
+      <div class="sg-list">
+        <div><b>Search everything:</b> type your problem in plain words. It searches the site, the help answers and every item at once, guessing from just 2 letters.</div>
+        <div><b>Help &amp; Tickets:</b> stuck, loot, vehicles and keys, bases, death, ping, restarts and missing Discord channels.</div>
+        <div><b>Troubleshooting:</b> can't connect, mod kicks, BattlEye, crashes, error codes and changing your name.</div>
+        <div><b>F9 report:</b> how to report an item no trader will take.</div>
+      </div>
+      <div class="sg-go"><a href="#ask-home">Search →</a><a href="#help">Help &amp; Tickets →</a><a href="#troubleshooting">Troubleshooting →</a></div>
+    </div>
+
+    <div class="card">
+      <div class="sg-h"><span>07</span><h3>Guides</h3></div>
+      <div class="sg-links">
+        <a href="#new">New Here: first 24 hours →</a>
+        <a href="#building">Base building &amp; flags →</a>
+        <a href="#territory">Your territory →</a>
+        <a href="#medical">Sickness &amp; medical →</a>
+        <a href="#crafting">Crafting cheat sheet →</a>
+        <a href="#expansion">Expansion how-tos →</a>
+        <a href="#x-para">How to parachute →</a>
+        <a href="#recovery">Vehicle recovery →</a>
+        <a href="#fishing">Fishing basics →</a>
+        <a href="#maps">DNA SafeRooms &amp; crates →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sg-h"><span>08</span><h3>Stay in the loop</h3></div>
+      <div class="sg-list">
+        <div><b>Mod Updates:</b> what changed in the last 7 days, every mod, and a change log. Check here first if you get kicked for mods.</div>
+        <div><b>Home page:</b> latest news, survivor tips, and one-tap Copy IP buttons for USA and UK.</div>
+        <div><b>Rules:</b> a one-minute short version, or the full rules.</div>
+        <div><b>Paintball Arena, Support and Shop</b> pages too.</div>
+      </div>
+      <div class="sg-go"><a href="#mods">Mod Updates →</a><a href="#r-short">Short rules →</a><a href="#paintball">Paintball →</a></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">Hidden tricks most players miss</h3>
+  <div class="sg-tips">
+    <div><b>Two screens, one loadout.</b> Keep the Item Database and the builder side by side. Adds show up live, and the page doesn't jump.</div>
+    <div><b>The little +.</b> Drop an attachment straight into your loadout without leaving the gun's page.</div>
+    <div><b>Condition matters.</b> Traders pay full price for pristine, less for worn or damaged, and nothing for ruined. Repair first.</div>
+    <div><b>Links remember.</b> Copy the Item Database address and your friend sees the same search or item.</div>
+    <div><b>Meet-up spots.</b> Tap the map for X and Y, and send your team the exact spot.</div>
+    <div><b>Saved on your device.</b> Saved loadouts live in your browser, so use the same device to find them.</div>
+  </div>
+
+  <div class="sg-soon">
+    <div>
+      <div class="sg-kick">Always growing</div>
+      <h2>And there's <span>more on the way</span></h2>
+      <p>New tools, guides and quests keep landing. The Item Database and trader guide update straight from the servers, so new items, prices and menus show up here as soon as they hit the game. Got an idea? Tell us in Discord.</p>
+    </div>
+    <a class="btn solid" href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Join the Discord</a>
   </div>
 </section>
 
@@ -2139,7 +2336,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var pages = ["home", "new", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "loadout", "shop", "terms"];
+  var pages = ["home", "guide", "new", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "loadout", "shop", "terms"];
 
   // Anchors inside a page (e.g. #r-base) map to the page that contains them
   function pageFor(id) {
@@ -2159,8 +2356,19 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     if (pg === "home") refreshCards();
     if (pg === "quests" && typeof qLoad === "function") qLoad();
     if (pg === "loadout" && window.LBInit) window.LBInit();
+    if (pg === "guide" && window.sgCounts) window.sgCounts();
     if (pg === "maps" && typeof mBuild === "function") { setTimeout(mBuild, 30); setTimeout(tLoad, 60); }
   }
+
+  // Site Guide: fill in the live numbers once
+  window.sgCounts = function () {
+    if (window.sgCounts.done) return; window.sgCounts.done = true;
+    var put = function (id, n) { var el = document.getElementById(id); if (el && n) el.textContent = Number(n).toLocaleString("en-US"); };
+    var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    get("quests.json").then(function (q) { if (q && q.quests) put("sg-quests", q.quests.length); });
+    get("mods.json").then(function (m) { if (m && m.mods) put("sg-mods", m.mods.length); });
+    get("brazz-items/data.json").then(function (d) { if (!d) return; put("sg-items", (d.meta && d.meta.count) || (d.items && d.items.length)); if (d.traders && d.traders.length) put("sg-traders", d.traders.length); });
+  };
   window.addEventListener("hashchange", function () { show(location.hash, true); });
 
   // Links like <a href="#rules" data-goto="r-base"> jump to a section inside a page
@@ -2317,6 +2525,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["Donations and cosmetics", "Optional, no pay-to-win. Cosmetic retextures only. Make a ticket in donation-support-info when you know what you want.", "support", "donate donation paypal cosmetic retexture support pay refund"],
     ["What do I spawn with? / starter kit", "Every survivor spawns with a <b>starter kit</b>: bomber jacket, gloves, cargo pants, boots and a small bag, plus 4 rags, a can of bacon, a glass bottle, a glow stick, a <b>steak knife</b>, a <b>baseball bat</b> and a <b>Scan Me</b> book.", "starter-kit", "starter kit spawn with spawn gear starting gear starting loot start loot what do i get knife bat new character fresh spawn"],
     ["Starting money / ATM / bank", "Every new survivor's bank account starts with <b>400,000</b>. Take it out at an <b>ATM</b> and spend it at the traders. At the ATM you can also send money to another player and use your party's shared locker.", "starter-money", "atm bank money starting money starter money starter loot cash deposit withdraw 400000 400k broke no money transfer send money party locker"],
+    ["What can this website do? / Site Guide", "The <a href='#guide'>Site Guide</a> lists everything the site and the Item Database can do, with a link to each part.", "guide", "site guide features what can the site do website tools everything cheat sheet overview what is on the website"],
     ["Plan a loadout / Loadout Builder", "Use the <a href='#loadout'>Loadout Builder</a>: pick a gun and only the attachments, mags and ammo that fit it are offered. Add armour, clothes and a backpack and see the total price, weight, storage and protection add up.", "loadout", "loadout builder plan kit build loadout what should i buy total price weight storage protection kit planner"],
     ["My saved loadouts", "Save a loadout in the <a href='#loadout'>Loadout Builder</a> with a name. Your saved loadouts show on the Home page under <a href='#mylo'>My saved loadouts</a>. In the Item Database, <b>+ Add to Loadout Builder</b> on any item puts it straight into the builder. They're saved on that device and browser only.", "mylo", "saved loadouts my loadouts saved kit lost my loadout where are my loadouts load a loadout delete loadout"],
     ["Which attachments cut recoil or sway?", "Open the <a href='#loadout'>Loadout Builder</a>, pick your gun and try attachments: the <b>Handling</b> bars show how much each part changes recoil, sway and noise. The <a href='https://brazzblood.github.io/brazz-items/'>Item Database</a> shows the same numbers on every attachment, plus scope zoom.", "loadout", "recoil sway less recoil best stock best buttstock best attachment suppressor silencer noise quiet zoom scope magnification accuracy spread handguard"],
@@ -2378,7 +2587,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
     if (!target) return "";
-    var names = { "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   // ---------- Item Database results in the search ----------
