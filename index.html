@@ -137,6 +137,21 @@
   @keyframes sgBar { 0%, 49% { width: 70%; } 58%, 92% { width: 52%; } 100% { width: 70%; } }
   @media (max-width: 900px) { .sg-splitgrid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .sg-fly { display: none; } .sg-new, .sg-hb u, .sg-cnt::after { animation: none; } .sg-new { opacity: 1; } }
+  .sg-next { margin-top: 12px; display: grid; gap: 6px; font-size: 14.5px; color: #d8d1c2; }
+  .sg-next > b { color: var(--brass); font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; }
+  .sg-next span { color: var(--blood-bright); font-weight: 700; margin-right: 6px; }
+  /* ---------- can I build here ---------- */
+  .bcheck { margin-top: 16px; border-color: var(--brass-dim); }
+  .bc-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bc-row input { flex: 1 1 220px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 10px 12px; font: inherit; }
+  .bc-verdict { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid; }
+  .bc-verdict b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 26px; line-height: 1; }
+  .bc-verdict.no { border-color: var(--blood-bright); background: rgba(163,32,28,.16); } .bc-verdict.no b { color: #f0a49e; }
+  .bc-verdict.ok { border-color: #6fbe4a; background: rgba(111,190,74,.1); } .bc-verdict.ok b { color: #a9d98c; }
+  .bc-verdict.edge { border-color: var(--brass); background: rgba(201,162,76,.1); } .bc-verdict.edge b { color: var(--brass); }
+  .bc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; font-size: 14.5px; }
+  .bc-grid ul { margin: 4px 0 0; padding-left: 18px; } .bc-grid li { margin: 3px 0; }
+  @media (max-width: 760px) { .bc-grid { grid-template-columns: 1fr; } }
   /* ---------- bloody tabs ---------- */
   .tab, .stab { position: relative; flex: 1 1 auto; text-align: center; padding: 9px 16px; font-size: 14.5px; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
   .tab::before, .stab::before { content: ""; position: absolute; left: 8%; right: 8%; top: calc(100% - 3px); height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235e0b09'/%3E%3Cstop offset='.45' stop-color='%23a3161a'/%3E%3Cstop offset='1' stop-color='%23d42a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0,0H100V3C96,3 95,5 94.5,9C94,13.5 91.8,13.5 91.4,9C91,5 88,4 80,4C72,4 70.5,6 70,14C69.5,22 65.5,22 65,14C64.6,6 62,4 52,4C44,4 42.4,5 42,8.5C41.6,12 39.2,12 38.8,8.5C38.4,5 34,3.6 26,3.6C18,3.6 16.4,5 16,11C15.6,17.5 12.2,17.5 11.8,11C11.4,5 8,3 0,3Z'/%3E%3Cpath fill='%23ff8a7a' opacity='.35' d='M66.2,9C66.4,13 67.4,15 68.2,13C68.6,11 68,9 67,8.5Z'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; transform: scaleY(0); transform-origin: top; transition: transform .55s cubic-bezier(.55,0,.75,.6); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); z-index: 2; }
@@ -1029,8 +1044,9 @@
         <div><b>Points of interest</b> layer with a legend.</div>
         <div><b>Switch on:</b> traders and quest givers, garages, quest spots, no-build, trade and safe zones, trader areas, the Paintball Arena and DNA rooms.</div>
         <div><b>Coordinates:</b> tap anywhere for X and Y, plus a link to the same spot on the XAM map.</div>
+        <div><b>Can I build here?</b> Tap a spot or type its coordinates for a straight yes or no, the nearest no-build zone and what else to check.</div>
       </div>
-      <div class="sg-go"><a href="#imap">Open the map →</a><a href="#maps">Maps &amp; DNA →</a></div>
+      <div class="sg-go"><a href="#imap">Open the map →</a><a href="#buildcheck">Can I build here? →</a><a href="#maps">Maps &amp; DNA →</a></div>
     </div>
 
     <div class="card">
@@ -1109,7 +1125,8 @@
     <div>
       <div class="sg-kick">Always growing</div>
       <h2>And there's <span>more on the way</span></h2>
-      <p>New tools, guides and quests keep landing. The Item Database and trader guide update straight from the servers, so new items, prices and menus show up here as soon as they hit the game. Got an idea? Tell us in Discord.</p>
+      <p>New tools, guides and quests keep landing. The Item Database and trader guide update straight from the servers, so new items, prices and menus show up here as soon as they hit the game.</p>
+      <p style="margin-top:10px">Got an idea? Tell us in Discord.</p>
     </div>
     <a class="btn solid" href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener">Join the Discord</a>
   </div>
@@ -1442,7 +1459,7 @@
       <h3>The 150 m bubble</h3>
       <p>You build inside the <b>25 m</b> circle around your flag. Around every flag there's a bigger <b>150 m bubble</b>: nobody can place a new territory flag inside it.</p>
       <ul class="list">
-        <li><b>Can't place your flag?</b> You're probably within 150 m of another player's flag, or inside a <a href="#maps" data-nbmap>no-build zone</a>. Move further away and try again.</li>
+        <li><b>Can't place your flag?</b> You're probably within 150 m of another player's flag, or inside a <a href="#maps" data-nbmap>no-build zone</a>. Move further away and try again. <a href="#buildcheck">Check a spot with Can I build here? →</a></li>
         <li>Walk the area first and look for other bases before you collect materials.</li>
         <li>Your 25 m circle is the limit for your base. Building outside it isn't allowed.</li>
       </ul>
@@ -1520,6 +1537,16 @@
       <div class="dnapop" id="dnapop" role="status" aria-live="polite"></div>
       <div id="minfo"><span class="muted">Click a marker, or anywhere on the map to get its coordinates and a link to the same spot on the XAM map.</span></div>
     </div>
+  </div>
+
+  <div class="card bcheck" id="buildcheck">
+    <h3 style="margin-top:0">Can I build here?</h3>
+    <p class="small" style="margin:0 0 10px"><b>Click any spot on the map above</b>, or type its coordinates below (X first, then Y, as shown at the top-left of the map; three numbers from an admin tool or the game work too). You get a straight answer, the nearest no-build zone, and the things to check yourself.</p>
+    <div class="bc-row">
+      <input type="text" id="bc-in" placeholder="e.g. 7450 9120" autocomplete="off" aria-label="Coordinates X Y">
+      <button class="btn solid" id="bc-go">Check this spot</button>
+    </div>
+    <div id="bc-out"></div>
   </div>
     <div class="card" id="fishing" style="margin-top:18px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Fishing (Gebs Fish)</h3><a class="btn" href="https://packjc.github.io/gebsfish/" target="_blank" rel="noopener">Full fishing guide: every fish, bait &amp; recipe →</a></div>
@@ -2583,6 +2610,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["What do I spawn with? / starter kit", "Every survivor spawns with a <b>starter kit</b>: bomber jacket, gloves, cargo pants, boots and a small bag, plus 4 rags, a can of bacon, a glass bottle, a glow stick, a <b>steak knife</b>, a <b>baseball bat</b> and a <b>Scan Me</b> book.", "starter-kit", "starter kit spawn with spawn gear starting gear starting loot start loot what do i get knife bat new character fresh spawn"],
     ["Starting money / ATM / bank", "Every new survivor's bank account starts with <b>400,000</b>. Take it out at an <b>ATM</b> and spend it at the traders. At the ATM you can also send money to another player and use your party's shared locker.", "starter-money", "atm bank money starting money starter money starter loot cash deposit withdraw 400000 400k broke no money transfer send money party locker"],
     ["What can this website do? / Site Guide", "The <a href='#guide'>Site Guide</a> lists everything the site and the Item Database can do, with a link to each part.", "guide", "site guide features what can the site do website tools everything cheat sheet overview what is on the website"],
+    ["Can I build here? / where can I build my base", "Use <a href='#buildcheck'>Can I build here?</a> under the map: click a spot or type its coordinates and get a yes or no, the nearest no-build zone and what else to check (150 m from other flags, roads, wells).", "buildcheck", "can i build here where can i build base location spot allowed no build zone flag place territory check coordinates build spot"],
     ["Plan a loadout / Loadout Builder", "Use the <a href='#loadout'>Loadout Builder</a>: pick a gun and only the attachments, mags and ammo that fit it are offered. Add armour, clothes and a backpack and see the total price, weight, storage and protection add up.", "loadout", "loadout builder plan kit build loadout what should i buy total price weight storage protection kit planner"],
     ["My saved loadouts", "Save a loadout in the <a href='#loadout'>Loadout Builder</a> with a name. Your saved loadouts show on the Home page under <a href='#mylo'>My saved loadouts</a>. In the Item Database, <b>+ Add to Loadout Builder</b> on any item puts it straight into the builder. They're saved on that device and browser only.", "mylo", "saved loadouts my loadouts saved kit lost my loadout where are my loadouts load a loadout delete loadout"],
     ["Which attachments cut recoil or sway?", "Open the <a href='#loadout'>Loadout Builder</a>, pick your gun and try attachments: the <b>Handling</b> bars show how much each part changes recoil, sway and noise. The <a href='https://brazzblood.github.io/brazz-items/'>Item Database</a> shows the same numbers on every attachment, plus scope zoom.", "loadout", "recoil sway less recoil best stock best buttstock best attachment suppressor silencer noise quiet zoom scope magnification accuracy spread handguard"],
@@ -2644,7 +2672,7 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
     if (!target) return "";
-    var names = { guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { buildcheck: "Can I build here?", guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   // ---------- Item Database results in the search ----------
@@ -3105,6 +3133,56 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     return (nb ? "<p style='margin:0 0 6px;color:#f0a49e;font-weight:600'>No building here.</p>" : "<p style='margin:0 0 6px;color:#a9c487;font-weight:600'>Not in a no-build zone.</p>") +
       "<div class='muted small'>Zones here:</div><ul>" + hit.map(function (z) { return "<li><span style='color:" + ZSTYLE[z.cat][0] + "'>&#9632;</span> " + esc(z.n) + "</li>"; }).join("") + "</ul>";
   }
+  // ---------- Can I build here? ----------
+  function segDist(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, t = dx || dy ? ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy) : 0; t = Math.max(0, Math.min(1, t)); var x = ax + t * dx - px, y = ay + t * dy - py; return Math.sqrt(x * x + y * y); }
+  function zEdge(z, x, y) {   // metres from the point to the zone's edge (outside the zone)
+    if (z.c) return Math.sqrt((x - z.c[0]) * (x - z.c[0]) + (y - z.c[1]) * (y - z.c[1])) - z.r;
+    var m = 1e9, v = z.pts; for (var i = 0, j = v.length - 1; i < v.length; j = i++) m = Math.min(m, segDist(x, y, v[j][0], v[j][1], v[i][0], v[i][1])); return m;
+  }
+  var bcPin = null;
+  function bcCheck(x, y, focus) {
+    var out = $("#bc-out"); if (!out) return;
+    if (!ZONES.length) { out.innerHTML = "<p class='muted small' style='margin-top:10px'>Loading the zones… try again in a second.</p>"; return; }
+    var nb = ZONES.filter(function (z) { return z.cat === "nobuild"; });
+    var inside = nb.filter(function (z) { return zInside(z, x, y); });
+    var other = ZONES.filter(function (z) { return z.cat !== "nobuild" && zInside(z, x, y); });
+    var near = null, nd = 1e9; nb.forEach(function (z) { if (zInside(z, x, y)) return; var d = zEdge(z, x, y); if (d < nd) { nd = d; near = z; } });
+    var names = function (l) { var seen = {}; return l.filter(function (z) { var k = z.n.replace(/ \(.*$/, ""); if (seen[k]) return false; seen[k] = 1; return true; }); };
+    var h = "", cls, word, sub;
+    if (inside.length) { cls = "no"; word = "No building here"; sub = "This spot is inside a no-build zone, so your flag won't go down and staff will remove a base here."; }
+    else if (near && nd < 150) { cls = "edge"; word = "Right on the edge"; sub = "Only " + Math.round(nd) + " m from a no-build zone. Your 25 m territory can't reach into it, so move a bit further out to be safe."; }
+    else { cls = "ok"; word = "Looks clear"; sub = "Not in any no-build zone we know of" + (near ? ": the nearest is " + (nd >= 1000 ? (nd / 1000).toFixed(1) + " km" : Math.round(nd) + " m") + " away" : "") + ". Now check the list on the right."; }
+    h += "<div class='bc-verdict " + cls + "'><b>" + word + "</b><span>" + esc(sub) + "</span></div>";
+    h += "<div class='bc-grid'><div>";
+    h += "<div class='muted small'>X " + Math.round(x) + " · Y " + Math.round(y) + "</div>";
+    if (inside.length) h += "<div style='margin-top:6px'><b>No-build zones here:</b><ul>" + names(inside).map(function (z) { return "<li>" + esc(z.n) + "</li>"; }).join("") + "</ul></div>";
+    if (other.length) h += "<div style='margin-top:6px'><b>Also here:</b><ul>" + names(other).map(function (z) { return "<li>" + esc(z.n) + "</li>"; }).join("") + "</ul></div>";
+    if (!inside.length && near) h += "<div style='margin-top:6px'><b>Nearest no-build zone:</b> " + esc(near.n) + ", " + (nd >= 1000 ? (nd / 1000).toFixed(1) + " km" : Math.round(nd) + " m") + " away.</div>";
+    h += "<div style='margin-top:8px'><a href='" + xamUrl(x, y) + "' target='_blank' rel='noopener'>See this spot on the XAM map →</a> <span class='muted small'>(roads, buildings and wells)</span></div>";
+    h += "</div><div><b>The map can't see these, so check them yourself:</b><ul>" +
+      "<li><b>Other players' flags:</b> you need to be more than 150 m from any flag, or the game won't let you place yours.</li>" +
+      "<li><b>Roads, bridges, wells and doors:</b> don't block them.</li>" +
+      "<li><b>Fire and police stations, medical buildings, ships and big landmarks:</b> don't build in or near them.</li>" +
+      "<li><b>Military areas:</b> 1,000 m from large ones and 250 m from small ones.</li>" +
+      "<li><b>Solid ground:</b> no underground, floating or clipping bases.</li></ul>" +
+      "<div class='small' style='margin-top:6px'><a href='#rules' data-goto='r-base'>All the base rules →</a> · <a href='#territory'>Territory and the 150 m bubble →</a></div></div></div>";
+    out.innerHTML = h;
+    // drop a pin on the map and show the no-build zones
+    if (bcPin) bcPin.remove();
+    bcPin = addPin(x, y, cls === "no" ? "#d23a31" : cls === "edge" ? "#e7c35a" : "#6fbe4a", "Your spot", function () { return placeInfo("Your spot", x, y, zonesAt(x, y)); }, "check");
+    var cb = $("#mshow-nobuild"); if (cb && !cb.checked) { cb.checked = true; zToggle("nobuild", true); }
+    if (focus) mFocus(x, y);
+  }
+  function bcFromInput() {
+    var n = String($("#bc-in").value || "").replace(/[<>\[\]]/g, " ").split(/[\s,;\/]+/).filter(Boolean).map(Number).filter(function (v) { return isFinite(v); });
+    if (n.length === 3) n = [n[0], n[2]];   // X height Y from an admin tool or the game
+    if (n.length !== 2 || n.some(function (v) { return v < 0 || v > W; })) { $("#bc-out").innerHTML = "<p class='small' style='margin-top:10px;color:#f0a49e'>Type two numbers, X then Y, between 0 and " + W + ". For example <b>7450 9120</b>.</p>"; return; }
+    if (!mapReady) mBuild();
+    var go = function () { bcCheck(n[0], n[1], true); };
+    if (!ZONES.length) setTimeout(go, 700); else go();
+  }
+  document.addEventListener("click", function (e) { if (e.target.id === "bc-go") bcFromInput(); });
+  document.addEventListener("keydown", function (e) { if (e.target.id === "bc-in" && e.key === "Enter") bcFromInput(); });
   // Draws one category of zones merged: overlapping shapes become one area with a single outline
   function zLayer(cat, list) {
     var s = ZSTYLE[cat], shapes = list.map(zShape).join("");
@@ -3284,7 +3362,8 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
         var w = toWorld(e.clientX, e.clientY);
         if (w[0] >= 0 && w[0] <= W && w[1] >= 0 && w[1] <= W) {
           if (selPin) { selPin.classList.remove("sel"); selPin = null; }
-          $("#minfo").innerHTML = placeInfo("Map spot", w[0], w[1], zonesAt(w[0], w[1]));
+          $("#minfo").innerHTML = placeInfo("Map spot", w[0], w[1], zonesAt(w[0], w[1]) + "<p class='small' style='margin:0 0 6px'><a href='#buildcheck'>Full build check for this spot ↓</a></p>");
+          bcCheck(w[0], w[1], false); var bi = $("#bc-in"); if (bi) bi.value = Math.round(w[0]) + " " + Math.round(w[1]);
         }
       }
     }
