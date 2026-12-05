@@ -3240,7 +3240,29 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
       if (share) save();
       draw();
     }).catch(function () { $("lb-wait").textContent = "Couldn't load the item list. Try again in a minute."; });
-    window.addEventListener("storage", function (e) { if (ready && (e.key === "brazzLoadout" || e.key === "brazzLoadouts")) { if (e.key === "brazzLoadout") fromList(stored()); draw(); } });
+    // live update: items added in the Item Database (another tab) show up here straight away.
+    // Only the loadout and its stats redraw: the page doesn't scroll, and an open chooser stays open.
+    var lastLO = JSON.stringify(stored());
+    function syncLO(force) {
+      if (!ready) return;
+      var now = JSON.stringify(stored());
+      if (!force && now === lastLO) return;
+      var added = JSON.parse(now).filter(function (k) { return JSON.parse(lastLO).indexOf(k) < 0; });
+      lastLO = now;
+      if (now === JSON.stringify(toList())) return;      // nothing new for us
+      var y = window.scrollY, nm = $("lb-name"), nmv = nm ? nm.value : "", nmf = nm && document.activeElement === nm;
+      fromList(JSON.parse(now)); draw();
+      window.scrollTo(0, y);
+      nm = $("lb-name"); if (nm && nmv) { nm.value = nmv; if (nmf) nm.focus(); }
+      if (added.length && window.toastLB) { var o = BY[lc(added[added.length - 1])]; window.toastLB("Added from the Item Database: " + (o ? o.label : added[added.length - 1])); }
+    }
+    window.addEventListener("storage", function (e) {
+      if (!ready) return;
+      if (e.key === "brazzLoadout") syncLO();
+      if (e.key === "brazzLoadouts") { var y = window.scrollY; draw(); window.scrollTo(0, y); }
+    });
+    setInterval(syncLO, 1500);   // backup, in case a browser doesn't pass the change on
+    window.addEventListener("focus", function () { syncLO(); });
   }
   function stored() { try { return JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) { return []; } }
   // used by "My saved loadouts" on the home page: open a saved list in the builder
