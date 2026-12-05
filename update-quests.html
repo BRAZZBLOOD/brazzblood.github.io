@@ -74,7 +74,7 @@
   <div class="card">
     <ol>
       <li>Pick your <b>ExpansionMod</b> profile folder (it has Traders and Market inside). Player data, ATM, logs and groups inside it are skipped and never read.</li>
-      <li>Then pick the mission <b>expansion</b> folder too (its <b>traders</b> folder says where each trader stands).</li>
+      <li>Then pick the mission <b>expansion</b> folder too: its <b>traders</b> folder says where each trader stands, <b>traderzones</b> has each zone's buy and sell percent, and <b>settings</b> has MarketSettings.json with the default sell percent. The item database uses these to show what each item costs and sells for at every trader.</li>
       <li>Click <b>Download market.json</b> and upload it to the same repository.</li>
     </ol>
   </div>
@@ -150,7 +150,7 @@
     if (!rep.traderFiles) h += "<span class='bad'>No trader files yet: pick the ExpansionMod folder.</span><br>";
     if (!rep.vendors) h += "<span class='bad'>No trader positions yet: pick the mission expansion folder.</span><br>";
     if (!rep.places) return { ok: false, html: h || "<span class='bad'>No traders found.</span>" };
-    h += "<span class='ok'>Ready: " + rep.places + " trader locations, " + rep.menus + " trader menus, " + rep.items.toLocaleString() + " buy/sell entries.</span>";
+    h += "<span class='ok'>Ready: " + rep.places + " trader locations, " + rep.menus + " trader menus, " + rep.items.toLocaleString() + " buy/sell entries, prices for " + (rep.prices || 0).toLocaleString() + " items, " + (rep.zones || 0) + " trader zones.</span>";
     if (rep.notes.length) h += "<br><span class='muted'>" + esc(rep.notes.join(", ")) + "</span>";
     if (rep.errors.length) h += "<br><span class='bad'>Things to check (the rest still works):</span><pre>" + esc(rep.errors.join("\n")) + "</pre>";
     return { ok: true, html: h };
