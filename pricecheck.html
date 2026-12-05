@@ -467,7 +467,7 @@
     var PL = placed(), probs = [], zoneWarn = [];
     Object.keys(S.zones).forEach(function (zk) {
       var z = S.zones[zk].obj, used = Object.keys(PL).some(function (t) { return PL[t].zones[zk]; });
-      if (+z.BuyPricePercent === 0 && used) zoneWarn.push(S.zones[zk].name.replace(/\.json$/i, "") + ": buy percent is 0, so everything at the trader(s) standing here is FREE" + (+z.SellPricePercent !== 0 ? " and can be sold for money" : "") + ". Set BuyPricePercent to 100 unless that's on purpose (paintball, kill zones).");
+      if (+z.BuyPricePercent === 0 && used && !/paint|kill/i.test(S.zones[zk].name)) zoneWarn.push(S.zones[zk].name.replace(/\.json$/i, "") + ": buy percent is 0, so everything at the trader(s) standing here is FREE" + (+z.SellPricePercent !== 0 ? " and can be sold for money" : "") + ". Set BuyPricePercent to 100 unless that's on purpose (paintball, kill zones).");
     });
     S.marketOrder.forEach(function (key) {
       var m = S.market[key];
@@ -484,16 +484,21 @@
         });
         var bz = Object.keys(buyZ), sz = Object.keys(sellZ); if (!bz.length || !sz.length) return;
         var zb = function (z) { var o = S.zones[z] && S.zones[z].obj; return o ? +o.BuyPricePercent : 100; };
-        var zs2 = function (z) { var o = S.zones[z] && S.zones[z].obj; var v = o ? +o.SellPricePercent : -1; return v >= 0 ? v : isp; };
+        // Expansion's order: the item's own SellPricePercent wins, then the zone's, then MarketSettings
+        var zs2 = function (z) { if (+it.SellPricePercent >= 0) return +it.SellPricePercent; var o = S.zones[z] && S.zones[z].obj; var v = o ? +o.SellPricePercent : -1; return v >= 0 ? v : def; };
         var lowBuy = null, lowZ = "", hiSell = null, hiZ = "";
         bz.forEach(function (z) { var b = zb(z); if (!(b > 0)) return; var v = mn * b / 100; if (lowBuy === null || v < lowBuy) { lowBuy = v; lowZ = z; } });
         sz.forEach(function (z) { var v = mx * zs2(z) / 100; if (hiSell === null || v > hiSell) { hiSell = v; hiZ = z; } });
         if (lowBuy !== null && hiSell !== null) SELLINFO[lc(it.ClassName)] = { buy: zb(lowZ), sell: zs2(hiZ) };
         if (lowBuy !== null && hiSell !== null && hiSell >= lowBuy) {
           var sp = zs2(hiZ), fixMax = Math.floor(mn * zb(lowZ) / sp * 0.97);
-          var zsp = S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0;
-          var src = zsp ? "zone " + zname(hiZ) + " pays " + sp + "% when selling" : (+it.SellPricePercent >= 0 ? "item SellPricePercent set to " + sp + "%" : "default sell percent " + sp + "%");
-          probs.push({ src: src, cls: it.ClassName, fix: fixMax, file: m.name, text: "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? "zone " + zname(hiZ) : "item SellPricePercent") + ")." });
+          var own = +it.SellPricePercent >= 0, zsp = !own && S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0;
+          var kind = own ? "item" : zsp ? "zone" : "default", src = own ? "item SellPricePercent set to " + sp + "%" : zsp ? "zone " + zname(hiZ) + " pays " + sp + "% when selling" : "default sell percent " + sp + "%";
+          // the highest sell percent that would make this item safe
+          var safe = Math.floor(lowBuy / mx * 100 * 0.97);
+          // with its own percent removed (-1), would the zone/default be safe?
+          var zv = S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? +S.zones[hiZ].obj.SellPricePercent : def;
+          probs.push({ kind: kind, zone: zsp ? zname(hiZ) : "", sp: sp, safe: safe, okIfReset: own && zv <= safe, src: src, cls: it.ClassName, fix: fixMax, file: m.name, text: "buy for " + plain(lowBuy) + " at " + zname(lowZ) + " (min price " + plain(mn) + " when stock is full), sell for " + plain(hiSell) + " at " + zname(hiZ) + " (max price " + plain(mx) + " x " + sp + "% sell). Fix: lower MaxPriceThreshold to " + plain(fixMax) + ", or lower the sell percent (" + (S.zones[hiZ] && +S.zones[hiZ].obj.SellPricePercent >= 0 ? "zone " + zname(hiZ) : "item SellPricePercent") + ")." });
         }
       });
     });
@@ -502,9 +507,37 @@
     var zl = Object.keys(S.zones).map(function (zk) { var z = S.zones[zk].obj; return zname(zk) + ": buy " + z.BuyPricePercent + "%, sell " + (+z.SellPricePercent >= 0 ? z.SellPricePercent + "%" : "item default"); });
     h += "<details><summary>Your trader zones (" + zl.length + ")</summary><p class='small muted'>" + esc(zl.join(" · ")) + "</p></details>";
     if (zoneWarn.length) h += "<div class='note warn'>" + zoneWarn.map(esc).join("<br>") + "</div>";
+    var onPurpose = Object.keys(S.zones).filter(function (zk) { return +S.zones[zk].obj.BuyPricePercent === 0 && /paint|kill/i.test(S.zones[zk].name); }).map(zname);
+    if (onPurpose.length) h += "<p class='small muted'>Free on purpose (buy percent 0): " + esc(onPurpose.join(", ")) + ". Left alone.</p>";
     if (probs.length) {
+      // how many each one-file change would fix
+      var cands = [60, 55, 50, 45, 40, 35, 30];
+      var fixCount = function (list, pct) { return list.filter(function (p) { return p.safe >= pct; }).length; };
+      var pick = function (list) { var best = null; cands.forEach(function (c) { var n = fixCount(list, c); if (best === null && n >= list.length * 0.8) best = c; }); return best; };
+      var steps = [], n = 0;
+      var D = probs.filter(function (p) { return p.kind === "default"; });
+      if (D.length) {
+        var bd = pick(D);
+        steps.push("<li><b>One change fixes most of them: lower the default sell percent.</b> " + D.length + " items use your default " + def + "%. In <b>MarketSettings.json</b> (your mission folder &rarr; expansion &rarr; settings), change <code>\"SellPricePercent\": " + def + "</code> to a lower number. This changes what traders pay players for everything that doesn't have its own percent." +
+          "<table style='margin:6px 0'><tr><th>Set it to</th>" + cands.map(function (c) { return "<th>" + c + "%</th>"; }).join("") + "</tr><tr><td>Items fixed</td>" + cands.map(function (c) { var k = fixCount(D, c); return "<td" + (c === bd ? " style='color:#8fd16a;font-weight:700'" : "") + ">" + k + " of " + D.length + "</td>"; }).join("") + "</tr></table>" +
+          (bd ? "Suggested: <b>" + bd + "%</b> (fixes " + fixCount(D, bd) + " of " + D.length + "). " : "") + "Players get a bit less when selling, which is normal on most servers.</li>");
+      }
+      var Z = {}; probs.filter(function (p) { return p.kind === "zone"; }).forEach(function (p) { (Z[p.zone] = Z[p.zone] || []).push(p); });
+      Object.keys(Z).forEach(function (zn) {
+        var L = Z[zn], bz = pick(L);
+        steps.push("<li><b>Zone " + esc(zn) + "</b> pays " + L[0].sp + "% when selling, and " + L.length + " items there can be resold for profit. In <b>" + esc(zn) + ".json</b> (your mission folder &rarr; expansion &rarr; traderzones), lower <code>\"SellPricePercent\"</code>" + (bz ? " to <b>" + bz + "</b> (fixes " + fixCount(L, bz) + " of " + L.length + ")" : "") + ". Only affects that zone.</li>");
+      });
+      var I = probs.filter(function (p) { return p.kind === "item"; });
+      if (I.length) {
+        var byPct = {}, files = {}; I.forEach(function (p) { byPct[p.sp] = (byPct[p.sp] || 0) + 1; files[p.file] = (files[p.file] || 0) + 1; });
+        var reset = I.filter(function (p) { return p.okIfReset; }).length;
+        steps.push("<li><b>" + I.length + " items have their own sell percent</b> (" + Object.keys(byPct).map(function (k) { return byPct[k] + " at " + k + "%"; }).join(", ") + "), which beats the zone and default. In their market files (" + Object.keys(files).slice(0, 6).map(esc).join(", ") + (Object.keys(files).length > 6 ? "…" : "") + "), set the item's <code>\"SellPricePercent\"</code> to <code>-1</code> so it uses the normal percent" + (reset ? " (that alone fixes " + reset + " of them)" : "") + ", or to a lower number.</li>");
+      }
+      steps.push("<li><b>Whatever is left:</b> tick the fixes below (or <b>Tick all</b>). Each one lowers that item's max price just enough, and goes into the download in step 6. Do steps 1 to 3 first, then load your files again: the list here gets much shorter.</li>");
       var by = {}; probs.forEach(function (p) { by[p.src] = (by[p.src] || 0) + 1; });
-      h += "<p><b>" + probs.length + " items let players buy and sell for profit.</b> What causes it:</p><ul>" + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return "<li>" + esc(k) + ": <b>" + by[k] + "</b> items</li>"; }).join("") + "</ul><p class='small muted'>The gap between min and max price is too wide for that sell percent. Either narrow the gap (lower MaxPriceThreshold, the fix shown per item) or lower the sell percent.</p>";
+      h += "<p><b>" + probs.length + " items let players buy and sell for profit.</b> Why: an item's price goes from its min (stock full) to its max (stock low). If a player buys at the min in one zone and sells at the max in another, and the sell percent is higher than min &divide; max, they make money every trip.</p>" +
+        "<div class='note'><b>How to fix it, easiest first:</b><ol style='margin:6px 0 0;padding-left:20px'>" + steps.join("") + "</ol></div>" +
+        "<details class='small'><summary>What causes each one</summary><ul>" + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return "<li>" + esc(k) + ": <b>" + by[k] + "</b> items</li>"; }).join("") + "</ul></details>";
     }
     PROBS = probs;
     h += probs.length ? "<div class='row' style='margin:8px 0'><button class='btn sm' id='sfixAll'>Tick all " + probs.length + " fixes</button><button class='btn ghost sm' id='sfixNone'>Untick all</button><span class='small muted'>A ticked fix lowers that item's max price so selling can't pay more than buying. It goes into the download in step 6.</span></div><div class='scroll' style='max-height:420px'><table><tr><th></th><th>Item</th><th>File</th><th>Problem and fix</th></tr>" + probs.map(function (p) { var k = lc(p.cls); return "<tr><td><input type='checkbox' data-sfix='" + esc(k) + "'" + (SELLFIX[k] ? " checked" : "") + "></td><td><b>" + esc(p.cls) + "</b></td><td class='small'>" + esc(p.file) + "</td><td class='small'>" + esc(p.text) + "</td></tr>"; }).join("") + "</table></div>" : "<p><b>All good:</b> nothing can be bought and sold back for profit at any trader.</p>";
@@ -558,7 +591,9 @@
     MCOUNT = { sell: 0, hidden: 0 };
     MISS = E.missing(S2, null).filter(function (o) {
       if (!o.file || E.DEFAULT_SKIP.test(o.file) || NEVER.test(o.cls)) return false;
-      var w = ix.items[o.lc];
+      // listed itself, or as a version (Variants) of another item, like your books under BookFrankenstein
+      var w = ix.items[o.lc] || (ix.variants[o.lc] && ix.items[ix.variants[o.lc]]);
+      if (!ix.items[o.lc] && ix.variants[o.lc]) o.parent = ix.variants[o.lc];
       o.status = w ? NOTBUYK[w[0].file] || "none" : "new";
       // sell-only (:2) and hidden (:3) files are often on purpose: they only show when ticked
       if (o.status === "sell") { MCOUNT.sell++; if (!incSell) return false; }
@@ -566,10 +601,10 @@
       return true;
     });
     MISS.forEach(function (o) {
-      var where = ix.items[o.lc];
+      var where = ix.items[o.lc] || (o.parent && ix.items[o.parent]);
       if (where) {
         var w = S.market[where[0].file], it = w.obj.Items[where[0].i];
-        var wn = w.name.replace(/\.json$/i, "");
+        var wn = w.name.replace(/\.json$/i, "") + (o.parent ? " (as a version of " + it.ClassName + ")" : "");
         o.reason = "spawns as loot (nominal " + o.nominal + "). " + (o.status === "sell" ? "It's in " + wn + ", which traders only buy from players (sell-only :2), so players can sell it but not buy it" : o.status === "hidden" ? "It's in " + wn + ", which is hidden (:3) at every trader" : o.status === "notplaced" ? "It's in " + wn + ", but that file's trader isn't placed on the map" : "It's in " + wn + ", but no trader file lists it") + " (" + NOTBUY[where[0].file] + ")";
         if (+it.MinPriceThreshold > 0) { o.price = +it.MinPriceThreshold; o.priceWhy = "its price in " + w.name.replace(/\.json$/i, ""); }
         o.already = w.name;

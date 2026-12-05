@@ -852,7 +852,7 @@
       // no files: build the whole setup from the item database
       var r0 = E.traderPack(w, { mode: "fresh", skipFiles: skip, allowGrown: $("allowGrown").checked, fromDb: true });
       var mk = E.dbMarketFiles(w).map(function (f) { return { path: "profiles/ExpansionMod/" + f.path, text: f.text }; });
-      var all = mk.concat(r0.files), bad0 = all.filter(function (f) { if (!/\.json$/.test(f.path)) return false; try { JSON.parse(f.text); return false; } catch (e) { return true; } });
+      var all = mk.concat(r0.files), bad0 = all.filter(function (f) { if (!/\.json$/i.test(f.path)) return false; try { JSON.parse(f.text); return false; } catch (e) { return true; } });
       if (bad0.length) { $("packMsg").innerHTML = "<span class='up'>Check failed on " + esc(bad0[0].path) + ". Nothing downloaded.</span>"; return; }
       saveZip("BRAZZ_Setup_from_item_database_" + stamp() + ".zip", all);
       $("packMsg").innerHTML = "<span class='down'>Downloaded a complete setup made from your item database: " + mk.length + " market files, 5 starter traders with .map files and zones.</span> <b>" + r0.zeros + " positions to fill in</b>: see <b>_READ_ME_FIRST.txt</b>. Market files use infinite stock (1) and your normal sell price; change anything with option B later.";
@@ -871,7 +871,7 @@
       mf.forEach(function (f) { files.push({ path: "profiles/ExpansionMod/" + f.path, text: f.text }); });
     }
     var r = E.traderPack(w, { mode: m, skipFiles: skip, allowGrown: $("allowGrown").checked });
-    var bad = r.files.filter(function (f) { if (!/\.json$/.test(f.path)) return false; try { JSON.parse(f.text); return false; } catch (e) { return true; } });
+    var bad = r.files.filter(function (f) { if (!/\.json$/i.test(f.path)) return false; try { JSON.parse(f.text); return false; } catch (e) { return true; } });
     if (bad.length) { $("packMsg").innerHTML = "<span class='up'>Check failed on " + esc(bad[0].path) + ". Nothing downloaded.</span>"; return; }
     saveZip("TraderPackage_" + r.mode + "_" + stamp() + ".zip", files.concat(r.files));
     $("packMsg").innerHTML = "<span class='down'>Downloaded: " + r.files.filter(function (f) { return /Traders\//.test(f.path); }).length + " trader files, " + r.files.filter(function (f) { return /\.map$/.test(f.path); }).length + " .map files, " + r.files.filter(function (f) { return /traderzones/.test(f.path); }).length + " zones" + (files.length ? ", " + files.length + " market files" : "") + ".</span>" +
