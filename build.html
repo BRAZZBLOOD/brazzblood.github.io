@@ -394,7 +394,7 @@
   }
 
   // ---------- vehicles you sell ----------
-  var VAN = null, FRESH = [], DIKEEP = {}, VEHOPT = { days: 14, mode: "raise", add: true, events: true }, MODLINE = "";
+  var VAN = null, FRESH = [], DIKEEP = {}, DUPOFF = false, VEHOPT = { days: 14, mode: "raise", add: true, events: true }, MODLINE = "";
   fetch("vanilla-maps.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { VAN = d; VAN.set = {}; d.vanilla.concat(d.baseGame).forEach(function (n) { VAN.set[n] = 1; }); run(); }).catch(function () {});
   var VEHPART = /wheel|carbattery|truckbattery|helicopterbattery|aviation_battery|sparkplug|glowplug|igniter|hydraulic|radiator/i;
   var BOATY = /boat|watercraft|rfwc|seadoo|zodiac|jonboat|whaler|carp/i;
@@ -484,6 +484,12 @@
     var all = names; names = names.filter(function (n) { return !DIKEEP[n]; });
     return { db: db, names: names, all: all };
   }
+  function targetVanilla() {
+    var ft = FRESH.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path); })[0], set = {};
+    if (ft) { (ft.text.match(/<type\s+name="([^"]+)"/g) || []).forEach(function (x) { set[lc(x.replace(/^.*name="|"$/g, ""))] = 1; }); return set; }
+    var mk = VAN && R.target && VAN.maps[R.target.key]; if (!mk || !mk.has) return null;
+    mk.has.forEach(function (i) { set[VAN.vanilla[i]] = 1; }); return set;
+  }
   function drawMove() {
     var moving = R.target && R.target.key !== R.map.key;
     R.mv = null;
@@ -500,6 +506,20 @@
       h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + M.items.names.length + " items only exist with the Deer Isle mod</b><div class='m'>They're in your db/types.xml but in no vanilla map's types. Without Deer Isle loaded, the server can't find them and fills the log with errors. <b>In the download they come out of db/types.xml</b> and are kept in their own file, <b>KEPT ASIDE/deerisle_only_types.xml</b> (not for the server, it's your record if you go back).</div><details><summary class='small'>Show the items (untick any you want to keep in db/types.xml)</summary><div class='small' style='columns:3 200px;margin-top:6px'>" + M.items.all.map(function (n) { return "<label style='display:block'><input type='checkbox' data-di='" + esc(n) + "'" + (DIKEEP[n] ? "" : " checked") + "> " + esc(n) + "</label>"; }).join("") + "</div></details>" +
         (M.uses.length ? "<div class='m' style='margin-top:6px'><b>They're also used in " + M.uses.length + " other files.</b> Take them out of these too (the list is in the checklist):</div><ul>" + M.uses.map(function (u) { return "<li>" + esc(u.where) + ": " + esc(u.list.slice(0, 12).join(", ")) + (u.list.length > 12 ? " and " + (u.list.length - 12) + " more" : "") + "</li>"; }).join("") + "</ul>" : "") + "</div></div>";
     } else h += "<div class='st'><span class='i ok'>&#10003;</span><div><b class='h'>No Deer Isle-only items in your db/types.xml.</b></div></div>";
+    // 1b. mod files with items the new map already has in its own types
+    var TV = targetVanilla(), sold = R.veh ? R.veh.sold : {};
+    M.dupes = [];
+    if (TV) R.typeFiles.forEach(function (f) {
+      if (/(^|\/)db\/types\.xml$/i.test(f.path.replace(/\\/g, "/"))) return;
+      var all = (f.text.match(/<type\s+name="([^"]+)"/g) || []).map(function (x) { return x.replace(/^.*name="|"$/g, ""); });
+      var dup = all.filter(function (n) { return TV[lc(n)]; }); if (!dup.length) return;
+      M.dupes.push({ path: f.path, total: all.length, drop: dup.filter(function (n) { return !sold[lc(n)]; }), keep: dup.filter(function (n) { return sold[lc(n)]; }) });
+    });
+    if (M.dupes.length) {
+      var nd = M.dupes.reduce(function (a, d) { return a + d.drop.length + d.keep.length; }, 0);
+      h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + nd + " items in your mod files are already in " + esc(T) + "'s own types</b><div class='m'>The fresh " + esc(T) + " db/types.xml already has them, set up for that map. Listed twice, the server logs it and your mod file's numbers win over the map's. <b>In the download they come out of your mod files</b>, except vehicles you sell, which keep your entry so bought ones still stay.</div><ul>" + M.dupes.map(function (d) { var whole = d.drop.length + d.keep.length === d.total; return "<li><b>" + esc(d.path.replace(/\\/g, "/").split("/").slice(-2).join("/")) + "</b>: " + (d.drop.length + d.keep.length) + " of " + d.total + (whole ? " (all of it)" : "") + ". " + (d.drop.length ? d.drop.length + " taken out" : "") + (d.keep.length ? (d.drop.length ? ", " : "") + d.keep.length + " vehicles you sell kept" : "") + "." + (whole && !d.keep.length ? " The file ends up empty: leave this folder off and remove its lines from cfgeconomycore.xml." : "") + "</li>"; }).join("") + "</ul><label class='small'><input type='checkbox' id='dupOff'" + (DUPOFF ? "" : " checked") + "> Take them out in the download</label></div></div>";
+      if (TV) { var mine = {}; (M.items.db ? M.items.db.text.match(/<type\s+name="([^"]+)"/g) || [] : []).forEach(function (x) { mine[lc(x.replace(/^.*name="|"$/g, ""))] = 1; }); var newOnes = Object.keys(TV).filter(function (n) { return !mine[n]; }).length; if (newOnes) M.rec.push(T + "'s own db/types.xml has " + newOnes + " items your Deer Isle db/types.xml doesn't (that map's own loot). Use " + T + "'s db/types.xml (checklist step 5), not the moved one, or those never spawn."); }
+    }
     // 2. mods
     var pf = profileFolders(), water = MK ? MK.boatSpots : null;
     var modNames = uniq(Object.keys(pf).concat((MODLINE.match(/@[^;"\s]+/g) || []).map(function (x) { return x.slice(1); })));
@@ -542,6 +562,7 @@
   }
   $("move").addEventListener("change", function (e) {
     if (e.target.id === "modLine") { MODLINE = e.target.value; drawMove(); return; }
+    if (e.target.id === "dupOff") { DUPOFF = !e.target.checked; drawDl(); return; }
     if (e.target.dataset && e.target.dataset.di) { if (e.target.checked) delete DIKEEP[e.target.dataset.di]; else DIKEEP[e.target.dataset.di] = 1; var op = e.target.closest("details"); drawMove(); drawDl(); var nd = $("move").querySelector("details"); if (op && nd) nd.open = true; return; }
     if (e.target.id !== "freshPick") return;
     var fl = Array.prototype.slice.call(e.target.files || []).filter(function (f) { return /(^|\/)(db\/types\.xml|db\/events\.xml)$/i.test((f.webkitRelativePath || f.name).replace(/\\/g, "/")); });
@@ -575,6 +596,9 @@
       files.push({ path: "KEPT ASIDE (not for the server)/deerisle_only_types.xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + e + "<!-- Items that only exist with the Deer Isle mod. Taken out of db/types.xml on " + new Date().toLocaleDateString() + ". Put them back if you return to Deer Isle. -->" + e + "<types>" + e + kept.join(e) + e + "</types>" + e });
       notes.push(M.items.names.length + " Deer Isle-only items taken out of db/types.xml, kept in KEPT ASIDE/deerisle_only_types.xml");
     }
+    if (M && M.dupes && M.dupes.length && !DUPOFF) M.dupes.forEach(function (d) { if (!d.drop.length) return; var set = {}; d.drop.forEach(function (n) { set[n] = 1; }); var f = get(d.path);
+      f.text = f.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>[ \t]*\r?\n?/g, function (all, n) { return set[n] ? "" : all; });
+      notes.push(base(d.path) + ": " + d.drop.length + " items taken out, " + R.target.name + "'s own types has them" + (d.keep.length ? " (" + d.keep.length + " vehicles you sell kept)" : "")); });
     if (M && M.events.length) { var fe = FRESH.filter(function (x) { return /(^|\/)db\/events\.xml$/i.test(x.path); })[0];
       if (fe) { var off = {}; M.events.forEach(function (ev) { off[ev.name] = 1; });
         files.push({ path: "NEW MAP (" + R.target.name + ")/db/events.xml", text: fe.text.replace(/(<event\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/event>)/g, function (all, o, n, b, c) { return off[n] ? o + b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2") + c : all; }) });
@@ -587,6 +611,7 @@
     if (!M) return;
     L.push("", "MOVING TO " + T.toUpperCase() + ": MODS", "");
     M.mods.forEach(function (m) { L.push("  [" + { remove: "LEAVE BEHIND", spots: "NEW SPOTS", check: "YOUR CALL", keep: "CARRY OVER" }[m.v] + "] " + m.name + ": " + m.t); });
+    if (M.dupes && M.dupes.length) { L.push("", "ALREADY IN " + T.toUpperCase() + "'S OWN TYPES" + (DUPOFF ? " (left in, you unticked it)" : " (taken out of your mod files)"), ""); M.dupes.forEach(function (d) { L.push("  " + d.path + ": " + d.drop.length + " out" + (d.keep.length ? ", kept vehicles you sell: " + d.keep.join(", ") : "") + (d.drop.length + d.keep.length === d.total && !d.keep.length ? "  -> file now empty: leave the folder off and remove its cfgeconomycore lines" : "")); }); }
     if (M.uses.length) { L.push("", "DEER ISLE-ONLY ITEMS STILL USED IN THESE FILES (take them out)", ""); M.uses.forEach(function (u) { L.push("  " + u.where + ": " + u.list.join(", ")); }); }
     L.push("", "DONE BY HAND ON " + T.toUpperCase() + " (in this order)", "");
     M.hand.forEach(function (x, i) { L.push((i + 1) + ". " + x.label + " (" + x.list.length + "): " + x.how); x.list.forEach(function (y) { L.push("     - " + y); }); });
