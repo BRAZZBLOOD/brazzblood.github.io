@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI & bandit settings · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 18px 90px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0; }
+  h1 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 18px 0 6px; }
+  a { color: var(--brass); }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); } .note.good { border-left-color: var(--good); }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  input[type=file] { display: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .drop { border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 20px; text-align: center; background: var(--panel2); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  .drop.over { border-color: var(--brass); background: rgba(201,162,76,.1); }
+  .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 12px; }
+  .fchip { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; }
+  .fchip b { display: block; font-size: 14px; } .fchip.ok b::before { content: "\2713  "; color: var(--good); } .fchip.no b::before { content: "\2715  "; color: var(--blood-bright); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 24px; color: var(--brass); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .tab { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 7px 15px; cursor: pointer; font: inherit; font-size: 14px; }
+  .tab.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
+  .issue { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .issue:last-child { border-bottom: 0; }
+  .issue .ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .issue.bad .ic { background: var(--blood); color: #fff; } .issue.warn .ic { background: var(--brass); color: #17130a; } .issue.info .ic { background: #2d4a5e; color: #cfe6f5; }
+  .issue b.t { display: block; font-size: 15px; }
+  .issue p { margin: 4px 0 8px; color: #d2cbbb; font-size: 14px; }
+  .issue .act { display: flex; gap: 6px; flex-wrap: wrap; }
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .how > div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .how b.h { display: block; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); margin-bottom: 4px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .fld { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .fld.changed { border-color: var(--brass); }
+  .fld label { display: block; font-weight: 600; font-size: 14px; }
+  .fld .help { font-size: 12.5px; color: var(--muted); margin: 3px 0 6px; }
+  .fld .eff { font-size: 12px; color: #9fc6dd; margin-top: 4px; }
+  .fld input[type=text], .fld input[type=number], .fld select, .fld textarea { width: 100%; background: #12100c; border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 14px; }
+  .fld textarea { min-height: 60px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .fld .bits { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+  .grp-h { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 15px; margin: 16px 0 6px; grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; position: sticky; top: 0; background: var(--panel); }
+  tr.prow { cursor: pointer; } tr.prow:hover td { background: rgba(201,162,76,.06); } tr.prow.sel td { background: rgba(201,162,76,.12); }
+  tr.prow.chg td:first-child { box-shadow: inset 3px 0 0 var(--brass); }
+  .tbl { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid var(--line); white-space: nowrap; }
+  .pill.r { border-color: var(--blood-bright); color: #f0a49e; } .pill.g { border-color: #4f7a35; color: var(--good); } .pill.y { border-color: var(--brass-dim); color: var(--brass); }
+  .editor { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; margin-top: 14px; }
+  @media (max-width: 960px) { .editor { grid-template-columns: 1fr; } }
+  .minimap { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0b1416; }
+  .minimap img { width: 100%; height: 100%; display: block; opacity: .85; }
+  .minimap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .styles { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .styles button { background: var(--panel2); border: 1px solid var(--brass-dim); color: var(--text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .styles button:hover { border-color: var(--brass); color: var(--brass); }
+  .filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .filter input, .filter select { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  .lb td input { width: 80px; background: #12100c; border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 4px 6px; font: inherit; }
+  .tree { font-size: 13px; columns: 2 320px; }
+  .tree div { break-inside: avoid; margin-bottom: 6px; }
+  .tree b { color: var(--brass); }
+  .dl { position: sticky; bottom: 0; z-index: 10; background: rgba(13,12,10,.95); border-top: 1px solid var(--brass-dim); padding: 12px 18px; display: none; }
+  .dl.on { display: block; }
+  .dl .wrap { padding: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  details { margin-top: 8px; } summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1>AI &amp; bandit <span>settings</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+
+  <div class="note" style="margin-top:14px">
+    <b>What this page does</b>
+    <ol class="small" style="margin:6px 0 0;padding-left:20px">
+      <li><b>Load your AI files</b> (step 1). It reads them the way Expansion does.</li>
+      <li><b>Read the health check.</b> It explains in plain words what your bandits are really doing, and what's wrong or wasted, with one-click fixes.</li>
+      <li><b>Change anything</b> in the tabs: global AI settings, patrol defaults and limits, each patrol (with its route on a map), roaming areas and loadouts. Every setting has a plain explanation, and shows what it really ends up as when it's set to "use the default".</li>
+      <li><b>Download only the changed files</b> with a checklist of where each goes. Restart the server.</li>
+    </ol>
+    <div class="small muted" style="margin-top:6px">Everything stays in your browser. Built from Expansion's own code and wiki (AI settings version 20, patrol settings version 32).</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span>Load your AI files</h2>
+    <div class="drop" id="drop"><b>Drop your folders here</b><br><span class="small muted">Your <b>ExpansionMod</b> profile folder (AISettings, Loadouts, Quests) and your mission's <b>expansion</b> folder (AIPatrolSettings, AILocationSettings). Drop both, one after the other is fine.</span></div>
+    <div class="row" style="margin-top:10px">
+      <label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label>
+      <label class="btn ghost"><input type="file" id="pickf" multiple accept=".json,.JSON">Pick files</label>
+      <span class="small muted" id="loadmsg">Nothing loaded yet.</span>
+    </div>
+    <div class="files" id="files"></div>
+  </div>
+
+  <div id="main" style="display:none">
+    <div class="tabs" id="tabs"></div>
+    <div id="pane"></div>
+  </div>
+</div>
+<div class="dl" id="dl"><div class="wrap"><b id="dlmsg"></b><button class="btn" id="dlbtn">Download changed files (.zip)</button><button class="btn ghost sm" id="undo">Undo all changes</button></div></div>
+
+<script src="economy-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function lc(s) { return String(s || "").toLowerCase(); }
+  function fmt(n) { return (+n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+  function num(v) { return Math.round(+v * 1000) / 1000; }
+  var W = 16384;
+
+  // ---------- what Expansion accepts (from its code) ----------
+  var V = {
+    Behaviour: ["HALT", "ONCE", "LOOP", "ALTERNATE", "LOOP_OR_ALTERNATE", "HALT_OR_ALTERNATE", "HALT_OR_LOOP", "ROAMING", "ROAMING_LOCAL"],
+    Speed: ["STATIC", "WALK", "JOG", "SPRINT", "RANDOM", "RANDOM_NONSTATIC"],
+    Faction: ["Shamans", "Raiders", "Mercenaries", "East", "West", "Civilian", "Guards", "InvincibleGuards", "Observers", "InvincibleObservers", "Passive", "Brawlers", "YeetBrigade", "InvincibleYeetBrigade", "RANDOM"],
+    Formation: ["", "Column", "InvColumn", "File", "InvFile", "Vee", "InvVee", "Wall", "Star", "StarDot", "Circle", "CircleDot", "RANDOM"],
+    DefaultStance: ["STANDING", "CROUCHED", "PRONE"],
+    WaypointInterpolation: ["", "CatmullRom", "NaturalCubic", "UniformCubic"]
+  };
+  var BEH_HELP = {
+    HALT: "Stands on its spot and only moves to fight, then goes back.",
+    ONCE: "Walks the route from start to finish once, then stops.",
+    LOOP: "Walks start to finish, then straight back to the start, over and over. Best when the last point is near the first.",
+    ALTERNATE: "Walks start to finish, then finish back to start, over and over.",
+    LOOP_OR_ALTERNATE: "Loops if the route ends near where it started, otherwise walks back and forth. The safe choice for a route.",
+    HALT_OR_ALTERNATE: "Each time it spawns, randomly either stands still or walks back and forth.",
+    HALT_OR_LOOP: "Each time it spawns, randomly either stands still or loops the route. About half the time it just stands there.",
+    ROAMING: "Only uses the first point. Then it wanders off on its own to towns from your roaming list, anywhere on the map. All other route points are ignored.",
+    ROAMING_LOCAL: "Only uses the first point, then roams between buildings near there (needs more than three buildings nearby). Other route points are ignored."
+  };
+  var FACTION_HELP = {
+    Shamans: "Hostile to everyone except other Shamans. Infected and animals leave them alone.",
+    Raiders: "Hostile to everyone, even other Raiders (unless in the same group).", Mercenaries: "Hostile to everyone except other Mercenaries.",
+    East: "Hostile to all except Civilians and East.", West: "Hostile to all except Civilians and West. Your players are West, so West AI are friendly to them.",
+    Civilian: "Neutral to everyone.", Guards: "Neutral, until a player raises a weapon at them.", InvincibleGuards: "Like Guards, but can't be killed.",
+    Observers: "Only watch, never fight.", InvincibleObservers: "Observers that can't be killed.", Passive: "Completely passive, ignored by everyone.",
+    Brawlers: "Hostile except to Civilians and Brawlers; very strong fists.", YeetBrigade: "Guards with insane melee that send you flying. A joke faction.", InvincibleYeetBrigade: "YeetBrigade that can't be killed.",
+    RANDOM: "Picks a random normal faction each spawn."
+  };
+  var SPEED_HELP = {
+    STATIC: "Doesn't move at all. Turns to face you and shoots from where it stands.",
+    WALK: "Walks. Calm and slow, easy to sneak up on.",
+    JOG: "Jogs. Normal patrol pace.",
+    SPRINT: "Sprints. Closes distance fast, hardest to escape. Best for 'when fighting'.",
+    RANDOM: "Picks walk, jog, sprint or not moving at random each spawn.",
+    RANDOM_NONSTATIC: "Picks walk, jog or sprint at random each spawn (never stands still)."
+  };
+  var FORMATION_HELP = {
+    "": "Expansion's default shape.", Column: "Single line, one behind the other.", InvColumn: "Column, but led from the back.", File: "Side by side in a row, moving forward.", InvFile: "Row, reversed.",
+    Vee: "V shape, leader at the point.", InvVee: "Upside-down V.", Wall: "Shoulder to shoulder wall.", Star: "Spread out in a star.", StarDot: "Star with one in the middle.",
+    Circle: "Ring around the leader's path.", CircleDot: "Ring with one in the middle.", RANDOM: "A random shape each spawn."
+  };
+  var STANCE_HELP = { STANDING: "Stands up. Default.", CROUCHED: "Crouches when calm. Harder to spot.", PRONE: "Lies down when calm. Very hard to spot. Good for snipers on a HALT spot." };
+  var INTERP_HELP = { "": "Straight lines between points.", CatmullRom: "Smooth curves that pass through every point. The usual pick.", NaturalCubic: "Smooth, gentle curves through the points.", UniformCubic: "Very smooth, but cuts corners (may not touch every point)." };
+  var LOOT_HELP = { WEAPONS: "Any weapon.", WEAPONS_FIREARMS: "Guns only.", WEAPONS_LAUNCHERS: "Launchers only.", WEAPONS_MELEE: "Melee weapons only.", BANDAGES: "Bandages and rags, to heal.", CLOTHING: "Any clothing.", CLOTHING_IDENTICAL: "Only clothes that match what they wear.", CLOTHING_SIMILAR: "Clothes similar to what they wear.", FOOD: "Food and drink.", UPGRADE: "Swaps for better gear.", DEFAULT: "Expansion's default (everything if roaming, else weapons).", ALL: "Everything.", NONE: "Nothing. They never pick anything up." };
+  var OPT_HELP = { Behaviour: BEH_HELP, Speed: SPEED_HELP, UnderThreatSpeed: SPEED_HELP, Faction: null, Formation: FORMATION_HELP, DefaultStance: STANCE_HELP, WaypointInterpolation: INTERP_HELP };
+  var LOOT_OPTS = ["WEAPONS", "WEAPONS_FIREARMS", "WEAPONS_LAUNCHERS", "WEAPONS_MELEE", "BANDAGES", "CLOTHING", "CLOTHING_IDENTICAL", "CLOTHING_SIMILAR", "FOOD", "UPGRADE", "DEFAULT", "ALL", "NONE"];
+
+  // ---------- field descriptions (plain words, from the Expansion wiki and code) ----------
+  // inherit: "top" = -1 uses the top of AIPatrolSettings, then AISettings; "ai" = straight to AISettings
+  var PF = [
+    { g: "Who they are" },
+    { k: "Name", t: "text", l: "Name", h: "Shown in logs. Needed (and unique) for Persist to work." },
+    { k: "Faction", t: "enum", o: V.Faction, l: "Faction", h: "Who they fight. Your players are in the West faction." },
+    { k: "Loadout", t: "loadout", l: "Loadout", h: "Which loadout file (in ExpansionMod/Loadouts) they wear and carry." },
+    { k: "NumberOfAI", t: "num", l: "How many AI", h: "Bandits in this group. With 'Max' above 0, a random number from this to Max. A negative number means 1 to that number." },
+    { k: "NumberOfAIMax", t: "num", l: "Max AI (random)", h: "0 = always exactly 'How many'. Above 0 = random between the two." },
+    { k: "Chance", t: "num", l: "Spawn chance", h: "0 to 1. 1 = always, 0.5 = half the time." },
+    { k: "Persist", t: "bool", l: "Persist", h: "Survivors keep their gear and position through restarts (not for object patrols)." },
+    { g: "How they move" },
+    { k: "Behaviour", t: "enum", o: V.Behaviour, l: "Behaviour", h: "", dyn: function (v) { return BEH_HELP[v] || "Unknown value: Expansion won't understand this."; } },
+    { k: "Speed", t: "enum", o: V.Speed, l: "Speed (calm)", h: "", dyn: function (v) { return "How fast they move when not fighting. Now: " + (SPEED_HELP[v] || "not valid"); } },
+    { k: "UnderThreatSpeed", t: "enum", o: V.Speed, l: "Speed (fighting)", h: "", dyn: function (v) { return "How fast they move once they've spotted you. Now: " + (SPEED_HELP[v] || "not valid"); } },
+    { k: "Formation", t: "enum", o: V.Formation, l: "Formation", h: "", dyn: function (v) { return "Shape the group moves in (only matters with 2+ AI). Now: " + (FORMATION_HELP[v] || "not valid"); } },
+    { k: "FormationScale", t: "num", l: "Formation spacing (m)", h: "Distance between them in the formation. -1 / 0 = default.", inh: "top" },
+    { k: "FormationLooseness", t: "num", l: "Formation looseness", h: "0 = keep exact positions, 0.5 = loose, 1 = very loose." },
+    { k: "DefaultStance", t: "enum", o: V.DefaultStance, l: "Stance", h: "", dyn: function (v) { return "How they stand when calm. Now: " + (STANCE_HELP[v] || "not valid"); } },
+    { k: "DefaultLookAngle", t: "num", l: "Look direction", h: "Only for HALT: which way they face when calm. 0 north, 90 west, -90 east, 180 south." },
+    { k: "WaypointInterpolation", t: "enum", o: V.WaypointInterpolation, l: "Smooth the route", h: "", dyn: function (v) { return "Rounds off sharp turns in the route. Now: " + (INTERP_HELP[v] || "not valid"); } },
+    { k: "UseRandomWaypointAsStartPoint", t: "bool", l: "Start at a random point", h: "Spawn at a random point on the route instead of always the first." },
+    { k: "MinSpreadRadius", t: "num", l: "Random spread min (m)", h: "Moves each point randomly by this much or more. 0 = exact points." },
+    { k: "MaxSpreadRadius", t: "num", l: "Random spread max (m)", h: "…and by up to this much." },
+    { g: "How they fight" },
+    { k: "AccuracyMin", t: "num", l: "Accuracy min", h: "0 to 1. How well they shoot at worst.", inh: "top" },
+    { k: "AccuracyMax", t: "num", l: "Accuracy max", h: "0 to 1. How well they shoot at best.", inh: "top" },
+    { k: "ThreatDistanceLimit", t: "num", l: "Sight distance (m)", h: "They don't notice players further than this. Lower = they react later.", inh: "top" },
+    { k: "NoiseInvestigationDistanceLimit", t: "num", l: "Hearing distance (m)", h: "They come to check gunshots and noise within this distance.", inh: "top" },
+    { k: "MaxFlankingDistance", t: "num", l: "Flanking distance (m)", h: "How far they'll circle round to hit you from the side.", inh: "top" },
+    { k: "EnableFlankingOutsideCombat", t: "tri", l: "Flank before combat", h: "Lets them flank before they can see you, a kind of sixth sense. -1 = default.", inh: "top" },
+    { k: "DamageMultiplier", t: "num", l: "Damage they deal", h: "1 = normal. 0.5 = half damage.", inh: "top" },
+    { k: "DamageReceivedMultiplier", t: "num", l: "Damage they take", h: "1 = normal. 2 = they die twice as fast.", inh: "top" },
+    { k: "HeadshotResistance", t: "num", l: "Headshot resistance", h: "0 = headshots work normally. Above 0 = no instant brain kill. 1 = headshots do nothing." },
+    { k: "ShoryukenChance", t: "num", l: "Uppercut chance", h: "Chance an unarmed heavy punch becomes a flaming knock-up uppercut. -1 = default.", inh: "top" },
+    { k: "ShoryukenDamageMultiplier", t: "num", l: "Uppercut damage", h: "Damage multiplier for that uppercut. -1 = default.", inh: "top" },
+    { k: "UnlimitedReload", t: "bits", l: "Unlimited reload", h: "If they carry a spare mag or ammo, they never run out when fighting these:" },
+    { k: "SniperProneDistanceThreshold", t: "num", l: "Sniper prone distance (m)", h: "With a bolt-action they go prone if the target is further than this. 0 = never prone." },
+    { g: "When they spawn" },
+    { k: "MinDistRadius", t: "num", l: "Spawn: not closer than (m)", h: "They won't spawn if a player is closer than this.", inh: "top" },
+    { k: "MaxDistRadius", t: "num", l: "Spawn: within (m)", h: "They spawn when a player comes this close.", inh: "top" },
+    { k: "DespawnRadius", t: "num", l: "Despawn when all further than (m)", h: "Removed when every player is further away than this…", inh: "top" },
+    { k: "DespawnTime", t: "num", l: "Despawn after (seconds)", h: "…for this long.", inh: "top" },
+    { k: "RespawnTime", t: "num", l: "Respawn after (seconds)", h: "After the group is killed. -1 = never (until restart). -2 = use the default at the top.", inh: "resp" },
+    { k: "LoadBalancingCategory", t: "lbcat", l: "Limit group", h: "Which player-count limit this patrol counts towards. Empty = 'Patrol' (or 'ObjectPatrol' for wrecks and airdrops)." },
+    { k: "CanSpawnInContaminatedArea", t: "bool", l: "Can spawn in gas", h: "Allowed to spawn inside contaminated zones." },
+    { k: "CanBeTriggeredByAI", t: "bool", l: "Other AI can trigger it", h: "Spawns for other AI too, not just players." },
+    { k: "ObjectClassName", t: "text", l: "Spawn on object", h: "A wreck, building or airdrop class. Then the route points are relative to that object." },
+    { g: "Loot" },
+    { k: "CanBeLooted", t: "bool", l: "Bodies can be looted", h: "" },
+    { k: "LootingBehaviour", t: "text", l: "What they pick up", h: "Combine with |, e.g. WEAPONS | BANDAGES. Empty = they loot everything if roaming, else weapons. NONE = nothing." },
+    { k: "LootDropOnDeath", t: "text", l: "Extra loot drop file", h: "A file in ExpansionMod/AI/LootDrops spawned when they die. Empty = none." }
+  ];
+  var TOPF = [
+    { k: "Enabled", t: "bool", l: "Patrols on", h: "Turns every patrol in this file on or off." },
+    { k: "FormationScale", t: "num", l: "Formation spacing (m)", h: "Default for patrols set to -1. -1 here = AISettings.", inh: "ai" },
+    { k: "DespawnTime", t: "num", l: "Despawn after (seconds)", h: "Default for patrols set to -1." },
+    { k: "RespawnTime", t: "num", l: "Respawn after (seconds)", h: "Default for patrols set to -2. -1 = killed patrols never come back until restart." },
+    { k: "MinDistRadius", t: "num", l: "Spawn: not closer than (m)", h: "Default for patrols set to -1." },
+    { k: "MaxDistRadius", t: "num", l: "Spawn: within (m)", h: "Default for patrols set to -1." },
+    { k: "DespawnRadius", t: "num", l: "Despawn when all further than (m)", h: "Default for patrols set to -1." },
+    { k: "AccuracyMin", t: "num", l: "Accuracy min", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "AccuracyMax", t: "num", l: "Accuracy max", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "ThreatDistanceLimit", t: "num", l: "Sight distance (m)", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "NoiseInvestigationDistanceLimit", t: "num", l: "Hearing distance (m)", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "MaxFlankingDistance", t: "num", l: "Flanking distance (m)", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "EnableFlankingOutsideCombat", t: "tri", l: "Flank before combat", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "DamageMultiplier", t: "num", l: "Damage they deal", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "DamageReceivedMultiplier", t: "num", l: "Damage they take", h: "-1 = use AISettings.", inh: "ai" },
+    { k: "ShoryukenChance", t: "num", l: "Uppercut chance", h: "" },
+    { k: "ShoryukenDamageMultiplier", t: "num", l: "Uppercut damage", h: "" }
+  ];
+  var AIF = [
+    { g: "How bandits fight (every bandit, unless a patrol says otherwise)" },
+    { k: "AccuracyMin", t: "num", l: "Accuracy min", h: "0 to 1. Expansion's default is 0.35.", d: 0.35 },
+    { k: "AccuracyMax", t: "num", l: "Accuracy max", h: "0 to 1. Expansion's default is 0.95.", d: 0.95 },
+    { k: "ThreatDistanceLimit", t: "num", l: "Sight distance (m)", h: "They don't notice players further away than this. Default 1000.", d: 1000 },
+    { k: "NoiseInvestigationDistanceLimit", t: "num", l: "Hearing distance (m)", h: "They check out gunshots within this. Default 500.", d: 500 },
+    { k: "MaxFlankingDistance", t: "num", l: "Flanking distance (m)", h: "Default 200.", d: 200 },
+    { k: "EnableFlankingOutsideCombat", t: "bool", l: "Flank before combat", h: "A 'sixth sense' for flanking before they see you. Default off.", d: 0 },
+    { k: "DamageMultiplier", t: "num", l: "Damage they deal", h: "1 = normal.", d: 1 },
+    { k: "DamageReceivedMultiplier", t: "num", l: "Damage they take", h: "1 = normal.", d: 1 },
+    { k: "ShoryukenChance", t: "num", l: "Uppercut chance", h: "Unarmed heavy punch becomes a flaming uppercut. Default 0.01 (1%).", d: 0.01 },
+    { k: "ShoryukenDamageMultiplier", t: "num", l: "Uppercut damage", h: "Default 3.", d: 3 },
+    { k: "SniperProneDistanceThreshold", t: "num", l: "Sniper prone distance (m)", h: "With a bolt-action they go prone beyond this. 0 = never.", d: 0 },
+    { k: "Vaulting", t: "bool", l: "Can vault", h: "AI can climb over fences and walls.", d: 1 },
+    { k: "FormationScale", t: "num", l: "Formation spacing (m)", h: "Default 1.", d: 1 },
+    { g: "Attitude" },
+    { k: "AggressionTimeout", t: "num", l: "Stay angry for (seconds)", h: "After a player attacks, how long neutral AI keep treating them as hostile. Default 120.", d: 120 },
+    { k: "GuardAggressionTimeout", t: "num", l: "Guards stay angry for (seconds)", h: "Same for Guards. Default 150.", d: 150 },
+    { k: "Manners", t: "bool", l: "Taunts and emotes", h: "They taunt after a kill and emote now and then.", d: 0 },
+    { k: "MemeLevel", t: "num", l: "Goofy level", h: "Above 0 = silly behaviour (like leaning while walking). 0 = serious.", d: 1 },
+    { k: "PlayerFactions", t: "list", l: "Player faction", h: "Faction players join when they connect. With West, West AI are friendly and Shamans are hostile." },
+    { g: "Recruiting AI" },
+    { k: "CanRecruitFriendly", t: "bool", l: "Players can recruit friendly AI", h: "", d: 1 },
+    { k: "CanRecruitGuards", t: "bool", l: "Players can recruit Guards", h: "", d: 0 },
+    { k: "MaxRecruitableAI", t: "num", l: "Max recruits per player", h: "", d: 1 },
+    { g: "Admin, logs and fixes" },
+    { k: "Admins", t: "list", l: "AI admins (Steam IDs)", h: "These players get the in-game AI menu (hold T) and AI stats. Keep it to staff." },
+    { k: "LogAIHitBy", t: "bool", l: "Log hits on AI", h: "", d: 1 },
+    { k: "LogAIKilled", t: "bool", l: "Log AI kills", h: "", d: 1 },
+    { k: "EnableZombieVehicleAttackHandler", t: "bool", l: "Infected attack cars", h: "Infected attack vehicles with players inside.", d: 0 },
+    { k: "EnableZombieVehicleAttackPhysics", t: "bool", l: "…and shake them", h: "", d: 0 },
+    { k: "OverrideClientWeaponFiring", t: "bool", l: "Fix AI gunfire sync", h: "Workaround so players see and hear AI shots properly. Leave on.", d: 1 },
+    { k: "RecreateWeaponNetworkRepresentation", t: "bool", l: "Fix invisible AI guns", h: "Workaround for AI weapons not showing. Leave on.", d: 1 },
+    { k: "LightingConfigMinNightVisibilityMeters", t: "json", l: "Night sight (m)", h: "How far they see at night without lights, for each lightingConfig in cfggameplay.json (0 = bright nights, 1 = dark nights). Default 100 and 10." },
+    { k: "PreventClimb", t: "list", l: "Don't climb these", h: "Building classes AI won't climb." }
+  ];
+
+  // ---------- loaded files ----------
+  var F = { ai: null, ps: null, loc: null, lo: {}, quests: [], zones: [], traders: [] };
+  function rec(p, t, j) { var m = /\n([ \t]+)"/.exec(t); return { p: p, j: j, base: JSON.stringify(j), ind: m ? (m[1][0] === "\t" ? "\t" : m[1].length) : 4, crlf: /\r\n/.test(t), nl: /\n\s*$/.test(t) }; }
+  function outText(r) { var x = JSON.stringify(r.j, null, r.ind); if (r.crlf) x = x.replace(/\n/g, "\r\n"); return x + (r.nl ? (r.crlf ? "\r\n" : "\n") : ""); }
+  var SEEN = {};
+  function addFiles(list) {
+    var jobs = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], p = (f.webkitRelativePath || f.name).replace(/\\/g, "/");
+      if (/\/(playerdata|logs|atm|groups|personalstorage|webhooks|permissions|communityonlinetools)\//i.test("/" + p)) continue;
+      if (!/\.json$/i.test(p) || SEEN[lc(p)]) continue;
+      SEEN[lc(p)] = 1;
+      jobs.push(f.text().then((function (p) { return function (t) { return { p: p, t: t }; }; })(p), function () { return null; }));
+    }
+    $("loadmsg").textContent = "Reading " + jobs.length + " files…";
+    Promise.all(jobs).then(function (got) {
+      got.forEach(function (g) { if (g) readOne(g.p, g.t); });
+      $("loadmsg").textContent = "Done.";
+      renderFiles(); if (F.ps || F.ai || F.quests.length) { $("main").style.display = ""; render(); }
+    });
+  }
+  var BAD = [];
+  function readOne(p, t) {
+    var name = lc(p.split("/").pop()), j;
+    try { j = JSON.parse(t.replace(/^﻿/, "")); } catch (e) { if (/aisettings|aipatrolsettings|ailocationsettings|loadouts\//i.test(p)) BAD.push(p); return; }
+    if (name === "aisettings.json") F.ai = rec(p, t, j);
+    else if (name === "aipatrolsettings.json") F.ps = rec(p, t, j);
+    else if (name === "ailocationsettings.json") F.loc = rec(p, t, j);
+    else if (/\/loadouts\//i.test("/" + p)) F.lo[name.replace(/\.json$/, "")] = rec(p, t, j);
+    else if (j && (j.ObjectiveType === 7 || j.ObjectiveType === 8)) F.quests.push(rec(p, t, j));
+  }
+  $("pick").onchange = function (e) { addFiles(e.target.files); e.target.value = ""; };
+  $("pickf").onchange = function (e) { addFiles(e.target.files); e.target.value = ""; };
+  (function () {
+    var dz = $("drop");
+    ["dragenter", "dragover"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === "dragleave" && e.relatedTarget) return; dz.classList.remove("over"); }); });
+    function walk(entry, path, out) {
+      return new Promise(function (res) {
+        if (entry.isFile) entry.file(function (f) { out.push({ f: f, p: path + f.name }); res(); }, function () { res(); });
+        else if (entry.isDirectory) { var r = entry.createReader(), all = []; (function more() { r.readEntries(function (es) { if (!es.length) return Promise.all(all.map(function (x) { return walk(x, path + entry.name + "/", out); })).then(res); all = all.concat([].slice.call(es)); more(); }, function () { res(); }); })(); }
+        else res();
+      });
+    }
+    document.addEventListener("drop", function (e) {
+      var items = e.dataTransfer && e.dataTransfer.items, out = [];
+      if (items && items.length && items[0].webkitGetAsEntry) Promise.all([].slice.call(items).map(function (it) { var en = it.webkitGetAsEntry(); return en ? walk(en, "", out) : null; })).then(function () { addFiles(out.map(function (x) { return { name: x.f.name, webkitRelativePath: x.p, text: function () { return x.f.text(); } }; })); });
+      else if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+    });
+  })();
+  // map places for "where is this", from the website's own map data
+  fetch("zones.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (z) { (z && z.zones || []).forEach(function (q) { if (q.c && !/:|\(1,0|corner|zone \(/i.test(q.n)) F.zones.push({ n: q.n, x: q.c[0], z: q.c[1], r: q.r || 200 }); }); }).catch(function () {});
+  fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { (d && d.traders || []).forEach(function (t) { if (t.p) { F.traders.push({ n: t.n, x: t.p[0], z: t.p[1] }); F.zones.push({ n: t.n, x: t.p[0], z: t.p[1], r: 150 }); } }); }).catch(function () {});
+  function placeName(pos) {
+    if (!pos || !F.zones.length) return "";
+    var x = pos[0], z = pos.length > 2 ? pos[2] : pos[1], inside = null, best = null, bd = 1e12;
+    F.zones.forEach(function (p) { var d = Math.hypot(p.x - x, p.z - z); if (d <= p.r && (!inside || p.r < inside.r)) inside = p; if (d < bd) { bd = d; best = p; } });
+    if (inside) return inside.n;
+    var ang = Math.atan2(x - best.x, z - best.z) * 180 / Math.PI, dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    return (bd >= 1000 ? (bd / 1000).toFixed(1) + " km " : Math.round(bd / 10) * 10 + " m ") + dirs[Math.round(((ang + 360) % 360) / 45) % 8] + " of " + best.n;
+  }
+  function renderFiles() {
+    var lo = Object.keys(F.lo).length;
+    var chips = [
+      [F.ai, "AISettings.json", "How every AI fights and behaves", "profiles/ExpansionMod/Settings"],
+      [F.ps, "AIPatrolSettings.json", F.ps ? F.ps.j.Patrols.length + " patrols, limits and defaults" : "Your bandit patrols", "mission/expansion/settings"],
+      [F.loc, "AILocationSettings.json", F.loc ? (F.loc.j.RoamingLocations || []).length + " roaming places, " + (F.loc.j.NoGoAreas || []).length + " no-go areas" : "Where roaming AI go", "mission/expansion/settings"],
+      [lo, "Loadouts", lo ? lo + " loadout files" : "What bandits wear and carry", "profiles/ExpansionMod/Loadouts"],
+      [F.quests.length, "Quest bandits", F.quests.length ? F.quests.length + " camp and patrol objectives" : "Optional: your Quests folder", "profiles/ExpansionMod/Quests"]
+    ];
+    $("files").innerHTML = chips.map(function (c) { return "<div class='fchip " + (c[0] ? "ok" : "no") + "'><b>" + c[1] + "</b>" + esc(c[2]) + (c[0] ? "" : "<div class='muted small'>in " + c[3] + "</div>") + "</div>"; }).join("") + (BAD.length ? "<div class='fchip no'><b>Broken files</b>" + BAD.map(function (p) { return esc(p.split("/").pop()); }).join(", ") + " aren't valid JSON, so Expansion can't read them.</div>" : "");
+  }
+
+  // ---------- effective values: what a -1 really means ----------
+  function aiVal(k) { return F.ai && F.ai.j[k] !== undefined ? F.ai.j[k] : { AccuracyMin: 0.35, AccuracyMax: 0.95, ThreatDistanceLimit: 1000, NoiseInvestigationDistanceLimit: 500, MaxFlankingDistance: 200, EnableFlankingOutsideCombat: 0, DamageMultiplier: 1, DamageReceivedMultiplier: 1, FormationScale: 1, ShoryukenChance: 0.01, ShoryukenDamageMultiplier: 3 }[k]; }
+  function topVal(k) { var t = F.ps && F.ps.j[k]; if (t === undefined || t === null) return aiVal(k); return (+t === -1 && aiVal(k) !== undefined) ? aiVal(k) : t; }
+  function eff(p, k, inh) {
+    var v = p[k]; if (!F.ps) { if ((inh === "top" || inh === "ai") && +v === -1 && aiVal(k) !== undefined) return { v: aiVal(k), from: "AISettings" }; return null; }
+    if (inh === "resp") { if (+v === -2) return { v: F.ps.j.RespawnTime, from: "top of the file" }; return null; }
+    if (inh === "top" && (+v === -1 || (k === "FormationScale" && +v === 0))) { var t = F.ps.j[k]; if (t !== undefined && +t !== -1) return { v: t, from: "top of AIPatrolSettings" }; var a = aiVal(k); return a !== undefined ? { v: a, from: "AISettings" } : null; }
+    if (inh === "ai" && +v === -1) { var b = aiVal(k); return b !== undefined ? { v: b, from: "AISettings" } : null; }
+    return null;
+  }
+  function effNum(p, k, inh) { var e = eff(p, k, inh); return e ? +e.v : +p[k]; }
+  function respawnText(s) { s = +s; return s < 0 ? "never (until restart)" : s >= 60 ? Math.round(s / 60) + " min" : s + " s"; }
+
+  // ---------- health check ----------
+  function qSp(q) { return q.j.AISpawns || (q.j.AISpawn ? [q.j.AISpawn] : []); }
+  function qBase(qi, si) { var b = JSON.parse(F.quests[qi].base); return (b.AISpawns || [b.AISpawn])[si]; }
+  function questSpawns() { var out = []; F.quests.forEach(function (q) { var sp = q.j.AISpawns || (q.j.AISpawn ? [q.j.AISpawn] : []); out.push({ name: q.j.ObjectiveText || q.p.split("/").pop(), patrols: sp.length, ai: sp.reduce(function (a, s) { return a + Math.abs(+s.NumberOfAI || 1); }, 0), j: q.j }); }); return out; }
+  function lbFor(cat, players) { var c = F.ps && F.ps.j.LoadBalancingCategories && F.ps.j.LoadBalancingCategories[cat]; if (!c) return null; for (var i = 0; i < c.length; i++) if (players >= c[i].MinPlayers && (c[i].MaxPlayers <= 0 || players <= c[i].MaxPlayers)) return c[i].MaxPatrols; return null; }
+  function audit() {
+    var out = [], ps = F.ps && F.ps.j, P = ps ? ps.Patrols : [];
+    var add = function (lvl, title, text, acts) { out.push({ lvl: lvl, t: title, p: text, a: acts || [] }); };
+    if (!ps) add("warn", "AIPatrolSettings.json isn't loaded", "Drop your mission's expansion folder to check your patrols.");
+    if (ps) {
+      var roam = P.filter(function (p) { return p.Behaviour === "ROAMING" && !p.ObjectClassName && (p.Waypoints || []).length > 1; });
+      if (roam.length) {
+        var wasted = roam.reduce(function (a, p) { return a + p.Waypoints.length - 1; }, 0), big = roam.slice().sort(function (a, b) { return b.Waypoints.length - a.Waypoints.length; })[0];
+        add("bad", roam.length + " patrols ignore the routes you made", "They're set to ROAMING, which uses only the first point and then lets the bandit wander off to any town in your roaming list, anywhere on the map. " + fmt(wasted) + " route points are never used (" + big.Name + " alone has " + big.Waypoints.length + "). So bandits don't stay in the areas you set up.", [["fixroam", "Make them follow their routes"], ["fixroamlocal", "Keep them near their area (ROAMING_LOCAL)"]]);
+      }
+      var missLo = P.filter(function (p) { return p.Loadout && Object.keys(F.lo).length && !F.lo[lc(p.Loadout).replace(/\.json$/, "")]; });
+      missLo.forEach(function (p) { var guess = Object.keys(F.lo).filter(function (k) { return k.indexOf(lc(p.Loadout).replace(/^banditloadout_?/, "")) >= 0 && lc(p.Loadout) !== k; })[0]; add("bad", p.Name + ": loadout file not found", "It uses \"" + p.Loadout + "\", but there's no such file in your Loadouts folder, so these bandits spawn without their gear." + (guess ? " Did you mean " + F.lo[guess].p.split("/").pop() + "?" : ""), guess ? [["setlo:" + P.indexOf(p) + ":" + F.lo[guess].p.split("/").pop().replace(/\.json$/i, ""), "Use " + F.lo[guess].p.split("/").pop().replace(/\.json$/i, "")]] : []); });
+      P.forEach(function (p, i) {
+        ["Behaviour", "Speed", "UnderThreatSpeed", "Faction", "Formation", "DefaultStance"].forEach(function (k) { var vals = V[k === "UnderThreatSpeed" ? "Speed" : k]; if (p[k] !== undefined && vals.indexOf(p[k]) < 0) add("bad", p.Name + ": " + k + " \"" + p[k] + "\" isn't valid", "Expansion doesn't know this value. Valid: " + vals.filter(Boolean).join(", ") + ".", [["open:" + i, "Open this patrol"]]); });
+        if (+p.NumberOfAI === 0) add("bad", p.Name + ": NumberOfAI is 0", "Expansion refuses to spawn a patrol with 0 AI.", [["open:" + i, "Open this patrol"]]);
+        if (p.LoadBalancingCategory && !(ps.LoadBalancingCategories || {})[p.LoadBalancingCategory]) add("warn", p.Name + ": limit group \"" + p.LoadBalancingCategory + "\" doesn't exist", "It falls back to the Global limit.", [["open:" + i, "Open this patrol"]]);
+        if (!p.ObjectClassName && !(p.Waypoints || []).length) add("bad", p.Name + ": no position at all", "A patrol needs at least one point to spawn at.", [["open:" + i, "Open this patrol"]]);
+      });
+      var neverResp = P.filter(function (p) { return +p.RespawnTime === -1 || (+p.RespawnTime === -2 && +ps.RespawnTime < 0); });
+      if (neverResp.length) add("warn", neverResp.length + " patrols never come back once killed (until the next restart)", "Your default respawn time at the top of AIPatrolSettings is " + ps.RespawnTime + ", which means never. After players clear an area it stays empty until the server restarts. That can be on purpose; if not, set a respawn time.", [["resp1200", "Respawn after 20 minutes"], ["resp1800", "Respawn after 30 minutes"]]);
+      // load balancing vs quest camps
+      var g0 = lbFor("Global", 0), gMax = lbFor("Global", 60), qs = questSpawns(), biggest = qs.slice().sort(function (a, b) { return b.patrols - a.patrols; })[0];
+      if (g0 !== null && g0 > -1) {
+        var txt = "The Global limit counts every patrol on the server, including each bandit in a quest camp (every camp bandit is its own patrol). Right now the whole server can have at most " + g0 + " patrols out with up to " + (((ps.LoadBalancingCategories.Global || [])[0] || {}).MaxPlayers) + " players online" + (gMax !== null ? ", and " + gMax + " when the server is busy" : "") + ".";
+        if (biggest && biggest.patrols > 1) txt += " Your biggest quest camp (" + biggest.name + ") needs " + biggest.patrols + " on its own, so when roaming bandits, wrecks and airdrops are already out, quest bandits can fail to spawn.";
+        add(biggest && gMax !== null && biggest.patrols >= gMax ? "bad" : "warn", "Your patrol limit is tight for quest camps", txt + " Raise it a bit and watch your server FPS with the in-game AI stats.", [["lbraise", "Raise the Global limit"], ["tab:limits", "See the limits"]]);
+      }
+      var lone = P.filter(function (p) { return Math.abs(+p.NumberOfAI) <= 1 && !+p.NumberOfAIMax; }).length;
+      if (lone > P.length / 2) add("info", lone + " of your " + P.length + " patrols are a single bandit", "Lone bandits are easy to miss and never use formations. Groups of 2 to 3 (NumberOfAI 2, Max 3) feel more alive and still count as one patrol towards the limits.", [["tab:patrols", "Open the patrols"]]);
+      var objRoam = P.filter(function (p) { return p.ObjectClassName && p.Behaviour === "ROAMING"; });
+      if (objRoam.length) add("warn", objRoam.length + " wreck and airdrop patrols walk away from what they guard", "They're ROAMING, so after a few minutes searching nearby buildings they leave the crash or airdrop and head to the nearest town. Players who arrive later find the loot unguarded. Now: " + objRoam.map(function (p) { return p.Name; }).join(", ") + ". After the fix (Expansion's own default for wrecks): they stay and move around the object.", [["objstay", "Keep them at the wreck or airdrop"]]);
+      var slow = P.filter(function (p) { return p.UnderThreatSpeed !== "SPRINT"; });
+      if (slow.length) add("info", slow.length + " patrols don't sprint when fighting", "Their 'Speed (fighting)' is " + slow.map(function (p) { return p.UnderThreatSpeed; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" / ") + ", so once they spot you they keep that pace. SPRINT makes them close in and take cover faster, so they react quicker.", [["sprint", "Make them sprint when fighting"]]);
+      var accP = P.filter(function (p) { return +p.AccuracyMin !== -1 || +p.AccuracyMax !== -1; });
+      if (accP.length) add("info", accP.length + " patrols set their own accuracy", "These ignore your global accuracy: " + accP.map(function (p) { return p.Name + " (" + Math.round(p.AccuracyMin * 100) + "-" + Math.round(p.AccuracyMax * 100) + "%)"; }).join(", ") + ". Changing the global setting won't affect them. Shown so you know; nothing to fix.");
+      var names = {}; P.forEach(function (p) { names[p.Name] = (names[p.Name] || 0) + 1; }); var dup = Object.keys(names).filter(function (n) { return names[n] > 1; });
+      if (dup.length) add("warn", "Patrol names used twice: " + dup.join(", "), "Persist uses the name to save patrols between restarts, so two with the same name mix up.");
+      P.forEach(function (p, i) { var mn = effNum(p, "MinDistRadius", "top"), mx = effNum(p, "MaxDistRadius", "top"), dr = effNum(p, "DespawnRadius", "top");
+        if (mn >= mx) add("bad", p.Name + ": can never spawn", "'Not closer than' (" + mn + " m) is bigger than 'within' (" + mx + " m), so there's no distance where it spawns.", [["open:" + i, "Open this patrol"]]);
+        else if (dr < mx) add("warn", p.Name + ": spawns and despawns over and over", "It despawns at " + dr + " m but spawns at " + mx + " m. A player standing between the two makes it flicker.", [["open:" + i, "Open this patrol"]]);
+        if (+p.Chance <= 0) add("warn", p.Name + ": spawn chance is 0", "It never spawns.", [["open:" + i, "Open this patrol"]]); });
+      var usedCats = {}; P.forEach(function (p) { usedCats[p.LoadBalancingCategory || (p.ObjectClassName ? "ObjectPatrol" : "Patrol")] = 1; });
+      var unused = Object.keys(ps.LoadBalancingCategories || {}).filter(function (c) { return !usedCats[c] && ["Global", "Quest", "Patrol", "ObjectPatrol"].indexOf(c) < 0; });
+      if (unused.length) add("info", "Limit groups nothing uses: " + unused.join(", "), "No patrol is in these, so their limits do nothing. Wrecks and airdrops count as ObjectPatrol unless a patrol names a group. To give helicopter wrecks their own limit, set Limit group to HelicopterWreck on those patrols.");
+      var top = ps;
+      add("info", "When your roaming bandits appear", "With your defaults, a patrol spawns when a player comes within " + top.MaxDistRadius + " m (but not if they're already inside " + top.MinDistRadius + " m), and is removed " + top.DespawnTime + " seconds after everyone is more than " + top.DespawnRadius + " m away.", [["tab:limits", "Change the defaults"]]);
+    }
+    if (F.ai) {
+      var a = F.ai.j;
+      if (+a.AccuracyMin >= 0.7) add("info", "Your bandits are good shots", "Accuracy " + num(a.AccuracyMin) + " to " + num(a.AccuracyMax) + " (Expansion's default is 0.35 to 0.95). On a PvE server that makes every fight noticeably harder. A few patrols go even higher on their own.", [["tab:ai", "See the AI settings"]]);
+      if ((a.Admins || []).length > 3) add("warn", (a.Admins || []).length + " players have the AI admin menu", "Anyone in Admins can spawn and control AI in game. Keep this to staff only.", [["tab:ai", "Check the list"]]);
+    }
+    if (F.loc && F.traders.length) {
+      var ng = F.loc.j.NoGoAreas || [], miss = F.traders.filter(function (t) { return !ng.some(function (n) { return Math.hypot(n.Position[0] - t.x, n.Position[2] - t.z) <= Math.max(150, n.Radius); }); });
+      if (miss.length) add("warn", miss.length + " trader areas aren't no-go areas for AI", "Roaming bandits can walk into " + miss.map(function (t) { return t.n; }).join(", ") + ". No-go areas keep AI pathing away from them.", [["nogo", "Add them as no-go areas (300 m)"]]);
+    }
+    if (F.quests.length) { var badQ = 0, haltQ = 0, slowQ = 0, popQ = 0, loQ = {}, totQ = 0;
+      F.quests.forEach(function (q) { qSp(q).forEach(function (sp) { totQ++; if (V.Speed.indexOf(sp.Speed) < 0 || V.Speed.indexOf(sp.UnderThreatSpeed) < 0 || V.Behaviour.indexOf(sp.Behaviour) < 0) badQ++; if (sp.Behaviour === "HALT" || sp.Speed === "STATIC") haltQ++; if (sp.UnderThreatSpeed !== "SPRINT") slowQ++; if (+sp.MaxDistRadius > 0 && +sp.MaxDistRadius <= 200) popQ++; if (Object.keys(F.lo).length && sp.Loadout && !F.lo[lc(sp.Loadout)]) loQ[sp.Loadout] = 1; }); });
+      if (badQ) add("bad", badQ + " quest bandits have a speed or behaviour Expansion doesn't know", "For example Speed \"1.0\". Expansion turns it into an error value, so they may not move right.", [["q:fixspeed", "Fix them"], ["tab:quests", "See them"]]);
+      if (Object.keys(loQ).length) add("bad", "Quest bandits use loadouts that don't exist: " + Object.keys(loQ).join(", "), "They spawn without that gear.", [["tab:quests", "See them"]]);
+      if (haltQ) add("warn", haltQ + " of " + totQ + " quest bandits stand still until they see a player", "That's HALT and STATIC. Camps look frozen and players can pick them off one at a time. Alert camp makes each walk between its spot and one 15 m away, sprint when fighting, and come to gunshots from 400 m.", [["q:alert", "Make every camp alert"], ["tab:quests", "Choose per bandit"]]);
+      if (slowQ) add("info", slowQ + " quest bandits don't sprint when fighting", "They react slower once they spot you.", [["q:fast", "Make them sprint when fighting"]]);
+      if (popQ) add("info", popQ + " quest bandits spawn when a player is 150 to 200 m away or closer", "Players often see them pop in. Spawning at 100 to 400 m means they're already there and moving when players arrive.", [["q:early", "Spawn them earlier"]]); }
+    var qs2 = questSpawns(); if (qs2.length) { var tot = qs2.reduce(function (s, q) { return s + q.patrols; }, 0); add("info", qs2.length + " quest objectives spawn " + tot + " bandits", "Quest bandits use the same settings as patrols. Every camp bandit counts as one patrol towards the limits. Build and change camps in the Quest maker.", [["link:quest-maker.html", "Open the Quest maker"]]); }
+    return out;
+  }
+
+  // ---------- fixes ----------
+  function fix(code) {
+    var ps = F.ps && F.ps.j;
+    if (code === "fixroam" || code === "fixroamlocal") ps.Patrols.forEach(function (p) { if (p.Behaviour === "ROAMING" && !p.ObjectClassName && (p.Waypoints || []).length > 1) { p.Behaviour = code === "fixroam" ? "LOOP_OR_ALTERNATE" : "ROAMING_LOCAL"; if (code === "fixroam" && p.Speed === "STATIC") p.Speed = "WALK"; } });
+    else if (code === "objstay") ps.Patrols.forEach(function (p) { if (p.ObjectClassName && p.Behaviour === "ROAMING") p.Behaviour = "LOOP_OR_ALTERNATE"; });
+    else if (code === "sprint") ps.Patrols.forEach(function (p) { p.UnderThreatSpeed = "SPRINT"; });
+    else if (/^q:/.test(code)) F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, code.slice(2), si); }); });
+    else if (/^setlo:/.test(code)) { var a = code.split(":"); ps.Patrols[+a[1]].Loadout = a[2]; }
+    else if (code === "resp1200" || code === "resp1800") ps.RespawnTime = code === "resp1200" ? 1200 : 1800;
+    else if (code === "lbraise") { var g = ps.LoadBalancingCategories.Global; if (g) g.forEach(function (r) { if (+r.MaxPatrols > -1) r.MaxPatrols = Math.max(+r.MaxPatrols, +r.MaxPatrols + 10); }); }
+    else if (code === "nogo") { var ng = F.loc.j.NoGoAreas = F.loc.j.NoGoAreas || []; F.traders.forEach(function (t) { if (!ng.some(function (n) { return Math.hypot(n.Position[0] - t.x, n.Position[2] - t.z) <= Math.max(150, n.Radius); })) ng.push({ Name: t.n.toUpperCase(), Position: [t.x, 0, t.z], Radius: 300, Height: 130 }); }); }
+    render();
+  }
+
+  // ---------- rendering ----------
+  var TAB = "health", SEL = null, FILTER = { q: "", beh: "" };
+  function render() {
+    var tabs = [["start", "Start here"], ["health", "Health check"], ["forecast", "What will happen"], ["how", "How it works"], ["ai", "Global AI settings"], ["limits", "Patrol defaults & limits"], ["patrols", "Patrols" + (F.ps ? " (" + F.ps.j.Patrols.length + ")" : "")], ["quests", "Quest bandits" + (F.quests.length ? " (" + F.quests.length + ")" : "")], ["places", "Roaming & no-go areas"], ["loadouts", "Loadout builder" + (Object.keys(F.lo).length ? " (" + Object.keys(F.lo).length + ")" : "")]];
+    $("tabs").innerHTML = tabs.map(function (t) { return "<button class='tab" + (TAB === t[0] ? " on" : "") + "' data-tab='" + t[0] + "'>" + t[1] + "</button>"; }).join("");
+    var h = "";
+    if (TAB === "start") h = paneStart(); else if (TAB === "forecast") h = paneForecast(); else if (TAB === "quests") h = paneQuests(); else if (TAB === "health") h = paneHealth(); else if (TAB === "how") h = paneHow(); else if (TAB === "ai") h = paneAI(); else if (TAB === "limits") h = paneLimits(); else if (TAB === "patrols") h = panePatrols(); else if (TAB === "places") h = panePlaces(); else h = paneLoadouts();
+    $("pane").innerHTML = h;
+    renderDl();
+  }
+  function paneHealth() {
+    var A = audit(), bad = A.filter(function (x) { return x.lvl === "bad"; }).length, warn = A.filter(function (x) { return x.lvl === "warn"; }).length;
+    var P = F.ps ? F.ps.j.Patrols : [], totAI = P.reduce(function (s, p) { return s + Math.max(Math.abs(+p.NumberOfAI || 0), +p.NumberOfAIMax || 0); }, 0);
+    var h = "<div class='card'><h2>Health check</h2><div class='stats'>" +
+      [["Patrols", P.length], ["Bandits if all spawned", totAI], ["Problems", bad], ["Worth a look", warn], ["Loadouts", Object.keys(F.lo).length], ["Quest bandit objectives", F.quests.length]].map(function (s) { return "<div class='stat'><div class='k'>" + s[0] + "</div><div class='v'>" + s[1] + "</div></div>"; }).join("") + "</div>";
+    h += "<div style='margin-top:12px'>" + A.map(function (x) { return "<div class='issue " + x.lvl + "'><span class='ic'>" + (x.lvl === "bad" ? "!" : x.lvl === "warn" ? "?" : "i") + "</span><div><b class='t'>" + esc(x.t) + "</b><p>" + esc(x.p) + "</p><div class='act'>" + x.a.map(function (a) { return "<button class='btn sm " + (/^(tab|link|open):/.test(a[0]) ? "ghost" : "") + "' data-fix='" + esc(a[0]) + "'>" + esc(a[1]) + "</button>"; }).join("") + "</div></div></div>"; }).join("") + "</div>";
+    return h + "</div>";
+  }
+  function paneHow() {
+    var t = F.ps ? F.ps.j : {};
+    return "<div class='card'><h2>How Expansion AI works</h2><p class='muted small' style='margin-top:0'>In plain words, from Expansion's code. Your own numbers are filled in where it matters.</p><div class='how'>" +
+      "<div><b class='h'>Three layers of settings</b>Each patrol in AIPatrolSettings can set its own value. If it says -1, it uses the value at the <b>top</b> of AIPatrolSettings. If that's -1 too, it uses <b>AISettings.json</b>. So you can set things once at the top and only change the special patrols.</div>" +
+      "<div><b class='h'>Spawning</b>A patrol only exists when a player is near. It spawns when a player comes within <b>" + (t.MaxDistRadius || "MaxDistRadius") + " m</b>, but not if one is already closer than <b>" + (t.MinDistRadius || "MinDistRadius") + " m</b> (so they don't pop in your face). It's removed after <b>" + (t.DespawnTime || "DespawnTime") + " s</b> once everyone is further than <b>" + (t.DespawnRadius || "DespawnRadius") + " m</b>.</div>" +
+      "<div><b class='h'>Respawning</b>Once a patrol is killed, it can come back after the respawn time. -1 means never (until restart), -2 means use the default at the top. Yours: <b>" + (t.RespawnTime !== undefined ? respawnText(t.RespawnTime) : "?") + "</b>.</div>" +
+      "<div><b class='h'>Limits (load balancing)</b>Caps how many patrols can be out at once, depending on how many players are online. <b>Global</b> counts everything, including every quest camp bandit. Each patrol also counts towards its own group: Patrol, ObjectPatrol (wrecks and airdrops) or Quest.</div>" +
+      "<div><b class='h'>Movement</b>The behaviour decides how they use their route: stand (HALT), walk it once, loop it, walk back and forth, or roam. <b>ROAMING ignores the route</b> and wanders between towns from your roaming list. Speed decides how fast (STATIC means they don't move at all).</div>" +
+      "<div><b class='h'>Seeing and hearing</b>They notice players within the sight distance and come to check gunshots within the hearing distance. They can flank, which means circling round to your side. Night vision depends on your lighting settings.</div>" +
+      "<div><b class='h'>Factions</b>Decide who fights whom. Your players join <b>" + esc(F.ai ? (F.ai.j.PlayerFactions || []).join(", ") || "no faction" : "?") + "</b>. Your bandits are mostly <b>Shamans</b>: hostile to everyone, and ignored by infected and animals.</div>" +
+      "<div><b class='h'>Loadouts</b>Each patrol names a loadout file in ExpansionMod/Loadouts. It says what they wear and carry, with chances. A wrong name means they spawn without that gear.</div>" +
+      "<div><b class='h'>Groups and formations</b>With 2 or more AI in a patrol, they move together in a formation. A group of 3 is still 1 patrol towards the limits, while 3 separate patrols of 1 count as 3.</div>" +
+      "<div><b class='h'>Checking performance</b>Add yourself to Admins in AISettings and set <code>enableDebugMonitor = 2;</code> in serverDZ.cfg. In game you'll see AI count, server FPS and AI update time. Keep the average server FPS above 35 and the AI update time under 100 to 150 ms.</div>" +
+      "</div></div>";
+  }
+  function fieldHtml(obj, f, scope, i) {
+    if (f.g) return "<div class='grp-h'>" + esc(f.g) + "</div>";
+    if (obj[f.k] === undefined && f.k !== "UnlimitedReload") return "";
+    var v = obj[f.k], id = scope + "|" + (i === undefined ? "" : i) + "|" + f.k, ctl = "";
+    if (f.t === "num") ctl = "<input type='number' step='any' data-f='" + id + "' value='" + esc(typeof v === "number" ? num(v) : v) + "'>";
+    else if (f.t === "text") ctl = "<input type='text' data-f='" + id + "' value='" + esc(v) + "'>";
+    else if (f.t === "bool") ctl = "<select data-f='" + id + "' data-num='1'><option value='1'" + (+v ? " selected" : "") + ">On</option><option value='0'" + (+v ? "" : " selected") + ">Off</option></select>";
+    else if (f.t === "tri") ctl = "<select data-f='" + id + "' data-num='1'>" + [[-1, "Use the default"], [1, "On"], [0, "Off"]].map(function (o) { return "<option value='" + o[0] + "'" + (+v === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
+    else if (f.t === "enum") { var opts = f.o.slice(); if (opts.indexOf(v) < 0) opts.unshift(v); ctl = "<select data-f='" + id + "'>" + opts.map(function (o) { return "<option value='" + esc(o) + "'" + (o === v ? " selected" : "") + ">" + (o === "" ? "(default)" : esc(o)) + (f.o.indexOf(o) < 0 ? " (not valid)" : "") + "</option>"; }).join("") + "</select>"; }
+    else if (f.t === "loadout") { var los = Object.keys(F.lo).map(function (k) { return F.lo[k].p.split("/").pop().replace(/\.json$/i, ""); }).sort(); if (los.map(lc).indexOf(lc(v)) < 0) los.unshift(v); ctl = "<select data-f='" + id + "'>" + los.map(function (o) { return "<option" + (lc(o) === lc(v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>" + (Object.keys(F.lo).length && !F.lo[lc(v)] ? "<div class='eff' style='color:#f0a49e'>No file with this name in your Loadouts.</div>" : ""); }
+    else if (f.t === "lbcat") { var cats = [""].concat(Object.keys((F.ps && F.ps.j.LoadBalancingCategories) || {})); if (cats.indexOf(v) < 0) cats.push(v); ctl = "<select data-f='" + id + "'>" + cats.map(function (o) { return "<option value='" + esc(o) + "'" + (o === v ? " selected" : "") + ">" + (o || "(automatic)") + "</option>"; }).join("") + "</select>"; }
+    else if (f.t === "bits") { var b = +v || 0; ctl = "<div class='bits'>" + [[1, "Everything"], [2, "Animals"], [4, "Infected"], [8, "Players"], [16, "Vehicles"]].map(function (o) { return "<label><input type='checkbox' data-bit='" + id + "' value='" + o[0] + "'" + ((b & o[0]) ? " checked" : "") + "> " + o[1] + "</label>"; }).join("") + "</div>"; }
+    else if (f.t === "list") ctl = "<textarea data-f='" + id + "' data-list='1'>" + esc((v || []).join("\n")) + "</textarea><div class='eff'>One per line.</div>";
+    else if (f.t === "json") ctl = "<textarea data-f='" + id + "' data-json='1'>" + esc(JSON.stringify(v)) + "</textarea>";
+    var allOpt = "";
+    if (f.t === "enum") { var hm = f.k === "Faction" ? FACTION_HELP : OPT_HELP[f.k]; if (hm) allOpt = "<details><summary class='small'>All choices explained</summary><div class='small' style='margin-top:4px'>" + f.o.map(function (o) { return "<div style='margin:3px 0'><b" + (o === v ? " style='color:var(--brass)'" : "") + ">" + esc(o || "(default)") + "</b> " + esc(hm[o] || "") + "</div>"; }).join("") + "</div></details>"; }
+    if (f.k === "LootingBehaviour") allOpt = "<details><summary class='small'>All choices explained</summary><div class='small' style='margin-top:4px'>" + LOOT_OPTS.map(function (o) { return "<div style='margin:3px 0'><b>" + o + "</b> " + esc(LOOT_HELP[o]) + "</div>"; }).join("") + "</div></details>";
+    var help = f.dyn ? f.dyn(v) : f.h, e = (scope === "pat" || scope === "q") ? eff(obj, f.k, f.inh) : scope === "top" ? eff(obj, f.k, f.inh) : null;
+    var effTxt = e ? "Really uses: <b>" + esc(f.k === "RespawnTime" ? respawnText(e.v) : (typeof e.v === "number" ? num(e.v) : e.v)) + "</b> (from " + e.from + ")" : (f.k === "RespawnTime" && +v === -1 ? "Really: never respawns until restart" : "");
+    if ((scope === "pat" || scope === "q") && f.k === "Faction") help = FACTION_HELP[v] || help;
+    if (scope === "ai" && f.d !== undefined && +v !== +f.d) effTxt = "Expansion's default: " + f.d;
+    var orig = scope === "ai" ? JSON.parse(F.ai.base)[f.k] : scope === "top" ? JSON.parse(F.ps.base)[f.k] : scope === "q" ? (qBase(+String(i).split(".")[0], +String(i).split(".")[1]) || {})[f.k] : (BASEP[i] || {})[f.k];
+    var changed = JSON.stringify(orig) !== JSON.stringify(v);
+    return "<div class='fld" + (changed ? " changed" : "") + "'><label>" + esc(f.l) + " <span class='muted small' style='font-weight:400'>" + esc(f.k) + "</span></label>" + (help ? "<div class='help'>" + esc(help) + "</div>" : "") + ctl + (effTxt ? "<div class='eff'>" + effTxt + "</div>" : "") + allOpt + "</div>";
+  }
+  var BASEP = [];
+  function paneAI() {
+    if (!F.ai) return "<div class='card'><div class='note warn'>Drop your ExpansionMod folder (or AISettings.json) to see these.</div></div>";
+    return "<div class='card'><h2>Global AI settings <span class='muted small' style='font-family:Inter;text-transform:none;letter-spacing:0'>AISettings.json</span></h2><p class='small muted' style='margin-top:0'>These apply to every AI (patrols, quest bandits, guards) unless a patrol sets its own value. A gold border means you've changed it here.</p><div class='fields'>" + AIF.map(function (f) { return fieldHtml(F.ai.j, f, "ai"); }).join("") + "</div></div>";
+  }
+  function paneLimits() {
+    if (!F.ps) return "<div class='card'><div class='note warn'>Drop your mission's expansion folder (or AIPatrolSettings.json).</div></div>";
+    var ps = F.ps.j, h = "<div class='card'><h2>Patrol defaults <span class='muted small' style='font-family:Inter;text-transform:none;letter-spacing:0'>top of AIPatrolSettings.json</span></h2><p class='small muted' style='margin-top:0'>Every patrol that says -1 (or -2 for respawn) uses these.</p><div class='fields'>" + TOPF.map(function (f) { return fieldHtml(ps, f, "top"); }).join("") + "</div></div>";
+    var cats = ps.LoadBalancingCategories || {}, P = ps.Patrols;
+    var use = {}; P.forEach(function (p) { var c = p.LoadBalancingCategory || (p.ObjectClassName ? "ObjectPatrol" : "Patrol"); use[c] = (use[c] || 0) + 1; });
+    h += "<div class='card'><h2>Limits by players online</h2><p class='small muted' style='margin-top:0'>How many patrols each group may have out at once, for each range of players. <b>Global</b> counts every patrol (including each quest camp bandit) on top of its own group. -1 = no limit. Patrols are removed politely (they sit down like logging out) if the limit drops when players join.</p>";
+    Object.keys(cats).forEach(function (c) {
+      h += "<h3>" + esc(c) + " <span class='muted small' style='font-family:Inter;text-transform:none'>" + (c === "Global" ? "every patrol on the server" : c === "Quest" ? "quest camps and patrols" : c === "ObjectPatrol" ? "wrecks and airdrops (" + (use[c] || 0) + ")" : c === "Patrol" ? "normal patrols (" + (use[c] || 0) + ")" : (use[c] || 0) + " patrols use this") + "</span></h3><table class='lb'><tr><th>Players from</th><th>to</th><th>Max patrols</th><th></th></tr>" +
+        cats[c].map(function (r, ri) { return "<tr><td><input type='number' data-lb='" + esc(c) + "|" + ri + "|MinPlayers' value='" + r.MinPlayers + "'></td><td><input type='number' data-lb='" + esc(c) + "|" + ri + "|MaxPlayers' value='" + r.MaxPlayers + "'></td><td><input type='number' data-lb='" + esc(c) + "|" + ri + "|MaxPatrols' value='" + r.MaxPatrols + "'></td><td><button class='btn ghost sm' data-lbdel='" + esc(c) + "|" + ri + "'>Remove</button></td></tr>"; }).join("") + "</table><button class='btn ghost sm' data-lbadd='" + esc(c) + "' style='margin-top:6px'>+ Add a row</button>";
+    });
+    return h + "</div>";
+  }
+  function patrolWhere(p) { return p.ObjectClassName ? "on " + p.ObjectClassName.replace(/^ExpansionAirdropContainer_?/, "airdrop ").replace(/^Wreck_/, "wreck ") : placeName((p.Waypoints || [])[0]); }
+  function panePatrols() {
+    if (!F.ps) return "<div class='card'><div class='note warn'>Drop your mission's expansion folder (or AIPatrolSettings.json).</div></div>";
+    var P = F.ps.j.Patrols, q = lc(FILTER.q);
+    var rows = P.map(function (p, i) { return { p: p, i: i }; }).filter(function (r) { var p = r.p; return (!q || lc(p.Name + " " + p.Loadout + " " + patrolWhere(p)).indexOf(q) >= 0) && (!FILTER.beh || p.Behaviour === FILTER.beh); });
+    var h = "<div class='card'><h2>Patrols</h2><div class='filter'><input type='search' id='pq' placeholder='Search a patrol, place or loadout' value='" + esc(FILTER.q) + "'><select id='pbeh'><option value=''>Any behaviour</option>" + V.Behaviour.map(function (b) { return "<option" + (FILTER.beh === b ? " selected" : "") + ">" + b + "</option>"; }).join("") + "</select><span class='small muted'>" + rows.length + " shown · click one to edit it</span></div>";
+    h += "<div class='styles'><span class='small muted' style='align-self:center'>Apply to all " + rows.length + " shown:</span>" + STYLE_BTNS("all") + "</div><details class='small'><summary>What these buttons do</summary><div style='margin-top:4px'><b>Follow their route:</b> LOOP_OR_ALTERNATE, so they walk the points you made (loop if the route ends where it starts, otherwise back and forth). Only for patrols with 2+ points.<br><b>Roam near home:</b> ROAMING_LOCAL, they go building to building near their start and stay in that area.<br><b>Alert:</b> sight at least 500 m, hearing at least 400 m, sprint when fighting.<br><b>Stand guard:</b> HALT and STATIC, sprint when fighting.<br><b>Group of 2-3:</b> lone bandits become 2 to 3 in a column. Still one patrol towards the limits.</div></details>";
+    h += "<div class='tbl'><table><tr><th>Name</th><th>Where</th><th>AI</th><th>Behaviour</th><th>Speed</th><th>Route</th><th>Loadout</th><th>Faction</th></tr>" + rows.map(function (r) {
+      var p = r.p, i = r.i, bad = V.Behaviour.indexOf(p.Behaviour) < 0 || V.Speed.indexOf(p.Speed) < 0, chg = JSON.stringify(p) !== JSON.stringify(BASEP[i]);
+      var behPill = p.Behaviour === "ROAMING" && (p.Waypoints || []).length > 1 && !p.ObjectClassName ? "<span class='pill r' title='Ignores the route'>ROAMING</span>" : "<span class='pill" + (bad ? " r" : "") + "'>" + esc(p.Behaviour) + "</span>";
+      var n = Math.abs(+p.NumberOfAI) + (+p.NumberOfAIMax > 0 ? "-" + p.NumberOfAIMax : "");
+      var lo = Object.keys(F.lo).length && !F.lo[lc(p.Loadout)] ? "<span class='pill r'>" + esc(p.Loadout) + "</span>" : esc(p.Loadout);
+      return "<tr class='prow" + (SEL === i ? " sel" : "") + (chg ? " chg" : "") + "' data-sel='" + i + "'><td><b>" + esc(p.Name) + "</b></td><td class='small'>" + esc(patrolWhere(p)) + "</td><td>" + n + "</td><td>" + behPill + "</td><td>" + esc(p.Speed) + "</td><td>" + (p.Waypoints || []).length + "</td><td>" + lo + "</td><td>" + esc(p.Faction) + "</td></tr>";
+    }).join("") + "</table></div>";
+    if (SEL !== null && P[SEL]) h += patrolEditor(P[SEL], SEL);
+    return h + "</div>";
+  }
+  function STYLE_BTNS(target) { return [["route", "Follow their route"], ["local", "Roam near home"], ["alert", "Alert (react to gunshots)"], ["guard", "Stand guard"], ["group", "Make it a group of 2-3"]].map(function (s) { return "<button data-style='" + s[0] + "|" + target + "'>" + s[1] + "</button>"; }).join(""); }
+  function applyStyle(p, s) {
+    if (s === "route") { if ((p.Waypoints || []).length > 1) { p.Behaviour = "LOOP_OR_ALTERNATE"; if (p.Speed === "STATIC") p.Speed = "WALK"; } }
+    if (s === "local") { if (!p.ObjectClassName) p.Behaviour = "ROAMING_LOCAL"; if (p.Speed === "STATIC") p.Speed = "WALK"; }
+    if (s === "alert") { p.ThreatDistanceLimit = Math.max(+p.ThreatDistanceLimit, 500); p.NoiseInvestigationDistanceLimit = Math.max(+p.NoiseInvestigationDistanceLimit, 400); if (p.UnderThreatSpeed !== "SPRINT") p.UnderThreatSpeed = "SPRINT"; }
+    if (s === "guard") { p.Behaviour = "HALT"; p.Speed = "STATIC"; p.UnderThreatSpeed = "SPRINT"; }
+    if (s === "group") { if (Math.abs(+p.NumberOfAI) <= 1) { p.NumberOfAI = 2; p.NumberOfAIMax = 3; if (!p.Formation) p.Formation = "Column"; } }
+  }
+  function patrolEditor(p, i) {
+    var wps = p.Waypoints || [], obj = !!p.ObjectClassName;
+    var mm = "";
+    if (!obj && wps.length) {
+      mm = miniMap(wps, 1200, p.Behaviour === "ROAMING") + "<div class='small muted' style='margin-top:6px'>Zoomed to the route (" + Math.round(mapSpan(wps, 1200)) + " m across). Red = start. " + (p.Behaviour === "ROAMING" ? "<b style='color:#f0a49e'>ROAMING: only the red point is used, then it wanders to any town.</b>" : wps.length > 1 ? "Yellow = the route they walk." : "One point: it stays here.") + "</div>";
+    } else mm = "<div class='note small'>" + (obj ? "Spawns on every <b>" + esc(p.ObjectClassName) + "</b> on the map (wrecks, airdrops). Its points are relative to the object." : "No points.") + "</div>";
+    var h = "<div class='editor'><div><h3 style='margin-top:0'>" + esc(p.Name) + "</h3><div class='small muted'>" + esc(patrolWhere(p)) + "</div><div class='note small'><b>What this patrol will do:</b> " + esc(describe(p)) + "</div><div class='styles'>" + STYLE_BTNS(i) + "<button data-revert='" + i + "'>Undo changes to this patrol</button></div><div class='fields'>" + PF.map(function (f) { return fieldHtml(p, f, "pat", i); }).join("") + "</div></div><div>" + mm;
+    var used = (p.Waypoints || []).slice(0, 8).map(function (w) { return Math.round(w[0]) + " " + Math.round(w[1]) + " " + Math.round(w[2]); }).join("\n");
+    h += "<details><summary class='small'>Route points (" + wps.length + ")</summary><div class='small muted' style='white-space:pre;font-family:ui-monospace,monospace;margin-top:6px'>" + esc(used) + (wps.length > 8 ? "\n…" : "") + "</div></details></div></div>";
+    return h;
+  }
+  function panePlaces() {
+    if (!F.loc) return "<div class='card'><div class='note warn'>Drop your mission's expansion folder (or AILocationSettings.json).</div></div>";
+    var L = F.loc.j, RL = L.RoamingLocations || [], NG = L.NoGoAreas || [];
+    var h = "<div class='card'><h2>Roaming places</h2><p class='small muted' style='margin-top:0'>Bandits set to <b>ROAMING</b> pick these towns as places to walk to, anywhere on the map. Untick a place to keep roaming AI out of it. " + RL.filter(function (r) { return +r.Enabled; }).length + " of " + RL.length + " are on.</p><div class='tbl' style='max-height:360px'><table><tr><th>On</th><th>Place</th><th>Type</th><th>Radius</th></tr>" + RL.map(function (r, i) { return "<tr><td><input type='checkbox' data-rl='" + i + "'" + (+r.Enabled ? " checked" : "") + "></td><td>" + esc(r.Name) + "</td><td class='small muted'>" + esc(r.Type) + "</td><td>" + r.Radius + " m</td></tr>"; }).join("") + "</table></div></div>";
+    h += "<div class='card'><h2>No-go areas</h2><p class='small muted' style='margin-top:0'>AI avoid these when finding their way. Use them for trader areas and safe zones. Use only as many as you need, because each one makes pathfinding a little slower.</p><table><tr><th>Name</th><th>Where</th><th>Radius (m)</th><th></th></tr>" + NG.map(function (n, i) { return "<tr><td><input type='text' data-ng='" + i + "|Name' value='" + esc(n.Name) + "' style='width:100%;background:#12100c;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px'></td><td class='small muted'>" + esc(placeName(n.Position)) + "</td><td><input type='number' data-ng='" + i + "|Radius' value='" + n.Radius + "' style='width:90px;background:#12100c;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px'></td><td><button class='btn ghost sm' data-ngdel='" + i + "'>Remove</button></td></tr>"; }).join("") + "</table>" + (F.traders.length ? "<button class='btn ghost sm' data-fix='nogo' style='margin-top:8px'>Add any missing trader areas</button>" : "") + "</div>";
+    h += "<div class='card'><h2>Buildings roaming AI won't target</h2><p class='small muted' style='margin-top:0'>Expansion recommends keeping its defaults here and only adding to the list.</p><div class='small'>" + (L.ExcludedRoamingBuildings || []).map(esc).join(", ") + "</div></div>";
+    return h;
+  }
+  function loSummary(j) {
+    var slots = [];
+    (j.InventoryAttachments || []).forEach(function (s) { slots.push("<div><b>" + esc(s.SlotName) + ":</b> " + (s.Items || []).map(function (it) { var c = +it.Chance; return esc(it.ClassName || it.Include) + (c < 1 ? " <span class='muted'>(" + Math.round(c * 100) + "%)</span>" : ""); }).join(", ") + "</div>"); });
+    if ((j.InventoryCargo || []).length) slots.push("<div><b>Carried:</b> " + j.InventoryCargo.map(function (it) { return esc(it.ClassName); }).join(", ") + "</div>");
+    if ((j.Sets || []).length) slots.push("<div><b>Random sets:</b> " + j.Sets.length + "</div>");
+    return slots.join("");
+  }
+  // ---------- loadout builder ----------
+  var LSEL = null, ITEMS = {}, SLOTS = ["Body", "Legs", "Feet", "Headgear", "Mask", "Eyewear", "Gloves", "Armband", "Vest", "Back", "Hips", "Shoulder", "Melee", "Hands"];
+  fetch("brazz-items/data.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (!d) return; (d.items || []).forEach(function (it) { if (it.k) ITEMS[lc(it.k)] = it.n || it.k; }); (d.slots || []).forEach(function (x) { if (SLOTS.indexOf(x) < 0) SLOTS.push(x); }); var dl = document.createElement("datalist"); dl.id = "itemlist"; dl.innerHTML = (d.items || []).map(function (it) { return "<option value='" + esc(it.k) + "'>" + esc(it.n || "") + "</option>"; }).join(""); document.body.appendChild(dl); var sl = document.createElement("datalist"); sl.id = "slotlist"; sl.innerHTML = SLOTS.map(function (x) { return "<option value='" + esc(x) + "'>"; }).join(""); document.body.appendChild(sl); }).catch(function () {});
+  function blankItem(cls) { return { ClassName: cls || "", Include: "", Chance: 1, Quantity: { Min: 0, Max: 0 }, Health: [], InventoryAttachments: [], InventoryCargo: [], ConstructionPartsBuilt: [], Sets: [] }; }
+  function node(root, path) { var o = root; path.forEach(function (k) { o = o[k]; }); return o; }
+  function nice(c) { return ITEMS[lc(c)] && ITEMS[lc(c)] !== c ? ITEMS[lc(c)] : ""; }
+  function loUsers() { var users = {}; (F.ps ? F.ps.j.Patrols : []).forEach(function (p) { var k = lc(p.Loadout); (users[k] = users[k] || []).push(p.Name); }); F.quests.forEach(function (q) { qSp(q).forEach(function (sp) { var k = lc(sp.Loadout); (users[k] = users[k] || []).push("Quest: " + (q.j.ObjectiveText || "")); }); }); Object.keys(users).forEach(function (k) { users[k] = users[k].filter(function (x, i, a) { return a.indexOf(x) === i; }); }); return users; }
+  function itemEd(it, path, depth) {
+    var ps = path.join("/"), unknown = it.ClassName && Object.keys(ITEMS).length && !ITEMS[lc(it.ClassName)];
+    var h = "<div class='li' style='margin:6px 0 6px " + (depth ? 14 : 0) + "px;padding:8px 10px;border-left:2px solid " + (unknown ? "var(--blood-bright)" : "var(--brass-dim)") + ";background:rgba(255,255,255,.02);border-radius:0 8px 8px 0'>";
+    h += "<div class='row' style='gap:8px'><input list='itemlist' data-lo='" + ps + "|ClassName' value='" + esc(it.ClassName) + "' placeholder='Item class name' style='flex:1 1 200px;min-width:160px'>" +
+      "<label class='small'>Chance <input type='number' min='0' max='100' step='1' data-lo='" + ps + "|ChancePct' value='" + Math.round(+it.Chance * 100) + "' style='width:64px'>%</label>" +
+      "<label class='small' title='0 and 0 = normal (full)'>Amount <input type='number' step='any' data-lo='" + ps + "|QMin' value='" + it.Quantity.Min + "' style='width:58px'>-<input type='number' step='any' data-lo='" + ps + "|QMax' value='" + it.Quantity.Max + "' style='width:58px'></label>" +
+      "<label class='small' title='0.7 to 1 = worn to pristine'>Condition <input type='number' step='0.05' min='0' max='1' data-lo='" + ps + "|HMin' value='" + (it.Health[0] ? num(it.Health[0].Min) : "") + "' placeholder='any' style='width:58px'>-<input type='number' step='0.05' min='0' max='1' data-lo='" + ps + "|HMax' value='" + (it.Health[0] ? num(it.Health[0].Max) : "") + "' placeholder='any' style='width:58px'></label>" +
+      "<button class='btn ghost sm' data-loact='dup|" + ps + "'>Copy</button><button class='btn ghost sm' data-loact='del|" + ps + "'>Remove</button></div>";
+    if (nice(it.ClassName)) h += "<div class='small muted'>" + esc(nice(it.ClassName)) + "</div>"; else if (unknown) h += "<div class='small' style='color:#f0a49e'>Not in the item database. Check the spelling (it might be from a mod the database doesn't have).</div>";
+    if (it.Include) h += "<div class='small muted'>Also includes everything from loadout: <b>" + esc(it.Include) + "</b></div>";
+    h += slotsEd(it, path, depth);
+    return h + "</div>";
+  }
+  function slotsEd(it, path, depth) {
+    var ps = path.join("/"), h = "";
+    (it.InventoryAttachments || []).forEach(function (sl, si) { var sp = path.concat(["InventoryAttachments", si]);
+      h += "<div style='margin:6px 0 0 " + (depth ? 14 : 0) + "px'><div class='row' style='gap:6px'><span class='pill y'>On</span><input list='slotlist' data-lo='" + sp.join("/") + "|SlotName' value='" + esc(sl.SlotName) + "' style='width:150px'><span class='small muted'>" + (sl.Items.length > 1 ? "one of these " + sl.Items.length + " is picked" : "") + "</span><button class='btn ghost sm' data-loact='additem|" + sp.join("/") + "'>+ Item</button><button class='btn ghost sm' data-loact='del|" + sp.join("/") + "'>Remove slot</button></div>" + sl.Items.map(function (x, xi) { return itemEd(x, sp.concat(["Items", xi]), depth + 1); }).join("") + "</div>"; });
+    if ((it.InventoryCargo || []).length) h += "<div style='margin:6px 0 0 " + (depth ? 14 : 0) + "px'><span class='pill'>Inside / carried</span> <span class='small muted'>each one rolls its own chance</span>" + it.InventoryCargo.map(function (x, xi) { return itemEd(x, path.concat(["InventoryCargo", xi]), depth + 1); }).join("") + "</div>";
+    if ((it.Sets || []).length) {
+      var groups = {}; it.Sets.forEach(function (st, i) { var n = st.ClassName || ""; (groups[n] = groups[n] || []).push(i); });
+      h += "<div style='margin:6px 0 0 " + (depth ? 14 : 0) + "px'>" + Object.keys(groups).map(function (n) { var ids = groups[n]; return "<div style='margin-top:8px'><span class='pill g'>Set" + (n ? ": " + esc(n) : "s") + "</span> <span class='small muted'>" + (n && ids.length > 1 ? "one of these " + ids.length + " sets is picked, then its chance is rolled" : n ? "a group of items that come together" : "each set rolls its own chance, and everything in it comes together") + "</span>" + ids.map(function (k) { var st = it.Sets[k], sp = path.concat(["Sets", k]); return "<div style='margin:6px 0 6px 14px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px'><div class='row' style='gap:8px'><span class='small'>Set " + (k + 1) + "</span><input data-lo='" + sp.join("/") + "|ClassName' value='" + esc(st.ClassName) + "' placeholder='set name (same name = pick one)' style='width:170px'><label class='small'>Chance <input type='number' min='0' max='100' data-lo='" + sp.join("/") + "|ChancePct' value='" + Math.round(+st.Chance * 100) + "' style='width:60px'>%</label><button class='btn ghost sm' data-loact='addslot|" + sp.join("/") + "'>+ Slot</button><button class='btn ghost sm' data-loact='addcargo|" + sp.join("/") + "'>+ Carried item</button><button class='btn ghost sm' data-loact='dup|" + sp.join("/") + "'>Copy set</button><button class='btn ghost sm' data-loact='del|" + sp.join("/") + "'>Remove set</button></div>" + slotsEd(st, sp, 1) + "</div>"; }).join("") + "</div>"; }).join("") + "</div>";
+    }
+    h += "<div class='row' style='gap:6px;margin:6px 0 0 " + (depth ? 14 : 0) + "px'><button class='btn ghost sm' data-loact='addslot|" + ps + "'>+ Attachment slot</button><button class='btn ghost sm' data-loact='addcargo|" + ps + "'>+ Item inside</button>" + (depth === 0 && path.length === 0 ? "<button class='btn ghost sm' data-loact='addset|" + ps + "'>+ Set</button>" : "") + "</div>";
+    return h;
+  }
+  function roll(it, out, depth) {
+    var R = Math.random;
+    (it.InventoryAttachments || []).forEach(function (sl) { var c = sl.Items.slice().sort(function () { return R() - 0.5; }); for (var i = 0; i < c.length; i++) if (R() < +c[i].Chance) { out.push({ d: depth, t: (sl.SlotName || "attached") + ": " + c[i].ClassName }); roll(c[i], out, depth + 1); break; } });
+    (it.InventoryCargo || []).forEach(function (x) { if (R() < +x.Chance) { out.push({ d: depth, t: "carried: " + x.ClassName }); roll(x, out, depth + 1); } });
+    var g = {}; (it.Sets || []).forEach(function (st, i) { var n = st.ClassName || "#" + i; (g[n] = g[n] || []).push(st); });
+    Object.keys(g).forEach(function (n) { var st = g[n][Math.floor(R() * g[n].length)]; if (R() < +st.Chance) roll(st, out, depth); });
+  }
+  function paneLoadouts() {
+    var keys = Object.keys(F.lo).sort(); if (!keys.length) return "<div class='card'><div class='note warn'>Drop your ExpansionMod folder to see your loadouts.</div></div>";
+    var users = loUsers();
+    var h = "<div class='card'><h2>Loadout builder</h2><p class='small muted' style='margin-top:0'>What each kind of bandit wears and carries. Pick one to see it, change it, or copy it into a new loadout.</p>" +
+      "<details class='note small' style='margin-top:6px'><summary>How loadouts work (read once)</summary><ul style='margin:6px 0 0;padding-left:18px'>" +
+      "<li><b>Attachment slots</b> are where things go: Body, Legs, Feet, Headgear, Mask, Eyewear, Gloves, Armband, Vest, Back, Hips, Shoulder, Melee, Hands. Guns have their own slots for optics, mags and so on. If a slot lists several items, Expansion picks <b>one</b> of them, using their chances.</li>" +
+      "<li><b>Items inside</b> (cargo) go into the bag or clothing. Each one rolls its own chance, so 30% = shows up about 3 times in 10.</li>" +
+      "<li><b>Sets</b> are bundles that come together (a gun with its mags, or a full outfit). Sets with the <b>same name</b> (like WEAPON) are alternatives: one of them is picked, then its chance is rolled. Sets with no name each roll on their own.</li>" +
+      "<li><b>Amount</b> 0-0 means normal (full mag, full bottle). <b>Condition</b> 0 to 1: 1 = pristine, 0.7 = worn, 0.3 = damaged. Empty = random.</li>" +
+      "<li>Item names must be exact class names. Type a few letters to pick from the item database. A red line means the name isn't in the database.</li>" +
+      "<li>Bodies can be looted (patrol setting), so anything you give bandits can end up with players.</li></ul></details>";
+    h += "<div class='tbl' style='max-height:300px'><table><tr><th>Loadout</th><th>Used by</th><th>Slots</th><th>Sets</th></tr>" + keys.map(function (k) { var r = F.lo[k], u = users[k] || [], chg = JSON.stringify(r.j) !== r.base; return "<tr class='prow" + (LSEL === k ? " sel" : "") + (chg ? " chg" : "") + "' data-lsel='" + esc(k) + "'><td><b>" + esc(r.p.split("/").pop().replace(/\.json$/i, "")) + "</b>" + (r.base === "" ? " <span class='pill g'>new</span>" : "") + "</td><td class='small'>" + (u.length ? esc(u.slice(0, 4).join(", ")) + (u.length > 4 ? " +" + (u.length - 4) + " more" : "") : "<span class='muted'>nothing</span>") + "</td><td>" + (r.j.InventoryAttachments || []).length + "</td><td>" + (r.j.Sets || []).length + "</td></tr>"; }).join("") + "</table></div>";
+    if (LSEL && F.lo[LSEL]) {
+      var r = F.lo[LSEL], nm = r.p.split("/").pop().replace(/\.json$/i, "");
+      h += "<div class='editor' style='grid-template-columns:minmax(0,1fr) 300px'><div><h3 style='margin-top:6px'>" + esc(nm) + "</h3><div class='row' style='gap:6px;margin-bottom:6px'><input id='lonew' placeholder='New loadout name, e.g. BanditLoadout_Elite' style='background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 9px;width:280px'><button class='btn sm' data-loact='copy|'>Copy into a new loadout</button><button class='btn ghost sm' data-loact='revert|'>Undo changes to this loadout</button></div>" + slotsEd(r.j, [], 0) + "</div>" +
+        "<div><div class='note small' style='position:sticky;top:10px'><b>Roll a bandit</b><div class='muted'>A random example of what one bandit with this loadout spawns with, using your chances.</div><button class='btn sm' data-loact='roll|' style='margin:6px 0'>Roll again</button><div id='lroll'></div></div></div></div>";
+    }
+    return h + "</div>";
+  }
+  function showRoll() { var el = $("lroll"); if (!el || !LSEL) return; var out = []; roll(F.lo[LSEL].j, out, 0); el.innerHTML = out.length ? out.map(function (o) { var c = o.t.split(": ").pop(); return "<div style='padding-left:" + o.d * 12 + "px'>" + esc(o.t) + (nice(c) ? " <span class='muted'>(" + esc(nice(c)) + ")</span>" : "") + "</div>"; }).join("") : "<span class='muted'>Nothing this time.</span>"; }
+  // ---------- plain-words description of one patrol or quest spawn ----------
+  function describe(p, isQuest) {
+    var n = Math.abs(+p.NumberOfAI || 0), mx = +p.NumberOfAIMax || 0, who = mx > n ? n + " to " + mx + " bandits" : n === 1 ? "1 bandit" : n + " bandits";
+    if (+p.NumberOfAI < 0) who = "1 to " + n + " bandits";
+    var wps = (p.Waypoints || []).length, obj = !!p.ObjectClassName, b = p.Behaviour, out = [];
+    var at = obj ? "at every " + p.ObjectClassName + " on the map" : wps ? "at " + (placeName(p.Waypoints[0]) || "its first point") : "nowhere (no points)";
+    out.push(who + " (" + (p.Faction || "?") + ", wearing " + (p.Loadout || "default gear") + ") spawn " + at + ".");
+    var spd = { STATIC: "stand still", WALK: "walk", JOG: "jog", SPRINT: "sprint", RANDOM: "move at a random pace", RANDOM_NONSTATIC: "move at a random pace" }[p.Speed] || "move (speed not valid)";
+    if (b === "ROAMING") out.push(obj ? "They don't guard it: they search the buildings around it for 5 to 10 minutes, then leave and walk to the nearest roaming town, then the next, across the map." : "They search buildings near the start for 5 to 10 minutes, then " + spd + " off to the nearest roaming town, then the next, across the map." + (wps > 1 ? " The other " + (wps - 1) + " route points are never used." : ""));
+    else if (b === "ROAMING_LOCAL") out.push("They " + spd + " from building to building near " + (obj ? "it" : "their start") + " and stay in that area (if there are fewer than 3 buildings nearby, they wander to roaming towns instead).");
+    else if (b === "HALT" || p.Speed === "STATIC" || wps < 2 && !obj) out.push("They stay on their spot" + (p.DefaultStance && p.DefaultStance !== "STANDING" ? ", " + lc(p.DefaultStance) : "") + " until they spot someone.");
+    else if (b === "HALT_OR_LOOP" || b === "HALT_OR_ALTERNATE") out.push("Each spawn it's a coin flip: they either stand still, or " + spd + " their " + wps + "-point route.");
+    else if (b === "ONCE") out.push("They " + spd + " their " + wps + "-point route once, then stop at the end.");
+    else out.push("They " + spd + " their " + wps + "-point route " + (b === "LOOP" ? "in a loop" : b === "ALTERNATE" ? "back and forth" : "(loop if it ends where it starts, otherwise back and forth)") + ", over and over.");
+    var sight = effNum(p, "ThreatDistanceLimit", "top"), hear = effNum(p, "NoiseInvestigationDistanceLimit", "top"), a1 = effNum(p, "AccuracyMin", "top"), a2 = effNum(p, "AccuracyMax", "top");
+    var ts = { STATIC: "hold their ground", WALK: "walk towards you", JOG: "jog towards you", SPRINT: "sprint at you", RANDOM: "come at you", RANDOM_NONSTATIC: "come at you" }[p.UnderThreatSpeed] || "react";
+    out.push("They spot players from " + fmt(sight) + " m, come to check gunshots within " + fmt(hear) + " m, then " + ts + ". They hit " + Math.round(a1 * 100) + " to " + Math.round(a2 * 100) + "% of their shots.");
+    if (!isQuest && F.ps) { var mn = effNum(p, "MinDistRadius", "top"), mxr = effNum(p, "MaxDistRadius", "top"), rt = +p.RespawnTime === -2 ? +F.ps.j.RespawnTime : +p.RespawnTime;
+      out.push("They appear when a player is within " + fmt(mxr) + " m (not if closer than " + fmt(mn) + " m)" + (+p.Chance < 1 ? ", " + Math.round(+p.Chance * 100) + "% of the time" : "") + ". Once killed they come back " + (rt < 0 ? "only after a restart" : "after " + respawnText(rt)) + "."); }
+    if (isQuest) out.push("They appear when a player on the quest comes within " + fmt(p.MaxDistRadius) + " m (not closer than " + fmt(p.MinDistRadius) + " m).");
+    return out.join(" ");
+  }
+
+  function mapSpan(wps, minSpan) { var xs = wps.map(function (w) { return w[0]; }), zs = wps.map(function (w) { return w[2]; }); return Math.max(minSpan, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) * 1.25, (Math.max.apply(null, zs) - Math.min.apply(null, zs)) * 1.25); }
+  function miniMap(wps, minSpan, roam) {
+    var xs = wps.map(function (w) { return w[0]; }), zs = wps.map(function (w) { return w[2]; });
+    var span = mapSpan(wps, minSpan), cx = (Math.max.apply(null, xs) + Math.min.apply(null, xs)) / 2, cy = W - (Math.max.apply(null, zs) + Math.min.apply(null, zs)) / 2, x0 = cx - span / 2, y0 = cy - span / 2, k = span / 300;
+    return "<div class='minimap'><img src='map-poi.jpg' alt='' style='position:absolute;height:auto;max-width:none;opacity:.85;width:" + (W / span * 100) + "%;left:" + (-x0 / span * 100) + "%;top:" + (-y0 / span * 100) + "%'><svg viewBox='" + x0 + " " + y0 + " " + span + " " + span + "'>" + (wps.length > 1 ? "<polyline points='" + wps.map(function (w) { return w[0] + "," + (W - w[2]); }).join(" ") + "' fill='none' stroke='#ffd166' stroke-width='" + 2.5 * k + "' stroke-linejoin='round'/>" : "") + wps.map(function (w, n) { return "<circle cx='" + w[0] + "' cy='" + (W - w[2]) + "' r='" + (n ? 3 : 6) * k + "' fill='" + (n ? "#ffd166" : "#d23a31") + "' stroke='#000' stroke-width='" + k + "'/>"; }).join("") + (roam ? "<circle cx='" + wps[0][0] + "' cy='" + (W - wps[0][2]) + "' r='" + 25 * k + "' fill='none' stroke='#d23a31' stroke-width='" + 2 * k + "' stroke-dasharray='" + 8 * k + " " + 6 * k + "'/>" : "") + "</svg></div>";
+  }
+  // ---------- start here ----------
+  function paneStart() {
+    return "<div class='card'><h2>Start here: how to use this page</h2><ol style='padding-left:20px;margin:6px 0'>" +
+      "<li><b>Get your files from the server.</b> In your FTP or file manager, download <code>profiles/ExpansionMod</code> (AISettings, Loadouts, Quests) and <code>mpmissions/&lt;your mission&gt;/expansion</code> (AIPatrolSettings, AILocationSettings). Zip them, unzip on your PC, and drop the folders on this page. Only AI files are read; everything else is skipped.</li>" +
+      "<li><b>Read the Health check.</b> Red = broken or not doing what you think. Gold = worth a look. Blue = good to know. Each one says what happens now and what the button will change.</li>" +
+      "<li><b>Read What will happen.</b> It describes, in plain words, what players will meet on your server with these settings, before and after your changes.</li>" +
+      "<li><b>Change things.</b> Use the buttons in the Health check, or open a tab. Every setting says what it does, and every drop-down has \"All choices explained\". When a setting says -1 (use the default), you'll see what it really ends up as. Changed settings get a gold border.</li>" +
+      "<li><b>Download changed files</b> (bar at the bottom). The zip keeps your folder layout and has a CHECKLIST of where each file goes. Only files you changed are in it, written the same way as yours.</li>" +
+      "<li><b>Upload and restart.</b> Stop the server, replace the files, start it. Do both servers if they share settings.</li>" +
+      "<li><b>Test in game.</b> Put your Steam ID in Admins (Global AI settings) and set <code>enableDebugMonitor = 2;</code> in serverDZ.cfg. You'll see AI count and server FPS. Keep server FPS above 35.</li></ol>" +
+      "<h3>Which file does what</h3><table><tr><th>File</th><th>Where</th><th>What it controls</th></tr>" +
+      "<tr><td>AISettings.json</td><td class='small'>profiles/ExpansionMod/Settings</td><td>How every AI fights: accuracy, sight, hearing, damage, which faction players are in, who gets the AI admin menu.</td></tr>" +
+      "<tr><td>AIPatrolSettings.json</td><td class='small'>mission/expansion/settings</td><td>Your bandit patrols: where, how many, how they move, when they spawn and respawn, and the limits on how many can be out at once.</td></tr>" +
+      "<tr><td>AILocationSettings.json</td><td class='small'>mission/expansion/settings</td><td>Towns roaming bandits walk to, and no-go areas they avoid (traders).</td></tr>" +
+      "<tr><td>Loadouts/*.json</td><td class='small'>profiles/ExpansionMod/Loadouts</td><td>What each kind of bandit wears and carries.</td></tr>" +
+      "<tr><td>Quests/Objectives/AICamp and AIPatrol</td><td class='small'>profiles/ExpansionMod/Quests</td><td>Quest bandits. They use the same settings as patrols, but only spawn for players on that quest.</td></tr></table>" +
+      "<h3>Making a new patrol</h3><ol class='small' style='padding-left:20px'><li>In game, stand where the bandits should start and copy your position (admin tools such as COT show X Y Z). Do the same for each point of the route.</li><li>Easiest: copy an existing patrol in AIPatrolSettings.json, change Name and Waypoints, then load it here to check it.</li><li>Pick a behaviour: <b>LOOP_OR_ALTERNATE</b> to walk the route, <b>HALT</b> to guard a spot, <b>ROAMING_LOCAL</b> to wander nearby buildings. Avoid plain ROAMING unless you want them to leave the area.</li><li>Set <b>Speed</b> for calm and <b>Speed (fighting)</b> to SPRINT so they react fast.</li></ol></div>";
+  }
+
+  // ---------- what will happen (server forecast) ----------
+  function paneForecast() {
+    var h = "<div class='card'><h2>What will happen on your server</h2><p class='small muted' style='margin-top:0'>Worked out from your files as they are now on this page (including changes you haven't downloaded yet).</p>";
+    if (F.ps) {
+      var ps = F.ps.j, P = ps.Patrols, bc = {}, minAI = 0, maxAI = 0, obj = P.filter(function (p) { return p.ObjectClassName; }).length;
+      P.forEach(function (p) { bc[p.Behaviour] = (bc[p.Behaviour] || 0) + 1; var n = Math.abs(+p.NumberOfAI); minAI += +p.NumberOfAI < 0 ? 1 : n; maxAI += Math.max(n, +p.NumberOfAIMax || 0); });
+      h += "<h3>Patrols</h3><ul>" + (+ps.Enabled ? "" : "<li><b style='color:#f0a49e'>Patrols are switched off (Enabled 0). None of this happens.</b></li>") +
+        "<li>You have <b>" + P.length + " patrols</b>: " + (P.length - obj) + " placed on the map and " + obj + " that spawn on wrecks and airdrops. Each one is a group of " + minAI + " to " + maxAI + " bandits in total if every patrol spawned.</li>" +
+        "<li>How they move: " + Object.keys(bc).map(function (b) { return "<b>" + bc[b] + " " + b + "</b>"; }).join(", ") + ".</li>" +
+        (bc.ROAMING ? "<li>The <b>ROAMING</b> ones spawn at their first point, search buildings there for 5 to 10 minutes, then walk away to the nearest town on your roaming list, and keep going town to town. So players will meet them all over the map, not where you placed them.</li>" : "") +
+        "<li>A patrol appears when a player gets within <b>" + ps.MaxDistRadius + " m</b> (unless closer than " + ps.MinDistRadius + " m) and is removed " + ps.DespawnTime + " s after all players are more than " + ps.DespawnRadius + " m away.</li>" +
+        "<li>Once killed: " + (+ps.RespawnTime < 0 ? "<b>they stay dead until the next restart</b>, so a cleared area stays empty." : "they come back after <b>" + respawnText(ps.RespawnTime) + "</b>.") + "</li></ul>";
+      var cats = ps.LoadBalancingCategories || {}, g = cats.Global || [];
+      if (g.length) h += "<h3>How many can be out at once</h3><table><tr><th>Players online</th><th>Total patrols (Global)</th><th>Map patrols</th><th>Wreck and airdrop patrols</th><th>Quest bandits</th></tr>" + g.map(function (r) { var mid = r.MinPlayers; var f = function (c) { var v = lbFor(c, mid); return v === null ? "no limit of its own" : v < 0 ? "no limit" : v; }; return "<tr><td>" + r.MinPlayers + " to " + (r.MaxPlayers >= 255 ? "max" : r.MaxPlayers) + "</td><td><b>" + (r.MaxPatrols < 0 ? "no limit" : r.MaxPatrols) + "</b></td><td>" + f("Patrol") + "</td><td>" + f("ObjectPatrol") + "</td><td>" + f("Quest") + "</td></tr>"; }).join("") + "</table><p class='small muted'>Total wins: if the total is used up, nothing else spawns, even quest bandits. Each quest camp bandit counts as one. A patrol group of 3 counts as one.</p>";
+    }
+    if (F.ai || F.ps) {
+      var sample = { ThreatDistanceLimit: -1, NoiseInvestigationDistanceLimit: -1, AccuracyMin: -1, AccuracyMax: -1, DamageMultiplier: -1, DamageReceivedMultiplier: -1 };
+      var a1 = effNum(sample, "AccuracyMin", "top"), a2 = effNum(sample, "AccuracyMax", "top");
+      h += "<h3>A normal bandit (no special settings)</h3><ul><li>Spots players from <b>" + fmt(effNum(sample, "ThreatDistanceLimit", "top")) + " m</b>, comes to check gunshots within <b>" + fmt(effNum(sample, "NoiseInvestigationDistanceLimit", "top")) + " m</b>.</li><li>Hits <b>" + Math.round(a1 * 100) + " to " + Math.round(a2 * 100) + "%</b> of shots (Expansion default is 35 to 95%).</li><li>Deals " + fmt(effNum(sample, "DamageMultiplier", "top")) + "x damage and takes " + fmt(effNum(sample, "DamageReceivedMultiplier", "top")) + "x damage.</li>" + (F.ai ? "<li>Players are <b>" + esc((F.ai.j.PlayerFactions || []).join(", ") || "no faction") + "</b>. " + (+F.ai.j.Manners ? "Bandits taunt after kills." : "No taunting.") + " Night sight without lights: " + esc(JSON.stringify(F.ai.j.LightingConfigMinNightVisibilityMeters || {})) + " m.</li>" : "") + "</ul>";
+    }
+    if (F.quests.length) { var qs = questSpawns(), halt = 0, tot = 0; F.quests.forEach(function (q) { qSp(q).forEach(function (sp) { tot++; if (sp.Behaviour === "HALT" || sp.Speed === "STATIC") halt++; }); });
+      h += "<h3>Quest bandits</h3><ul><li>" + qs.length + " quest objectives spawn <b>" + tot + " bandit groups</b>, only for players doing that quest.</li><li><b>" + halt + "</b> of them stand still on their spot until they see a player" + (halt ? " (players can often walk up and pick them off one by one)." : ".") + "</li></ul>"; }
+    if (F.ps) h += "<h3>Every patrol, one line each</h3><div class='small'>" + F.ps.j.Patrols.map(function (p) { return "<p style='margin:6px 0'><b>" + esc(p.Name) + ":</b> " + esc(describe(p)) + "</p>"; }).join("") + "</div>";
+    return h + "</div>";
+  }
+
+  // ---------- quest bandits ----------
+  var QSEL = null;
+  function applyQStyle(sp, st, si) {
+    var wps = sp.Waypoints = sp.Waypoints || [];
+    if (st === "fixspeed") { if (V.Speed.indexOf(sp.Speed) < 0) sp.Speed = sp.Behaviour === "HALT" ? "STATIC" : "WALK"; if (V.Speed.indexOf(sp.UnderThreatSpeed) < 0) sp.UnderThreatSpeed = "SPRINT"; return; }
+    if (st === "fast") { sp.UnderThreatSpeed = "SPRINT"; return; }
+    if (st === "guard") { sp.Behaviour = "HALT"; sp.Speed = "STATIC"; sp.UnderThreatSpeed = "SPRINT"; return; }
+    if (st === "alert") {
+      if (sp.Behaviour !== "HALT" && sp.Speed !== "STATIC") { if (sp.UnderThreatSpeed !== "SPRINT" && V.Speed.indexOf(sp.UnderThreatSpeed) >= 0) sp.UnderThreatSpeed = "SPRINT"; return; }
+      if (wps.length === 1) { var ang = (si * 137) * Math.PI / 180, w = wps[0]; wps.push([Math.round((w[0] + Math.cos(ang) * 15) * 100) / 100, w[1], Math.round((w[2] + Math.sin(ang) * 15) * 100) / 100]); }
+      if (wps.length > 1) { sp.Behaviour = "ALTERNATE"; sp.Speed = "WALK"; sp.UnderThreatSpeed = "SPRINT"; }
+      if (sp.NoiseInvestigationDistanceLimit !== undefined && +sp.NoiseInvestigationDistanceLimit !== -1 && +sp.NoiseInvestigationDistanceLimit < 400) sp.NoiseInvestigationDistanceLimit = 400;
+      return;
+    }
+    if (st === "early") { if (sp.MinDistRadius !== undefined) { sp.MinDistRadius = 100; sp.MaxDistRadius = 400; if (+sp.DespawnRadius < 900) sp.DespawnRadius = 900; } }
+  }
+  function QSTYLE_BTNS(t) { return [["alert", "Alert camp (pace about 15 m)"], ["guard", "Stand guard"], ["fast", "Sprint when fighting"], ["early", "Spawn earlier (100 to 400 m)"], ["fixspeed", "Fix invalid speeds"]].map(function (x) { return "<button data-qstyle='" + x[0] + "|" + t + "'>" + x[1] + "</button>"; }).join(""); }
+  function paneQuests() {
+    if (!F.quests.length) return "<div class='card'><div class='note warn'>Drop your ExpansionMod folder (with Quests) to see your quest bandits.</div></div>";
+    var h = "<div class='card'><h2>Quest bandits</h2><p class='small muted' style='margin-top:0'>Bandits from your AI camp and AI patrol quest objectives. They use the same settings as patrols, but only spawn for players doing that quest, and each bandit entry counts as one patrol towards the Global limit. Changes keep your file names and quest numbers. To build new quests, use the <a href='quest-maker.html'>Quest maker</a>.</p>";
+    h += "<div class='styles'><span class='small muted' style='align-self:center'>Apply to every quest bandit:</span>" + QSTYLE_BTNS("all") + "</div><div class='note small'><b>Alert camp</b> gives each bandit a second spot about 15 m away and makes it walk back and forth (so the camp looks alive), sprint when fighting, and hear shots from 400 m. <b>Stand guard</b> is how most of your camps are now. <b>Spawn earlier</b> stops bandits popping in right in front of players.</div>";
+    h += "<div class='tbl'><table><tr><th>Quest objective</th><th>File</th><th>Bandit</th><th>Where</th><th>AI</th><th>Behaviour</th><th>Speed</th><th>Fighting</th><th>Spawn at</th><th>Loadout</th></tr>";
+    F.quests.forEach(function (q, qi) { qSp(q).forEach(function (sp, si) {
+      var id = qi + "." + si, bad = V.Speed.indexOf(sp.Speed) < 0 || V.Behaviour.indexOf(sp.Behaviour) < 0 || V.Speed.indexOf(sp.UnderThreatSpeed) < 0, chg = JSON.stringify(sp) !== JSON.stringify(qBase(qi, si));
+      var lo = Object.keys(F.lo).length && sp.Loadout && !F.lo[lc(sp.Loadout)] ? "<span class='pill r'>" + esc(sp.Loadout) + "</span>" : esc(sp.Loadout);
+      h += "<tr class='prow" + (QSEL === id ? " sel" : "") + (chg ? " chg" : "") + "' data-qsel='" + id + "'><td>" + (si ? "" : "<b>" + esc(q.j.ObjectiveText || "") + "</b> <span class='muted small'>#" + q.j.ID + "</span>") + "</td><td class='small muted'>" + (si ? "" : esc(q.p.split("/").pop())) + "</td><td>" + esc(sp.Name || si + 1) + "</td><td class='small'>" + esc(placeName((sp.Waypoints || [])[0])) + "</td><td>" + Math.abs(+sp.NumberOfAI) + "</td><td><span class='pill" + (V.Behaviour.indexOf(sp.Behaviour) < 0 ? " r" : "") + "'>" + esc(sp.Behaviour) + "</span></td><td>" + (V.Speed.indexOf(sp.Speed) < 0 ? "<span class='pill r'>" + esc(sp.Speed) + "</span>" : esc(sp.Speed)) + "</td><td>" + (V.Speed.indexOf(sp.UnderThreatSpeed) < 0 ? "<span class='pill r'>" + esc(sp.UnderThreatSpeed) + "</span>" : esc(sp.UnderThreatSpeed)) + "</td><td class='small'>" + sp.MinDistRadius + " to " + sp.MaxDistRadius + " m</td><td>" + lo + "</td></tr>";
+    }); });
+    h += "</table></div>";
+    if (QSEL) { var qa = QSEL.split("."), qq = F.quests[+qa[0]], sp0 = qq && qSp(qq)[+qa[1]]; if (sp0) h += "<h3>" + esc(qq.j.ObjectiveText || "") + ": bandit " + (+qa[1] + 1) + " <span class='muted small' style='font-family:Inter;text-transform:none'>" + esc(qq.p.split("/").pop()) + "</span></h3>" + questEditor(sp0, QSEL, +qa[0], +qa[1]); }
+    return h + "</div>";
+  }
+  function questEditor(sp, id, qi, si) {
+    var wps = sp.Waypoints || [], mm = "";
+    if (wps.length) mm = miniMap(wps, 500) + "<div class='small muted'>Close-up, " + Math.round(mapSpan(wps, 500)) + " m across. Red = spot, yellow = where it walks to.</div>";
+    return "<div class='editor' style='margin-top:4px'><div><div class='note small'><b>What this bandit will do:</b> " + esc(describe(sp, true)) + "</div><div class='styles'>" + QSTYLE_BTNS(id) + "<button data-qrevert='" + id + "'>Undo changes to this bandit</button></div><div class='fields'>" + PF.map(function (f) { return fieldHtml(sp, f, "q", id); }).join("") + "</div></div><div>" + mm + "</div></div>";
+  }
+
+  // ---------- editing ----------
+  function setVal(scope, i, k, raw, el) {
+    var obj = scope === "ai" ? F.ai.j : scope === "top" ? F.ps.j : scope === "q" ? qSp(F.quests[+i.split(".")[0]])[+i.split(".")[1]] : F.ps.j.Patrols[+i];
+    var old = obj[k], v = raw;
+    if (el && el.dataset.list) v = raw.split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    else if (el && el.dataset.json) { try { v = JSON.parse(raw); } catch (e) { return; } }
+    else if ((el && el.dataset.num) || typeof old === "number") { if (raw === "" || isNaN(+raw)) return; v = +raw; }
+    obj[k] = v;
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset.f) { var a = t.dataset.f.split("|"); setVal(a[0], a[1], a[2], t.value, t); render(); return; }
+    if (t.dataset.bit) { var b = t.dataset.bit.split("|"), p = b[0] === "q" ? qSp(F.quests[+b[1].split(".")[0]])[+b[1].split(".")[1]] : F.ps.j.Patrols[+b[1]], bits = 0; document.querySelectorAll("[data-bit='" + t.dataset.bit + "']").forEach(function (c) { if (c.checked) bits |= +c.value; }); if (bits & 1) bits = 1; p.UnlimitedReload = bits; render(); return; }
+    if (t.dataset.lb) { var c = t.dataset.lb.split("|"); F.ps.j.LoadBalancingCategories[c[0]][+c[1]][c[2]] = +t.value; render(); return; }
+    if (t.dataset.rl !== undefined) { F.loc.j.RoamingLocations[+t.dataset.rl].Enabled = t.checked ? 1 : 0; render(); return; }
+    if (t.dataset.ng) { var n = t.dataset.ng.split("|"); F.loc.j.NoGoAreas[+n[0]][n[1]] = n[1] === "Radius" ? +t.value : t.value; render(); return; }
+    if (t.dataset.lo) { var lp = t.dataset.lo.split("|"), path = lp[0] ? lp[0].split("/").map(function (x) { return /^\d+$/.test(x) ? +x : x; }) : [], it = node(F.lo[LSEL].j, path), f2 = lp[1], val = t.value;
+      if (f2 === "ChancePct") it.Chance = Math.max(0, Math.min(100, +val || 0)) / 100;
+      else if (f2 === "QMin") it.Quantity.Min = +val || 0; else if (f2 === "QMax") it.Quantity.Max = +val || 0;
+      else if (f2 === "HMin" || f2 === "HMax") { if (val === "") { if (it.Health[0]) { it.Health[0][f2 === "HMin" ? "Min" : "Max"] = f2 === "HMin" ? 0 : 1; } } else { if (!it.Health[0]) it.Health.push({ Min: 0, Max: 1, Zone: "" }); it.Health[0][f2 === "HMin" ? "Min" : "Max"] = Math.max(0, Math.min(1, +val)); } }
+      else it[f2] = val.trim();
+      render(); showRoll(); return; }
+    if (t.id === "pbeh") { FILTER.beh = t.value; render(); return; }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "pq") { FILTER.q = e.target.value; var pos = e.target.selectionStart; render(); var q = $("pq"); if (q) { q.focus(); q.setSelectionRange(pos, pos); } } });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button,tr.prow"); if (!t) return;
+    var d = t.dataset;
+    if (d.tab) { TAB = d.tab; render(); window.scrollTo({ top: $("main").offsetTop - 10, behavior: "smooth" }); return; }
+    if (d.sel !== undefined) { SEL = SEL === +d.sel ? null : +d.sel; render(); return; }
+    if (d.fix) {
+      if (/^tab:/.test(d.fix)) { TAB = d.fix.slice(4); render(); return; }
+      if (/^link:/.test(d.fix)) { location.href = d.fix.slice(5); return; }
+      if (/^open:/.test(d.fix)) { TAB = "patrols"; SEL = +d.fix.slice(5); render(); return; }
+      fix(d.fix); flash("Done. Download your changed files at the bottom."); return;
+    }
+    if (d.style) { var s = d.style.split("|"); if (s[1] === "all") { var q = lc(FILTER.q); F.ps.j.Patrols.forEach(function (p) { if ((!q || lc(p.Name + " " + p.Loadout + " " + patrolWhere(p)).indexOf(q) >= 0) && (!FILTER.beh || p.Behaviour === FILTER.beh)) applyStyle(p, s[0]); }); } else applyStyle(F.ps.j.Patrols[+s[1]], s[0]); render(); return; }
+    if (d.lsel !== undefined) { LSEL = LSEL === d.lsel ? null : d.lsel; render(); showRoll(); return; }
+    if (d.loact) { var la = d.loact.split("|"), lpath = la[1] ? la[1].split("/").map(function (x) { return /^\d+$/.test(x) ? +x : x; }) : [], R0 = F.lo[LSEL];
+      if (la[0] === "roll") { showRoll(); return; }
+      if (la[0] === "revert") { R0.j = R0.base ? JSON.parse(R0.base) : R0.j; render(); showRoll(); return; }
+      if (la[0] === "copy") { var nn = ($("lonew").value || "").trim().replace(/\.json$/i, "").replace(/[^A-Za-z0-9_\-]/g, "_"); if (!nn) { $("lonew").focus(); return; } if (F.lo[lc(nn)]) { flash("A loadout called " + nn + " already exists."); return; } var dir = R0.p.replace(/[^\/]*$/, ""); F.lo[lc(nn)] = { p: dir + nn + ".json", j: JSON.parse(JSON.stringify(R0.j)), base: "", ind: R0.ind, crlf: R0.crlf, nl: R0.nl }; LSEL = lc(nn); render(); showRoll(); flash("Made " + nn + ". Pick it as a patrol's Loadout in the Patrols tab."); return; }
+      var tgt = node(R0.j, lpath);
+      if (la[0] === "del" || la[0] === "dup") { var parent = node(R0.j, lpath.slice(0, -1)), idx = lpath[lpath.length - 1]; if (la[0] === "del") parent.splice(idx, 1); else parent.splice(idx + 1, 0, JSON.parse(JSON.stringify(parent[idx]))); }
+      else if (la[0] === "additem") tgt.Items.push(blankItem());
+      else if (la[0] === "addslot") tgt.InventoryAttachments.push({ SlotName: "", Items: [blankItem()] });
+      else if (la[0] === "addcargo") tgt.InventoryCargo.push(blankItem());
+      else if (la[0] === "addset") tgt.Sets.push(blankItem("WEAPON"));
+      render(); showRoll(); return; }
+    if (d.qsel !== undefined) { QSEL = QSEL === d.qsel ? null : d.qsel; render(); return; }
+    if (d.qstyle) { var qs = d.qstyle.split("|"); if (qs[1] === "all") F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, qs[0], si); }); }); else { var qa = qs[1].split("."); applyQStyle(qSp(F.quests[+qa[0]])[+qa[1]], qs[0], +qa[1]); } render(); flash("Done. Download your changed files at the bottom."); return; }
+    if (d.qrevert !== undefined) { var qr = d.qrevert.split("."), qq = F.quests[+qr[0]], b0 = qBase(+qr[0], +qr[1]); if (qq.j.AISpawns) qq.j.AISpawns[+qr[1]] = b0; else qq.j.AISpawn = b0; render(); return; }
+    if (d.revert !== undefined) { F.ps.j.Patrols[+d.revert] = JSON.parse(JSON.stringify(BASEP[+d.revert])); render(); return; }
+    if (d.lbadd) { var cat = F.ps.j.LoadBalancingCategories[d.lbadd], last = cat[cat.length - 1] || { MinPlayers: 0, MaxPlayers: 255, MaxPatrols: -1 }; cat.push({ MinPlayers: last.MaxPlayers + 1, MaxPlayers: 255, MaxPatrols: last.MaxPatrols }); render(); return; }
+    if (d.lbdel) { var c2 = d.lbdel.split("|"); F.ps.j.LoadBalancingCategories[c2[0]].splice(+c2[1], 1); render(); return; }
+    if (d.ngdel !== undefined) { F.loc.j.NoGoAreas.splice(+d.ngdel, 1); render(); return; }
+  });
+  function flash(m) { var el = $("dlmsg"); if (el) { $("dl").classList.add("on"); el.textContent = m; setTimeout(renderDl, 2600); } }
+
+  // ---------- download only what changed ----------
+  function changed() {
+    var out = [];
+    [F.ai, F.ps, F.loc].concat(F.quests, Object.keys(F.lo).map(function (k) { return F.lo[k]; })).forEach(function (r) { if (r && JSON.stringify(r.j) !== r.base) out.push(r); });
+    return out;
+  }
+  function relOut(p) {
+    var q = p.replace(/\\/g, "/"), i = lc(q).lastIndexOf("expansionmod/"); if (i >= 0) return "profiles/" + q.slice(i);
+    i = lc(q).lastIndexOf("expansion/settings/"); if (i >= 0) return "mission/" + q.slice(i);
+    i = lc(q).lastIndexOf("quests/"); if (i >= 0) return "profiles/ExpansionMod/" + q.slice(i);
+    i = lc(q).lastIndexOf("loadouts/"); if (i >= 0) return "profiles/ExpansionMod/" + q.slice(i);
+    if (/^aisettings\.json$/i.test(q.split("/").pop())) return "profiles/ExpansionMod/Settings/" + q.split("/").pop();
+    if (/^ai(patrol|location)settings\.json$/i.test(q.split("/").pop())) return "mission/expansion/settings/" + q.split("/").pop();
+    return q.split("/").pop();
+  }
+  function renderDl() {
+    var c = changed(); $("dl").classList.toggle("on", c.length > 0);
+    if (c.length) $("dlmsg").textContent = c.length + " file" + (c.length > 1 ? "s" : "") + " changed: " + c.map(function (r) { return r.p.split("/").pop(); }).join(", ");
+  }
+  $("dlbtn").onclick = function () {
+    var c = changed(); if (!c.length) return;
+    var files = c.map(function (r) { return { path: relOut(r.p), text: outText(r) }; });
+    var lines = ["BRAZZ & BLOOD AI settings, changed " + new Date().toLocaleString(), "", "Copy each file to the same place on the server (replace the old one):"];
+    files.forEach(function (f) { lines.push("  " + f.path + (/^mission\//.test(f.path) ? "   ->  mpmissions/<your mission>/" + f.path.slice(8) : /^profiles\//.test(f.path) ? "   ->  <your profiles folder>/" + f.path.slice(9) : "")); });
+    lines.push("", "Do it on both servers if they share these settings, then restart.", "Tip: put yourself in Admins (AISettings) and set enableDebugMonitor = 2 in serverDZ.cfg to see AI count and server FPS in game.");
+    files.push({ path: "CHECKLIST.txt", text: lines.join("\r\n") + "\r\n" });
+    var blob = new Blob(BrazzEconomy.zip(files), { type: "application/zip" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ai_settings.zip"; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $("undo").onclick = function () {
+    if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Click again to undo everything"; var b = this; setTimeout(function () { delete b.dataset.sure; b.textContent = "Undo all changes"; }, 3000); return; }
+    Object.keys(F.lo).forEach(function (k) { if (F.lo[k].base === "") delete F.lo[k]; else F.lo[k].j = JSON.parse(F.lo[k].base); }); if (LSEL && !F.lo[LSEL]) LSEL = null; [F.ai, F.ps, F.loc].concat(F.quests).forEach(function (r) { if (r) r.j = JSON.parse(r.base); }); BASEP = F.ps ? JSON.parse(F.ps.base).Patrols : []; render(); delete this.dataset.sure; this.textContent = "Undo all changes";
+  };
+  // keep a copy of every patrol as loaded, to show what changed
+  var _render = render, BUSY = false; render = function () { if (BUSY) { setTimeout(render, 0); return; } if (F.ps && !BASEP.length) BASEP = JSON.parse(F.ps.base).Patrols; BUSY = true; try { _render(); } finally { BUSY = false; } };
+})();
+</script>
+</body>
+</html>
