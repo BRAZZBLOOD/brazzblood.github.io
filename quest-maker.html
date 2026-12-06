@@ -227,9 +227,9 @@
     snipers: { label: "Snipers", help: "They stay put, crouched, and spot you from 900 m away. Mix a few of these into a camp on high ground.", set: { Behaviour: "HALT", Speed: "STATIC", UnderThreatSpeed: "JOG", DefaultStance: "CROUCHED", ThreatDistanceLimit: 900, NoiseInvestigationDistanceLimit: 500, SniperProneDistanceThreshold: 100 } }
   };
   var SPAWN_TIMING = {
-    yours: { label: "Like your camps (player 50 to 150 m away)", help: "They appear when a player gets within 150 m, but not if the player is already closer than 50 m. Players often see them pop in.", set: { MinDistRadius: 50, MaxDistRadius: 150, DespawnRadius: 880 } },
-    early: { label: "Early (player 100 to 400 m away), recommended", help: "They appear while the player is still 400 m out, so they're already moving around when the player arrives, and won't pop in right in front of them.", set: { MinDistRadius: 100, MaxDistRadius: 400, DespawnRadius: 900 } },
-    far:   { label: "Very early (player 150 to 700 m away)", help: "For big open areas or snipers. Costs a little more server work, because they're around longer.", set: { MinDistRadius: 150, MaxDistRadius: 700, DespawnRadius: 1000 } }
+    yours: { label: "Like your old camps (player 50 to 150 m away)", help: "They appear when a player gets within 150 m, but not if any player is already closer than 50 m. Players often see them pop in, and a player standing in the camp blocks them until they step back out (why players had to leave and come back).", set: { MinDistRadius: 50, MaxDistRadius: 150, DespawnRadius: 880 } },
+    early: { label: "Always spawn (any player within 400 m), recommended", help: "They appear once any player is within 400 m, so they're already moving around when the quest player arrives. With 'not closer than' at 0, a player who's already in the camp (drove in fast, logged in there, or the server was busy) no longer blocks them, so players don't have to leave and come back.", set: { MinDistRadius: 0, MaxDistRadius: 400, DespawnRadius: 900 } },
+    far:   { label: "Very early (any player within 700 m)", help: "For big open areas or snipers. Costs a little more server work, because they're around longer.", set: { MinDistRadius: 0, MaxDistRadius: 700, DespawnRadius: 1000 } }
   };
   function buildSpawn(o, extra) {
     var tpl = S.spawnTpl || SPAWN_TPL, s = {};
