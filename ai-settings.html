@@ -153,7 +153,7 @@
     HALT_OR_ALTERNATE: "Each time it spawns, randomly either stands still or walks back and forth.",
     HALT_OR_LOOP: "Each time it spawns, randomly either stands still or loops the route. About half the time it just stands there.",
     ROAMING: "Only uses the first point. Then it wanders off on its own to towns from your roaming list, anywhere on the map. All other route points are ignored.",
-    ROAMING_LOCAL: "Only uses the first point, then roams between buildings near there (needs more than three buildings nearby). Other route points are ignored."
+    ROAMING_LOCAL: "Only uses the first point, then goes building to building near there. When fewer than 3 unvisited buildings are left nearby, it walks to the nearest roaming town and carries on there, so it can drift away over time. Other route points are ignored."
   };
   var FACTION_HELP = {
     Shamans: "Hostile to everyone except other Shamans. Infected and animals leave them alone.",
@@ -407,15 +407,27 @@
   }
   function nogoFor(t) { var ng = (F.loc && F.loc.j.NoGoAreas) || []; return ng.filter(function (n) { return Math.hypot(n.Position[0] - t.x, n.Position[2] - t.z) <= +n.Radius; })[0] || null; }
   function nogoRadius(t) { return Math.min(500, Math.max(150, Math.round((t.r + 100) / 50) * 50)); }
+  // how far apart a patrol's points really are (2 identical points = a single spot)
+  function routeSpan(p) { var w = p.Waypoints || [], m = 0; for (var i = 0; i < w.length; i++) for (var j = i + 1; j < w.length; j++) m = Math.max(m, Math.hypot(w[i][0] - w[j][0], w[i][2] - w[j][2])); return m; }
+  function onStructure(p) { return /rig|horizon|rogue|deep water|kmuc|dome|boat|carrier|tower|roof/i.test(p.Name || ""); }
+  // keep a map patrol in its area, the Expansion way
+  function keepInArea(p) {
+    if (p.ObjectClassName) return;
+    var w = p.Waypoints || []; if (!w.length) return;
+    if (routeSpan(p) >= 30) { p.Behaviour = "LOOP_OR_ALTERNATE"; if (p.Speed === "STATIC") p.Speed = "WALK"; return; }
+    var spot = w[0].slice(); p.Waypoints = [spot.slice(), spot.slice(), spot.slice(), spot.slice()];
+    p.Behaviour = "LOOP"; if (p.Speed === "STATIC") p.Speed = "WALK";
+    if (onStructure(p)) { p.MinSpreadRadius = 2; p.MaxSpreadRadius = 8; } else { p.MinSpreadRadius = 10; p.MaxSpreadRadius = 40; }
+  }
   function audit() {
     var out = [], ps = F.ps && F.ps.j, P = ps ? ps.Patrols : [];
     var add = function (lvl, title, text, acts) { out.push({ lvl: lvl, t: title, p: text, a: acts || [] }); };
     if (!ps) add("warn", "AIPatrolSettings.json isn't loaded", "Drop your mission's expansion folder to check your patrols.");
     if (ps) {
-      var roam = P.filter(function (p) { return p.Behaviour === "ROAMING" && !p.ObjectClassName && (p.Waypoints || []).length > 1; });
+      var roam = P.filter(function (p) { return (p.Behaviour === "ROAMING" || p.Behaviour === "ROAMING_LOCAL") && !p.ObjectClassName && (p.Waypoints || []).length; });
       if (roam.length) {
-        var wasted = roam.reduce(function (a, p) { return a + p.Waypoints.length - 1; }, 0), big = roam.slice().sort(function (a, b) { return b.Waypoints.length - a.Waypoints.length; })[0];
-        add("bad", roam.length + " patrols ignore the routes you made", "They're set to ROAMING, which uses only the first point and then lets the bandit wander off to any town in your roaming list, anywhere on the map. " + fmt(wasted) + " route points are never used (" + big.Name + " alone has " + big.Waypoints.length + "). So bandits don't stay in the areas you set up.", [["fixroam", "Make them follow their routes"], ["fixroamlocal", "Keep them near their area (ROAMING_LOCAL)"]]);
+        var withRoute = roam.filter(function (p) { return routeSpan(p) >= 30; }), spots = roam.filter(function (p) { return routeSpan(p) < 30; }), wasted = withRoute.reduce(function (a, p) { return a + p.Waypoints.length - 1; }, 0);
+        add("bad", roam.length + " map patrols wander away from where you put them", "ROAMING (and ROAMING_LOCAL, once it runs out of nearby buildings) sends bandits to the nearest town on your roaming list, then the next, across the map. So they don't stay in your military areas. " + (withRoute.length ? withRoute.length + " of them have a real route (" + fmt(wasted) + " points never used). " : "") + (spots.length ? spots.length + " are a single spot. " : "") + "The fix keeps every one in its area: patrols with a route walk it (loop if it ends where it starts, otherwise back and forth). Single-spot patrols get 4 points around their spot that Expansion moves randomly each spawn (10 to 40 m away, or 2 to 8 m for oil rigs, KMUC, the Arctic dome and boat, so they don't step off), and they loop between them. Expansion places each point on the ground or on a building's floor.", [["keepin", "Keep every patrol in its area"], ["tab:patrols", "Choose per patrol"]]);
       }
       var missLo = P.filter(function (p) { return p.Loadout && Object.keys(F.lo).length && !F.lo[lc(p.Loadout).replace(/\.json$/, "")]; });
       missLo.forEach(function (p) { var guess = Object.keys(F.lo).filter(function (k) { return k.indexOf(lc(p.Loadout).replace(/^banditloadout_?/, "")) >= 0 && lc(p.Loadout) !== k; })[0]; add("bad", p.Name + ": loadout file not found", "It uses \"" + p.Loadout + "\", but there's no such file in your Loadouts folder, so these bandits spawn without their gear." + (guess ? " Did you mean " + F.lo[guess].p.split("/").pop() + "?" : ""), guess ? [["setlo:" + P.indexOf(p) + ":" + F.lo[guess].p.split("/").pop().replace(/\.json$/i, ""), "Use " + F.lo[guess].p.split("/").pop().replace(/\.json$/i, "")]] : []); });
@@ -433,7 +445,7 @@
       var lone = P.filter(function (p) { return Math.abs(+p.NumberOfAI) <= 1 && !+p.NumberOfAIMax; }).length;
       if (lone > P.length / 2) add("info", lone + " of your " + P.length + " patrols are a single bandit", "Lone bandits are easy to miss and never use formations. Groups of 2 to 3 (NumberOfAI 2, Max 3) feel more alive and still count as one patrol towards the limits.", [["tab:patrols", "Open the patrols"]]);
       var objRoam = P.filter(function (p) { return p.ObjectClassName && p.Behaviour === "ROAMING"; });
-      if (objRoam.length) add("warn", objRoam.length + " wreck and airdrop patrols walk away from what they guard", "They're ROAMING, so after a few minutes searching nearby buildings they leave the crash or airdrop and head to the nearest town. Players who arrive later find the loot unguarded. Now: " + objRoam.map(function (p) { return p.Name; }).join(", ") + ". After the fix: they stay with it and walk a loop about 18 m around it (never standing still), and sprint at you once they spot you.", [["objstay", "Guard the crash (walk circles)"]]);
+      if (objRoam.length) add("warn", objRoam.length + " wreck and airdrop patrols walk away from what they guard", "They're ROAMING, so after a few minutes searching nearby buildings they leave the crash or airdrop and head to the nearest town. Players who arrive later find the loot unguarded. Now: " + objRoam.map(function (p) { return p.Name; }).join(", ") + ". After the fix (Expansion's own crash guard): they walk a circle 5 to 20 m around the crash that Expansion makes for each crash, and sprint at you once they spot you.", [["objstay", "Guard the crash (walk circles)"]]);
       var slow = P.filter(function (p) { return p.UnderThreatSpeed !== "SPRINT"; });
       if (slow.length) add("info", slow.length + " patrols don't sprint when fighting", "Their 'Speed (fighting)' is " + slow.map(function (p) { return p.UnderThreatSpeed; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" / ") + ", so once they spot you they keep that pace. SPRINT makes them close in and take cover faster, so they react quicker.", [["sprint", "Make them sprint when fighting"]]);
       var accP = P.filter(function (p) { return +p.AccuracyMin !== -1 || +p.AccuracyMax !== -1; });
@@ -475,7 +487,8 @@
   // ---------- fixes ----------
   function fix(code) {
     var ps = F.ps && F.ps.j;
-    if (code === "fixroam" || code === "fixroamlocal") ps.Patrols.forEach(function (p) { if (p.Behaviour === "ROAMING" && !p.ObjectClassName && (p.Waypoints || []).length > 1) { p.Behaviour = code === "fixroam" ? "LOOP_OR_ALTERNATE" : "ROAMING_LOCAL"; if (code === "fixroam" && p.Speed === "STATIC") p.Speed = "WALK"; } });
+    if (code === "keepin") ps.Patrols.forEach(function (p) { if (p.Behaviour === "ROAMING" || p.Behaviour === "ROAMING_LOCAL") keepInArea(p); });
+    else if (code === "fixroam" || code === "fixroamlocal") ps.Patrols.forEach(function (p) { if (p.Behaviour === "ROAMING" && !p.ObjectClassName && (p.Waypoints || []).length > 1) { p.Behaviour = code === "fixroam" ? "LOOP_OR_ALTERNATE" : "ROAMING_LOCAL"; if (code === "fixroam" && p.Speed === "STATIC") p.Speed = "WALK"; } });
     else if (code === "objstay") ps.Patrols.forEach(function (p) { if (p.ObjectClassName && (p.Behaviour === "ROAMING" || p.Behaviour === "ROAMING_LOCAL")) applyStyle(p, "crash"); });
     else if (code === "sprint") ps.Patrols.forEach(function (p) { p.UnderThreatSpeed = "SPRINT"; });
     else if (/^q:/.test(code)) F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, code.slice(2), si); }); });
@@ -600,7 +613,7 @@
     var P = F.ps.j.Patrols, q = lc(FILTER.q);
     var rows = P.map(function (p, i) { return { p: p, i: i }; }).filter(function (r) { var p = r.p; return (!q || lc(p.Name + " " + p.Loadout + " " + patrolWhere(p)).indexOf(q) >= 0) && (!FILTER.beh || p.Behaviour === FILTER.beh); });
     var h = "<div class='card'><h2>Patrols</h2><div class='filter'><input type='search' id='pq' placeholder='Search a patrol, place or loadout' value='" + esc(FILTER.q) + "'><select id='pbeh'><option value=''>Any behaviour</option>" + V.Behaviour.map(function (b) { return "<option" + (FILTER.beh === b ? " selected" : "") + ">" + b + "</option>"; }).join("") + "</select><span class='small muted'>" + rows.length + " shown · click one to edit it</span></div>";
-    h += "<div class='styles'><span class='small muted' style='align-self:center'>Apply to all " + rows.length + " shown:</span>" + STYLE_BTNS("all") + "</div><details class='small'><summary>What these buttons do</summary><div style='margin-top:4px'><b>Follow their route:</b> LOOP_OR_ALTERNATE, so they walk the points you made (loop if the route ends where it starts, otherwise back and forth). Only for patrols with 2+ points.<br><b>Roam near home:</b> ROAMING_LOCAL, they go building to building near their start and stay in that area.<br><b>Alert:</b> sight at least 500 m, hearing at least 400 m, sprint when fighting.<br><b>Stand guard:</b> HALT and STATIC, sprint when fighting.<br><b>Guard the crash:</b> only for wreck and airdrop patrols. They walk a loop of 6 points about 18 m around the crash (each point moved up to 4 m at random each spawn), so they stay with it but keep moving instead of standing still. They sprint once they spot you.<br><b>Group of 2-3:</b> lone bandits become 2 to 3 in a column. Still one patrol towards the limits.</div></details>";
+    h += "<div class='styles'><span class='small muted' style='align-self:center'>Apply to all " + rows.length + " shown:</span>" + STYLE_BTNS("all") + "</div><details class='small'><summary>What these buttons do</summary><div style='margin-top:4px'><b>Follow their route:</b> LOOP_OR_ALTERNATE, so they walk the points you made (loop if the route ends where it starts, otherwise back and forth). Only for patrols with 2+ points.<br><b>Roam near home:</b> ROAMING_LOCAL, they go building to building near their start. When fewer than 3 unvisited buildings are left, they walk to the nearest roaming town and carry on there, so they can drift away over time.<br><b>Alert:</b> sight at least 500 m, hearing at least 400 m, sprint when fighting.<br><b>Stand guard:</b> HALT and STATIC, sprint when fighting.<br><b>Guard the crash:</b> only for wreck and airdrop patrols. Uses Expansion's own crash guard: with no route points, Expansion makes 8 to 10 points in a circle 5 to 20 m around each crash (skipping water), and they keep walking it. They sprint once they spot you.<br><b>Keep in its area:</b> a route is walked as a loop or back and forth. A single spot becomes 4 points that Expansion scatters 10 to 40 m around it each spawn (2 to 8 m on rigs and structures), and they loop between them.<br><b>Group of 2-3:</b> lone bandits become 2 to 3 in a column. Still one patrol towards the limits.</div></details>";
     h += "<div class='tbl'><table><tr><th>Name</th><th>Where</th><th>AI</th><th>Behaviour</th><th>Speed</th><th>Route</th><th>Loadout</th><th>Faction</th></tr>" + rows.map(function (r) {
       var p = r.p, i = r.i, bad = V.Behaviour.indexOf(p.Behaviour) < 0 || V.Speed.indexOf(p.Speed) < 0, chg = JSON.stringify(p) !== JSON.stringify(BASEP[i]);
       var behPill = p.Behaviour === "ROAMING" && (p.Waypoints || []).length > 1 && !p.ObjectClassName ? "<span class='pill r' title='Ignores the route'>ROAMING</span>" : "<span class='pill" + (bad ? " r" : "") + "'>" + esc(p.Behaviour) + "</span>";
@@ -611,13 +624,14 @@
     if (SEL !== null && P[SEL]) h += patrolEditor(P[SEL], SEL);
     return h + "</div>";
   }
-  function STYLE_BTNS(target) { var crashBtn = target === "all" || (F.ps && F.ps.j.Patrols[target] && F.ps.j.Patrols[target].ObjectClassName) ? "<button data-style='crash|" + target + "'>Guard the crash (walk circles)</button>" : ""; return crashBtn + [["route", "Follow their route"], ["local", "Roam near home"], ["alert", "Alert (react to gunshots)"], ["guard", "Stand guard"], ["group", "Make it a group of 2-3"]].map(function (s) { return "<button data-style='" + s[0] + "|" + target + "'>" + s[1] + "</button>"; }).join(""); }
+  function STYLE_BTNS(target) { var crashBtn = target === "all" || (F.ps && F.ps.j.Patrols[target] && F.ps.j.Patrols[target].ObjectClassName) ? "<button data-style='crash|" + target + "'>Guard the crash (walk circles)</button>" : ""; return crashBtn + [["area", "Keep in its area"], ["route", "Follow their route"], ["local", "Roam near home"], ["alert", "Alert (react to gunshots)"], ["guard", "Stand guard"], ["group", "Make it a group of 2-3"]].map(function (s) { return "<button data-style='" + s[0] + "|" + target + "'>" + s[1] + "</button>"; }).join(""); }
   function applyStyle(p, s) {
     if (s === "route") { if ((p.Waypoints || []).length > 1) { p.Behaviour = "LOOP_OR_ALTERNATE"; if (p.Speed === "STATIC") p.Speed = "WALK"; } }
     if (s === "local") { if (!p.ObjectClassName) p.Behaviour = "ROAMING_LOCAL"; if (p.Speed === "STATIC") p.Speed = "WALK"; }
     if (s === "alert") { p.ThreatDistanceLimit = Math.max(+p.ThreatDistanceLimit, 500); p.NoiseInvestigationDistanceLimit = Math.max(+p.NoiseInvestigationDistanceLimit, 400); if (p.UnderThreatSpeed !== "SPRINT") p.UnderThreatSpeed = "SPRINT"; }
     if (s === "guard") { p.Behaviour = "HALT"; p.Speed = "STATIC"; p.UnderThreatSpeed = "SPRINT"; }
-    if (s === "crash") { if (!p.ObjectClassName) return; var w = []; for (var k = 0; k < 6; k++) { var an = k * Math.PI / 3; w.push([Math.round(Math.cos(an) * 18 * 100) / 100, 0, Math.round(Math.sin(an) * 18 * 100) / 100]); } p.Waypoints = w; p.Behaviour = "LOOP"; p.Speed = "WALK"; p.UnderThreatSpeed = "SPRINT"; p.MinSpreadRadius = 0; p.MaxSpreadRadius = 4; return; }
+    if (s === "crash") { if (!p.ObjectClassName) return; p.Waypoints = []; p.Behaviour = "LOOP_OR_ALTERNATE"; p.Speed = p.Speed === "STATIC" ? "WALK" : p.Speed; p.UnderThreatSpeed = "SPRINT"; if (!(+p.MaxSpreadRadius >= 8)) { p.MinSpreadRadius = 5; p.MaxSpreadRadius = 20; } return; }
+    if (s === "area") { keepInArea(p); return; }
     if (s === "group") { if (Math.abs(+p.NumberOfAI) <= 1) { p.NumberOfAI = 2; p.NumberOfAIMax = 3; if (!p.Formation) p.Formation = "Column"; } }
   }
   function patrolEditor(p, i) {
@@ -716,8 +730,10 @@
     out.push(who + " (" + (p.Faction || "?") + ", wearing " + (p.Loadout || "default gear") + ") spawn " + at + ".");
     var spd = { STATIC: "stand still", WALK: "walk", JOG: "jog", SPRINT: "sprint", RANDOM: "move at a random pace", RANDOM_NONSTATIC: "move at a random pace" }[p.Speed] || "move (speed not valid)";
     if (b === "ROAMING") out.push(obj ? "They don't guard it: they search the buildings around it for 5 to 10 minutes, then leave and walk to the nearest roaming town, then the next, across the map." : "They search buildings near the start for 5 to 10 minutes, then " + spd + " off to the nearest roaming town, then the next, across the map." + (wps > 1 ? " The other " + (wps - 1) + " route points are never used." : ""));
-    else if (b === "ROAMING_LOCAL") out.push("They " + spd + " from building to building near " + (obj ? "it" : "their start") + " and stay in that area (if there are fewer than 3 buildings nearby, they wander to roaming towns instead).");
+    else if (b === "ROAMING_LOCAL") out.push("They " + spd + " from building to building near " + (obj ? "it" : "their start") + ". When fewer than 3 unvisited buildings are left, they walk to the nearest roaming town and carry on there, so they can drift away over time.");
+    else if (obj && !wps && b !== "HALT" && p.Speed !== "STATIC") out.push("They stay with it: Expansion makes 8 to 10 points in a circle " + (+p.MinSpreadRadius || 5) + " to " + Math.max(+p.MaxSpreadRadius || 0, (+p.MinSpreadRadius || 5) + 5) + " m around each crash (skipping water), and they " + spd + " that circle.");
     else if (obj && wps > 1 && b !== "HALT" && p.Speed !== "STATIC") out.push("They stay with it, " + spd + "ing a " + wps + "-point loop around it so they're never standing still.");
+    else if (!obj && wps > 1 && routeSpan(p) < 1 && +p.MaxSpreadRadius > 0 && b !== "HALT" && p.Speed !== "STATIC") out.push("They stay in their area: each spawn, Expansion scatters their " + wps + " points " + (+p.MinSpreadRadius || 0) + " to " + p.MaxSpreadRadius + " m around the spot, and they " + spd + " between them " + (b === "LOOP" ? "in a loop" : "back and forth") + ".");
     else if (b === "HALT" || p.Speed === "STATIC" || wps < 2 && !obj) out.push("They stay on their spot" + (p.DefaultStance && p.DefaultStance !== "STANDING" ? ", " + lc(p.DefaultStance) : "") + " until they spot someone.");
     else if (b === "HALT_OR_LOOP" || b === "HALT_OR_ALTERNATE") out.push("Each spawn it's a coin flip: they either stand still, or " + spd + " their " + wps + "-point route.");
     else if (b === "ONCE") out.push("They " + spd + " their " + wps + "-point route once, then stop at the end.");
