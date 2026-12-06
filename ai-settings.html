@@ -477,7 +477,8 @@
       if (multi.length) add("bad", "AI camp entries with more than 1 bandit: " + multi.join(", "), "In an AI camp, Expansion spawns one bandit per entry and counts NumberOfAI as the kill total. An entry with 2+ bandits makes the total bigger than the number of entries, so the camp can error or never finish. Use one entry per bandit (NumberOfAI 1), or make it an AI patrol quest.", [["tab:quests", "See them"]]);
       if (badQ) add("bad", badQ + " quest bandits have a speed or behaviour Expansion doesn't know", "For example Speed \"1.0\". Expansion turns it into an error value, so they may not move right.", [["q:fixspeed", "Fix them"], ["tab:quests", "See them"]]);
       if (Object.keys(loQ).length) add("bad", "Quest bandits use loadouts that don't exist: " + Object.keys(loQ).join(", "), "They spawn without that gear.", [["tab:quests", "See them"]]);
-      if (haltQ) add("warn", haltQ + " of " + totQ + " quest bandits stand still until they see a player", "That's HALT and STATIC. Camps look frozen and players can pick them off one at a time. Alert camp makes each walk between its spot and one 15 m away, sprint when fighting, and come to gunshots from 400 m.", [["q:alert", "Make every camp alert"], ["tab:quests", "Choose per bandit"]]);
+      var stillQ = 0; F.quests.forEach(function (q) { qSp(q).forEach(function (sp) { if (sp.Behaviour === "HALT" || sp.Speed === "STATIC" || /^HALT_OR/.test(sp.Behaviour) || (sp.Waypoints || []).length < 2 && !(+sp.MaxSpreadRadius > 0)) stillQ++; }); });
+      if (stillQ) add("warn", stillQ + " of " + totQ + " quest bandits stand still (or might)", "HALT, STATIC, a HALT_OR_ choice (a coin flip to stand still) or a single point all mean standing on the spot until they see a player, so they're easy to pick off. 'Keep moving' makes every one patrol: a bandit with its own route walks it; a single spot gets 3 points that Expansion scatters around it each spawn (4 to 10 m outside, 2 to 4 m in underground, bunker, tower and school camps so they stay inside), and they loop between them. They sprint when fighting.", [["q:patrol", "Make every quest bandit patrol"], ["tab:quests", "Choose per bandit"]]);
       if (slowQ) add("info", slowQ + " quest bandits don't sprint when fighting", "They react slower once they spot you.", [["q:fast", "Make them sprint when fighting"]]);
       var ringQ = 0; F.quests.forEach(function (q) { qSp(q).forEach(function (sp) { if (+sp.MinDistRadius > 0) ringQ++; }); });
       if (ringQ) add("bad", ringQ + " quest bandits won't spawn if any player is already close to them", "Expansion only spawns a patrol when every player near it is between 'not closer than' (MinDistRadius) and 'within' (MaxDistRadius). If anyone is closer than MinDistRadius, nothing spawns until they step back out. That's the other reason players have to leave and come back: they got to the camp before the bandits could spawn (the total limit was full, they drove in fast, or they logged in right at the camp), and now they're standing too close. Fix: set 'not closer than' to 0 and 'within' to 400 m, so the bandits always spawn once any player gets within 400 m (they only exist while someone has the quest).", [["qring", "Always spawn for quests (0 to 400 m)"]]);
@@ -493,7 +494,7 @@
     else if (code === "fixroam" || code === "fixroamlocal") ps.Patrols.forEach(function (p) { if (p.Behaviour === "ROAMING" && !p.ObjectClassName && (p.Waypoints || []).length > 1) { p.Behaviour = code === "fixroam" ? "LOOP_OR_ALTERNATE" : "ROAMING_LOCAL"; if (code === "fixroam" && p.Speed === "STATIC") p.Speed = "WALK"; } });
     else if (code === "objstay") ps.Patrols.forEach(function (p) { if (p.ObjectClassName && (p.Behaviour === "ROAMING" || p.Behaviour === "ROAMING_LOCAL")) applyStyle(p, "crash"); });
     else if (code === "sprint") ps.Patrols.forEach(function (p) { p.UnderThreatSpeed = "SPRINT"; });
-    else if (/^q:/.test(code)) F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, code.slice(2), si); }); });
+    else if (/^q:/.test(code)) F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, code.slice(2), si, questIndoor(q)); }); });
     else if (/^setlo:/.test(code)) { var a = code.split(":"); ps.Patrols[+a[1]].Loadout = a[2]; }
     else if (code === "resp1200" || code === "resp1800") ps.RespawnTime = code === "resp1200" ? 1200 : 1800;
     else if (code === "lbraise") { var g = ps.LoadBalancingCategories.Global; if (g) g.forEach(function (r) { if (+r.MaxPatrols > -1) r.MaxPatrols = Math.max(+r.MaxPatrols, +r.MaxPatrols + 10); }); }
@@ -822,8 +823,18 @@
 
   // ---------- quest bandits ----------
   var QSEL = null;
-  function applyQStyle(sp, st, si) {
+  function questIndoor(q) { return /underground|bunker|tower|prison|school|indoor|building|roof|cave/i.test((q.j.ObjectiveText || "") + " " + q.p.split("/").pop()); }
+  function applyQStyle(sp, st, si, indoor) {
     var wps = sp.Waypoints = sp.Waypoints || [];
+    if (st === "patrol") {
+      var wq = sp.Waypoints || []; if (!wq.length) return;
+      if (V.Speed.indexOf(sp.UnderThreatSpeed) < 0) sp.UnderThreatSpeed = "SPRINT";
+      if (sp.Speed === "STATIC" || V.Speed.indexOf(sp.Speed) < 0) sp.Speed = "WALK";
+      if (routeSpan(sp) >= 2) { sp.Behaviour = "LOOP_OR_ALTERNATE"; return; }
+      var spot = wq[0].slice(); sp.Waypoints = [spot.slice(), spot.slice(), spot.slice()]; sp.Behaviour = "LOOP";
+      if (indoor) { sp.MinSpreadRadius = 2; sp.MaxSpreadRadius = 4; } else { sp.MinSpreadRadius = 4; sp.MaxSpreadRadius = 10; }
+      return;
+    }
     if (st === "fixspeed") { if (V.Speed.indexOf(sp.Speed) < 0) sp.Speed = sp.Behaviour === "HALT" ? "STATIC" : "WALK"; if (V.Speed.indexOf(sp.UnderThreatSpeed) < 0) sp.UnderThreatSpeed = "SPRINT"; return; }
     if (st === "fast") { sp.UnderThreatSpeed = "SPRINT"; return; }
     if (st === "guard") { sp.Behaviour = "HALT"; sp.Speed = "STATIC"; sp.UnderThreatSpeed = "SPRINT"; return; }
@@ -836,7 +847,7 @@
     }
     if (st === "early") { if (sp.MinDistRadius !== undefined) { sp.MinDistRadius = 0; sp.MaxDistRadius = 400; if (+sp.DespawnRadius < 700) sp.DespawnRadius = 700; } }
   }
-  function QSTYLE_BTNS(t) { return [["alert", "Alert camp (pace about 15 m)"], ["guard", "Stand guard"], ["fast", "Sprint when fighting"], ["early", "Always spawn (0 to 400 m)"], ["fixspeed", "Fix invalid speeds"]].map(function (x) { return "<button data-qstyle='" + x[0] + "|" + t + "'>" + x[1] + "</button>"; }).join(""); }
+  function QSTYLE_BTNS(t) { return [["patrol", "Keep moving (patrol)"], ["alert", "Alert camp (pace about 15 m)"], ["guard", "Stand guard"], ["fast", "Sprint when fighting"], ["early", "Always spawn (0 to 400 m)"], ["fixspeed", "Fix invalid speeds"]].map(function (x) { return "<button data-qstyle='" + x[0] + "|" + t + "'>" + x[1] + "</button>"; }).join(""); }
   function paneQuests() {
     if (!F.quests.length) return "<div class='card'><div class='note warn'>Drop your ExpansionMod folder (with Quests) to see your quest bandits.</div></div>";
     var h = "<div class='card'><h2>Quest bandits</h2><p class='small muted' style='margin-top:0'>Bandits from your AI camp and AI patrol quest objectives. They use the same settings as patrols, but only spawn for players doing that quest, and each bandit entry counts as one patrol towards the Global limit. Changes keep your file names and quest numbers. To build new quests, use the <a href='quest-maker.html'>Quest maker</a>.</p>";
@@ -907,7 +918,7 @@
       else if (la[0] === "addset") tgt.Sets.push(blankItem("WEAPON"));
       render(); showRoll(); return; }
     if (d.qsel !== undefined) { QSEL = QSEL === d.qsel ? null : d.qsel; render(); return; }
-    if (d.qstyle) { var qs = d.qstyle.split("|"); if (qs[1] === "all") F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, qs[0], si); }); }); else { var qa = qs[1].split("."); applyQStyle(qSp(F.quests[+qa[0]])[+qa[1]], qs[0], +qa[1]); } render(); flash("Done. Download your changed files at the bottom."); return; }
+    if (d.qstyle) { var qs = d.qstyle.split("|"); if (qs[1] === "all") F.quests.forEach(function (q) { qSp(q).forEach(function (sp, si) { applyQStyle(sp, qs[0], si, questIndoor(q)); }); }); else { var qa = qs[1].split("."); applyQStyle(qSp(F.quests[+qa[0]])[+qa[1]], qs[0], +qa[1], questIndoor(F.quests[+qa[0]])); } render(); flash("Done. Download your changed files at the bottom."); return; }
     if (d.qrevert !== undefined) { var qr = d.qrevert.split("."), qq = F.quests[+qr[0]], b0 = qBase(+qr[0], +qr[1]); if (qq.j.AISpawns) qq.j.AISpawns[+qr[1]] = b0; else qq.j.AISpawn = b0; render(); return; }
     if (d.revert !== undefined) { F.ps.j.Patrols[+d.revert] = JSON.parse(JSON.stringify(BASEP[+d.revert])); render(); return; }
     if (d.lbadd) { var cat = F.ps.j.LoadBalancingCategories[d.lbadd], last = cat[cat.length - 1] || { MinPlayers: 0, MaxPlayers: 255, MaxPatrols: -1 }; cat.push({ MinPlayers: last.MaxPlayers + 1, MaxPlayers: 255, MaxPatrols: last.MaxPatrols }); render(); return; }
