@@ -126,6 +126,17 @@
     <div id="checks"></div>
   </div>
 
+  <div class="card off" id="cV">
+    <h2><span class="n">V</span>Vehicles you sell</h2>
+    <p class="small muted" style="margin:0 0 8px">Every car, truck, boat and helicopter in your market, checked against your types and map spawns, so bought vehicles don't disappear. Works whether you stay on this map or move.</p>
+    <div id="veh"></div>
+  </div>
+
+  <div class="card off" id="cM">
+    <h2><span class="n">M</span>Moving to another map: items, mods and what's done by hand</h2>
+    <div id="move"></div>
+  </div>
+
   <div class="card off" id="c4">
     <h2><span class="n">4</span>How far from my BRAZZ &amp; BLOOD setup?</h2>
     <p class="small muted" style="margin:0 0 8px">Load your real BRAZZ &amp; BLOOD files once and click <b>Remember this as my BRAZZ setup</b>. It's saved in this browser only (never uploaded). After that, load any other setup, like a fresh vanilla server, and this shows what it's missing compared with yours.</p>
@@ -169,7 +180,7 @@
     var p = "/" + (f.webkitRelativePath || f.name).replace(/\\/g, "/");
     if (PRIVATE.test(p) || /webhook/i.test(f.name)) return false;
     if (/\.(xml|map|c)$/i.test(f.name)) return f.size < 40e6;
-    if (/\.json$/i.test(f.name)) return f.size < 20e6;
+    if (/\.(json|dze)$/i.test(f.name)) return f.size < 20e6;
     return false;
   }
   function read(list) {
@@ -183,7 +194,7 @@
     });
   }
   $("pick").addEventListener("change", function () { read(this.files); this.value = ""; });
-  $("clear").onclick = function () { FILES = []; SKIP = 0; R = null; USEOVR = {}; msg(""); run(); };
+  $("clear").onclick = function () { FILES = []; FRESH = []; SKIP = 0; R = null; USEOVR = {}; msg(""); run(); };
   (function () {
     var el = $("drop");
     ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
@@ -227,7 +238,7 @@
   // ---------- run everything ----------
   function run() {
     var has = FILES.length > 0;
-    ["c2", "c3", "c4", "c5"].forEach(function (id) { $(id).classList.toggle("off", !has || !MAPS); });
+    ["c2", "c3", "cV", "cM", "c4", "c5"].forEach(function (id) { $(id).classList.toggle("off", !has || !MAPS); });
     if (!has || !MAPS) { $("inv").innerHTML = ""; return; }
     try { runInner(); } catch (e) { msg("<b>Something in your files stopped the checks:</b> " + esc(e && e.message || e), true); if (window.console) console.error(e); }
   }
@@ -258,7 +269,7 @@
       R.plan = plan; R.move = B.runMove(FILES, target, plan);
       drawPlan(plan, tk);
     }
-    drawChecks(); drawGap(); drawDl();
+    drawChecks(); drawVeh(); drawMove(); drawGap(); drawDl();
   }
   $("target").addEventListener("change", run);
 
@@ -382,6 +393,206 @@
     return how.length ? { text: t, how: how.join(" and ") } : null;
   }
 
+  // ---------- vehicles you sell ----------
+  var VAN = null, FRESH = [], DIKEEP = {}, VEHOPT = { days: 14, mode: "raise", add: true, events: true }, MODLINE = "";
+  fetch("vanilla-maps.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { VAN = d; VAN.set = {}; d.vanilla.concat(d.baseGame).forEach(function (n) { VAN.set[n] = 1; }); run(); }).catch(function () {});
+  var VEHPART = /wheel|carbattery|truckbattery|helicopterbattery|aviation_battery|sparkplug|glowplug|igniter|hydraulic|radiator/i;
+  var BOATY = /boat|watercraft|rfwc|seadoo|zodiac|jonboat|whaler|carp/i;
+  function life(s) { if (s == null) return "not set"; s = +s; if (s < 120) return s + " seconds"; if (s < 7200) return Math.round(s / 60) + " minutes"; if (s < 172800) return Math.round(s / 3600) + " hours"; return Math.round(s / 86400) + " days"; }
+  function typeIndex(files) {
+    var ix = {};
+    files.forEach(function (f) { var re = /<type\s+name="([^"]+)"\s*>([\s\S]*?)<\/type>/g, m; while ((m = re.exec(f.text))) { var lt = /<lifetime>\s*(\d+)\s*<\/lifetime>/.exec(m[2]), no = /<nominal>\s*(\d+)/.exec(m[2]); ix[lc(m[1])] = { name: m[1], file: f.path, life: lt ? +lt[1] : null, nominal: no ? +no[1] : 0 }; } });
+    return ix;
+  }
+  function eventFiles(list, core) {
+    var ce = core ? B.parseCore(core.text) : [], want = {};
+    ce.forEach(function (c) { if (c.type === "events") want[lc(c.folder + "/" + c.file)] = 1; });
+    return list.filter(function (f) { var p = lc(f.path.replace(/\\/g, "/")); return /(^|\/)db\/events\.xml$/.test(p) || want[p.split("/").slice(-2).join("/")]; });
+  }
+  function parseEvents(f) {
+    var out = [], re = /<event\s+name="([^"]+)"\s*>([\s\S]*?)<\/event>/g, m;
+    while ((m = re.exec(f.text))) { var a = /<active>\s*(\d)/.exec(m[2]), n = /<nominal>\s*(\d+)/.exec(m[2]); out.push({ file: f.path, name: m[1], active: a ? +a[1] : 0, nominal: n ? +n[1] : 0, cars: (m[2].match(/type="([^"]+)"/g) || []).map(function (x) { return x.slice(6, -1); }) }); }
+    return out;
+  }
+  function vehScan() {
+    var S = R.S, ix = typeIndex(R.typeFiles), sold = {}, core = one(/(^|\/)cfgeconomycore\.xml$/i);
+    S.marketOrder.forEach(function (k) { var m = S.market[k]; (m.obj.Items || []).forEach(function (it) {
+      if (!(it.SpawnAttachments || []).some(function (a) { return VEHPART.test(a); })) return;
+      [it.ClassName].concat(it.Variants || []).forEach(function (c) { if (c && !sold[lc(c)]) sold[lc(c)] = { cls: c, market: m.name, boat: BOATY.test(c + " " + m.name) }; });
+    }); });
+    var ign = {}, ig = one(/(^|\/)cfgignorelist\.xml$/i); if (ig) (ig.text.match(/<type\s+name="([^"]+)"/g) || []).forEach(function (x) { ign[lc(x.replace(/^.*name="|"$/g, ""))] = 1; });
+    var evs = []; eventFiles(FILES, core).forEach(function (f) { evs = evs.concat(parseEvents(f)); });
+    var onMap = {}; evs.forEach(function (e) { if (e.active && e.nominal > 0) e.cars.forEach(function (c) { (onMap[lc(c)] = onMap[lc(c)] || []).push(e); }); });
+    var want = VEHOPT.days * 86400, rows = [];
+    Object.keys(sold).sort().forEach(function (k) {
+      var v = sold[k], t = ix[k], r = { cls: t ? t.name : v.cls, market: v.market, boat: v.boat, t: t, ignored: !!ign[k], events: onMap[k] || [], fix: [] };
+      if (r.ignored) r.note = "On your ignore list, so it's left exactly as you set it.";
+      else {
+        if (!t) { r.note = "No types entry, so you don't control how long it stays."; if (VEHOPT.add) r.fix.push("add"); }
+        else if (t.life == null || (VEHOPT.mode === "raise" ? t.life < want : t.life !== want)) { r.note = "Stays " + life(t.life) + " if nobody uses it."; r.fix.push("life"); }
+        if (r.events.length) { r.note = (r.note ? r.note + " " : "") + "Also spawns on the map (" + r.events.map(function (e) { return e.name; }).join(", ") + " is on), and those count against bought ones."; if (VEHOPT.events) r.fix.push("event"); }
+      }
+      rows.push(r);
+    });
+    return { rows: rows, want: want, evs: evs, sold: sold };
+  }
+  function drawVeh() {
+    var V = R.veh = vehScan(), rows = V.rows, bad = rows.filter(function (r) { return r.fix.length; }), ign = rows.filter(function (r) { return r.ignored; });
+    var noT = rows.filter(function (r) { return !r.t && !r.ignored; }), evOn = rows.filter(function (r) { return r.events.length && !r.ignored; });
+    var byLife = {}; rows.forEach(function (r) { if (r.t && !r.ignored) { var k = life(r.t.life); byLife[k] = (byLife[k] || 0) + 1; } });
+    var h = "<p class='small' style='margin:0 0 8px'>Found <b>" + rows.length + "</b> vehicles in your market (cars, trucks, boats, helicopters). How long they stay now: " + Object.keys(byLife).map(function (k) { return "<b>" + byLife[k] + "</b> at " + esc(k); }).join(", ") + ".</p>";
+    h += "<div class='note'><b>Why bought vehicles disappear.</b> Each vehicle's <b>lifetime</b> in types is how long it stays when nobody uses it; after that the server cleans it up. And if a vehicle map spawn (an event in events.xml) is on for that car, the server keeps only that many on the map, and cars players bought count too, so extras get deleted. You sell vehicles, so map spawns for them should be off and lifetimes long.</div>";
+    h += "<div class='row' style='margin:10px 0;gap:14px;flex-wrap:wrap'>" +
+      "<label>Keep vehicles for <select id='vDays'>" + [7, 14, 30, 45].map(function (d) { return "<option value='" + d + "'" + (VEHOPT.days === d ? " selected" : "") + ">" + d + " days" + (d === 14 ? " (recommended)" : "") + "</option>"; }).join("") + "</select></label>" +
+      "<label><select id='vMode'><option value='raise'" + (VEHOPT.mode === "raise" ? " selected" : "") + ">Only raise ones that are shorter</option><option value='all'" + (VEHOPT.mode === "all" ? " selected" : "") + ">Set every vehicle to exactly this</option></select></label>" +
+      "<label class='small'><input type='checkbox' id='vAdd'" + (VEHOPT.add ? " checked" : "") + "> Add a types entry for vehicles that have none (" + noT.length + ")</label>" +
+      "<label class='small'><input type='checkbox' id='vEv'" + (VEHOPT.events ? " checked" : "") + "> Turn off map spawns for vehicles you sell (" + uniq(evOn.reduce(function (a, r) { return a.concat(r.events.map(function (e) { return e.name; })); }, [])).length + " on)</label></div>";
+    h += "<p class='small muted' style='margin:0 0 8px'>Longer means bought vehicles are safe while players are away, but abandoned ones sit on the map longer (a little more server load). 14 days matches your donor cars. Players can also park in the Expansion garage, which keeps a vehicle off the map entirely.</p>";
+    var line = function (r) { return "<tr><td><b>" + esc(r.cls) + "</b><div class='small muted'>" + esc(r.market) + (r.t ? " &middot; " + esc(base(r.t.file)) : "") + "</div></td><td class='small'>" + esc(r.note || "Fine.") + "</td><td class='small'>" + (r.fix.length ? r.fix.map(function (x) { return { add: "Adds an entry, " + VEHOPT.days + " days", life: "Set to " + VEHOPT.days + " days", event: "Map spawn turned off" }[x]; }).join("<br>") : "") + "</td></tr>"; };
+    h += bad.length ? "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + bad.length + " vehicles fixed in the download</b><div class='scroll' style='max-height:340px'><table><tr><th>Vehicle</th><th>Now</th><th>In the download</th></tr>" + bad.map(line).join("") + "</table></div></div></div>" : "<div class='st'><span class='i ok'>&#10003;</span><div><b class='h'>Every vehicle you sell is set up to stay.</b></div></div>";
+    if (ign.length) h += "<div class='st'><span class='i info'>i</span><div><b class='h'>" + ign.length + " left alone: they're on your cfgIgnoreList</b><div class='m'>" + esc(ign.map(function (r) { return r.cls; }).join(", ")) + ". The server removes these at restart, so bought ones won't stay. You set this on purpose, so nothing changes.</div></div></div>";
+    h += "<details><summary class='small'>Show all " + rows.length + " vehicles</summary><div class='scroll' style='max-height:340px'><table><tr><th>Vehicle</th><th>Now</th><th></th></tr>" + rows.map(line).join("") + "</table></div></details>";
+    $("veh").innerHTML = h;
+  }
+  $("veh").addEventListener("change", function (e) {
+    var id = e.target.id;
+    if (id === "vDays") VEHOPT.days = +e.target.value; else if (id === "vMode") VEHOPT.mode = e.target.value; else if (id === "vAdd") VEHOPT.add = e.target.checked; else if (id === "vEv") VEHOPT.events = e.target.checked; else return;
+    drawVeh(); drawDl();
+  });
+
+  // ---------- moving to another map: Deer Isle items, mods, systems ----------
+  var MODKB = [
+    { re: /deer\s*isle|deerisle/i, v: "remove", t: "Part of the Deer Isle map itself (its settings, items and fixes). It only belongs on Deer Isle. Leave it off the new server." },
+    { re: /spawner\s*bubaku|bubaku/i, v: "spots", t: "Spawns loot and AI at set spots when a player walks in. Your spots are Deer Isle places, which don't exist on the new map. Leave it off, or build new spots for the new map." },
+    { re: /namalsk/i, v: "remove", t: "Made for the Namalsk map. Leave it off." },
+    { re: /watercraft|rfwc|gebs|boat|zodiac|seadoo/i, v: "water", t: "Boats." },
+    { re: /^(communityonlinetools|permissionsframework|dna_logging|eventmanagerlog|configs|cf|dabs.?framework|community.?framework)$/i, v: "keep", t: "Framework or admin tool. Works on any map." }
+  ];
+  var POS = /-?\d{3,5}(?:\.\d+)?[ ,]+\s*-?\d{1,4}(?:\.\d+)?[ ,]+\s*-?\d{3,5}(?:\.\d+)?/g;
+  function countSpots(t) { return (String(t).match(POS) || []).length; }
+  function profileFolders() {
+    var root = R.root || "", by = {};
+    FILES.forEach(function (f) { var p = f.path.replace(/\\/g, "/"); if (root && p.indexOf(root) === 0) return; var parts = p.split("/"); if (parts.length < 3) return; var k = parts[1]; (by[k] = by[k] || []).push(f); });
+    return by;
+  }
+  function deerOnly() {
+    var db = R.typeFiles.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path.replace(/\\/g, "/")); })[0];
+    if (!db || !VAN) return { db: null, names: [] };
+    var fresh = {}, ft = FRESH.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path); })[0];
+    if (ft) (ft.text.match(/<type\s+name="([^"]+)"/g) || []).forEach(function (x) { fresh[lc(x.replace(/^.*name="|"$/g, ""))] = 1; });
+    var names = (db.text.match(/<type\s+name="([^"]+)"/g) || []).map(function (x) { return x.replace(/^.*name="|"$/g, ""); }).filter(function (n) { return !VAN.set[lc(n)] && !fresh[lc(n)]; });
+    var all = names; names = names.filter(function (n) { return !DIKEEP[n]; });
+    return { db: db, names: names, all: all };
+  }
+  function drawMove() {
+    var moving = R.target && R.target.key !== R.map.key;
+    R.mv = null;
+    if (!moving) { $("move").innerHTML = "<p class='small muted' style='margin:0'>Pick another map in step 2 to see what moves, what to leave behind, and what has to be redone by hand.</p>"; return; }
+    var T = R.target.name, MK = VAN && VAN.maps[R.target.key], M = R.mv = { items: deerOnly(), uses: [], mods: [], hand: [], rec: [], events: [] };
+    var h = "";
+    // 1. items that only exist with Deer Isle
+    var set = {}; M.items.names.forEach(function (n) { set[lc(n)] = 1; });
+    if (M.items.all.length) {
+      var where = {};
+      R.S.marketOrder.forEach(function (k) { var m = R.S.market[k]; (m.obj.Items || []).forEach(function (it) { [it.ClassName].concat(it.Variants || []).forEach(function (c) { if (c && set[lc(c)]) (where["Market: " + m.name] = where["Market: " + m.name] || []).push(c); }); }); });
+      FILES.forEach(function (f) { if (!/\.xml$/i.test(f.path) || /(^|\/)db\/types\.xml$/i.test(f.path) || /cfgignorelist|mapgroup|mapcluster|cfgeventspawns/i.test(f.path)) return; var hit = uniq((f.text.match(/(?:name|type)="([^"]+)"/g) || []).map(function (x) { return x.replace(/^.*="|"$/g, ""); }).filter(function (c) { return set[lc(c)]; })); if (hit.length) where[f.path] = hit; });
+      M.uses = Object.keys(where).map(function (k) { return { where: k, list: uniq(where[k]) }; });
+      h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + M.items.names.length + " items only exist with the Deer Isle mod</b><div class='m'>They're in your db/types.xml but in no vanilla map's types. Without Deer Isle loaded, the server can't find them and fills the log with errors. <b>In the download they come out of db/types.xml</b> and are kept in their own file, <b>KEPT ASIDE/deerisle_only_types.xml</b> (not for the server, it's your record if you go back).</div><details><summary class='small'>Show the items (untick any you want to keep in db/types.xml)</summary><div class='small' style='columns:3 200px;margin-top:6px'>" + M.items.all.map(function (n) { return "<label style='display:block'><input type='checkbox' data-di='" + esc(n) + "'" + (DIKEEP[n] ? "" : " checked") + "> " + esc(n) + "</label>"; }).join("") + "</div></details>" +
+        (M.uses.length ? "<div class='m' style='margin-top:6px'><b>They're also used in " + M.uses.length + " other files.</b> Take them out of these too (the list is in the checklist):</div><ul>" + M.uses.map(function (u) { return "<li>" + esc(u.where) + ": " + esc(u.list.slice(0, 12).join(", ")) + (u.list.length > 12 ? " and " + (u.list.length - 12) + " more" : "") + "</li>"; }).join("") + "</ul>" : "") + "</div></div>";
+    } else h += "<div class='st'><span class='i ok'>&#10003;</span><div><b class='h'>No Deer Isle-only items in your db/types.xml.</b></div></div>";
+    // 2. mods
+    var pf = profileFolders(), water = MK ? MK.boatSpots : null;
+    var modNames = uniq(Object.keys(pf).concat((MODLINE.match(/@[^;"\s]+/g) || []).map(function (x) { return x.slice(1); })));
+    modNames.forEach(function (n) {
+      var kb = MODKB.filter(function (k) { return k.re.test(n); })[0], v = kb ? kb.v : "keep", t = kb ? kb.t : "", spots = 0, files = [];
+      (pf[n] || []).forEach(function (f) { var c = countSpots(f.text); if (c >= 3) { spots += c; files.push(f.path.replace(/\\/g, "/").split("/").slice(2).join("/") + " (" + c + ")"); } });
+      if (v === "water") { var bt = /gebs/i.test(n) ? "Fishing boats and gear (Gebs)." : "Boats."; if (water === 0) { v = "remove"; t = bt + " " + T + " has no boat spawns in its own files (no sea or big lakes), so boats have nowhere to go. Leave it off and take the boat traders and boat market files out."; } else if (water != null && water < 30) { v = "check"; t = bt + " " + T + " has lakes and rivers only (" + water + " boat spots in its own files). Boats work, but only there. Keep it if your players use them."; } else { v = "keep"; t = bt + " " + T + " has open water (" + water + " boat spots in its own files)."; } }
+      if (v === "keep" && spots) { v = "spots"; t = (t ? t + " " : "") + "Its settings hold map positions, so they need new spots for " + T + "."; }
+      if (v === "keep" && !t) t = "Nothing in its settings is tied to the map. Carry it over.";
+      M.mods.push({ name: n, v: v, t: t, files: files, fromLine: !pf[n] });
+    });
+    var VW = { remove: ["bad", "Leave behind"], spots: ["warn", "Needs new spots"], check: ["info", "Your call"], keep: ["ok", "Carry over"] };
+    h += "<h3 style='margin:16px 0 4px'>Mods</h3><p class='small muted' style='margin:0 0 6px'>Found from your profiles folders" + (MODLINE ? " and your mod list" : "") + ". To check mods that have no profiles folder (map mods, fixes), paste your server's <b>-mod=</b> line here:</p><textarea id='modLine' rows='2' style='width:100%' placeholder='-mod=@CF;@DeerIsle;@SpawnerBubaku;...'>" + esc(MODLINE) + "</textarea>";
+    ["remove", "spots", "check", "keep"].forEach(function (k) { var L = M.mods.filter(function (m) { return m.v === k; }); if (!L.length) return;
+      h += "<div class='st'><span class='i " + VW[k][0] + "'>" + { bad: "&#10005;", warn: "!", info: "i", ok: "&#10003;" }[VW[k][0]] + "</span><div><b class='h'>" + VW[k][1] + " (" + L.length + ")</b><ul>" + L.map(function (m) { return "<li><b>" + esc(m.name) + "</b>: " + esc(m.t) + (m.files.length ? " <span class='muted'>Files with spots: " + esc(m.files.slice(0, 6).join(", ")) + (m.files.length > 6 ? "..." : "") + "</span>" : "") + "</li>"; }).join("") + "</ul></div></div>"; });
+    // boat market files on a map without water
+    if (water === 0) { var bm = R.S.marketOrder.filter(function (k) { return BOATY.test(R.S.market[k].name); }).map(function (k) { return R.S.market[k].name; }); if (bm.length) M.rec.push("Take the boat market files out (" + bm.length + "): " + bm.join(", ") + ". And the boat traders."); }
+    // 3. by hand
+    var hand = function (label, list, how) { if (list.length) M.hand.push({ label: label, list: list, how: how }); };
+    hand("Trader zones", FILES.filter(function (f) { return /traderzones\/[^\/]+\.json$/i.test(f.path); }).map(function (f) { return base(f.path); }), "Pick each trader area on " + T + ", then set the zone's Position and Radius.");
+    hand("Placed traders and buildings (.map)", FILES.filter(function (f) { return /\.map$/i.test(f.path) && !/areaflags/i.test(f.path); }).map(function (f) { return base(f.path) + " (" + (f.text.split(/\r?\n/).filter(function (l) { return l.trim(); }).length) + " objects)"; }), "Rebuild each trader spot in the DayZ Editor on " + T + " and export new .map files.");
+    hand("Custom builds (DayZ Editor files)", FILES.filter(function (f) { return /\.dze$/i.test(f.path); }).map(function (f) { return base(f.path); }), "These are your Deer Isle builds (traders, arenas, rooms). Rebuild them on " + T + "; the old ones can't be moved.");
+    hand("Expansion settings with map positions", FILES.filter(function (f) { return /settings\/(spawnsettings|safezonesettings|mapsettings|aipatrolsettings|ailocationsettings|airdropsettings|garagesettings|territorysettings|basebuildingsettings)[^\/]*\.json$/i.test(f.path); }).map(function (f) { return base(f.path); }), "Player spawns, safe zones, map markers, AI patrols, airdrops: set new positions for " + T + ". Use the AI setup page for patrols after.");
+    hand("Quest spots (Expansion quests)", uniq(FILES.filter(function (f) { return /quests\/(objectives|npcs)\//i.test(f.path) && countSpots(f.text) > 0; }).map(function (f) { return base(f.path); })), "Quest NPCs and objective spots (travel, camps, deliveries, AI) need new positions.");
+    hand("Other mod settings with spots", M.mods.filter(function (m) { return m.v === "spots"; }).map(function (m) { return m.name; }), "Set new spots in each, or leave the mod off.");
+    h += "<h3 style='margin:16px 0 4px'>Done by hand on " + esc(T) + "</h3><p class='small muted' style='margin:0 0 6px'>Map spots can't be moved automatically: a spot on Deer Isle is a random field, sea or mountain on " + esc(T) + ". Do these in this order (traders first, so players have somewhere to go):</p><ol class='small' style='padding-left:20px;margin:0'>" + M.hand.map(function (x) { return "<li><b>" + esc(x.label) + "</b> (" + x.list.length + "): " + esc(x.how) + "<details><summary>Show</summary>" + esc(x.list.join(", ")) + "</details></li>"; }).join("") + "</ol>";
+    // 4. what the new map needs
+    if (MK) {
+      var sold = R.veh ? R.veh.sold : {}, ev = MK.vehicleEvents, fe = FRESH.filter(function (f) { return /(^|\/)db\/events\.xml$/i.test(f.path); })[0];
+      var evl = fe ? parseEvents(fe) : Object.keys(ev).map(function (k) { return { name: k, active: ev[k].active, nominal: ev[k].nominal, cars: ev[k].cars }; });
+      M.events = evl.filter(function (e) { return e.active && e.nominal > 0 && e.cars.some(function (c) { return sold[lc(c)]; }); });
+      if (M.events.length) M.rec.push("On a fresh " + T + " these vehicle map spawns are on, for cars you sell: " + M.events.map(function (e) { return e.name + " (" + e.nominal + ")"; }).join(", ") + ". Turn them off (active 0) in its db/events.xml or bought cars of that kind get deleted." + (fe ? " Done for you in the download." : " Load the fresh mission below and the download does it."));
+      if (R.target.key === "sakhal") M.rec.push("Sakhal is a cold map. Players need warm clothes and heat, so check your starter kit (SpawnSettings) and that warm clothing is in your loot and market.");
+      M.rec.push("Use " + T + "'s own map files from the fresh mission (areaflags, mapgroup files, env animal areas, cfgeventspawns, player spawns, effect areas, weather). Don't copy Deer Isle's.");
+    }
+    if (!FRESH.length) M.rec.push("Optional: load the fresh " + T + " mission below. The tool then uses its exact item list, and fixes its events.xml for the cars you sell.");
+    h += "<h3 style='margin:16px 0 4px'>What " + esc(T) + " needs</h3><ul class='small' style='padding-left:20px;margin:0'>" + M.rec.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    h += "<div class='row' style='margin-top:10px'><label class='btn sm'><input type='file' id='freshPick' webkitdirectory directory multiple>Load the fresh " + esc(T) + " mission</label><span class='small muted'>" + (FRESH.length ? "Loaded: " + FRESH.map(function (f) { return base(f.path); }).join(", ") : "Not loaded (the built-in list is used).") + "</span></div>";
+    $("move").innerHTML = h;
+  }
+  $("move").addEventListener("change", function (e) {
+    if (e.target.id === "modLine") { MODLINE = e.target.value; drawMove(); return; }
+    if (e.target.dataset && e.target.dataset.di) { if (e.target.checked) delete DIKEEP[e.target.dataset.di]; else DIKEEP[e.target.dataset.di] = 1; var op = e.target.closest("details"); drawMove(); drawDl(); var nd = $("move").querySelector("details"); if (op && nd) nd.open = true; return; }
+    if (e.target.id !== "freshPick") return;
+    var fl = Array.prototype.slice.call(e.target.files || []).filter(function (f) { return /(^|\/)(db\/types\.xml|db\/events\.xml)$/i.test((f.webkitRelativePath || f.name).replace(/\\/g, "/")); });
+    Promise.all(fl.map(function (f) { return f.text().then(function (t) { return { path: (f.webkitRelativePath || f.name).replace(/\\/g, "/"), text: t.replace(/^﻿/, "") }; }); })).then(function (got) { FRESH = got; toast(got.length ? "Loaded the fresh mission's types and events" : "No db/types.xml or db/events.xml in that folder"); run(); });
+  });
+
+  // ---------- extra files for the download ----------
+  function vehExtras(files, rel) {
+    var get = function (path) { var p = "mission/" + rel(path), f = files.filter(function (x) { return x.path === p; })[0]; if (f) return f; var o = FILES.filter(function (x) { return x.path === path; })[0]; f = { path: p, text: o ? o.text : "" }; files.push(f); return f; };
+    var eol = function (t) { return /\r\n/.test(t) ? "\r\n" : "\n"; }, notes = [];
+    var V = R.veh, want = VEHOPT.days * 86400;
+    if (V) {
+      var byFile = {}; V.rows.forEach(function (r) { if (r.fix.indexOf("life") >= 0) (byFile[r.t.file] = byFile[r.t.file] || {})[lc(r.t.name)] = 1; });
+      Object.keys(byFile).forEach(function (path) { var f = get(path), set = byFile[path];
+        f.text = f.text.replace(/(<type\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/type>)/g, function (all, o, n, b, c) { if (!set[lc(n)]) return all; var nb = /<lifetime>/.test(b) ? b.replace(/(<lifetime>\s*)\d+(\s*<\/lifetime>)/, "$1" + want + "$2") : b; if (nb !== b) notes.push(n + ": lifetime " + VEHOPT.days + " days (" + base(path) + ")"); return o + nb + c; }); });
+      var add = V.rows.filter(function (r) { return r.fix.indexOf("add") >= 0; });
+      var db = R.typeFiles.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path.replace(/\\/g, "/")); })[0];
+      if (add.length && db) { var f = get(db.path), e = eol(f.text), i1 = (/\n([ \t]*)<type\s/.exec(f.text) || [0, "    "])[1], i2 = (/\n([ \t]*)<nominal>/.exec(f.text) || [0, i1 + i1])[1];
+        var blk = add.map(function (r) { notes.push(r.cls + ": types entry added, lifetime " + VEHOPT.days + " days (db/types.xml)"); return i1 + '<type name="' + r.cls + '">' + e + [ "<nominal>0</nominal>", "<lifetime>" + want + "</lifetime>", "<restock>0</restock>", "<min>0</min>", "<quantmin>-1</quantmin>", "<quantmax>-1</quantmax>", "<cost>100</cost>", '<flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>' ].map(function (x) { return i2 + x; }).join(e) + e + i1 + "</type>" + e; }).join("");
+        var k = f.text.lastIndexOf("</types>"); if (k >= 0) f.text = f.text.slice(0, k) + blk + f.text.slice(k); }
+      var offEv = {}; V.rows.forEach(function (r) { if (r.fix.indexOf("event") >= 0) r.events.forEach(function (ev) { (offEv[ev.file] = offEv[ev.file] || {})[ev.name] = 1; }); });
+      Object.keys(offEv).forEach(function (path) { var f = get(path), set = offEv[path];
+        f.text = f.text.replace(/(<event\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/event>)/g, function (all, o, n, b, c) { if (!set[n]) return all; notes.push(n + ": map spawn turned off (" + base(path) + ")"); return o + b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2") + c; }); });
+    }
+    var M = R.mv;
+    if (M && M.items.names.length) {
+      var set = {}; M.items.names.forEach(function (n) { set[n] = 1; });
+      var f = get(M.items.db.path), kept = [], e = eol(f.text);
+      f.text = f.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>[ \t]*\r?\n?/g, function (all, n) { if (!set[n]) return all; return ""; });
+      M.items.db.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>/g, function (all, n) { if (set[n]) kept.push(all); return all; });
+      files.push({ path: "KEPT ASIDE (not for the server)/deerisle_only_types.xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + e + "<!-- Items that only exist with the Deer Isle mod. Taken out of db/types.xml on " + new Date().toLocaleDateString() + ". Put them back if you return to Deer Isle. -->" + e + "<types>" + e + kept.join(e) + e + "</types>" + e });
+      notes.push(M.items.names.length + " Deer Isle-only items taken out of db/types.xml, kept in KEPT ASIDE/deerisle_only_types.xml");
+    }
+    if (M && M.events.length) { var fe = FRESH.filter(function (x) { return /(^|\/)db\/events\.xml$/i.test(x.path); })[0];
+      if (fe) { var off = {}; M.events.forEach(function (ev) { off[ev.name] = 1; });
+        files.push({ path: "NEW MAP (" + R.target.name + ")/db/events.xml", text: fe.text.replace(/(<event\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/event>)/g, function (all, o, n, b, c) { return off[n] ? o + b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2") + c : all; }) });
+        notes.push("Fresh " + R.target.name + " events.xml: turned off " + Object.keys(off).join(", ")); } }
+    return notes;
+  }
+  function moveChecklist(L) {
+    var M = R.mv, T = R.target.name;
+    if (R.vehNotes && R.vehNotes.length) { L.push("", "VEHICLES YOU SELL", ""); R.vehNotes.forEach(function (x) { L.push("  " + x); }); }
+    if (!M) return;
+    L.push("", "MOVING TO " + T.toUpperCase() + ": MODS", "");
+    M.mods.forEach(function (m) { L.push("  [" + { remove: "LEAVE BEHIND", spots: "NEW SPOTS", check: "YOUR CALL", keep: "CARRY OVER" }[m.v] + "] " + m.name + ": " + m.t); });
+    if (M.uses.length) { L.push("", "DEER ISLE-ONLY ITEMS STILL USED IN THESE FILES (take them out)", ""); M.uses.forEach(function (u) { L.push("  " + u.where + ": " + u.list.join(", ")); }); }
+    L.push("", "DONE BY HAND ON " + T.toUpperCase() + " (in this order)", "");
+    M.hand.forEach(function (x, i) { L.push((i + 1) + ". " + x.label + " (" + x.list.length + "): " + x.how); x.list.forEach(function (y) { L.push("     - " + y); }); });
+    if (M.rec.length) { L.push("", "WHAT " + T.toUpperCase() + " NEEDS", ""); M.rec.forEach(function (x) { L.push("  - " + x); }); }
+  }
+
   // ---------- step 4: compare with the remembered BRAZZ setup ----------
   function remembered() { try { return JSON.parse(localStorage.getItem("brazzSetup") || "null"); } catch (e) { return null; } }
   $("remember").onclick = function () { var s = summary(); try { localStorage.setItem("brazzSetup", JSON.stringify(s)); } catch (e) {} toast("Remembered as your BRAZZ setup"); drawGap(); };
@@ -423,6 +634,9 @@
     var n = R.move.files.length - 2, moving = R.target.key !== R.map.key, nr = (R.repairs || []).length;
     $("dlSum").innerHTML = moving ? "Your loot setup moved to <b>" + esc(R.target.name) + "</b>: <b>" + n + "</b> types files changed, plus new cfglimitsdefinition.xml and cfglimitsdefinitionuser.xml, and CHECKLIST.txt with every step to finish the move." : (n ? "<b>" + n + "</b> types files tidied (tier and place names fixed), plus CHECKLIST.txt with the check results." : "Nothing in your types needs changing. The download has CHECKLIST.txt with the check results.");
     if (nr) $("dlSum").innerHTML += " Also <b>" + nr + "</b> broken XML files, repaired.";
+    var vf = R.veh ? R.veh.rows.filter(function (r) { return r.fix.length; }).length : 0;
+    if (vf) $("dlSum").innerHTML += " <b>" + vf + "</b> vehicles fixed so bought ones stay (step V).";
+    if (R.mv && R.mv.items.names.length) $("dlSum").innerHTML += " <b>" + R.mv.items.names.length + "</b> Deer Isle-only items taken out of db/types.xml and kept aside.";
     $("dl").disabled = false;
   }
   function checklist() {
@@ -449,6 +663,7 @@
     L.push("CHECK RESULTS", "");
     R.checks.forEach(function (c) { L.push("[" + { ok: "OK", warn: "LOOK", bad: "FIX", info: "INFO" }[c.level] + "] " + c.title + ": " + c.text + (c.fix ? " " + c.fix : "")); c.list.slice(0, 80).forEach(function (x) { L.push("    - " + x); }); });
     if (R.move.stats.notes.length) { L.push("", "EVERY TYPES CHANGE", ""); R.move.stats.notes.forEach(function (x) { L.push("  " + x); }); }
+    moveChecklist(L);
     return L.join("\r\n") + "\r\n";
   }
   function saveZip(name, files) {
@@ -474,10 +689,12 @@
       var moved = files.filter(function (f) { return f.path === "mission/" + p; })[0];
       if (moved) { var again = repairXml(moved.text); if (again) moved.text = again.text; } else files.push({ path: "mission/" + p, text: r.text });
     });
+    var rel = function (path) { var p = path.replace(/\\/g, "/"); return root && p.indexOf(root) === 0 ? p.slice(root.length) : p; };
+    R.vehNotes = vehExtras(files, rel);
     files.push({ path: "CHECKLIST.txt", text: checklist() });
     var d = new Date(), q = function (n) { return (n < 10 ? "0" : "") + n; };
     saveZip("BRAZZ_server_" + (moving ? "moved_to_" + R.target.key : "checked") + "_" + d.getFullYear() + q(d.getMonth() + 1) + q(d.getDate()) + "_" + q(d.getHours()) + q(d.getMinutes()) + ".zip", files);
-    $("dlMsg").innerHTML = "<b>Downloaded " + (files.length - 1) + " files and CHECKLIST.txt.</b> The mission folder inside matches your folder layout, so files go back where they came from.";
+    $("dlMsg").innerHTML = "<b>Downloaded " + (files.length - 1) + " files and CHECKLIST.txt.</b> The mission folder inside matches your folder layout, so files go back where they came from. KEPT ASIDE is your record only; NEW MAP holds files for the fresh map's mission.";
   };
 })();
 </script>
