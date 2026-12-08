@@ -132,6 +132,11 @@
     <div id="veh"></div>
   </div>
 
+  <div class="card off" id="cS">
+    <h2><span class="n">S</span>Keep db/types.xml vanilla</h2>
+    <div id="split"></div>
+  </div>
+
   <div class="card off" id="cM">
     <h2><span class="n">M</span>Moving to another map: items, mods and what's done by hand</h2>
     <div id="move"></div>
@@ -238,7 +243,7 @@
   // ---------- run everything ----------
   function run() {
     var has = FILES.length > 0;
-    ["c2", "c3", "cV", "cM", "c4", "c5"].forEach(function (id) { $(id).classList.toggle("off", !has || !MAPS); });
+    ["c2", "c3", "cV", "cS", "cM", "c4", "c5"].forEach(function (id) { $(id).classList.toggle("off", !has || !MAPS); });
     if (!has || !MAPS) { $("inv").innerHTML = ""; return; }
     try { runInner(); } catch (e) { msg("<b>Something in your files stopped the checks:</b> " + esc(e && e.message || e), true); if (window.console) console.error(e); }
   }
@@ -269,7 +274,7 @@
       R.plan = plan; R.move = B.runMove(FILES, target, plan);
       drawPlan(plan, tk);
     }
-    drawChecks(); drawVeh(); drawMove(); drawGap(); drawDl();
+    drawChecks(); drawVeh(); drawSplit(); drawMove(); drawGap(); drawDl();
   }
   $("target").addEventListener("change", run);
 
@@ -394,7 +399,7 @@
   }
 
   // ---------- vehicles you sell ----------
-  var VAN = null, FRESH = [], DIKEEP = {}, DUPOFF = false, VEHOPT = { days: 14, mode: "raise", add: true, events: true }, MODLINE = "";
+  var VAN = null, FRESH = [], DUPOFF = false, SPLITOFF = false, VEHOPT = { days: 14, mode: "raise", add: true, events: true }, MODLINE = "";
   fetch("vanilla-maps.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { VAN = d; VAN.set = {}; d.vanilla.concat(d.baseGame).forEach(function (n) { VAN.set[n] = 1; }); run(); }).catch(function () {});
   var VEHPART = /wheel|carbattery|truckbattery|helicopterbattery|aviation_battery|sparkplug|glowplug|igniter|hydraulic|radiator/i;
   var BOATY = /boat|watercraft|rfwc|seadoo|zodiac|jonboat|whaler|carp/i;
@@ -481,8 +486,7 @@
     var fresh = {}, ft = FRESH.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path); })[0];
     if (ft) (ft.text.match(/<type\s+name="([^"]+)"/g) || []).forEach(function (x) { fresh[lc(x.replace(/^.*name="|"$/g, ""))] = 1; });
     var names = (db.text.match(/<type\s+name="([^"]+)"/g) || []).map(function (x) { return x.replace(/^.*name="|"$/g, ""); }).filter(function (n) { return !VAN.set[lc(n)] && !fresh[lc(n)]; });
-    var all = names; names = names.filter(function (n) { return !DIKEEP[n]; });
-    return { db: db, names: names, all: all };
+    return { db: db, names: names, all: names };
   }
   function targetVanilla() {
     var ft = FRESH.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path); })[0], set = {};
@@ -490,6 +494,19 @@
     var mk = VAN && R.target && VAN.maps[R.target.key]; if (!mk || !mk.has) return null;
     mk.has.forEach(function (i) { set[VAN.vanilla[i]] = 1; }); return set;
   }
+  function mapName() { var m = R.map && (R.map.name || (R.map.key === "deerisle" ? "Deer Isle" : "") || (MAPS[R.map.key] && MAPS[R.map.key].name) || R.map.key); return m || "MAP"; }
+  function splitName() { return mapName().toUpperCase().replace(/\(.*\)/, "").replace(/[^A-Z0-9]+/g, ""); }
+  function drawSplit() {
+    var moving = R.target && R.target.key !== R.map.key, d = deerOnly(), folder = splitName() + "_TYPES_ce";
+    R.split = null;
+    if (moving) { $("split").innerHTML = "<p class='small' style='margin:0'>Moving to " + esc(R.target.name) + ": you use that map's own db/types.xml exactly as it comes, so it's vanilla already. Your changes to vanilla items go in <b>BRAZZ_VANILLA_FIXES_ce</b>, and every mod item stays in its own _ce folder.</p>"; return; }
+    if (!VAN) { $("split").innerHTML = "<p class='small muted' style='margin:0'>Loading the vanilla item list...</p>"; return; }
+    if (!d.db || !d.names.length) { $("split").innerHTML = "<div class='st'><span class='i ok'>&#10003;</span><div><b class='h'>db/types.xml holds vanilla items only.</b><div class='m'>Everything else is already split into its own _ce folders.</div></div></div>"; return; }
+    if (!SPLITOFF) R.split = { names: d.names, db: d.db, folder: folder, file: splitName() + "_types.xml" };
+    $("split").innerHTML = "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + d.names.length + " items in db/types.xml aren't vanilla</b><div class='m'>They're in no vanilla map's types (Deer Isle's own gear, ATVs, boats and so on). Keeping them in db/types.xml makes it hard to update the vanilla file and to tell what's yours. <b>In the download they move to their own folder, " + esc(folder) + "/" + esc(splitName() + "_types.xml") + "</b>, exactly as they are, with its line added to cfgeconomycore.xml. Same items, same numbers, so nothing spawns differently. db/types.xml keeps only vanilla items.</div><details><summary class='small'>Show the items</summary><p class='small'>" + esc(d.names.join(", ")) + "</p></details><label class='small'><input type='checkbox' id='splitOn'" + (SPLITOFF ? "" : " checked") + "> Split them out in the download</label></div></div>" +
+      "<p class='small muted' style='margin:6px 0 0'>Changes to vanilla items themselves (like vehicle lifetimes) don't go in db/types.xml either: they go in BRAZZ_VANILLA_FIXES_ce, which loads last.</p>";
+  }
+  $("split").addEventListener("change", function (e) { if (e.target.id === "splitOn") { SPLITOFF = !e.target.checked; drawSplit(); drawDl(); } });
   function drawMove() {
     var moving = R.target && R.target.key !== R.map.key;
     R.mv = null;
@@ -503,7 +520,7 @@
       R.S.marketOrder.forEach(function (k) { var m = R.S.market[k]; (m.obj.Items || []).forEach(function (it) { [it.ClassName].concat(it.Variants || []).forEach(function (c) { if (c && set[lc(c)]) (where["Market: " + m.name] = where["Market: " + m.name] || []).push(c); }); }); });
       FILES.forEach(function (f) { if (!/\.xml$/i.test(f.path) || /(^|\/)db\/types\.xml$/i.test(f.path) || /cfgignorelist|mapgroup|mapcluster|cfgeventspawns/i.test(f.path)) return; var hit = uniq((f.text.match(/(?:name|type)="([^"]+)"/g) || []).map(function (x) { return x.replace(/^.*="|"$/g, ""); }).filter(function (c) { return set[lc(c)]; })); if (hit.length) where[f.path] = hit; });
       M.uses = Object.keys(where).map(function (k) { return { where: k, list: uniq(where[k]) }; });
-      h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + M.items.names.length + " items only exist with the Deer Isle mod</b><div class='m'>They're in your db/types.xml but in no vanilla map's types. Without Deer Isle loaded, the server can't find them and fills the log with errors. <b>In the download they come out of db/types.xml</b> and are kept in their own file, <b>KEPT ASIDE/deerisle_only_types.xml</b> (not for the server, it's your record if you go back).</div><details><summary class='small'>Show the items (untick any you want to keep in db/types.xml)</summary><div class='small' style='columns:3 200px;margin-top:6px'>" + M.items.all.map(function (n) { return "<label style='display:block'><input type='checkbox' data-di='" + esc(n) + "'" + (DIKEEP[n] ? "" : " checked") + "> " + esc(n) + "</label>"; }).join("") + "</div></details>" +
+      h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + M.items.names.length + " items only exist with the Deer Isle mod</b><div class='m'>They're in your Deer Isle db/types.xml but in no vanilla map's types. On " + esc(T) + " you use its own db/types.xml, so they're simply not there. Nothing to delete in types.</div><details><summary class='small'>Show the items</summary><p class='small'>" + esc(M.items.names.join(", ")) + "</p></details>" +
         (M.uses.length ? "<div class='m' style='margin-top:6px'><b>They're also used in " + M.uses.length + " other files.</b> Take them out of these too (the list is in the checklist):</div><ul>" + M.uses.map(function (u) { return "<li>" + esc(u.where) + ": " + esc(u.list.slice(0, 12).join(", ")) + (u.list.length > 12 ? " and " + (u.list.length - 12) + " more" : "") + "</li>"; }).join("") + "</ul>" : "") + "</div></div>";
     } else h += "<div class='st'><span class='i ok'>&#10003;</span><div><b class='h'>No Deer Isle-only items in your db/types.xml.</b></div></div>";
     // 1b. mod files with items the new map already has in its own types
@@ -517,8 +534,8 @@
     });
     if (M.dupes.length) {
       var nd = M.dupes.reduce(function (a, d) { return a + d.drop.length + d.keep.length; }, 0);
-      h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + nd + " items in your mod files are already in " + esc(T) + "'s own types</b><div class='m'>The fresh " + esc(T) + " db/types.xml already has them, set up for that map. Listed twice, the server logs it and your mod file's numbers win over the map's. <b>In the download they come out of your mod files</b>, except vehicles you sell, which keep your entry so bought ones still stay.</div><ul>" + M.dupes.map(function (d) { var whole = d.drop.length + d.keep.length === d.total; return "<li><b>" + esc(d.path.replace(/\\/g, "/").split("/").slice(-2).join("/")) + "</b>: " + (d.drop.length + d.keep.length) + " of " + d.total + (whole ? " (all of it)" : "") + ". " + (d.drop.length ? d.drop.length + " taken out" : "") + (d.keep.length ? (d.drop.length ? ", " : "") + d.keep.length + " vehicles you sell kept" : "") + "." + (whole && !d.keep.length ? " The file ends up empty: leave this folder off and remove its lines from cfgeconomycore.xml." : "") + "</li>"; }).join("") + "</ul><label class='small'><input type='checkbox' id='dupOff'" + (DUPOFF ? "" : " checked") + "> Take them out in the download</label></div></div>";
-      if (TV) { var mine = {}; (M.items.db ? M.items.db.text.match(/<type\s+name="([^"]+)"/g) || [] : []).forEach(function (x) { mine[lc(x.replace(/^.*name="|"$/g, ""))] = 1; }); var newOnes = Object.keys(TV).filter(function (n) { return !mine[n]; }).length; if (newOnes) M.rec.push(T + "'s own db/types.xml has " + newOnes + " items your Deer Isle db/types.xml doesn't (that map's own loot). Use " + T + "'s db/types.xml (checklist step 5), not the moved one, or those never spawn."); }
+      h += "<div class='st'><span class='i warn'>!</span><div><b class='h'>" + nd + " items in your mod files are already in " + esc(T) + "'s own types</b><div class='m'>The fresh " + esc(T) + " db/types.xml already has them, set up for that map. Listed twice, your old Deer Isle numbers would win over the map's own. <b>In the download they come out of your mod files.</b> Vehicles you sell move into BRAZZ_VANILLA_FIXES_ce with your lifetime, so bought ones still stay. A file left empty has its line taken out of cfgeconomycore.xml.</div><ul>" + M.dupes.map(function (d) { var whole = d.drop.length + d.keep.length === d.total; d.keepIn = false; return "<li><b>" + esc(d.path.replace(/\\/g, "/").split("/").slice(-2).join("/")) + "</b>: " + (d.drop.length + d.keep.length) + " of " + d.total + (whole ? " (all of it)" : "") + ". " + (d.drop.length ? d.drop.length + " taken out" : "") + (d.keep.length ? (d.drop.length ? ", " : "") + d.keep.length + " vehicles you sell moved to BRAZZ_VANILLA_FIXES_ce" : "") + "." + (whole ? " The file ends up empty, so its line comes out of cfgeconomycore.xml and you can leave the folder off." : "") + "</li>"; }).join("") + "</ul><label class='small'><input type='checkbox' id='dupOff'" + (DUPOFF ? "" : " checked") + "> Take them out in the download</label></div></div>";
+      if (TV) { var mine = {}; (M.items.db ? M.items.db.text.match(/<type\s+name="([^"]+)"/g) || [] : []).forEach(function (x) { mine[lc(x.replace(/^.*name="|"$/g, ""))] = 1; }); var newOnes = Object.keys(TV).filter(function (n) { return !mine[n]; }).length; if (newOnes) M.rec.push(T + "'s own db/types.xml has " + newOnes + " items your Deer Isle db/types.xml doesn't (that map's own loot). Keep " + T + "'s db/types.xml as it comes (checklist step 5) so they spawn."); }
     }
     // 2. mods
     var pf = profileFolders(), water = MK ? MK.boatSpots : null;
@@ -551,11 +568,11 @@
       var sold = R.veh ? R.veh.sold : {}, ev = MK.vehicleEvents, fe = FRESH.filter(function (f) { return /(^|\/)db\/events\.xml$/i.test(f.path); })[0];
       var evl = fe ? parseEvents(fe) : Object.keys(ev).map(function (k) { return { name: k, active: ev[k].active, nominal: ev[k].nominal, cars: ev[k].cars }; });
       M.events = evl.filter(function (e) { return e.active && e.nominal > 0 && e.cars.some(function (c) { return sold[lc(c)]; }); });
-      if (M.events.length) M.rec.push("On a fresh " + T + " these vehicle map spawns are on, for cars you sell: " + M.events.map(function (e) { return e.name + " (" + e.nominal + ")"; }).join(", ") + ". Turn them off (active 0) in its db/events.xml or bought cars of that kind get deleted." + (fe ? " Done for you in the download." : " Load the fresh mission below and the download does it."));
+      if (M.events.length) M.rec.push("On a fresh " + T + " these vehicle map spawns are on, for cars you sell: " + M.events.map(function (e) { return e.name + " (" + e.nominal + ")"; }).join(", ") + ". Turn them off (active 0) in its db/events.xml or bought cars of that kind get deleted." + " The download turns them off in BRAZZ_VANILLA_FIXES_ce (db/events.xml stays vanilla).");
       if (R.target.key === "sakhal") M.rec.push("Sakhal is a cold map. Players need warm clothes and heat, so check your starter kit (SpawnSettings) and that warm clothing is in your loot and market.");
       M.rec.push("Use " + T + "'s own map files from the fresh mission (areaflags, mapgroup files, env animal areas, cfgeventspawns, player spawns, effect areas, weather). Don't copy Deer Isle's.");
     }
-    if (!FRESH.length) M.rec.push("Optional: load the fresh " + T + " mission below. The tool then uses its exact item list, and fixes its events.xml for the cars you sell.");
+    if (!FRESH.length) M.rec.push("Optional: load the fresh " + T + " mission below. The tool then uses its exact item list and copies its own vehicle entries into BRAZZ_VANILLA_FIXES_ce.");
     h += "<h3 style='margin:16px 0 4px'>What " + esc(T) + " needs</h3><ul class='small' style='padding-left:20px;margin:0'>" + M.rec.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
     h += "<div class='row' style='margin-top:10px'><label class='btn sm'><input type='file' id='freshPick' webkitdirectory directory multiple>Load the fresh " + esc(T) + " mission</label><span class='small muted'>" + (FRESH.length ? "Loaded: " + FRESH.map(function (f) { return base(f.path); }).join(", ") : "Not loaded (the built-in list is used).") + "</span></div>";
     $("move").innerHTML = h;
@@ -563,46 +580,101 @@
   $("move").addEventListener("change", function (e) {
     if (e.target.id === "modLine") { MODLINE = e.target.value; drawMove(); return; }
     if (e.target.id === "dupOff") { DUPOFF = !e.target.checked; drawDl(); return; }
-    if (e.target.dataset && e.target.dataset.di) { if (e.target.checked) delete DIKEEP[e.target.dataset.di]; else DIKEEP[e.target.dataset.di] = 1; var op = e.target.closest("details"); drawMove(); drawDl(); var nd = $("move").querySelector("details"); if (op && nd) nd.open = true; return; }
     if (e.target.id !== "freshPick") return;
     var fl = Array.prototype.slice.call(e.target.files || []).filter(function (f) { return /(^|\/)(db\/types\.xml|db\/events\.xml)$/i.test((f.webkitRelativePath || f.name).replace(/\\/g, "/")); });
     Promise.all(fl.map(function (f) { return f.text().then(function (t) { return { path: (f.webkitRelativePath || f.name).replace(/\\/g, "/"), text: t.replace(/^﻿/, "") }; }); })).then(function (got) { FRESH = got; toast(got.length ? "Loaded the fresh mission's types and events" : "No db/types.xml or db/events.xml in that folder"); run(); });
   });
 
   // ---------- extra files for the download ----------
-  function vehExtras(files, rel) {
+  var FIXDIR = "BRAZZ_VANILLA_FIXES_ce", FIXT = "BRAZZ_VANILLA_FIXES_types.xml", FIXE = "BRAZZ_VANILLA_FIXES_events.xml";
+  function isDbTE(p) { return /(^|\/)db\/(types|events)\.xml$/i.test(String(p).replace(/\\/g, "/")); }
+  function tidyBlock(blk, kind) {
+    var top = kind === "type" ? /^<\/?type\b/ : /^<\/?event\b/, mid = /^<\/?children>/;
+    return blk.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l; }).map(function (l) { return (top.test(l) ? "    " : /^<child\b/.test(l) ? "            " : "        ") + l; });
+  }
+  function grab(text, kind, name) {
+    var re = kind === "type" ? /<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>/g : /<event\s+name="([^"]+)"\s*>[\s\S]*?<\/event>/g, m;
+    while ((m = re.exec(text || ""))) if (lc(m[1]) === lc(name)) return m[0];
+    return null;
+  }
+  function splitExtras(files, rel) {
     var get = function (path) { var p = "mission/" + rel(path), f = files.filter(function (x) { return x.path === p; })[0]; if (f) return f; var o = FILES.filter(function (x) { return x.path === path; })[0]; f = { path: p, text: o ? o.text : "" }; files.push(f); return f; };
-    var eol = function (t) { return /\r\n/.test(t) ? "\r\n" : "\n"; }, notes = [];
-    var V = R.veh, want = VEHOPT.days * 86400;
+    var notes = [], V = R.veh, want = VEHOPT.days * 86400, M = R.mv, moving = R.target.key !== R.map.key;
+    var fresh = function (re) { return (FRESH.filter(function (x) { return re.test(x.path); })[0] || {}).text; };
+    var freshT = fresh(/(^|\/)db\/types\.xml$/i), freshE = fresh(/(^|\/)db\/events\.xml$/i);
+    var dbT = (R.typeFiles.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path.replace(/\\/g, "/")); })[0] || {});
+    var movedDb = (R.move.files.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path.replace(/\\/g, "/")); })[0] || {}).text;
+    var dbE = (FILES.filter(function (f) { return /(^|\/)db\/events\.xml$/i.test(f.path.replace(/\\/g, "/")) && (!R.root || f.path.indexOf(R.root) === 0); })[0] || {}).text;
+    // what's already in a fixes file from an earlier run
+    var oldT = (FILES.filter(function (f) { return new RegExp(FIXDIR + "/" + FIXT + "$", "i").test(f.path.replace(/\\/g, "/")); })[0] || {}).text || "";
+    var oldE = (FILES.filter(function (f) { return new RegExp(FIXDIR + "/" + FIXE + "$", "i").test(f.path.replace(/\\/g, "/")); })[0] || {}).text || "";
+    var fixT = {}, fixE = {}, orderT = [], orderE = [];
+    var putT = function (name, lines) { if (!fixT[lc(name)]) orderT.push(lc(name)); fixT[lc(name)] = lines; };
+    var putE = function (name, lines) { if (!fixE[lc(name)]) orderE.push(lc(name)); fixE[lc(name)] = lines; };
+    (oldT.match(/<type\s+name="[^"]+"\s*>[\s\S]*?<\/type>/g) || []).forEach(function (b) { putT(/name="([^"]+)"/.exec(b)[1], tidyBlock(b, "type")); });
+    (oldE.match(/<event\s+name="[^"]+"\s*>[\s\S]*?<\/event>/g) || []).forEach(function (b) { putE(/name="([^"]+)"/.exec(b)[1], tidyBlock(b, "event")); });
+    var setLife = function (blk, cur) { var v = VEHOPT.mode === "raise" && cur != null && cur > want ? cur : want; return /<lifetime>/.test(blk) ? blk.replace(/(<lifetime>\s*)\d+(\s*<\/lifetime>)/, "$1" + v + "$2") : blk.replace(/(<nominal>[^<]*<\/nominal>)/, "$1<lifetime>" + v + "</lifetime>"); };
+    var newEntry = function (cls) { return '<type name="' + cls + '">\n<nominal>0</nominal>\n<lifetime>' + want + '</lifetime>\n<restock>0</restock>\n<min>0</min>\n<quantmin>-1</quantmin>\n<quantmax>-1</quantmax>\n<cost>100</cost>\n<flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>\n</type>'; };
+    var vanillaBlock = function (cls) { return (moving && freshT && grab(freshT, "type", cls)) || (moving && movedDb && grab(movedDb, "type", cls)) || grab(dbT.text, "type", cls); };
+    var emptied = [], SP = !moving && R.split, spBlocks = {}, spOrder = [];
+    if (SP) {
+      var set = {}; SP.names.forEach(function (n) { set[n] = 1; });
+      var dbf = get(SP.db.path);
+      SP.db.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>/g, function (all, n) { if (set[n] && !spBlocks[lc(n)]) { spBlocks[lc(n)] = all; spOrder.push(lc(n)); } return all; });
+      dbf.text = dbf.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>[ \t]*\r?\n?/g, function (all, n) { return set[n] ? "" : all; });
+    }
     if (V) {
-      var byFile = {}; V.rows.forEach(function (r) { if (r.fix.indexOf("life") >= 0) (byFile[r.t.file] = byFile[r.t.file] || {})[lc(r.t.name)] = 1; });
-      Object.keys(byFile).forEach(function (path) { var f = get(path), set = byFile[path];
-        f.text = f.text.replace(/(<type\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/type>)/g, function (all, o, n, b, c) { if (!set[lc(n)]) return all; var nb = /<lifetime>/.test(b) ? b.replace(/(<lifetime>\s*)\d+(\s*<\/lifetime>)/, "$1" + want + "$2") : b; if (nb !== b) notes.push(n + ": lifetime " + VEHOPT.days + " days (" + base(path) + ")"); return o + nb + c; }); });
-      var add = V.rows.filter(function (r) { return r.fix.indexOf("add") >= 0; });
-      var db = R.typeFiles.filter(function (f) { return /(^|\/)db\/types\.xml$/i.test(f.path.replace(/\\/g, "/")); })[0];
-      if (add.length && db) { var f = get(db.path), e = eol(f.text), i1 = (/\n([ \t]*)<type\s/.exec(f.text) || [0, "    "])[1], i2 = (/\n([ \t]*)<nominal>/.exec(f.text) || [0, i1 + i1])[1];
-        var blk = add.map(function (r) { notes.push(r.cls + ": types entry added, lifetime " + VEHOPT.days + " days (db/types.xml)"); return i1 + '<type name="' + r.cls + '">' + e + [ "<nominal>0</nominal>", "<lifetime>" + want + "</lifetime>", "<restock>0</restock>", "<min>0</min>", "<quantmin>-1</quantmin>", "<quantmax>-1</quantmax>", "<cost>100</cost>", '<flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>' ].map(function (x) { return i2 + x; }).join(e) + e + i1 + "</type>" + e; }).join("");
-        var k = f.text.lastIndexOf("</types>"); if (k >= 0) f.text = f.text.slice(0, k) + blk + f.text.slice(k); }
-      var offEv = {}; V.rows.forEach(function (r) { if (r.fix.indexOf("event") >= 0) r.events.forEach(function (ev) { (offEv[ev.file] = offEv[ev.file] || {})[ev.name] = 1; }); });
-      Object.keys(offEv).forEach(function (path) { var f = get(path), set = offEv[path];
-        f.text = f.text.replace(/(<event\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/event>)/g, function (all, o, n, b, c) { if (!set[n]) return all; notes.push(n + ": map spawn turned off (" + base(path) + ")"); return o + b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2") + c; }); });
+      // 1. lifetimes: your own mod files are edited in place; anything in vanilla db/types.xml goes to the fixes file
+      var byFile = {};
+      V.rows.forEach(function (r) {
+        if (r.fix.indexOf("life") < 0) return;
+        if (SP && spBlocks[lc(r.cls)]) { spBlocks[lc(r.cls)] = setLife(spBlocks[lc(r.cls)], r.t.life); notes.push(r.cls + ": lifetime " + VEHOPT.days + " days (in " + SP.file + ")"); return; }
+        if (isDbTE(r.t.file)) { var b = vanillaBlock(r.cls); if (b) { putT(r.cls, tidyBlock(setLife(b, r.t.life), "type")); notes.push(r.cls + ": lifetime " + VEHOPT.days + " days (in " + FIXT + ", db/types.xml untouched)"); } }
+        else (byFile[r.t.file] = byFile[r.t.file] || {})[lc(r.t.name)] = 1;
+      });
+      Object.keys(byFile).forEach(function (path) { if (new RegExp(FIXDIR, "i").test(path)) { Object.keys(byFile[path]).forEach(function (k) { if (fixT[k]) fixT[k] = tidyBlock(setLife(fixT[k].join("\n"), null), "type"); }); return; }
+        var f = get(path), set = byFile[path];
+        f.text = f.text.replace(/(<type\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/type>)/g, function (all, o, n, b, c) { if (!set[lc(n)]) return all; var nb = b.replace(/(<lifetime>\s*)\d+(\s*<\/lifetime>)/, "$1" + want + "$2"); if (nb !== b) notes.push(n + ": lifetime " + VEHOPT.days + " days (" + base(path) + ")"); return o + nb + c; }); });
+      // 2. vehicles with no types entry
+      V.rows.forEach(function (r) { if (r.fix.indexOf("add") >= 0 && !fixT[lc(r.cls)]) { putT(r.cls, tidyBlock(newEntry(r.cls), "type")); notes.push(r.cls + ": types entry added, " + VEHOPT.days + " days (in " + FIXT + ")"); } });
+      // 3. map spawns for vehicles you sell, on this map
+      V.rows.forEach(function (r) { if (r.fix.indexOf("event") < 0) return; r.events.forEach(function (ev) {
+        if (isDbTE(ev.file)) { var b = grab(dbE, "event", ev.name); if (b) { putE(ev.name, tidyBlock(b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2"), "event")); notes.push(ev.name + ": map spawn off (in " + FIXE + ", db/events.xml untouched)"); } }
+        else { var f = get(ev.file); f.text = f.text.replace(/(<event\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/event>)/g, function (all, o, n, b, c) { return n === ev.name ? o + b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2") + c : all; }); notes.push(ev.name + ": map spawn off (" + base(ev.file) + ")"); }
+      }); });
     }
-    var M = R.mv;
-    if (M && M.items.names.length) {
-      var set = {}; M.items.names.forEach(function (n) { set[n] = 1; });
-      var f = get(M.items.db.path), kept = [], e = eol(f.text);
-      f.text = f.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>[ \t]*\r?\n?/g, function (all, n) { if (!set[n]) return all; return ""; });
-      M.items.db.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>/g, function (all, n) { if (set[n]) kept.push(all); return all; });
-      files.push({ path: "KEPT ASIDE (not for the server)/deerisle_only_types.xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + e + "<!-- Items that only exist with the Deer Isle mod. Taken out of db/types.xml on " + new Date().toLocaleDateString() + ". Put them back if you return to Deer Isle. -->" + e + "<types>" + e + kept.join(e) + e + "</types>" + e });
-      notes.push(M.items.names.length + " Deer Isle-only items taken out of db/types.xml, kept in KEPT ASIDE/deerisle_only_types.xml");
+    if (M && moving) {
+      var TV = targetVanilla() || {};
+      // 4. vehicles you sell that the new map has in its own types: your lifetime goes in the fixes file
+      Object.keys(V ? V.sold : {}).forEach(function (k) { var r = V.rows.filter(function (x) { return lc(x.cls) === k; })[0]; if (!r || r.ignored || !TV[k] || fixT[k]) return; if (r.t && !isDbTE(r.t.file)) return; var b = vanillaBlock(r.cls); if (b) { putT(r.cls, tidyBlock(setLife(b, r.t ? r.t.life : null), "type")); notes.push(r.cls + ": " + R.target.name + "'s own entry gets your lifetime (in " + FIXT + ")"); } });
+      // 5. mod-file items the new map already has
+      if (M.dupes && !DUPOFF) M.dupes.forEach(function (d) { var set = {}; d.drop.concat(d.keep).forEach(function (n) { set[n] = 1; }); var f = get(d.path), src = f.text;
+        d.keep.forEach(function (n) { var b = grab(src, "type", n), r = V && V.rows.filter(function (x) { return lc(x.cls) === lc(n); })[0]; if (b) putT(n, tidyBlock(setLife(b, r && r.t ? r.t.life : null), "type")); });
+        f.text = f.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>[ \t]*\r?\n?/g, function (all, n) { return set[n] ? "" : all; });
+        if (!/<type\s/.test(f.text)) emptied.push(d.path);
+        notes.push(base(d.path) + ": " + d.drop.length + " taken out (" + R.target.name + "'s own types has them)" + (d.keep.length ? "; " + d.keep.length + " vehicles you sell moved to " + FIXT : "") + (!/<type\s/.test(f.text) ? ". File now empty, its line is out of cfgeconomycore.xml" : "")); });
+      // 6. the new map's vehicle spawns for cars you sell
+      (M.events || []).forEach(function (ev) { var b = (freshE && grab(freshE, "event", ev.name)) || grab(dbE, "event", ev.name); if (b) { putE(ev.name, tidyBlock(b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2"), "event")); notes.push(ev.name + ": " + R.target.name + "'s map spawn off (in " + FIXE + ")"); } else notes.push(ev.name + ": couldn't find this event to copy. Load the fresh " + R.target.name + " mission, or set it to active 0 yourself."); });
     }
-    if (M && M.dupes && M.dupes.length && !DUPOFF) M.dupes.forEach(function (d) { if (!d.drop.length) return; var set = {}; d.drop.forEach(function (n) { set[n] = 1; }); var f = get(d.path);
-      f.text = f.text.replace(/[ \t]*<type\s+name="([^"]+)"\s*>[\s\S]*?<\/type>[ \t]*\r?\n?/g, function (all, n) { return set[n] ? "" : all; });
-      notes.push(base(d.path) + ": " + d.drop.length + " items taken out, " + R.target.name + "'s own types has them" + (d.keep.length ? " (" + d.keep.length + " vehicles you sell kept)" : "")); });
-    if (M && M.events.length) { var fe = FRESH.filter(function (x) { return /(^|\/)db\/events\.xml$/i.test(x.path); })[0];
-      if (fe) { var off = {}; M.events.forEach(function (ev) { off[ev.name] = 1; });
-        files.push({ path: "NEW MAP (" + R.target.name + ")/db/events.xml", text: fe.text.replace(/(<event\s+name="([^"]+)"\s*>)([\s\S]*?)(<\/event>)/g, function (all, o, n, b, c) { return off[n] ? o + b.replace(/(<active>\s*)1(\s*<\/active>)/, "$10$2") + c : all; }) });
-        notes.push("Fresh " + R.target.name + " events.xml: turned off " + Object.keys(off).join(", ")); } }
+    // write the fixes files and the economy core
+    var CR = "\r\n", wrote = [];
+    if (SP && spOrder.length) { var se = /\r\n/.test(SP.db.text) ? "\r\n" : "\n"; files.push({ path: "mission/" + SP.folder + "/" + SP.file, text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + se + "<!-- Items that aren't vanilla, split out of db/types.xml so db/types.xml stays vanilla. -->" + se + "<types>" + se + spOrder.map(function (k) { return spBlocks[k]; }).join(se) + se + "</types>" + se }); notes.push(spOrder.length + " non-vanilla items moved out of db/types.xml into " + SP.folder + "/" + SP.file); }
+    if (orderT.length) { files.push({ path: "mission/" + FIXDIR + "/" + FIXT, text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + CR + "<!-- BRAZZ changes to vanilla items. Loaded last (see cfgeconomycore.xml), so these win over db/types.xml. db/types.xml stays vanilla. -->" + CR + "<types>" + CR + orderT.map(function (k) { return fixT[k].join(CR); }).join(CR) + CR + "</types>" + CR }); wrote.push(FIXT); }
+    if (orderE.length) { files.push({ path: "mission/" + FIXDIR + "/" + FIXE, text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + CR + "<!-- BRAZZ changes to vanilla events. Loaded last, so these win over db/events.xml. db/events.xml stays vanilla. -->" + CR + "<events>" + CR + orderE.map(function (k) { return fixE[k].join(CR); }).join(CR) + CR + "</events>" + CR }); wrote.push(FIXE); }
+    var core = one(/(^|\/)cfgeconomycore\.xml$/i);
+    if (core && (wrote.length || emptied.length || moving || (SP && spOrder.length))) {
+      var ct = core.text, e = /\r\n/.test(ct) ? "\r\n" : "\n";
+      if (moving) { var own = splitName() + "_TYPES_ce"; ct = ct.replace(new RegExp('[ \\t]*(<!--[^>]*split out of db/types\\.xml[^>]*-->[ \\t]*\\r?\\n)?[ \\t]*<ce\\s+folder="' + own + '"\\s*>[\\s\\S]*?</ce>[ \\t]*\\r?\\n?', "i"), function () { notes.push("cfgeconomycore.xml: " + own + " left out (those items only exist with " + mapName() + ")"); return ""; }); }
+      emptied.forEach(function (path) { var parts = rel(path).split("/"), fn = parts.pop(), fo = parts.join("/");
+        ct = ct.replace(new RegExp('(<ce\\s+folder="' + fo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"\\s*>)([\\s\\S]*?)(</ce>)', "i"), function (all, o, b, c) { var nb = b.replace(new RegExp('[ \\t]*<file\\s+name="' + fn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"[^>]*/>[ \\t]*\\r?\\n?', "i"), ""); return /<file\s/.test(nb) ? o + nb + c : "<!-- " + fo + " removed: " + R.target.name + "'s own types has everything that was in it -->"; }); });
+      ct = ct.replace(new RegExp('[ \\t]*(<!--[^>]*BRAZZ vanilla fixes[^>]*-->[ \\t]*\\r?\\n)?[ \\t]*<ce\\s+folder="' + FIXDIR + '"\\s*>[\\s\\S]*?</ce>[ \\t]*\\r?\\n?', "i"), "");
+      if (SP && spOrder.length && !new RegExp('<ce\\s+folder="' + SP.folder + '"', "i").test(ct)) { var k0 = ct.lastIndexOf("</economycore>"); ct = ct.slice(0, k0) + "<!-- " + mapName() + " items that aren't vanilla (split out of db/types.xml) -->" + e + '<ce folder="' + SP.folder + '">' + e + '<file name="' + SP.file + '" type="types"/>' + e + "</ce>" + e + e + ct.slice(k0); }
+      var all = wrote.slice(); if (oldT && all.indexOf(FIXT) < 0) all.push(FIXT); if (oldE && all.indexOf(FIXE) < 0) all.push(FIXE);
+      if (all.length) { var blk = "<!-- BRAZZ vanilla fixes: keep this block LAST so it wins over db and your mods -->" + e + '<ce folder="' + FIXDIR + '">' + e + all.map(function (n) { return '<file name="' + n + '" type="' + (n === FIXT ? "types" : "events") + '"/>'; }).join(e) + e + "</ce>" + e;
+        var k = ct.lastIndexOf("</economycore>"); if (k >= 0) ct = ct.slice(0, k) + blk + e + ct.slice(k); }
+      emptied.forEach(function (path) { var p = "mission/" + rel(path); for (var i = files.length - 1; i >= 0; i--) if (files[i].path === p) files.splice(i, 1); });
+      if (ct !== core.text || moving) { files.push({ path: "mission/" + rel(core.path), text: ct }); notes.push("cfgeconomycore.xml: " + (all.length ? FIXDIR + " added last" : "") + (emptied.length ? (all.length ? ", " : "") + emptied.length + " empty file line(s) removed" : "") + (SP && spOrder.length ? ", " + SP.folder + " added" : "") + (moving ? ". Use this one on " + R.target.name + " (your core works on any map)" : "")); }
+    }
     return notes;
   }
   function moveChecklist(L) {
@@ -611,7 +683,7 @@
     if (!M) return;
     L.push("", "MOVING TO " + T.toUpperCase() + ": MODS", "");
     M.mods.forEach(function (m) { L.push("  [" + { remove: "LEAVE BEHIND", spots: "NEW SPOTS", check: "YOUR CALL", keep: "CARRY OVER" }[m.v] + "] " + m.name + ": " + m.t); });
-    if (M.dupes && M.dupes.length) { L.push("", "ALREADY IN " + T.toUpperCase() + "'S OWN TYPES" + (DUPOFF ? " (left in, you unticked it)" : " (taken out of your mod files)"), ""); M.dupes.forEach(function (d) { L.push("  " + d.path + ": " + d.drop.length + " out" + (d.keep.length ? ", kept vehicles you sell: " + d.keep.join(", ") : "") + (d.drop.length + d.keep.length === d.total && !d.keep.length ? "  -> file now empty: leave the folder off and remove its cfgeconomycore lines" : "")); }); }
+    if (M.dupes && M.dupes.length) { L.push("", "ALREADY IN " + T.toUpperCase() + "'S OWN TYPES" + (DUPOFF ? " (left in, you unticked it)" : " (taken out of your mod files)"), ""); M.dupes.forEach(function (d) { L.push("  " + d.path + ": " + d.drop.length + " out" + (d.keep.length ? ", vehicles you sell moved to BRAZZ_VANILLA_FIXES_ce: " + d.keep.join(", ") : "") + (d.drop.length + d.keep.length === d.total ? "  -> file now empty: its line is out of cfgeconomycore.xml, leave the folder off" : "")); }); }
     if (M.uses.length) { L.push("", "DEER ISLE-ONLY ITEMS STILL USED IN THESE FILES (take them out)", ""); M.uses.forEach(function (u) { L.push("  " + u.where + ": " + u.list.join(", ")); }); }
     L.push("", "DONE BY HAND ON " + T.toUpperCase() + " (in this order)", "");
     M.hand.forEach(function (x, i) { L.push((i + 1) + ". " + x.label + " (" + x.list.length + "): " + x.how); x.list.forEach(function (y) { L.push("     - " + y); }); });
@@ -661,7 +733,7 @@
     if (nr) $("dlSum").innerHTML += " Also <b>" + nr + "</b> broken XML files, repaired.";
     var vf = R.veh ? R.veh.rows.filter(function (r) { return r.fix.length; }).length : 0;
     if (vf) $("dlSum").innerHTML += " <b>" + vf + "</b> vehicles fixed so bought ones stay (step V).";
-    if (R.mv && R.mv.items.names.length) $("dlSum").innerHTML += " <b>" + R.mv.items.names.length + "</b> Deer Isle-only items taken out of db/types.xml and kept aside.";
+    $("dlSum").innerHTML += " db/types.xml stays vanilla only" + (R.split ? " (" + R.split.names.length + " non-vanilla items split into " + R.split.folder + ")" : "") + ", db/events.xml isn't touched, and changes to vanilla items go in BRAZZ_VANILLA_FIXES_ce, with the lines in cfgeconomycore.xml.";
     $("dl").disabled = false;
   }
   function checklist() {
@@ -670,10 +742,11 @@
     if (moving) {
       L.push("MOVING YOUR SETUP TO " + T.toUpperCase(), "");
       L.push("1. Start from the fresh " + T + " mission (" + Mi + "). Keep ITS map files, they belong to the map:", "   areaflags.map, mapgroup*.xml, mapcluster*.xml, mapgroupproto.xml, env folder, cfgeventspawns.xml,", "   cfgplayerspawnpoints.xml, cfgweather.xml, cfgenvironment.xml, cfgEffectArea.json, cfgundergroundtriggers.json.");
-      L.push("2. Copy in your mod loot folders (every _ce folder) and add their lines to the new cfgeconomycore.xml.");
+      L.push("2. Copy in your mod loot folders (every _ce folder), plus BRAZZ_VANILLA_FIXES_ce from this download.");
+      L.push("   Use the cfgeconomycore.xml in this download, in place of the fresh one. It's yours: same top part as vanilla, your _ce lines, BRAZZ_VANILLA_FIXES_ce last, and lines for emptied files taken out.");
       L.push("3. Replace the types files with the ones in this download (same folders and names).");
       L.push("4. Replace cfglimitsdefinition.xml and cfglimitsdefinitionuser.xml with the ones in this download.");
-      L.push("5. Vanilla db/types.xml: use " + T + "'s own (it's tuned for that map), then copy over any changes you made on purpose. Or use the moved one in this download.");
+      L.push("5. db/types.xml and db/events.xml: keep " + T + "'s own, exactly as they come. Don't copy Deer Isle's. Your changes to vanilla items are in BRAZZ_VANILLA_FIXES_ce, which loads last and wins.");
       L.push("6. Redo everything that holds a map position (can't be moved automatically):");
       FILES.filter(function (f) { return /settings\/(spawnsettings|safezonesettings|mapsettings|aipatrolsettings|ailocationsettings|airdropsettings|garagesettings)[^\/]*\.json$/i.test(f.path) || /traderzones\/|\.map$/i.test(f.path); }).forEach(function (f) { L.push("   - " + f.path); });
       L.push("   Market files and trader files (what traders sell) carry over as they are.");
@@ -706,6 +779,7 @@
     var moving = R.target.key !== R.map.key, root = R.root || "", files = [];
     R.move.files.forEach(function (f) {
       if (!moving && /^cfglimitsdefinition(user)?\.xml$/.test(f.path)) return; // staying on the map: keep your own limits files
+      if (isDbTE(f.path)) return; // db/types.xml and db/events.xml stay vanilla; changes go in BRAZZ_VANILLA_FIXES_ce
       var p = f.path.replace(/\\/g, "/"); if (root && p.indexOf(root) === 0) p = p.slice(root.length);
       files.push({ path: "mission/" + p, text: f.text });
     });
@@ -715,11 +789,11 @@
       if (moved) { var again = repairXml(moved.text); if (again) moved.text = again.text; } else files.push({ path: "mission/" + p, text: r.text });
     });
     var rel = function (path) { var p = path.replace(/\\/g, "/"); return root && p.indexOf(root) === 0 ? p.slice(root.length) : p; };
-    R.vehNotes = vehExtras(files, rel);
+    R.vehNotes = splitExtras(files, rel);
     files.push({ path: "CHECKLIST.txt", text: checklist() });
     var d = new Date(), q = function (n) { return (n < 10 ? "0" : "") + n; };
     saveZip("BRAZZ_server_" + (moving ? "moved_to_" + R.target.key : "checked") + "_" + d.getFullYear() + q(d.getMonth() + 1) + q(d.getDate()) + "_" + q(d.getHours()) + q(d.getMinutes()) + ".zip", files);
-    $("dlMsg").innerHTML = "<b>Downloaded " + (files.length - 1) + " files and CHECKLIST.txt.</b> The mission folder inside matches your folder layout, so files go back where they came from. KEPT ASIDE is your record only; NEW MAP holds files for the fresh map's mission.";
+    $("dlMsg").innerHTML = "<b>Downloaded " + (files.length - 1) + " files and CHECKLIST.txt.</b> The mission folder inside matches your folder layout, so files go back where they came from. db/types.xml only ever loses non-vanilla items (they move to their own folder); changes to vanilla items are in BRAZZ_VANILLA_FIXES_ce, listed last in the cfgeconomycore.xml in this download.";
   };
 })();
 </script>
