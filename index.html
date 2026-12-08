@@ -648,7 +648,43 @@
   .qtimer .cd span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .qtimer .daily { font-size: 13px; color: var(--muted); }
   .qtimer.now .cd b { color: var(--blood-bright); }
+  .timers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .timers .qtimer { margin-bottom: 0; }
+  @media (max-width: 900px) { .timers { grid-template-columns: 1fr; } }
+  #restart-timer { position: relative; overflow: hidden; }
+  #restart-timer .rt-warn { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--blood-bright); background: rgba(163,32,28,.28); color: #f3dcd6; font-size: 13px; line-height: 1.45; }
+  #restart-timer.now { border-color: var(--blood-bright); animation: rtGlow 1.2s ease-in-out infinite; background: linear-gradient(90deg, rgba(163,32,28,.42), rgba(60,8,6,.55)); }
+  #restart-timer.now::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 0%, rgba(255,60,40,.0) 35%, rgba(255,70,50,.22) 50%, rgba(255,60,40,0) 65%, transparent 100%); background-size: 250% 100%; animation: rtSweep 2.2s linear infinite; }
+  #restart-timer.now::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; pointer-events: none; background: repeating-linear-gradient(135deg, var(--blood-bright) 0 14px, #1a0a08 14px 28px); background-size: 40px 4px; animation: rtTape .8s linear infinite; }
+  #restart-timer.now .lbl { color: #ff6a55; animation: rtBlink 1s steps(2, start) infinite; }
+  #restart-timer.now .cd div { border-color: var(--blood-bright); box-shadow: 0 0 12px rgba(255,60,40,.45) inset; }
+  #restart-timer.now .cd b { color: #ff5a45; text-shadow: 0 0 10px rgba(255,60,40,.85); animation: rtPulse 1s ease-in-out infinite; }
+  #restart-timer.now .rt-warn { display: block; }
+  #restart-timer.now .rt-warn b { color: #ff7a66; }
+  @keyframes rtGlow { 0%,100% { box-shadow: 0 0 0 1px rgba(255,60,40,.35), 0 0 14px rgba(255,40,20,.25); } 50% { box-shadow: 0 0 0 2px rgba(255,80,60,.9), 0 0 34px rgba(255,40,20,.65); } }
+  @keyframes rtSweep { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  @keyframes rtTape { from { background-position: 0 0; } to { background-position: 40px 0; } }
+  @keyframes rtBlink { to { visibility: hidden; } }
+  @keyframes rtPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .75; } }
+  @media (prefers-reduced-motion: reduce) { #restart-timer.now, #restart-timer.now::before, #restart-timer.now::after, #restart-timer.now .lbl, #restart-timer.now .cd b { animation: none; } }
   /* ---------- Medical table ---------- */
+  .vc-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .vc-bar button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+  .vc-bar button.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
+  .vc-bar input { flex: 1 1 180px; min-width: 150px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .vc-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; max-height: 70vh; overflow-y: auto; }
+  .vctab { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .vctab th { position: sticky; top: 0; z-index: 2; background: var(--panel2); text-align: right; font-family: Oswald, sans-serif; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-size: 12.5px; color: var(--brass); padding: 9px 10px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; user-select: none; }
+  .vctab th:hover { color: #f0d38a; }
+  .vctab th.sorted::after { content: " \25BE"; }
+  .vctab th.sorted.up::after { content: " \25B4"; }
+  .vctab td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .vctab th:first-child, .vctab td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 1; }
+  .vctab th:first-child { z-index: 3; background: var(--panel2); }
+  .vctab td:first-child { font-weight: 600; }
+  .vctab td.ex, .vctab th.ex { text-align: left; white-space: normal; min-width: 200px; color: #cfc8b8; font-size: 13px; }
+  .vctab td.z { color: var(--muted); }
+  .vctab tr:hover td { background: rgba(201,162,74,.06); }
   .medtab { width: 100%; border-collapse: collapse; font-size: 14px; }
   .medtab th { text-align: left; font-family: Oswald, sans-serif; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; font-size: 13px; color: var(--brass); padding: 8px 10px; border-bottom: 1px solid var(--line); }
   .medtab td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -847,14 +883,25 @@
     <div class="eg"><button>Stuck under the map</button><button>Can't find my car key</button><button>Flipped my car</button><button>Heli in the water</button><button>How do I build a flag</button><button>Can't see Discord channels</button><button>Someone took my vehicle</button></div>
     <div class="ans" aria-live="polite"></div>
   </div>
+  <div class="timers">
   <div class="qtimer" id="qtimer">
     <div>
       <div class="lbl">Weekly quests reset in</div>
       <div class="when" id="qt-when">&nbsp;</div>
       <div class="daily" id="qt-daily">&nbsp;</div>
-      <div class="daily" id="qt-restart">&nbsp;</div>
     </div>
     <div class="cd"><div><b id="qt-d">-</b><span>days</span></div><div><b id="qt-h">-</b><span>hours</span></div><div><b id="qt-m">-</b><span>min</span></div><div><b id="qt-s">-</b><span>sec</span></div></div>
+  </div>
+  <div class="qtimer" id="restart-timer">
+    <div>
+      <div class="lbl" id="rt-lbl">Next server restart in</div>
+      <div class="when" id="rt-when">&nbsp;</div>
+      <div class="daily" id="rt-list">&nbsp;</div>
+      <div class="daily" id="rt-note">USA and UK. Times are approximate. Shutdown warnings start 10 minutes before.</div>
+      <div class="rt-warn" id="rt-warn" role="alert"><b>Server restart incoming.</b> Get somewhere safe, away from zombies and AI, and log out now. Park and lock vehicles properly. Don't start fights, crafts or trades you can't finish.</div>
+    </div>
+    <div class="cd"><div><b id="rt-h">-</b><span>hours</span></div><div><b id="rt-m">-</b><span>min</span></div><div><b id="rt-s">-</b><span>sec</span></div></div>
+  </div>
   </div>
   <div class="banner">
     <img src="banner-main.jpg" alt="BRAZZ & BLOOD on Deer Isle" width="1800" height="900">
@@ -994,6 +1041,13 @@
     <a class="card hov" href="#territory"><h4>Your territory</h4><p>The 150 m bubble, letting teammates build and moving your base.</p><span class="go">Plan your base →</span></a>
     <a class="card hov" href="#r-cross"><h4>Grave crosses &amp; farming</h4><p>How long your cross lasts, who can open it and why not to relog for loot.</p><span class="go">Know the rules →</span></a>
     <a class="card hov" href="#troubleshooting"><h4>Troubleshooting</h4><p>Can't connect, mod kicks, BattlEye, crashes and changing your name.</p><span class="go">Fix it →</span></a>
+    <a class="card hov" href="#ai-fight"><h4>Fighting AI &amp; zombies</h4><p>Scout, move slow, watch the flank, and how to handle the infected.</p><span class="go">Stay alive →</span></a>
+    <a class="card hov" href="#events"><h4>Events</h4><p>Airdrops, heli crashes, paratroopers and Deer Isle's convoys: what to expect.</p><span class="go">Be ready →</span></a>
+    <a class="card hov" href="#mod-guides"><h4>Server mod guides</h4><p>The Arcade (not a casino), auto mag loader, farming, cannabis, mining rig and boats.</p><span class="go">Try them out →</span></a>
+    <a class="card hov" href="#health"><h4>Health basics</h4><p>Food, water, warmth, blood, shock and broken legs.</p><span class="go">Heal up →</span></a>
+    <a class="card hov" href="#wildlife"><h4>Animals &amp; hunting</h4><p>Wolves, bears, and turning animals into dinner.</p><span class="go">Go hunting →</span></a>
+    <a class="card hov" href="#vehicle-chart"><h4>Vehicle chart</h4><p>Seats, cargo, crates, barrels, flight cases and prices for every vehicle.</p><span class="go">Compare →</span></a>
+    <a class="card hov" href="#x-fuel"><h4>Fuel at any pump</h4><p>No jerry can needed. Park, look at the tank, fill up.</p><span class="go">Fill up →</span></a>
   </div>
 
   <h3 style="margin-top:26px">Explore the site</h3>
@@ -1128,7 +1182,7 @@
         <div><b>Weekly reset countdown</b> on the home page.</div>
         <div><b>Deer Isle walkthrough</b> (spoilers hidden until you open them): Alcatraz keycard, the Altar, the Staff, the gas zone teleport, Thor's Hammer, the Bear Fur Ghillie, the Arctic Temple, the Aircraft Carrier and the hidden warp door.</div>
       </div>
-      <div class="sg-go"><a href="#quest-list">All quests →</a><a href="#quests">Walkthrough →</a><a href="#qtimer">Reset timer →</a></div>
+      <div class="sg-go"><a href="#quest-list">All quests →</a><a href="#quests">Walkthrough →</a><a href="#qtimer">Reset timer →</a><a href="#restart-timer">Restart timer →</a></div>
     </div>
 
     <div class="card">
@@ -1273,6 +1327,44 @@
         <li>Loot fast, keep an eye out, and don't stand in the open in a pile of bodies.</li>
         <li>Some walls are see-through for AI (a known map issue). If you're taking hits through a wall, move.</li>
       </ul>
+    </div>
+  <div class="card" id="zombie-fight">
+      <h3>Dealing with zombies</h3>
+      <p class="muted small" style="margin:0 0 8px">Zombies (the infected) are everywhere people used to be: towns, farms and military areas. Military and armoured ones hit harder and take more to put down. Up north and in the Arctic, Deer Isle's <b>stag zombies</b> are a lot tougher than anything down south.</p>
+      <h4 style="margin:12px 0 4px">Don't get noticed</h4>
+      <ul class="list">
+        <li><b>Crouch-walk</b> near zombies. Running and sprinting are loud and pull them in from much further away.</li>
+        <li><b>Don't sprint through towns.</b> Go around the edge, or move building to building.</li>
+        <li><b>Gunshots wake up the whole area.</b> Use melee on zombies and save your bullets for things that shoot back.</li>
+        <li>If one spots you, deal with it quickly and quietly before it brings friends.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px">Fighting them</h4>
+      <ul class="list">
+        <li><b>One at a time.</b> Back up so they come to you in a line, not all at once.</li>
+        <li><b>Use a doorway.</b> Stand inside and fight them as they come through.</li>
+        <li><b>Hold the attack button for a heavy hit</b>, and <b>block</b> when they swing (hold right mouse with a melee weapon).</li>
+        <li>Spears, axes and bats beat fists every time. Even a <a href="#crafting">stone knife</a> is better than nothing.</li>
+        <li><b>Zombies can't open doors.</b> Get inside, close the door behind you and catch your breath.</li>
+        <li>Fences and walls slow them down while they climb over. Use that to get some distance.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px">After they hit you</h4>
+      <ul class="list">
+        <li><b>Bandage straight away.</b> Zombie hits often cause cuts that bleed.</li>
+        <li>Dirty rags can give you an infection. Clean the wound if you can. See the <a href="#medical">medical guide</a>.</li>
+        <li><b>Never lead zombies onto other players or their bases.</b> That's against our PvE rules.</li>
+      </ul>
+    </div>
+  <div class="card" id="events">
+      <h3>Events: what to expect</h3>
+      <p class="muted small" style="margin:0 0 8px">Things happen around the map while you play. Every event has loot and every event has danger. Go in ready.</p>
+      <ul class="list">
+        <li><b>Airdrops:</b> a plane drops a supply crate. The noise and smoke bring zombies and AI, and other players may be heading there too.</li>
+        <li><b>Heli crashes:</b> a burning wreck with loot around it, and AI guards that keep moving around the site.</li>
+        <li><b>AI paratroopers:</b> keep an eye on the sky. AI can drop in by parachute.</li>
+        <li><b>Deer Isle events:</b> hunting camps, police barricades and supply convoys on the roads and the railway. Expect zombies, AI or both.</li>
+      </ul>
+      <div class="desc" style="margin-top:8px"><b>Events are shared, not claimed.</b> If another team gets there first or at the same time, share the loot or move on. See the <a href="#r-pve">PvE rules</a>.</div>
+      <p class="muted small" style="margin:8px 0 0">For how to handle the AI at events, see <a href="#ai-fight">Fighting the AI</a>.</p>
     </div>
   </div>
 </section>
@@ -2008,6 +2100,7 @@
       <div class="fix"><span>Wheels spinning / stuck</span><span class="a">Engine off, push, retry</span></div>
       <div class="fix"><span>Desync while driving</span><span class="a">Pull over, relog</span></div>
       <p class="no small" style="margin-top:8px">Vehicles and lag do NOT mix. If you're lagging, don't drive.</p>
+      <div class="desc" style="margin-top:8px"><b>Vehicle damage is off on our servers.</b> Crashes won't wreck your vehicle. You still need <a href="#x-fuel">fuel</a>, and <b>headlights can be shot out</b>, so carry spare <b>Headlight H7</b> bulbs (sold at the vehicle parts traders).</div>
     </div>
     <div class="card">
       <h3>Bought a vehicle? Find the key</h3>
@@ -2015,9 +2108,21 @@
       <div class="mats"><span>Pouches</span><span>Extra bags</span><span>NBC gear</span><span>Clothing</span></div>
       <p class="muted small" style="margin-top:8px">The key is there. Take your time.</p>
     </div>
+    <div class="card" id="x-fuel">
+      <h3>Fuel up at any pump, no jerry can</h3>
+      <p>On our servers you can fill up straight from a gas pump. No jerry can needed.</p>
+      <ol class="list">
+        <li><b>Park beside a gas pump</b>, with the vehicle's fuel tank side close to it.</li>
+        <li><b>Look at the fuel tank area</b> on the vehicle (where the fuel cap is).</li>
+        <li><b>Take the fill prompt</b> and the tank fills up.</li>
+      </ol>
+      <div class="fix"><span>No prompt showing?</span><span class="a">Move closer to the pump</span></div>
+      <p class="muted small" style="margin-top:8px">It works on any vehicle, as long as you're within a few metres of the pump.</p>
+    </div>
     <div class="card">
       <h3>Parking garages &amp; helicopters</h3>
       <p><b>Can't get your vehicle out of a parking garage?</b> Disassemble the item, or take the parking garage apart with bare hands. That forces the vehicle out.</p>
+      <p><b>Taking a parking garage down?</b> <b>Take the battery out first.</b> If you don't, the battery and circuit board won't drop when you take it apart.</p>
       <p><b>Helicopters:</b> make sure the rotor blades are <b>not clipping</b> walls, ceilings or objects. Clipping blades cause damage and glitches. Bad parking is the player's responsibility.</p>
     </div>
     <div class="card">
@@ -2171,6 +2276,144 @@
     </div>
   </div>
   <span class="src">Source: <a href="https://github.com/salutesh/DayZ-Expansion-Scripts/wiki" target="_blank" rel="noopener">DayZ Expansion wiki</a>, plus our own server settings.</span>
+
+  <h3 style="margin-top:28px" id="vehicle-chart">Vehicle chart: seats, storage and prices</h3>
+  <p class="muted" style="margin-top:-4px">Compare every vehicle at the traders. Tap a column to sort, for example by most crates or most seats. On a phone, swipe the table sideways to see every column.</p>
+  <div class="card">
+    <div class="vc-bar"><button data-vt="car" class="on">Cars &amp; trucks</button><button data-vt="heli">Helicopters</button><button data-vt="boat">Boats</button><input id="vc-q" type="search" placeholder="Find a vehicle..."></div>
+    <div class="vc-wrap"><table class="vctab" id="vc-tab"></table></div>
+    <p class="muted small" style="margin:8px 0 0">Crates, barrels and flight cases are the storage you can attach to the vehicle. Prices are what the trader charges and pays as listed in our Discord's #vehicle-info, and can change. Cargo is the built-in storage.</p>
+  </div>
+
+  <h3 style="margin-top:28px" id="mod-guides">Server mod guides</h3>
+  <p class="muted" style="margin-top:-4px">The extra stuff on our servers, and how to use it.</p>
+  <div class="grid g2">
+    <div class="card" id="x-casino">
+      <h3>The Arcade (definitely not a casino)</h3>
+      <p>Gambling? In the apocalypse? <b>Absolutely not.</b> Up on the <b>2nd floor of the Main Trader</b> there's just a row of innocent <b>Pac-Man machines</b>. Nothing to see here. Keep walking. Unless you have chips.</p>
+      <ol class="list">
+        <li><b>Buy casino chips</b> at the Main Trader (Casino Chips).</li>
+        <li><b>Walk up to a "Pac-Man" machine</b> and see what game it really is.</li>
+        <li><b>Cash out:</b> sell your chips back at the Main Trader. Chips sell back at full value.</li>
+      </ol>
+      <div class="mats"><span>Black 1</span><span>Red 10</span><span>Green 100</span><span>Blue 1,000</span><span>Yellow 10,000</span></div>
+      <h4 style="margin:12px 0 4px">What's in the machines</h4>
+      <ul class="list">
+        <li><b>Lucky Wheel:</b> 100 chips a spin. Spin for the jackpot.</li>
+        <li><b>Blackjack:</b> bet 100 to 10,000. A win pays 2x your bet, and a blackjack pays 2.5x.</li>
+        <li><b>Dice:</b> bet 100 to 10,000. A win pays 2x.</li>
+        <li><b>Rat Race:</b> pick your rat and bet 100 to 10,000. Pays up to 5x.</li>
+      </ul>
+      <p class="muted small" style="margin:8px 0 0">The house always wins in the end. Please don't bet the money for your car. You'll need that car to escape the people you owe chips to.</p>
+    </div>
+    <div class="card" id="x-magloader">
+      <h3>Auto mag loader</h3>
+      <p>Stop thumbing rounds in one by one. The mag loader <b>fills your magazines for you</b>, on its own.</p>
+      <h4 style="margin:12px 0 4px">Two kinds</h4>
+      <ul class="list">
+        <li><b>Fast Magazine Loader:</b> small (2x2) and fits the <b>canteen slot on your belt</b>, so it comes with you. Lots of skins to pick from.</li>
+        <li><b>Desktop Mag Loader:</b> a kit you build at your base. The <b>3x</b> version holds three mags and works through them one after another.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px">How to use it</h4>
+      <ol class="list">
+        <li><b>Put a 9V battery in it.</b> No battery, no loading.</li>
+        <li>Add your <b>empty magazine and the matching ammo</b>.</li>
+        <li>It <b>starts by itself</b> once it has power, at about 2 rounds a second.</li>
+      </ol>
+      <div class="fix"><span>Not loading?</span><span class="a">Check the battery, then the ammo type</span></div>
+      <p class="muted small" style="margin:8px 0 0">Each round uses a little battery, so a full 9V does about 100 rounds. Carry a spare. Buy them at the Main Trader (Mag Loader Boxes, and Storage / Furnishings for the desktop kits).</p>
+    </div>
+    <div class="card" id="x-farming">
+      <h3>Growing food</h3>
+      <ol class="list">
+        <li><b>Dig a garden plot</b> with a shovel or farming hoe on soft ground (grass or fields).</li>
+        <li><b>Plant your seeds.</b> Pumpkin seeds are sold at the trader. You can also cut vegetables with a knife for seeds.</li>
+        <li><b>Water each plant.</b> Dry plants won't grow.</li>
+        <li><b>Fertilise</b> to speed things up: <b>Garden Lime</b>, or the <b>plant material</b> you get from harvesting.</li>
+        <li><b>Harvest when it's ripe.</b> Don't wander off: a ripe plant <b>rots after about an hour</b>.</li>
+      </ol>
+      <p class="muted small" style="margin:8px 0 0">The plant is gone after you harvest it, so replant for the next crop. Keep your garden inside your territory so you can find it again.</p>
+    </div>
+    <div class="card" id="x-cannabis">
+      <h3>Cannabis Plus</h3>
+      <p>Grown the same way as food, with a few extra steps.</p>
+      <ol class="list">
+        <li><b>Buy a seed pack</b> at the <b>Drug Trader</b> and unpack it (9 seeds a pack).</li>
+        <li><b>Plant, water and fertilise</b> in a garden plot like any other crop.</li>
+        <li><b>Ready in about 8 minutes.</b></li>
+        <li><b>Dry the harvest</b> (about 30 seconds).</li>
+        <li><b>Press bricks</b> at a <b>Cannabis Workbench</b>. It needs a battery and <b>10 plastic wrap per brick</b>.</li>
+        <li><b>Sell the bricks</b> at the Drug Trader.</li>
+      </ol>
+      <div class="mats"><span>BlackFrost</span><span>Blue God</span><span>Future</span><span>Nomad</span><span>Purple Kush</span><span>S1</span><span>Skunk</span><span>Stardawg</span></div>
+      <p class="muted small" style="margin:8px 0 0">You can also smoke it. Ten puffs and the world gets very colourful for about 6 minutes. Maybe don't do that in the middle of an AI fight.</p>
+    </div>
+    <div class="card" id="x-miningrig">
+      <h3>Mining rig</h3>
+      <p>Bitcoin mining after the end of the world. Why not. Set it up at your base and it slowly turns out <b>Bitcoin</b>.</p>
+      <ul class="list">
+        <li><b>The rig is earned through a quest.</b> You can't buy it.</li>
+        <li><b>Parts</b> (graphics cards, motherboards, power supplies) can turn up out in the wild. Hang on to them.</li>
+        <li>It needs a <b>motherboard</b> and a <b>power source</b> to run, and <b>graphics cards</b> to mine.</li>
+      </ul>
+      <p class="muted small" style="margin:8px 0 0">Keep the rig inside your territory.</p>
+    </div>
+    <div class="card" id="x-boats">
+      <h3>Boats</h3>
+      <ul class="list">
+        <li><b>Buy boats at the boat traders.</b> Keys work the same as for cars.</li>
+        <li><b>RF boats: press Z to drop the anchor</b> so your boat doesn't drift off while you're on shore.</li>
+        <li><b>Boats need fuel too.</b> If you can't get beside a pump, fill a jerry can at one and bring it to the boat.</li>
+        <li><b>The boat trailer only works with Gebs boats.</b> It's still in beta, so expect it to be a bit buggy.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px" id="health">Health basics</h3>
+  <p class="muted" style="margin-top:-4px">What your body needs to keep going, and how to get back on your feet.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Stay topped up</h3>
+      <ul class="list">
+        <li><b>Keep food and water up.</b> When both are high, your health and blood come back over time. When they're low, nothing heals.</li>
+        <li><b>Stay warm and dry.</b> Wet clothes lose their warmth. Change them or dry off by a fire.</li>
+        <li><b>Watch your weight.</b> A heavy load drains your stamina fast. Drop what you don't need.</li>
+        <li><b>Eat good food.</b> Cooked meat and real meals fill you more than snacks. See <a href="#crafting">cooking</a>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>When things go wrong</h3>
+      <ul class="list">
+        <li><b>Bleeding:</b> bandage first, every time. Rags work, but clean them or you risk infection.</li>
+        <li><b>Low blood</b> (grey, washed-out screen): eat, drink and rest. A saline bag speeds it up. A blood bag must match your <a href="#med-items">blood type</a>.</li>
+        <li><b>Knocked out:</b> big hits and long falls cause shock and can knock you out. Shock wears off over time when you're fed and rested.</li>
+        <li><b>Broken leg:</b> make a <a href="#crafting">splint</a> and walk slowly until it heals.</li>
+        <li><b>Feeling sick?</b> Match your symptoms in the <a href="#medical">medical guide</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px" id="wildlife">Animals &amp; hunting</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Animals that fight back</h3>
+      <ul class="list">
+        <li><b>Wolves hunt in packs.</b> If you hear howling, get ready. Put your back to a wall so they can't surround you, or get inside and close the door.</li>
+        <li><b>Bears hit very hard.</b> Avoid them unless you have a strong rifle or a shotgun. Keep your distance and keep shooting.</li>
+        <li>Animals bring cuts like zombies do. <b>Bandage right after a fight.</b></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Hunting</h3>
+      <ul class="list">
+        <li>Deer, boar, cows, pigs, sheep and goats are all good meat.</li>
+        <li><b>Use a knife on the body</b> to get meat, fat, bones and the pelt or hide.</li>
+        <li><b>Cook the meat</b> before you eat it. See <a href="#crafting">cooking</a>.</li>
+        <li><b>Two bear pelts</b> are part of the Bear Fur Ghillie for the Deer Isle quest. See the <a href="#quests">walkthrough</a>.</li>
+        <li>Prefer it quiet? Try <a href="#fishing">fishing</a>.</li>
+      </ul>
+    </div>
+  </div>
 
   <h3 style="margin-top:28px" id="medical">Sickness &amp; medical guide</h3>
   <p class="muted" style="margin-top:-4px">DayZ never tells you what you've caught. Match your symptoms below. This covers vanilla DayZ; our mods may add extra medical items.</p>
@@ -2559,12 +2802,24 @@ var RESTARTS_UTC = [2, 6, 10, 14, 18, 22];
     document.getElementById("qt-s").textContent = pad(s % 60);
     document.getElementById("qt-when").textContent = fmt(w, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) + " (your time), on the restart";
     document.getElementById("qt-daily").textContent = "Daily quests reset at " + fmt(d, { hour: "numeric", minute: "2-digit" }) + " your time (in " + hm(d - now) + ")";
-    document.getElementById("qt-restart").textContent = "Next server restart: " + fmt(r, { hour: "numeric", minute: "2-digit" }) + " your time (in " + hm(r - now) + "). Restarts every 4 hours.";
     el.classList.toggle("now", s < 3600);
+    // server restart box
+    var rs = Math.max(0, Math.floor((r - now) / 1000)), re = document.getElementById("restart-timer");
+    if (re) {
+      document.getElementById("rt-h").textContent = Math.floor(rs / 3600);
+      document.getElementById("rt-m").textContent = pad(Math.floor(rs % 3600 / 60));
+      document.getElementById("rt-s").textContent = pad(rs % 60);
+      var soon = rs <= 600;
+      document.getElementById("rt-lbl").textContent = soon ? "Restart in under 10 minutes: log off safely" : "Next server restart in";
+      document.getElementById("rt-when").textContent = "About " + fmt(r, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }) + " (your time)";
+      var list = [], t = r; for (var k = 0; k < RESTARTS_UTC.length; k++) { list.push(fmt(t, { hour: "numeric", minute: "2-digit" })); t = nextRestart(t); }
+      document.getElementById("rt-list").textContent = "Every 4 hours, your time: " + list.join(", ");
+      re.classList.toggle("now", soon);
+    }
   }
   tick(); setInterval(tick, 1000);
 })();
-var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to appear after you die. Watch the restart warnings before doing anything risky."],["Only You Can Open Your Cross", "Grave crosses last 4 hours, even through restarts, and only the owner can open them. Every interaction is logged."],["Pick Your Party Carefully", "After leaving a party there's a 24-hour wait before you can join another. Hopping parties breaks group quests."],["Safe Water", "Wells and water pumps are safe to drink from. Purify or boil anything else, or get ready for cholera."],["Clean Rags Save Lives", "Disinfect rags before bandaging a wound. Dirty rags cause wound infections."],["Buying a Big Vehicle?", "Leave empty space in your inventory before you buy, so the key has somewhere to spawn."],["Set Your Heli Keys", "Put your heli hover key on an easy button before you take off. Your future self will thank you."],["No Loot Farming", "If loot or a quest item isn't there, someone beat you to it. Don't relog to respawn it."], ["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A PvE survival experience on Deer Isle. Safe, fun, and community-driven."], ["Peaceful But Challenging", "No raiding, no KOS, no PvP — Survival is tough, but other players won’t be your enemy."], ["LOCKED CONTAINERS", "Keys and containers are scattered around the island, so keep your eyes open. You might find a key long before you find the lock it belongs to."], ["Zero Raiding, Safe Bases", "Your gear is safe. Build with confidence knowing no one can raid your base. Hide smart, stash wisely, and enjoy the PvE life."], ["Death and Grave Crosses", "Touching or tampering with grave crosses that are not yours is forbidden. Hands off at all times. Violations will result in punishment."], ["Events", "We run races, scavenger hunts, paintball battles, and loot drops. Follow Discord to see what’s next!"], ["Custom Map Areas to Discover", "Deer Isle on BRAZZ & BLOOD includes custom locations not found elsewhere. Explore the unknown and find hidden loot zones."], ["This is PvE ONLY — Play Together", "Help each other, trade supplies, and build together. BRAZZ & BLOOD is all about community survival, not competition."], ["Safe to Explore, Dangerous to Ignore", "The island won’t kill you with bullets, but it will kill you with cold, hunger, and isolation. Respect the environment. Oh, and the AI bandits will kill you too."], ["Paintball Arena Fun", "Check out the paintball arenas for safe, low-stress fun. No loot loss, just laughs and colorful chaos!"], ["Need a Hand?", "Stuck? Lost gear? Just have a question? Open a ticket in Discord and one of our helpful admins will assist you."], ["Explore With Fear", "No other players will attack you but AI BANDITS WILL. No one can steal your stuff off your cross. Roam freely and enjoy what the land has to offer."], ["Treasure Hunts On the Horizon", "We hide valuable loot across the map for players to discover. Watch Discord for clues and location hints!"], ["Relax, Build, Explore", "BRAZZ & BLOOD isn’t about rushing. Build a homestead, travel light, and enjoy the world."], ["Clothing Tip: Layers Matter", "Stay dry, stay warm, stay alive. Deer Isle weather can change quickly — don’t let it catch you without backup gear."], ["Crafting Tip: Hand Drill Kits Rule", "No matches? No lighter? Craft a hand drill kit with bark and a stick. Fires save lives."], ["Deer Isle Landmark Tip", "Use coastal lighthouses and inland towers to stay oriented. Don’t rely on GPS — learn the land!"], ["Paintball = Controlled Chaos", "Test your reflexes in the paintball arena. It’s safe, fun, and doesn’t affect your survival progress."], ["Your Voice Shapes the Server", "We listen! Join Discord to suggest features, report bugs, or share your ideas for new events or areas."], ["It’s Not About Killing — It’s About Living", "No PvP, no raiding — just good old-fashioned survival, exploration, crafting, and community fun."], ["Help Others, Get Helped", "It pays to be kind here. Trade gear, share supplies, or just guide a lost survivor. Teamwork is welcome on BRAZZ & BLOOD."], ["Solo Friendly, Group Friendly", "Whether you’re a lone wolf or rolling deep with a squad — there’s room for all play styles here."], ["Seasonal Events Are Coming", "Expect special events around holidays or seasonal changes. Loot storms, mystery hunts, and more!"], ["Don’t Miss the View", "Deer Isle has some of the best scenery in DayZ. Climb a lighthouse, hike a cliff, or watch the fog roll in from your base."], ["Keep an Eye on the Map", "We rotate some loot zones and custom areas. What was empty yesterday might be packed today. Stay curious."], ["Love What You See?", "Then let us know! Share screenshots, videos, or stories in Discord. We love seeing your BRAZZ & BLOOD adventures."], ["Unique Areas, Unique Loot", "Certain zones have rare loot or surprises — but they’re hidden well. Look high, low, and behind every rusted door."], ["No Toxicity Here", "We keep it clean. Respect the players, the admins, and the game — and you’ll fit right in."], ["BRAZZ & BLOOD = No Stress DayZ", "No base griefing. No PvP betrayal. Just pure, immersive survival gameplay with an awesome community."], ["The Adventure Never Ends", "New areas, new events, and new experiences are always being added. Log in and see what’s changed!"], ["AI Wear Red Armbands", "All AI on BRAZZ & BLOOD are marked with red armbands so you can easily identify threats from a distance."], ["AI Are Hostile — Stay Alert", "Even in a PvE world, the AI won’t hesitate. They’re dangerous, travel in groups, and protect high-value zones."], ["Red Armband = Enemy", "If you see a red armband, get ready. These AI are fully geared, coordinated, and always carry loot worth grabbing."], ["Deer Isle Weather Changes Fast", "Fog banks, storms, and sudden cold snaps can hit at any time. Always pack heat sources or warm clothing."], ["Mysterious Military Sites", "Deer Isle is full of abandoned and hidden military locations. Explore deep — some bunkers hold rare loot."], ["AI Patrol Custom Areas", "Certain custom zones have AI patrols guarding loot. Approach with caution or bring friends for backup."], ["Red Armband Patrols Ahead", "If you spot movement near key areas, assume it’s an armed AI patrol group. Scout before moving in."], ["Island Lore to Uncover", "Notes, camps, ruins, and abandoned outposts tell the story of Deer Isle. Keep your eyes open for secrets."], ["Harsh Coastlines, Hidden Loot", "Shorelines sometimes hide washed-up loot, crashed boats, or rare spawns. Explore every beach and dock."], ["High-Risk, High-Reward Zones", "The most dangerous parts of Deer Isle offer the best loot. Expect AI resistance and environmental hazards."], ["Frozen North = Better Gear", "Northern areas are colder and more hostile, but often contain better loot — including rare military finds."], ["Heli Crashes & Hidden Events", "Keep an ear out for helicopters and strange sounds — dynamic events often hide premium loot."], ["Be Ready for AI Ambushes", "AI groups may flank, rush, or defend their positions. Treat them like real threats — they won’t go easy."], ["Explore the Underbelly", "Deer Isle’s underground areas and tunnels are dangerous but rewarding. Bring light sources and ammo."], ["Survival Over Combat", "Even with hostile AI, BRAZZ & BLOOD focuses on survival — temperature, food, and environment matter most."], ["Strange Lights at Night", "Some areas give off eerie lights or sounds. These locations usually hide something worth checking out."], ["AI Drop Useful Gear", "Red armband AI often carry food, ammo, meds, and tools — taking them down is dangerous but rewarding."], ["Coastal Dangers Await", "Wolves, storms, and AI camps can appear near the coastlines. Never assume the shoreline is safe."], ["Watch the Skies", "Air drops and dynamic aviation events occur randomly — chase them for extremely high-tier loot."], ["Beacons and Towers Help Navigation", "Use radio towers, lighthouses, and distant beacons to orient yourself when fog or snow hits."]];
+var TIPS = [["No Jerry Can? No Problem", "Park beside any gas pump and look at your vehicle's fuel tank area to fill it straight from the pump. No prompt? Get closer."],["Grave Cross Timing", "Your grave cross takes about 3 minutes to appear after you die. Watch the restart warnings before doing anything risky."],["Only You Can Open Your Cross", "Grave crosses last 4 hours, even through restarts, and only the owner can open them. Every interaction is logged."],["Pick Your Party Carefully", "After leaving a party there's a 24-hour wait before you can join another. Hopping parties breaks group quests."],["Safe Water", "Wells and water pumps are safe to drink from. Purify or boil anything else, or get ready for cholera."],["Clean Rags Save Lives", "Disinfect rags before bandaging a wound. Dirty rags cause wound infections."],["Buying a Big Vehicle?", "Leave empty space in your inventory before you buy, so the key has somewhere to spawn."],["Set Your Heli Keys", "Put your heli hover key on an easy button before you take off. Your future self will thank you."],["No Loot Farming", "If loot or a quest item isn't there, someone beat you to it. Don't relog to respawn it."], ["Welcome to BRAZZ & BLOOD", "Thanks for joining BRAZZ & BLOOD : A PvE survival experience on Deer Isle. Safe, fun, and community-driven."], ["Peaceful But Challenging", "No raiding, no KOS, no PvP — Survival is tough, but other players won’t be your enemy."], ["LOCKED CONTAINERS", "Keys and containers are scattered around the island, so keep your eyes open. You might find a key long before you find the lock it belongs to."], ["Zero Raiding, Safe Bases", "Your gear is safe. Build with confidence knowing no one can raid your base. Hide smart, stash wisely, and enjoy the PvE life."], ["Death and Grave Crosses", "Touching or tampering with grave crosses that are not yours is forbidden. Hands off at all times. Violations will result in punishment."], ["Events", "We run races, scavenger hunts, paintball battles, and loot drops. Follow Discord to see what’s next!"], ["Custom Map Areas to Discover", "Deer Isle on BRAZZ & BLOOD includes custom locations not found elsewhere. Explore the unknown and find hidden loot zones."], ["This is PvE ONLY — Play Together", "Help each other, trade supplies, and build together. BRAZZ & BLOOD is all about community survival, not competition."], ["Safe to Explore, Dangerous to Ignore", "The island won’t kill you with bullets, but it will kill you with cold, hunger, and isolation. Respect the environment. Oh, and the AI bandits will kill you too."], ["Paintball Arena Fun", "Check out the paintball arenas for safe, low-stress fun. No loot loss, just laughs and colorful chaos!"], ["Need a Hand?", "Stuck? Lost gear? Just have a question? Open a ticket in Discord and one of our helpful admins will assist you."], ["Explore With Fear", "No other players will attack you but AI BANDITS WILL. No one can steal your stuff off your cross. Roam freely and enjoy what the land has to offer."], ["Treasure Hunts On the Horizon", "We hide valuable loot across the map for players to discover. Watch Discord for clues and location hints!"], ["Relax, Build, Explore", "BRAZZ & BLOOD isn’t about rushing. Build a homestead, travel light, and enjoy the world."], ["Clothing Tip: Layers Matter", "Stay dry, stay warm, stay alive. Deer Isle weather can change quickly — don’t let it catch you without backup gear."], ["Crafting Tip: Hand Drill Kits Rule", "No matches? No lighter? Craft a hand drill kit with bark and a stick. Fires save lives."], ["Deer Isle Landmark Tip", "Use coastal lighthouses and inland towers to stay oriented. Don’t rely on GPS — learn the land!"], ["Paintball = Controlled Chaos", "Test your reflexes in the paintball arena. It’s safe, fun, and doesn’t affect your survival progress."], ["Your Voice Shapes the Server", "We listen! Join Discord to suggest features, report bugs, or share your ideas for new events or areas."], ["It’s Not About Killing — It’s About Living", "No PvP, no raiding — just good old-fashioned survival, exploration, crafting, and community fun."], ["Help Others, Get Helped", "It pays to be kind here. Trade gear, share supplies, or just guide a lost survivor. Teamwork is welcome on BRAZZ & BLOOD."], ["Solo Friendly, Group Friendly", "Whether you’re a lone wolf or rolling deep with a squad — there’s room for all play styles here."], ["Seasonal Events Are Coming", "Expect special events around holidays or seasonal changes. Loot storms, mystery hunts, and more!"], ["Don’t Miss the View", "Deer Isle has some of the best scenery in DayZ. Climb a lighthouse, hike a cliff, or watch the fog roll in from your base."], ["Keep an Eye on the Map", "We rotate some loot zones and custom areas. What was empty yesterday might be packed today. Stay curious."], ["Love What You See?", "Then let us know! Share screenshots, videos, or stories in Discord. We love seeing your BRAZZ & BLOOD adventures."], ["Unique Areas, Unique Loot", "Certain zones have rare loot or surprises — but they’re hidden well. Look high, low, and behind every rusted door."], ["No Toxicity Here", "We keep it clean. Respect the players, the admins, and the game — and you’ll fit right in."], ["BRAZZ & BLOOD = No Stress DayZ", "No base griefing. No PvP betrayal. Just pure, immersive survival gameplay with an awesome community."], ["The Adventure Never Ends", "New areas, new events, and new experiences are always being added. Log in and see what’s changed!"], ["AI Wear Red Armbands", "All AI on BRAZZ & BLOOD are marked with red armbands so you can easily identify threats from a distance."], ["AI Are Hostile — Stay Alert", "Even in a PvE world, the AI won’t hesitate. They’re dangerous, travel in groups, and protect high-value zones."], ["Red Armband = Enemy", "If you see a red armband, get ready. These AI are fully geared, coordinated, and always carry loot worth grabbing."], ["Deer Isle Weather Changes Fast", "Fog banks, storms, and sudden cold snaps can hit at any time. Always pack heat sources or warm clothing."], ["Mysterious Military Sites", "Deer Isle is full of abandoned and hidden military locations. Explore deep — some bunkers hold rare loot."], ["AI Patrol Custom Areas", "Certain custom zones have AI patrols guarding loot. Approach with caution or bring friends for backup."], ["Red Armband Patrols Ahead", "If you spot movement near key areas, assume it’s an armed AI patrol group. Scout before moving in."], ["Island Lore to Uncover", "Notes, camps, ruins, and abandoned outposts tell the story of Deer Isle. Keep your eyes open for secrets."], ["Harsh Coastlines, Hidden Loot", "Shorelines sometimes hide washed-up loot, crashed boats, or rare spawns. Explore every beach and dock."], ["High-Risk, High-Reward Zones", "The most dangerous parts of Deer Isle offer the best loot. Expect AI resistance and environmental hazards."], ["Frozen North = Better Gear", "Northern areas are colder and more hostile, but often contain better loot — including rare military finds."], ["Heli Crashes & Hidden Events", "Keep an ear out for helicopters and strange sounds — dynamic events often hide premium loot."], ["Be Ready for AI Ambushes", "AI groups may flank, rush, or defend their positions. Treat them like real threats — they won’t go easy."], ["Explore the Underbelly", "Deer Isle’s underground areas and tunnels are dangerous but rewarding. Bring light sources and ammo."], ["Survival Over Combat", "Even with hostile AI, BRAZZ & BLOOD focuses on survival — temperature, food, and environment matter most."], ["Strange Lights at Night", "Some areas give off eerie lights or sounds. These locations usually hide something worth checking out."], ["AI Drop Useful Gear", "Red armband AI often carry food, ammo, meds, and tools — taking them down is dangerous but rewarding."], ["Coastal Dangers Await", "Wolves, storms, and AI camps can appear near the coastlines. Never assume the shoreline is safe."], ["Watch the Skies", "Air drops and dynamic aviation events occur randomly — chase them for extremely high-tier loot."], ["Beacons and Towers Help Navigation", "Use radio towers, lighthouses, and distant beacons to orient yourself when fog or snow hits."]];
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -2662,11 +2917,13 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["Under the map, stuck in a wall, or frozen", "<b>Relog.</b> Under the map, stuck in an object, or frozen but still hearing sounds: relogging fixes almost all of these.", "help", "under map below ground stuck wall object frozen freeze cant move teleported glitch void falling sounds"],
     ["Can't pick up or move items / ghost items", "<b>Relog.</b> Items you can't pick up or move, an item stuck in your hands, or ghost items are fixed by relogging.", "help", "pick up item stuck hands ghost inventory cant move drag drop loot bugged"],
     ["Car won't move or wheels spinning", "Put it in <b>neutral and push it</b>. If the wheels spin or it's stuck: engine off, push, then try again. Desync while driving? Pull over safely and relog.", "help", "car vehicle wont move stuck wheels spinning drive truck neutral push desync"],
+    ["How do I refuel? / no jerry can", "Park beside any <b>gas pump</b>, look at the <b>fuel tank area</b> on the vehicle and take the fill prompt. <b>No jerry can needed.</b> No prompt? Move closer to the pump; it only works within a few metres. <a href='#x-fuel'>More</a>", "x-fuel", "fuel refuel gas petrol diesel jerry can jerrycan pump gas station fill tank empty out of gas no fuel"],
     ["Lagging while driving", "Vehicles and lag do NOT mix. <b>If you're lagging, don't drive.</b> Pull over safely and relog.", "help", "lag lagging desync rubberband ping driving drive crash"],
     ["Bought a vehicle but can't find the key", "You're always given a key, and it often hides in your inventory. Check <b>pouches, extra bags, NBC gear and clothing</b>. The key is there, take your time.", "recovery", "key keys lost key cant find key bought purchased vehicle car heli no key missing"],
     ["Flipped, stuck or sunk vehicle: recovery", "Use your <b>paired Expansion key</b> to recover it (sunk helis from up to 2 km), the <b>Vehicle Recovery Bollard</b> (50 m, sold at vehicle traders under Attachments &amp; Tools), the <b>wrench</b>, or <b>F6</b> while inside the vehicle. Never use recovery to reach Area 42, Stag Island or Alcatraz.", "recovery", "flipped flip upside down stuck recover recovery sunk water ocean sea heli helicopter boat bollard wrench f6 unstuck rock tree"],
     ["Keep your Master Key safe", "Store your <b>Master Key</b> in your Personal Storage Container at Main Trader near the Car Dealer, and carry <b>spare keys</b> made from it so you never lose the master when you die.", "recovery", "master key spare keys copy key personal storage died lost key"],
     ["Vehicle won't come out of the parking garage", "<b>Disassemble the item</b>, or take the parking garage apart with bare hands. That forces the vehicle out.", "help", "parking garage meter wont come out stuck garage retrieve park"],
+    ["Parking garage: battery and circuit board didn't drop", "<b>Take the battery out before you take the parking garage down.</b> If you don't, the battery and circuit board won't drop.", "help", "parking garage take down unpack dismantle battery circuit board didn't drop lost missing"],
     ["Helicopter damaged when parked", "Make sure the rotor blades are <b>not clipping</b> walls, ceilings or objects. Clipping blades cause damage and glitches, and bad parking is the player's responsibility.", "help", "heli helicopter rotor blades parking parked damage damaged clipping explode"],
     ["My vehicle is gone / despawned", "Vehicles left out for <b>more than 3 days despawn</b>; use a parking garage. If you think it's a real loss, make a ticket with your in-game name, server number, map location and vehicle type.", "help", "vehicle gone missing disappeared despawn despawned lost car lost heli where is my car"],
     ["Someone took my vehicle or stole from me", "Taking other players' vehicles or loot is a <b>zero-tolerance ban</b>. Make a ticket with your name, the server, the location, and a <b>video or screenshots</b> if you have them.", "ticket", "stole stolen steal theft took my car vehicle taken someone took looted my base grave cross thief"],
@@ -2679,7 +2936,19 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
     ["AI found me after I shot / AI flanking me", "AI hear gunshots and come looking. After you fire, <b>move to a new spot</b>. When they go quiet they're usually coming around the side, so keep checking left, right and behind. Have a fall-back spot ready before the first shot.", "ai-fight", "ai flank flanking flanked found me heard shot behind me surrounded pushed rushed"],
     ["How do I bait AI out?", "Make a shot or some noise from a safe spot, then be ready at your next position: they'll come around the side, not straight at you. Best with friends: one on high ground with a scope, the others pull them out. <b>Never lead AI onto other players.</b>", "ai-fight", "bait ai lure pull out draw noise ambush trap group team overwatch"],
     ["Clearing a heli crash or airdrop", "They're guarded, and the guards keep moving around the site. <b>Park well back and walk in</b>, watch from cover first, take the guards before you loot, then wait and listen before you go through the loot. Gunfire can bring more in.", "ai-fight", "heli crash helicopter crash airdrop air drop guards loot clear ai crash site"],
-    ["Quest AI not spawning or quest broken", "Leave the area (<b>at least 1500 m away</b>), then come back. That re-triggers the quest AI.", "quests", "quest ai not spawning broken bugged mission no ai quest npc"],
+    ["How do I deal with zombies?", "Crouch-walk near them, don't sprint through towns, and use melee: gunshots wake up the whole area. Fight them one at a time in a doorway. <b>Zombies can't open doors</b>, so get inside and close it. Bandage after they hit you. <a href='#zombie-fight'>More</a>", "zombie-fight", "zombie zombies infected horde chased chasing melee doors stag zombie hit bleeding town"],
+    ["Events: airdrops, heli crashes, convoys", "Airdrops, heli crashes, AI paratroopers, and Deer Isle's hunting camps, police barricades and supply convoys. Every event has loot and danger. <b>Events are shared, not claimed.</b> <a href='#events'>More</a>", "events", "event events airdrop heli crash convoy supply convoy train hunting camp police barricade paratrooper"],
+    ["Is vehicle damage on? Headlights broken", "<b>Vehicle damage is off</b>, so crashes won't wreck your vehicle. You still need fuel, and <b>headlights can be shot out</b>: carry spare <b>Headlight H7</b> bulbs from the vehicle parts traders.", "help", "vehicle damage crash broken car repair headlight headlights lights shot out bulb h7 night driving"],
+    ["Casino / arcade / chips / gambling", "There's no casino. There are, however, some very innocent <b>Pac-Man machines on the 2nd floor of the Main Trader</b>. Buy chips at the Main Trader, then try the Lucky Wheel, Blackjack, Dice or Rat Race. Chips sell back at full value. <a href='#x-casino'>More</a>", "x-casino", "casino arcade gamble gambling chips blackjack dice wheel lucky wheel rat race pacman pac-man jackpot"],
+    ["Auto mag loader: how does it work?", "Put a <b>9V battery</b> in it, add an empty mag and the matching ammo, and it loads the mag by itself. The <b>Fast Magazine Loader</b> fits the canteen slot on your belt, and the <b>Desktop</b> versions are base kits (3x holds three mags). <a href='#x-magloader'>More</a>", "x-magloader", "mag loader magazine loader auto load mags ammo fast magazine loader desktop belt canteen battery"],
+    ["How do I farm / grow food?", "Dig a garden plot with a shovel or hoe, plant seeds, water them, fertilise with Garden Lime or plant material, and <b>harvest within an hour of ripening</b> or it rots. <a href='#x-farming'>More</a>", "x-farming", "farm farming grow growing garden plot seeds plant water fertilise fertilizer garden lime pumpkin harvest"],
+    ["Cannabis: grow, dry, bricks", "Seed packs from the <b>Drug Trader</b>. Plant and water them like any crop (about 8 minutes), dry the harvest, then press bricks at a <b>Cannabis Workbench</b> (battery + 10 plastic wrap per brick). Sell bricks at the Drug Trader. <a href='#x-cannabis'>More</a>", "x-cannabis", "cannabis weed grow seeds bricks workbench drug trader plastic wrap joint dry strain"],
+    ["Mining rig / Bitcoin", "The mining rig is <b>earned through a quest</b>, not bought. It needs a motherboard, a power source and graphics cards, and slowly makes Bitcoin. Parts can be found in the wild. <a href='#x-miningrig'>More</a>", "x-miningrig", "mining rig bitcoin btc crypto graphics card gpu motherboard power supply psu"],
+    ["Boats: anchor, fuel, trailer", "RF boats: <b>press Z to drop the anchor</b>. Boats need fuel, so bring a jerry can if you can't reach a pump. The <b>boat trailer only works with Gebs boats</b> and is still in beta. <a href='#x-boats'>More</a>", "x-boats", "boat boats anchor z key drift fuel trailer gebs rf watercraft zodiac seadoo"],
+    ["Get blood or health back", "Keep <b>food and water high</b> and your health and blood come back over time. A saline bag speeds up blood; a blood bag must match your type. Stay warm and dry. <a href='#health'>More</a>", "health", "health blood low blood regen regenerate heal healing grey screen saline shock unconscious knocked out stamina"],
+    ["Wolves, bears and hunting", "Wolves come in packs: back to a wall or get inside and shut the door. Avoid bears without a strong gun. Use a knife on animals for meat, fat, bones and pelts, and cook the meat. <a href='#wildlife'>More</a>", "wildlife", "wolf wolves bear bears animal animals hunting hunt skin gut meat pelt deer boar"],
+    ["Vehicle chart: how many crates / seats / storage?", "See the <b>vehicle chart</b>: every car, helicopter and boat with seats, cargo, crates, barrels, flight cases, other extras and prices. Tap a column to sort. <a href='#vehicle-chart'>Open the chart</a>", "vehicle-chart", "vehicle chart compare crates crate barrels flight case how many seats cargo storage heli helicopter car truck boat price buy sell"],
+    ["Quest AI not spawning or quest broken", "Leave the area (<b>at least 1500 m away</b>), <b>wait a few minutes</b>, then come back. That re-triggers the quest AI. When the server is busy, the AI limit can be full. Giving it a few minutes lets AI nobody is near despawn, which makes room for your quest bandits.", "quests", "quest ai not spawning broken bugged mission no ai quest npc"],
     ["AI shooting through walls / Alcatraz", "Yes, we know: some map assets are see-through for AI. Alcatraz has known map issues; enter at your own risk. Tickets about deaths or AI there won't be handled.", "quests", "ai shoot through walls alcatraz aimbot wallhack ai killed me bandits"],
     ["How do I build a territory flag?", "Be in a group first (press <b>B</b>, Party Management). Flagpole kit: 3 short sticks + rope. Then 1 log (sledgehammer), 32 large stones + 6 logs (shovel/pickaxe), 3 logs + rope + metal wire + 60 nails (hammer/hatchet). Expansion gives you the flag; raise it.", "building", "flag flagpole territory build flag materials nails stones logs kit raise flag decay"],
     ["Base size and where I can build", "Max <b>3 × 3 × 2</b> BBP squares, 25 m flag radius, one territory per group. No underground, floating or sky bases. Stay 1100 m from Main Trader, 1000 m from other traders and large military, 250 m from small military. Turn on <b>No-build zones</b> on the interactive map (Maps & DNA) and click your spot to check.", "r-base", "base size how big where build build distance trader military no build zone underground floating bbp"],
@@ -4298,6 +4567,39 @@ var TIPS = [["Grave Cross Timing", "Your grave cross takes about 3 minutes to ap
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.boundingClientRect.width) start(); else stop(); }); }).observe(cv);
   else start();
 })();
+
+  // ---------- vehicle chart ----------
+  (function () {
+    var VEH = [{"n":"ADA 4x4","t":"car","buy":1289500,"sell":750000,"seats":4,"cargo":300,"x":{"Camo Net":1}},{"n":"AZLK","t":"car","buy":1041500,"sell":600000,"seats":4,"cargo":300,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Camo Net":1}},{"n":"BMW X5","t":"car","buy":1791500,"sell":1050000,"seats":4,"cargo":700,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"First Aid":1,"Barrel":2,"Camo Net":1}},{"n":"BTR","t":"car","buy":9052000,"sell":5400000,"seats":7,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":3,"Crate":6,"Camo Net":1}},{"n":"BTR82A","t":"car","buy":10048000,"sell":6000000,"seats":10,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":6,"Camo Net":1}},{"n":"Buggy","t":"car","buy":1536500,"sell":900000,"seats":2,"cargo":1000,"x":{"Jerry Can":1,"Gun Slot":1,"Backpack":1,"Barrel":2,"Camo Net":1}},{"n":"Camper","t":"car","buy":3539500,"sell":2100000,"seats":6,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Cooking":1,"First Aid":1,"Camo Net":1}},{"n":"Chevrolet Corvette","t":"car","buy":2539500,"sell":1500000,"seats":2,"cargo":400,"x":{"Jerry Can":1,"Gun Slot":1,"Backpack":1,"Camo Net":1}},{"n":"Conqueror","t":"car","buy":1540500,"sell":900000,"seats":4,"cargo":700,"x":{"Jerry Can":1,"Gun Slot":1,"Barrel":2,"Crate":2,"Logs":1,"Planks":1,"Sheet Metal":1,"Camo Net":1}},{"n":"EXPANSION BUS","t":"car","buy":2540000,"sell":1500000,"seats":22,"cargo":500,"x":{"Camo Net":1}},{"n":"EXPANSION LANDROVER","t":"car","buy":2541500,"sell":1875000,"seats":4,"cargo":500,"x":{"Jerry Can":1,"Sea Chest":1,"Crate":3,"Camo Net":1}},{"n":"EXPANSION UAZ","t":"car","buy":1238000,"sell":900000,"seats":4,"cargo":300,"x":{"Tarp":1,"Camo Net":1}},{"n":"EXPANSION UAZ CARGO","t":"car","buy":1538000,"sell":1125000,"seats":2,"cargo":450,"x":{"Tarp":1,"Camo Net":1}},{"n":"Fennek","t":"car","buy":4239500,"sell":2520000,"seats":4,"cargo":1000,"x":{"Jerry Can":1,"First Aid":1,"Barrel":3,"Backpack":1,"Gun Slot":1,"Camo Net":1,"Shovel":1}},{"n":"Ford Mustang","t":"car","buy":1537000,"sell":900000,"seats":4,"cargo":300,"x":{"Backpack":1,"Jerry Can":1,"Gun Slot":1,"Crate":1,"Camo Net":1}},{"n":"Ford Raptor","t":"car","buy":3541500,"sell":2625000,"seats":4,"cargo":550,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":2,"Sea Chest":1,"Camo Net":1}},{"n":"Ford Raptor Monster Truck (USA)","t":"car","buy":4545500,"sell":2700000,"seats":2,"cargo":1000,"x":{"Barrel":2,"Backpack":1,"Gun Slot":1}},{"n":"G65","t":"car","buy":2541500,"sell":1500000,"seats":4,"cargo":1000,"x":{"Backpack":1,"Jerry Can":1,"Gun Slot":1,"Barrel":2,"Camo Net":1}},{"n":"Gaz 66","t":"car","buy":2791500,"sell":1650000,"seats":10,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":6,"Cooking":1,"Camo Net":1}},{"n":"GAZ 66 Onboard","t":"car","buy":2291500,"sell":1350000,"seats":4,"cargo":800,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":6,"Camo Net":1}},{"n":"GAZ 69","t":"car","buy":1039500,"sell":600000,"seats":6,"cargo":600,"x":{"Camo Net":1,"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":4,"Shovel":1}},{"n":"Gaz 71","t":"car","buy":5059500,"sell":3000000,"seats":10,"cargo":1000,"x":{"Camo Net":1,"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":6,"Barrel":6}},{"n":"GAZ TIGR","t":"car","buy":3840500,"sell":2280000,"seats":2,"cargo":600,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":2,"Barrel":3,"Camo Net":1}},{"n":"GEB BOAT TRAILER","t":"car","buy":105000,"sell":75000,"seats":1,"cargo":null,"x":{}},{"n":"Gelenvagen","t":"car","buy":4146500,"sell":2460000,"seats":4,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":2,"Camo Net":1}},{"n":"GO KART","t":"car","buy":1031500,"sell":750000,"seats":1,"cargo":100,"x":{"Camo Net":1}},{"n":"GUNTER 2","t":"car","buy":1041500,"sell":600000,"seats":4,"cargo":300,"x":{"Camo Net":1}},{"n":"HAMMER H1","t":"car","buy":5542500,"sell":3300000,"seats":4,"cargo":550,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"First Aid":1,"Barrel":2,"Crate":1,"Camo Net":1}},{"n":"Jana 50","t":"car","buy":1507750,"sell":1125000,"seats":2,"cargo":null,"x":{"Camo Net":1}},{"n":"JEEP WRANGLER","t":"car","buy":3039500,"sell":1800000,"seats":2,"cargo":600,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":4,"Barrel":1,"Logs":1,"Planks":1,"Sheet Metal":1,"Camo Net":1}},{"n":"Kamaz 4350","t":"car","buy":4549500,"sell":2700000,"seats":10,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":8,"Logs":1,"Planks":1,"Sheet Metal":1,"Crate":8,"Camo Net":1}},{"n":"Kamaz Typhoon","t":"car","buy":4547500,"sell":2700000,"seats":10,"cargo":1000,"x":{"Jerry Can":1,"Gun Slot":1,"Backpack":1,"Barrel":6,"Crate":6,"Logs":1,"Planks":1,"Sheet Metal":1,"Camo Net":1}},{"n":"Kraz 6322","t":"car","buy":6144500,"sell":3660000,"seats":8,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":12,"Logs":1,"Planks":1,"Sheet Metal":1,"Camo Net":1}},{"n":"Kraz Fiona","t":"car","buy":6151000,"sell":3660000,"seats":6,"cargo":1000,"x":{"Jerry Can":1,"Barrel":5,"Crate":6,"Gun Slot":1,"Backpack":1,"Camo Net":1}},{"n":"Land Cruiser","t":"car","buy":2045000,"sell":1200000,"seats":4,"cargo":1000,"x":{"Camo Net":1,"Jerry Can":1,"Backpack":1,"Gun Slot":2,"Crate":6,"Barrel":2}},{"n":"Luaz","t":"car","buy":1040500,"sell":600000,"seats":2,"cargo":500,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":2,"Camo Net":1}},{"n":"M3S Covered Truck","t":"car","buy":2054500,"sell":1200000,"seats":2,"cargo":600,"x":{"Logs":1,"Planks":1,"Sheet Metal":1,"Barrel":4,"Crate":4,"Camo Net":1}},{"n":"Mercedes Benz W140","t":"car","buy":2141500,"sell":1260000,"seats":4,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":2,"Camo Net":1}},{"n":"Monster Truck","t":"car","buy":4545500,"sell":2700000,"seats":2,"cargo":1000,"x":{"Barrel":2,"Backpack":1,"Gun Slot":1}},{"n":"Motor Home","t":"car","buy":3039500,"sell":1800000,"seats":10,"cargo":400,"x":{"Jerry Can":1,"Gun Slot":1,"Backpack":1,"Barrel":4,"Crate":10,"Logs":1,"Planks":1,"Sheet Metal":1,"Cooking":1,"Camo Net":1}},{"n":"MOTORBIKE","t":"car","buy":1010750,"sell":750000,"seats":2,"cargo":null,"x":{"Camo Net":1}},{"n":"Nissan Warrior","t":"car","buy":2539000,"sell":1500000,"seats":4,"cargo":550,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":6,"Camo Net":1}},{"n":"Niva Pickup","t":"car","buy":1439500,"sell":840000,"seats":4,"cargo":600,"x":{"Camo Net":1,"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":4,"Barrel":4}},{"n":"Novator","t":"car","buy":5774500,"sell":3438000,"seats":8,"cargo":800,"x":{"Jerry Can":1,"Barrel":4,"Crate":6,"Gun Slot":2,"Backpack":1,"Camo Net":1}},{"n":"OLGA 24","t":"car","buy":1041500,"sell":600000,"seats":4,"cargo":400,"x":{"Camo Net":1}},{"n":"Paz Bandit","t":"car","buy":7153500,"sell":4260000,"seats":10,"cargo":1000,"x":{"Jerry Can":1,"Gun Slot":1,"Backpack":1,"Barrel":12,"Crate":6,"Logs":1,"Planks":1,"Sheet Metal":1,"Sea Chest":1,"Cooking":1,"Camo Net":1}},{"n":"Porsche 911 GT3","t":"car","buy":15036000,"sell":9000000,"seats":4,"cargo":660,"x":{"Backpack":1}},{"n":"Range Rover","t":"car","buy":3541500,"sell":2100000,"seats":4,"cargo":450,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Sea Chest":1,"Camo Net":1}},{"n":"SARKA 120","t":"car","buy":1041500,"sell":600000,"seats":4,"cargo":300,"x":{"Camo Net":1}},{"n":"Toyota Hilux","t":"car","buy":2039500,"sell":1200000,"seats":2,"cargo":700,"x":{"Camo Net":1,"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":4,"Barrel":4}},{"n":"Toyota Land Cruiser","t":"car","buy":2742500,"sell":1620000,"seats":4,"cargo":550,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":1,"Barrel":2,"Camo Net":1}},{"n":"UAZ 3909 CARGO","t":"car","buy":3040500,"sell":1800000,"seats":8,"cargo":500,"x":{"Barrel":6,"Sea Chest":1,"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Camo Net":1}},{"n":"UAZ 3909 LIGHTS","t":"car","buy":2540500,"sell":1500000,"seats":8,"cargo":500,"x":{"Barrel":2,"Jerry Can":1,"Backpack":1,"Gun Slot":1}},{"n":"Velociraptor 6x6","t":"car","buy":3048000,"sell":2250000,"seats":4,"cargo":1000,"x":{"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Barrel":6,"Camo Net":1}},{"n":"Yar 87","t":"car","buy":3254500,"sell":1926000,"seats":10,"cargo":1000,"x":{"Camo Net":1,"Jerry Can":1,"Backpack":1,"Gun Slot":1,"Crate":4,"Barrel":9}},{"n":"EXPANSION - BIG GYROCOPTER 2 seats","t":"heli","buy":9038500,"sell":6750000,"seats":2,"cargo":10,"x":{"Camo Net":1}},{"n":"EXPANSION - GYROCOPTER 1 seat","t":"heli","buy":8038500,"sell":6000000,"seats":1,"cargo":10,"x":{"Camo Net":1}},{"n":"EXPANSION - MH6","t":"heli","buy":11543750,"sell":8625000,"seats":4,"cargo":200,"x":{"Camo Net":1}},{"n":"RFFS Apache","t":"heli","buy":10031250,"sell":7500000,"seats":2,"cargo":300,"x":{"Flight Case":1}},{"n":"RFFS AS350","t":"heli","buy":16031500,"sell":12000000,"seats":6,"cargo":800,"x":{"Flight Case":1}},{"n":"RFFS Bell429","t":"heli","buy":14031250,"sell":10500000,"seats":6,"cargo":600,"x":{"Flight Case":1}},{"n":"RFFS Blackhawk","t":"heli","buy":25031500,"sell":18750000,"seats":12,"cargo":800,"x":{"Flight Case":2}},{"n":"RFFS Blackhawk Cargo","t":"heli","buy":27031500,"sell":20250000,"seats":8,"cargo":800,"x":{"Flight Case":4}},{"n":"RFFS Bo105m","t":"heli","buy":13031500,"sell":9750000,"seats":4,"cargo":600,"x":{"Flight Case":1}},{"n":"RFFS CH47","t":"heli","buy":35031500,"sell":26250000,"seats":12,"cargo":1000,"x":{"Flight Case":8}},{"n":"RFFS CH53e","t":"heli","buy":28031500,"sell":21000000,"seats":14,"cargo":1000,"x":{"Flight Case":2}},{"n":"RFFS EC135","t":"heli","buy":16031500,"sell":12000000,"seats":6,"cargo":800,"x":{"Flight Case":1}},{"n":"RFFS KA26","t":"heli","buy":18031250,"sell":13500000,"seats":6,"cargo":800,"x":{"Flight Case":1}},{"n":"RFFS LittleBird","t":"heli","buy":11031250,"sell":8250000,"seats":4,"cargo":300,"x":{"Flight Case":1}},{"n":"RFFS Mi2 Hornet","t":"heli","buy":17031250,"sell":12750000,"seats":5,"cargo":600,"x":{"Flight Case":1}},{"n":"RFFS R22","t":"heli","buy":9031250,"sell":6750000,"seats":2,"cargo":null,"x":{"Flight Case":1}},{"n":"RFFS S76","t":"heli","buy":19031500,"sell":14250000,"seats":6,"cargo":600,"x":{"Flight Case":1}},{"n":"RFFS UH1H","t":"heli","buy":18031250,"sell":13500000,"seats":6,"cargo":600,"x":{"Flight Case":1}},{"n":"RFFS UH1H Combat","t":"heli","buy":19031250,"sell":14250000,"seats":8,"cargo":600,"x":{"Flight Case":1}},{"n":"Sikorsky S76 SPOOKY","t":"heli","buy":20031500,"sell":15000000,"seats":6,"cargo":600,"x":{"Flight Case":1}},{"n":"EXPANSION RHIB","t":"boat","buy":2523500,"sell":1875000,"seats":5,"cargo":500,"x":{"Camo Net":1}},{"n":"GEB JONBOAT","t":"boat","buy":1021500,"sell":750000,"seats":4,"cargo":300,"x":{}},{"n":"RFWC CarpBoat","t":"boat","buy":2523500,"sell":1875000,"seats":4,"cargo":300,"x":{}},{"n":"RFWC DragBoat","t":"boat","buy":3523500,"sell":2625000,"seats":4,"cargo":400,"x":{}},{"n":"RFWC Seadoo","t":"boat","buy":1023500,"sell":750000,"seats":1,"cargo":150,"x":{}},{"n":"RFWC Whaler","t":"boat","buy":3023500,"sell":2250000,"seats":4,"cargo":300,"x":{}},{"n":"RFWC Zodiac","t":"boat","buy":1523500,"sell":1125000,"seats":4,"cargo":100,"x":{}}];
+    var tab = document.getElementById("vc-tab"); if (!tab) return;
+    var type = "car", sortK = "n", up = true, q = "";
+    var MAIN = ["Crate", "Barrel", "Flight Case"];
+    function money(n) { return n == null ? "-" : n.toLocaleString(); }
+    function cols() {
+      var c = [["n", "Vehicle"], ["seats", "Seats"], ["cargo", "Cargo"]];
+      if (type !== "boat") { if (type === "heli") c.push(["Flight Case", "Flight cases"]); else { c.push(["Crate", "Crates"]); c.push(["Barrel", "Barrels"]); } }
+      c.push(["ex", "Other extras"]); c.push(["buy", "Buy"]); c.push(["sell", "Sell"]);
+      return c;
+    }
+    function val(v, k) { if (k === "n") return v.n.toLowerCase(); if (k === "ex") return others(v).toLowerCase(); if (k in v) return v[k] == null ? -1 : v[k]; return v.x[k] || 0; }
+    function others(v) { return Object.keys(v.x).filter(function (k) { return MAIN.indexOf(k) < 0; }).map(function (k) { return (v.x[k] > 1 ? v.x[k] + "x " : "") + k; }).join(", "); }
+    function draw() {
+      var C = cols(), rows = VEH.filter(function (v) { return v.t === type && (!q || v.n.toLowerCase().indexOf(q) >= 0); });
+      rows.sort(function (a, b) { var x = val(a, sortK), y = val(b, sortK); var r = x < y ? -1 : x > y ? 1 : 0; return up ? r : -r; });
+      var h = "<thead><tr>" + C.map(function (c) { return "<th data-k=\"" + c[0] + "\" class=\"" + (c[0] === "ex" ? "ex " : "") + (c[0] === sortK ? "sorted" + (up ? " up" : "") : "") + "\">" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>";
+      h += rows.map(function (v) { return "<tr>" + C.map(function (c) { var k = c[0];
+        if (k === "n") return "<td>" + v.n.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</td>";
+        if (k === "ex") return "<td class=\"ex\">" + (others(v) || "<span class=\"muted\">-</span>") + "</td>";
+        if (k === "buy" || k === "sell") return "<td>" + money(v[k]) + "</td>";
+        var n = k in v ? v[k] : (v.x[k] || 0); return "<td" + (!n ? " class=\"z\"" : "") + ">" + (n == null ? "-" : n) + "</td>"; }).join("") + "</tr>"; }).join("");
+      if (!rows.length) h += "<tr><td colspan=\"" + C.length + "\" class=\"z\">No vehicle matches that.</td></tr>";
+      tab.innerHTML = h + "</tbody>";
+    }
+    tab.addEventListener("click", function (e) { var th = e.target.closest("th"); if (!th) return; var k = th.getAttribute("data-k"); if (k === sortK) up = !up; else { sortK = k; up = (k === "n" || k === "ex"); } draw(); });
+    document.querySelectorAll(".vc-bar button").forEach(function (b) { b.addEventListener("click", function () { type = b.getAttribute("data-vt"); document.querySelectorAll(".vc-bar button").forEach(function (x) { x.classList.toggle("on", x === b); }); if (["Crate", "Barrel", "Flight Case"].indexOf(sortK) >= 0) { sortK = "n"; up = true; } draw(); }); });
+    document.getElementById("vc-q").addEventListener("input", function (e) { q = e.target.value.trim().toLowerCase(); draw(); });
+    draw();
+  })();
 </script>
 <script src="nh-scene.js"></script>
 </body>
