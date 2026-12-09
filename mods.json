@@ -1,23 +1,25 @@
 {
- "generated": 1796703979,
+ "generated": 1796850557,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1796703979,
+   "checked": 1796850557,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 5,
+   "players": 1,
    "maxPlayers": 40,
    "modCount": 37
   },
   "S2": {
    "label": "Server 2 (UK)",
-   "ok": true,
+   "ok": false,
    "checked": 1796703979,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
    "players": 0,
    "maxPlayers": 40,
-   "modCount": 38
+   "modCount": 38,
+   "lastError": "no mods in reply: Timeout has occurred",
+   "failedAt": 1796850557
   }
  },
  "mods": [
