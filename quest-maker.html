@@ -383,26 +383,23 @@
       var j = r.j || lenientParse(r.t), name = r.p.split("/").pop(), fixedPath = r.p.replace(/\.JSON$/, ".json");
       if (!r.j && j) { issues.push([1, name + ": broken JSON (a stray comma or comment). It can be repaired.", true]); fixes.push({ path: fixedPath, text: JSON.stringify(j, null, 4) }); }
       else if (!j) { issues.push([0, name + ": broken JSON that can't be repaired automatically. Expansion ignores this file. Open it in a JSON checker."]); return; }
-      else if (/\.JSON$/.test(name)) { issues.push([1, name + ": ends in capital .JSON. Fixed copy saved as .json (delete the old one).", true]); fixes.push({ path: fixedPath, text: r.t }); }
+      else if (/\.JSON$/.test(name)) { issues.push([2, name + ": ends in capital .JSON. Windows servers load it fine; some Linux servers skip it. If your quests already work, leave it."]); }
       if (j.QuestGiverIDs !== undefined && j.Objectives) { if (qs[j.ID]) issues.push([0, "Quest number " + j.ID + " is used twice: " + qs[j.ID].p.split("/").pop() + " and " + name + ". Expansion only loads one."]); qs[j.ID] = { p: r.p, j: j }; }
       else if (j.NPCName !== undefined && j.ObjectiveType === undefined) { npcs[j.ID] = 1; }
       else if (j.ObjectiveType !== undefined) {
         var key = j.ObjectiveType + ":" + j.ID; if (objs[key]) issues.push([0, (TYPE_FOLDER[j.ObjectiveType] || "Objective") + " number " + j.ID + " is used twice: " + objs[key].p.split("/").pop() + " and " + name + "."]); objs[key] = { p: r.p, j: j };
-        // AI spawns missing newer settings: add them from your own camp spawn, keeping your values
-        var sp = j.AISpawn ? [j.AISpawn] : (j.AISpawns || []), miss = {}, badSpeed = 0, still = 0;
+        // Quest bandits: settings left out of the file are fine. Expansion fills them in with its own
+        // defaults when it loads the quest, so nothing is "missing". Only real problems are flagged here.
+        var sp = j.AISpawn ? [j.AISpawn] : (j.AISpawns || []), badSpeed = 0, still = 0;
         sp.forEach(function (x) {
-          Object.keys(SPAWN_FULL).forEach(function (k) { if (x[k] === undefined) miss[k] = 1; });
-          if (VALID.Speed.indexOf(x.Speed) < 0 || VALID.Speed.indexOf(x.UnderThreatSpeed) < 0) badSpeed++;
+          if ((x.Speed !== undefined && VALID.Speed.indexOf(x.Speed) < 0) || (x.UnderThreatSpeed !== undefined && VALID.Speed.indexOf(x.UnderThreatSpeed) < 0)) badSpeed++;
           if (x.Behaviour === "HALT" && x.Speed === "STATIC") still++;
         });
-        if (sp.length && (Object.keys(miss).length || badSpeed)) {
-          var tplv = S.spawnTpl || SPAWN_TPL;
-          var fx = JSON.parse(JSON.stringify(j)), up = function (x) { var o = {}; Object.keys(SPAWN_FULL).forEach(function (k) { o[k] = x[k] !== undefined ? x[k] : JSON.parse(JSON.stringify(SPAWN_FULL[k])); }); Object.keys(x).forEach(function (k) { if (o[k] === undefined) o[k] = x[k]; }); if (VALID.Speed.indexOf(o.Speed) < 0) o.Speed = "WALK"; if (VALID.Speed.indexOf(o.UnderThreatSpeed) < 0) o.UnderThreatSpeed = "SPRINT"; return o; };
+        if (sp.length && badSpeed) {
+          // fix only the speed fields; every other setting stays exactly as it is in your file
+          var fx = JSON.parse(JSON.stringify(j)), up = function (x) { var o = JSON.parse(JSON.stringify(x)); if (o.Speed !== undefined && VALID.Speed.indexOf(o.Speed) < 0) o.Speed = "WALK"; if (o.UnderThreatSpeed !== undefined && VALID.Speed.indexOf(o.UnderThreatSpeed) < 0) o.UnderThreatSpeed = "SPRINT"; return o; };
           if (fx.AISpawn) fx.AISpawn = up(fx.AISpawn); if (fx.AISpawns) fx.AISpawns = fx.AISpawns.map(up);
-          var why = [];
-          if (Object.keys(miss).length) why.push(Object.keys(miss).length + " newer bandit settings are missing (" + Object.keys(miss).slice(0, 4).join(", ") + (Object.keys(miss).length > 4 ? "…" : "") + "), added with Expansion's normal values");
-          if (badSpeed) why.push(badSpeed + " bandit(s) have a speed Expansion doesn't know (like \"1.0\"), so they may not move; set to WALK");
-          issues.push([1, name + ": " + why.join("; ") + ".", true]);
+          issues.push([1, name + ": " + badSpeed + " bandit(s) have a speed Expansion doesn't know (like \"1.0\"), so they may not move. The fix sets only that speed (WALK, or SPRINT when under threat) and changes nothing else.", true]);
           fixes.push({ path: fixedPath, text: JSON.stringify(fx, null, 4) });
         }
         if (still && still === sp.length) issues.push([2, name + ": all " + still + " bandit(s) are set to stand still (HALT + STATIC) until they see a player. Fine for guards; to make them move, rebuild the camp here with Alert camp or Hunters."]);
@@ -429,7 +426,8 @@
     if (bad.length) h += "<div class='note warn'><b>Problems Expansion will complain about (" + bad.length + "):</b><ul class='fixlist'>" + bad.map(function (x) { return "<li>" + esc(x[1]) + "</li>"; }).join("") + "</ul></div>";
     var caps = warn.filter(function (x) { return /capital \.JSON/.test(x[1]); }), other = warn.filter(function (x) { return caps.indexOf(x) < 0; });
     if (warn.length) h += "<div class='note'><b>Can be fixed for you (" + warn.length + "):</b><ul class='fixlist'>" + (caps.length ? "<li><b>" + caps.length + " file(s) end in capital .JSON</b>, which some servers skip. The fixed copies are saved as .json (delete the old ones). <details><summary class='small'>Show them</summary><div class='small'>" + caps.map(function (x) { return esc(x[1].split(":")[0]); }).join(", ") + "</div></details></li>" : "") + other.map(function (x) { return "<li>" + esc(x[1]) + "</li>"; }).join("") + "</ul></div>";
-    if (info.length) h += "<details><summary class='small'>Good to know (" + info.length + ")</summary><ul class='fixlist small muted'>" + info.map(function (x) { return "<li>" + esc(x[1]) + "</li>"; }).join("") + "</ul></details>";
+    var capsI = info.filter(function (x) { return /capital \.JSON/.test(x[1]); }), restI = info.filter(function (x) { return capsI.indexOf(x) < 0; });
+    if (info.length) h += "<details><summary class='small'>Good to know (" + (restI.length + (capsI.length ? 1 : 0)) + ")</summary><ul class='fixlist small muted'>" + (capsI.length ? "<li>" + capsI.length + " file(s) end in capital .JSON. Windows servers load them fine; some Linux servers skip them. If your quests already work, leave them. <details><summary>Show them</summary>" + capsI.map(function (x) { return esc(x[1].split(":")[0]); }).join(", ") + "</details></li>" : "") + restI.map(function (x) { return "<li>" + esc(x[1]) + "</li>"; }).join("") + "</ul></details>";
     if (A.fixes.length) h += "<div class='row' style='margin-top:10px'><button class='btn' id='dlfix'>Download " + A.fixes.length + " fixed file(s) (.zip)</button><span class='small muted'>Only the fixed files, in the same folders. Copy them over your old ones (and delete any old capital .JSON file).</span></div>";
     $("fixbody").innerHTML = h;
     var b = $("dlfix"); if (b) b.onclick = function () {
