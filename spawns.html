@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot &amp; spawns · BRAZZ &amp; BLOOD Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .card.off { opacity: .45; pointer-events: none; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  .stat.bad .v { color: var(--blood-bright); }
+  select, input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: rgba(201,162,76,.06); }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.fix { border-color: var(--brass-dim); color: var(--brass); } .tag.warn { border-color: var(--blood); color: #f0a49e; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; } .pill input:checked + span { color: #17130a; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .gmode { width: 120px; }
+  .help { margin-top: 16px; border-color: var(--brass-dim); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
+  .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+  .st { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .st:last-child { border-bottom: 0; }
+  .st .i { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .st .i.ok { background: #1f3a1c; color: #8fd16a; } .st .i.warn { background: #3d2f12; color: #e0b14c; } .st .i.bad { background: #3d1412; color: #ff6b5f; } .st .i.info { background: #1d2733; color: #9fc3ff; }
+  .st b.h { display: block; } .st .m { font-size: 13.5px; color: var(--muted); }
+  .st details { margin-top: 6px; } .st ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .big { font-size: 15.5px; }
+  .tierrow { display: flex; flex-wrap: wrap; gap: 6px; } .tierrow span { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+  .tierrow span b { color: var(--brass); }
+  .gapok { color: #8fd16a; } .gapbad { color: #ff6b5f; } .gapwarn { color: #e0b14c; }
+</style>
+<style>
+  .lt td { vertical-align: middle; }
+  .lt tr.item { cursor: pointer; }
+  .lt tr.item:hover td { background: rgba(201,162,76,.05); }
+  .lt tr.chg td:first-child { box-shadow: inset 3px 0 0 var(--brass); }
+  .lt .num { text-align: right; white-space: nowrap; }
+  .lt .file { color: var(--muted); font-size: 12px; }
+  .ed { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin: 4px 0 10px; }
+  .ed .fld { display: grid; grid-template-columns: 210px 1fr; gap: 6px 14px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ed .fld:last-of-type { border-bottom: 0; }
+  .ed .fld b { display: block; }
+  .ed .fld .h { font-size: 12.5px; color: var(--muted); }
+  .ed .q { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ed .q button { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .ed .q button:hover { border-color: var(--brass); }
+  .ed .was { font-size: 12px; color: var(--muted); margin-left: 8px; }
+  .ed .warns { margin-top: 8px; }
+  .ed .warns div { font-size: 13px; color: #e0b14c; }
+  @media (max-width: 700px) { .ed .fld { grid-template-columns: 1fr; } }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .chg-list li { margin: 4px 0; }
+  .chg-list button { margin-left: 8px; }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Loot &amp; <span>spawns</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">See what spawns on your map and change it one item at a time: how many, the minimum, how long it stays and how fast it comes back. Every setting is explained. Only items that actually spawn are shown unless you ask for the rest. Everything stays on your PC, and the download holds only the files you changed, in your own folders.</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Your mission folder</h2>
+    <ol class="small" style="margin:0 0 10px;padding-left:20px">
+      <li>Click <b>Pick a folder</b> and choose your <b>mission folder</b> (the one with cfgeconomycore.xml and db/types.xml). Chrome asks to upload: click <b>Upload</b>. Nothing leaves your PC.</li>
+      <li>The page reads every types file your cfgeconomycore.xml loads, in the same order the server does.</li>
+    </ol>
+    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clear">Start over</button></div>
+    <div class="note" id="msg" style="display:none"></div>
+  </div>
+
+  <div class="card off" id="c2">
+    <h2><span class="n">2</span>What's in your loot</h2>
+    <div class="grid4" id="stats"></div>
+    <div id="breakdown"></div>
+  </div>
+
+  <div class="card off" id="c3">
+    <h2><span class="n">3</span>Change an item</h2>
+    <p class="small muted" style="margin:0 0 10px">Find the item, click its row, and change what you want. Changes are kept in a list (step 4) until you download. Nothing is changed in your files until you copy the download over them.</p>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Find an item..." style="max-width:240px">
+      <select id="fCat"></select>
+      <select id="fFile"></select>
+      <select id="fSort">
+        <option value="name">Sort: name</option>
+        <option value="nom">Sort: most on the map</option>
+        <option value="life">Sort: stays longest</option>
+        <option value="chg">Sort: changed first</option>
+      </select>
+      <label class="small"><input type="checkbox" id="fZero"> Also show items that don't spawn (0 on the map)</label>
+    </div>
+    <div class="small muted" id="listNote"></div>
+    <div class="scroll" style="max-height:640px"><table class="lt" id="list"></table></div>
+    <div class="pager" id="pager"></div>
+  </div>
+
+  <div class="card off" id="c4">
+    <h2><span class="n">4</span>Your changes &amp; download</h2>
+    <div id="changes" class="small">No changes yet.</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="dl" disabled>Download the changed files</button><button class="btn ghost sm" id="undoAll">Undo all changes</button></div>
+    <div class="note small" style="margin-top:12px"><b>Where the changes go:</b> items from your own mod folders (the _ce folders) are changed right in their file. Items from <b>db/types.xml</b> are never changed there, so it stays vanilla: their new settings go in <b>BRAZZ_VANILLA_FIXES_ce/BRAZZ_VANILLA_FIXES_types.xml</b>, which loads last and wins. The download includes your cfgeconomycore.xml with that folder's line added if it isn't there yet.</div>
+  </div>
+
+  <details class="help">
+    <summary>What each setting means</summary>
+    <div class="gloss" style="margin-top:10px">
+      <div><b class="t">On the map (nominal)</b>How many of this item the server tries to keep on the map at once. 0 means it never spawns as loot. More means easier to find, but every item on the map is something the server has to track.</div>
+      <div><b class="t">Minimum (min)</b>When the number on the map drops below this, the server starts spawning more, back up to "on the map". It should never be higher than "on the map".</div>
+      <div><b class="t">Stays for (lifetime)</b>How long the item lies on the ground when nobody touches it before the server cleans it up. Long lifetimes clutter the map; short ones make loot cycle faster.</div>
+      <div><b class="t">Restock wait (restock)</b>How long the server waits before spawning more once the count is under the minimum. 0 means straight away. A wait spreads rare loot out over time.</div>
+      <div><b class="t">Which file wins</b>If an item is listed in more than one types file, the one loaded last wins. db/types.xml loads first, then your _ce folders in the order of cfgeconomycore.xml. This page always edits the one that wins.</div>
+    </div>
+  </details>
+</div>
+<div class="toast" id="toast"></div>
+<script src="build-engine.js"></script>
+<script src="economy-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var lc = function (s) { return String(s || "").toLowerCase(); };
+  var B = window.BrazzBuild, E = window.BrazzEconomy;
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  var FIXDIR = "BRAZZ_VANILLA_FIXES_ce", FIXT = "BRAZZ_VANILLA_FIXES_types.xml";
+  var FILES = [], ROOT = "", CORE = null, ITEMS = {}, ORDER = [], DUPES = {}, EDITS = {}, OPEN = null, PAGE = 0, PER = 150, NAMES = {};
+
+  // nice names from the item database, when it's there
+  fetch("brazz-items/data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { (d.items || []).forEach(function (x) { if (x.n && x.n !== x.k) NAMES[lc(x.k)] = x.n; }); if (ORDER.length) draw(); }).catch(function () {});
+
+  // ---------- time words ----------
+  function dur(s) {
+    s = +s; if (!(s >= 0)) return "not set"; if (s === 0) return "0 (straight away)";
+    if (s < 120) return s + " sec"; if (s < 7200) return Math.round(s / 60) + " min"; if (s % 86400 === 0) return (s / 86400) + (s === 86400 ? " day" : " days"); if (s < 172800) return +(s / 3600).toFixed(1) + " hours"; return +(s / 86400).toFixed(1) + " days";
+  }
+  var LIFE = [[1800, "30 minutes"], [3600, "1 hour"], [7200, "2 hours"], [14400, "4 hours"], [28800, "8 hours"], [86400, "1 day"], [259200, "3 days"], [604800, "7 days"], [1209600, "14 days"], [2592000, "30 days"]];
+  var REST = [[0, "Straight away"], [300, "5 minutes"], [900, "15 minutes"], [1800, "30 minutes"], [3600, "1 hour"], [7200, "2 hours"], [14400, "4 hours"]];
+
+  // ---------- loading ----------
+  $("pick").addEventListener("change", function (e) {
+    var fl = Array.prototype.slice.call(e.target.files || []).filter(function (f) { var p = (f.webkitRelativePath || f.name).replace(/\\/g, "/"); return /\.xml$/i.test(p) && f.size < 30e6 && !/(^|\/)(storage_\d+|logs?)\//i.test(p); });
+    Promise.all(fl.map(function (f) { return f.text().then(function (t) { return { path: (f.webkitRelativePath || f.name).replace(/\\/g, "/"), text: t.replace(/^﻿/, "") }; }); })).then(function (got) {
+      FILES = got; e.target.value = ""; load();
+    });
+  });
+  $("clear").onclick = function () { FILES = []; ITEMS = {}; ORDER = []; EDITS = {}; OPEN = null; ["c2", "c3", "c4"].forEach(function (id) { $(id).classList.add("off"); }); $("msg").style.display = "none"; drawChanges(); };
+
+  function load() {
+    var core = FILES.filter(function (f) { return /(^|\/)cfgeconomycore\.xml$/i.test(f.path); })[0];
+    if (!core) { msg("No <b>cfgeconomycore.xml</b> in that folder. Pick your <b>mission folder</b> (it holds cfgeconomycore.xml and the db folder).", true); return; }
+    CORE = core; ROOT = core.path.replace(/cfgeconomycore\.xml$/i, "");
+    var list = B.parseCore(core.text).filter(function (c) { return c.type === "types"; });
+    var rank = {}; list.forEach(function (c, i) { rank[lc(c.folder + "/" + c.file)] = i + 1; });
+    var tf = B.typesFiles(FILES, core).map(function (f) { var tail = lc(f.path).split("/").slice(-2).join("/"); return { f: f, r: /(^|\/)db\/types\.xml$/i.test(f.path) ? 0 : (rank[tail] || 999) }; }).sort(function (a, b) { return a.r - b.r; });
+    ITEMS = {}; DUPES = {}; EDITS = {}; OPEN = null;
+    var missingFiles = list.filter(function (c) { return !tf.some(function (x) { return lc(x.f.path).slice(-(c.folder + "/" + c.file).length) === lc(c.folder + "/" + c.file); }); });
+    tf.forEach(function (x) {
+      var re = /<type\s+name="([^"]+)"\s*>([\s\S]*?)<\/type>/g, m;
+      while ((m = re.exec(x.f.text))) {
+        var b = m[2], k = lc(m[1]);
+        var num = function (t) { var r = new RegExp("<" + t + ">\\s*(-?[\\d.]+)\\s*</" + t + ">").exec(b); return r ? +r[1] : null; };
+        var cat = /<category\s+name="([^"]+)"/.exec(b);
+        var it = { name: m[1], file: x.f.path, nominal: num("nominal") || 0, min: num("min") || 0, lifetime: num("lifetime"), restock: num("restock"), cat: cat ? cat[1] : "", usages: (b.match(/<usage\s+name="([^"]+)"/g) || []).length, block: m[0] };
+        if (ITEMS[k]) (DUPES[k] = DUPES[k] || [ITEMS[k].file]).push(x.f.path);
+        ITEMS[k] = it; // later files win, like on the server
+      }
+    });
+    ORDER = Object.keys(ITEMS).sort();
+    TF = tf;
+    if (!ORDER.length) { msg("Found cfgeconomycore.xml but no types entries. Is db/types.xml in that folder?", true); return; }
+    msg("Read <b>" + tf.length + "</b> types files (" + ORDER.length.toLocaleString() + " items)." + (missingFiles.length ? " <b>" + missingFiles.length + "</b> files listed in cfgeconomycore.xml aren't in the folder: " + esc(missingFiles.slice(0, 6).map(function (c) { return c.folder + "/" + c.file; }).join(", ")) + (missingFiles.length > 6 ? "..." : "") + ". The server skips them too." : ""), !!missingFiles.length);
+    ["c2", "c3", "c4"].forEach(function (id) { $(id).classList.remove("off"); });
+    fillFilters(); drawStats(); draw(); drawChanges();
+  }
+  var TF = [];
+  function msg(h, warn) { var el = $("msg"); el.innerHTML = h; el.className = "note" + (warn ? " warn" : ""); el.style.display = ""; }
+  function short(p) { return String(p).replace(ROOT, ""); }
+
+  // ---------- step 2: breakdown ----------
+  function cur(k) { var it = ITEMS[k], e = EDITS[k]; return e ? Object.assign({}, it, e) : it; }
+  function drawStats() {
+    var sp = ORDER.filter(function (k) { return ITEMS[k].nominal > 0; }), sum = sp.reduce(function (a, k) { return a + ITEMS[k].nominal; }, 0);
+    var stat = function (k, v, bad) { return "<div class='stat" + (bad ? " bad" : "") + "'><div class='k'>" + k + "</div><div class='v'>" + v + "</div></div>"; };
+    $("stats").innerHTML = stat("Items in your types", ORDER.length.toLocaleString()) + stat("Items that spawn", sp.length.toLocaleString()) + stat("Don't spawn (0 on the map)", (ORDER.length - sp.length).toLocaleString()) + stat("Loot the server keeps on the map", sum.toLocaleString()) + stat("Listed in two files", Object.keys(DUPES).length, Object.keys(DUPES).length > 0);
+    // per category and per file
+    var byCat = {}, byFile = {};
+    ORDER.forEach(function (k) { var it = ITEMS[k], c = it.cat || "(no category)", f = short(it.file);
+      var a = byCat[c] = byCat[c] || { n: 0, sp: 0, sum: 0 }, b = byFile[f] = byFile[f] || { n: 0, sp: 0, sum: 0 };
+      [a, b].forEach(function (o) { o.n++; if (it.nominal > 0) { o.sp++; o.sum += it.nominal; } }); });
+    var tbl = function (o, head) { return "<table><tr><th>" + head + "</th><th class='num'>Items</th><th class='num'>Spawn</th><th class='num'>On the map</th></tr>" + Object.keys(o).sort(function (a, b) { return o[b].sum - o[a].sum; }).map(function (k) { return "<tr><td>" + esc(k) + "</td><td class='num'>" + o[k].n + "</td><td class='num'>" + o[k].sp + "</td><td class='num'>" + o[k].sum.toLocaleString() + "</td></tr>"; }).join("") + "</table>"; };
+    var dup = Object.keys(DUPES);
+    $("breakdown").innerHTML =
+      "<details><summary>By loot category (" + Object.keys(byCat).length + ")</summary>" + tbl(byCat, "Category") + "</details>" +
+      "<details><summary>By file (" + Object.keys(byFile).length + ")</summary>" + tbl(byFile, "File") + "</details>" +
+      (dup.length ? "<details><summary>Items listed in two files (" + dup.length + ")</summary><p class='small muted'>The server uses the one loaded last (shown in bold). This page edits that one.</p><ul class='small'>" + dup.slice(0, 200).map(function (k) { var d = DUPES[k]; return "<li>" + esc(ITEMS[k].name) + ": " + d.map(function (f, i) { return i === d.length - 1 ? "<b>" + esc(short(f)) + "</b>" : esc(short(f)); }).join(" then ") + "</li>"; }).join("") + (dup.length > 200 ? "<li>...and " + (dup.length - 200) + " more</li>" : "") + "</ul></details>" : "") +
+      "<p class='small muted' style='margin:10px 0 0'>Items that spawn but no trader sells are listed on the <a href='pricecheck.html#missCard'>Price check</a> page (step 5).</p>";
+  }
+
+  // ---------- step 3: list + editor ----------
+  function fillFilters() {
+    var cats = {}, files = {}; ORDER.forEach(function (k) { cats[ITEMS[k].cat || "(no category)"] = 1; files[short(ITEMS[k].file)] = 1; });
+    $("fCat").innerHTML = "<option value=''>All categories</option>" + Object.keys(cats).sort().map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+    $("fFile").innerHTML = "<option value=''>All files</option>" + Object.keys(files).sort().map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+  }
+  ["q", "fCat", "fFile", "fSort", "fZero"].forEach(function (id) { $(id).addEventListener(id === "q" ? "input" : "change", function () { PAGE = 0; draw(); }); });
+  function shown() {
+    var q = lc($("q").value).trim(), cat = $("fCat").value, file = $("fFile").value, zero = $("fZero").checked, so = $("fSort").value;
+    var L = ORDER.filter(function (k) { var it = cur(k);
+      if (!zero && !(ITEMS[k].nominal > 0) && !(it.nominal > 0)) return false;
+      if (cat && (ITEMS[k].cat || "(no category)") !== cat) return false;
+      if (file && short(ITEMS[k].file) !== file) return false;
+      if (q && k.indexOf(q) < 0 && lc(NAMES[k]).indexOf(q) < 0) return false;
+      return true; });
+    if (so === "nom") L.sort(function (a, b) { return cur(b).nominal - cur(a).nominal; });
+    if (so === "life") L.sort(function (a, b) { return (cur(b).lifetime || 0) - (cur(a).lifetime || 0); });
+    if (so === "chg") L.sort(function (a, b) { return (EDITS[b] ? 1 : 0) - (EDITS[a] ? 1 : 0); });
+    return L;
+  }
+  function draw() {
+    if (!ORDER.length) return;
+    var L = shown(), pages = Math.max(1, Math.ceil(L.length / PER)); if (PAGE >= pages) PAGE = pages - 1;
+    var part = L.slice(PAGE * PER, PAGE * PER + PER);
+    $("listNote").textContent = L.length.toLocaleString() + " items" + ($("fZero").checked ? "" : " that spawn") + ". Click a row to change it.";
+    var h = "<tr><th>Item</th><th class='num'>On the map</th><th class='num'>Minimum</th><th class='num'>Stays for</th><th class='num'>Restock wait</th></tr>";
+    part.forEach(function (k) {
+      var it = cur(k), ch = !!EDITS[k];
+      h += "<tr class='item" + (ch ? " chg" : "") + "' data-k='" + esc(k) + "'><td><b>" + esc(NAMES[k] || it.name) + "</b>" + (NAMES[k] ? " <span class='file'>" + esc(it.name) + "</span>" : "") + "<div class='file'>" + esc(it.cat || "no category") + " &middot; " + esc(short(it.file)) + (DUPES[k] ? " (also in another file)" : "") + "</div></td><td class='num'>" + it.nominal + "</td><td class='num'>" + it.min + "</td><td class='num'>" + dur(it.lifetime) + "</td><td class='num'>" + dur(it.restock) + "</td></tr>";
+      if (OPEN === k) h += "<tr><td colspan='5'>" + editor(k) + "</td></tr>";
+    });
+    if (!part.length) h += "<tr><td colspan='5' class='muted'>Nothing matches. " + ($("fZero").checked ? "" : "Items with 0 on the map are hidden; tick the box above to include them.") + "</td></tr>";
+    $("list").innerHTML = h;
+    $("pager").innerHTML = pages > 1 ? "<button class='btn ghost sm' data-pg='-1'" + (PAGE ? "" : " disabled") + ">&larr; Back</button><span class='small muted'>Page " + (PAGE + 1) + " of " + pages + "</span><button class='btn ghost sm' data-pg='1'" + (PAGE < pages - 1 ? "" : " disabled") + ">Next &rarr;</button>" : "";
+  }
+  $("pager").addEventListener("click", function (e) { var b = e.target.closest("[data-pg]"); if (!b) return; PAGE += +b.dataset.pg; draw(); $("list").scrollIntoView({ block: "start" }); });
+  $("list").addEventListener("click", function (e) {
+    var tr = e.target.closest("tr.item"); if (tr && !e.target.closest(".ed")) { OPEN = OPEN === tr.dataset.k ? null : tr.dataset.k; draw(); return; }
+    var q = e.target.closest("[data-act]"); if (!q) return;
+    var k = OPEN, it = cur(k), a = q.dataset.act, v = +q.dataset.v;
+    if (a === "nom") { var n = Math.max(0, Math.round(it.nominal * v)); if (v > 1 && n === it.nominal) n = it.nominal + 1; setVal(k, "nominal", n); }
+    if (a === "nomset") setVal(k, "nominal", v);
+    if (a === "undo") { delete EDITS[k]; draw(); drawChanges(); }
+  });
+  $("list").addEventListener("change", function (e) {
+    var t = e.target, k = OPEN; if (!k || !t.dataset.f) return;
+    var f = t.dataset.f, v = Math.max(0, Math.round(+t.value || 0));
+    if (f === "lifetime" || f === "restock") { if (t.tagName === "SELECT") { if (t.value === "") return; } }
+    setVal(k, f, v);
+  });
+  function setVal(k, f, v) {
+    var orig = ITEMS[k], e = EDITS[k] = EDITS[k] || {}, before = cur(k);
+    e[f] = v;
+    if (f === "nominal" && $("keepRatio") && $("keepRatio").checked && orig.nominal > 0) e.min = Math.min(v, Math.round(v * (orig.min / orig.nominal)));
+    if (f === "nominal" && v === 0) e.min = 0;
+    Object.keys(e).forEach(function (x) { if (e[x] === orig[x]) delete e[x]; });
+    if (!Object.keys(e).length) delete EDITS[k];
+    draw(); drawChanges();
+  }
+  function editor(k) {
+    var o = ITEMS[k], it = cur(k), was = function (f) { return EDITS[k] && EDITS[k][f] !== undefined ? "<span class='was'>was " + (f === "lifetime" || f === "restock" ? dur(o[f]) : o[f]) + "</span>" : ""; };
+    var opt = function (list, val) { var hit = list.some(function (x) { return x[0] === val; }); return (hit ? "" : "<option value='' selected>" + esc(dur(val)) + " (current)</option>") + list.map(function (x) { return "<option value='" + x[0] + "'" + (x[0] === val ? " selected" : "") + ">" + x[1] + "</option>"; }).join(""); };
+    var w = [];
+    if (it.min > it.nominal) w.push("The minimum is higher than the number on the map. The server will keep spawning it. Set the minimum lower.");
+    if (it.nominal > 200) w.push("That's a lot of one item on the map. Every item is something the server tracks, so very high numbers can add lag.");
+    if (it.lifetime > 1209600 && it.nominal > 0) w.push("Loot that stays more than 14 days clutters the map. Fine for vehicles and base items, not for normal loot.");
+    if (o.nominal === 0 && it.nominal > 0) w.push("This item didn't spawn before. Check it has places to spawn (usage/value) in its file, or it still won't appear." + (o.usages ? "" : " It has no usage set, so it may never find a spot."));
+    return "<div class='ed'>" +
+      "<div class='fld'><div><b>On the map</b><span class='h'>How many the server tries to keep on the map. 0 = never spawns.</span></div><div><input type='number' min='0' data-f='nominal' value='" + it.nominal + "'>" + was("nominal") +
+        "<div class='q'><button data-act='nom' data-v='0.5'>Half</button><button data-act='nom' data-v='0.75'>-25%</button><button data-act='nom' data-v='1.25'>+25%</button><button data-act='nom' data-v='1.5'>+50%</button><button data-act='nom' data-v='2'>Double</button><button data-act='nomset' data-v='0'>Stop it spawning (0)</button></div>" +
+        "<label class='small' style='display:block;margin-top:6px'><input type='checkbox' id='keepRatio' checked> Move the minimum with it (keeps the same balance)</label></div></div>" +
+      "<div class='fld'><div><b>Minimum</b><span class='h'>When fewer than this are on the map, the server spawns more, back up to the number above.</span></div><div><input type='number' min='0' data-f='min' value='" + it.min + "'>" + was("min") + "</div></div>" +
+      "<div class='fld'><div><b>Stays for</b><span class='h'>How long it lies around when nobody touches it, before it's cleaned up.</span></div><div><select data-f='lifetime'>" + opt(LIFE, it.lifetime) + "</select> or seconds <input type='number' min='0' data-f='lifetime' value='" + (it.lifetime == null ? "" : it.lifetime) + "'>" + was("lifetime") + "</div></div>" +
+      "<div class='fld'><div><b>Restock wait</b><span class='h'>How long the server waits before spawning more once it's under the minimum. 0 = straight away.</span></div><div><select data-f='restock'>" + opt(REST, it.restock) + "</select> or seconds <input type='number' min='0' data-f='restock' value='" + (it.restock == null ? "" : it.restock) + "'>" + was("restock") + "</div></div>" +
+      (w.length ? "<div class='warns'>" + w.map(function (x) { return "<div>! " + esc(x) + "</div>"; }).join("") + "</div>" : "") +
+      "<div class='row' style='margin-top:10px'>" + (EDITS[k] ? "<button class='btn ghost sm' data-act='undo'>Undo changes to this item</button>" : "") + "<span class='small muted'>From " + esc(short(o.file)) + (/(^|\/)db\/types\.xml$/i.test(o.file) ? ". db/types.xml stays vanilla: the change goes in " + FIXDIR + "." : ".") + "</span></div></div>";
+  }
+
+  // ---------- step 4: changes + download ----------
+  function drawChanges() {
+    var ks = Object.keys(EDITS);
+    $("dl").disabled = !ks.length;
+    if (!ks.length) { $("changes").innerHTML = "No changes yet. Click an item in step 3 to change it."; return; }
+    var word = { nominal: "on the map", min: "minimum", lifetime: "stays for", restock: "restock wait" };
+    $("changes").innerHTML = "<p style='margin:0 0 6px'><b>" + ks.length + "</b> item" + (ks.length === 1 ? "" : "s") + " changed:</p><ul class='chg-list'>" + ks.sort().map(function (k) { var o = ITEMS[k], e = EDITS[k];
+      return "<li><b>" + esc(NAMES[k] || o.name) + "</b>: " + Object.keys(e).map(function (f) { var t = f === "lifetime" || f === "restock"; return word[f] + " " + (t ? dur(o[f]) : o[f]) + " &rarr; <b>" + (t ? dur(e[f]) : e[f]) + "</b>"; }).join(", ") + " <button class='btn ghost sm' data-undo='" + esc(k) + "'>Undo</button></li>"; }).join("") + "</ul>";
+  }
+  $("changes").addEventListener("click", function (e) { var b = e.target.closest("[data-undo]"); if (!b) return; delete EDITS[b.dataset.undo]; draw(); drawChanges(); });
+  $("undoAll").onclick = function () { if (!Object.keys(EDITS).length) return; EDITS = {}; draw(); drawChanges(); toast("All changes undone"); };
+
+  function setTag(block, tag, val) {
+    var re = new RegExp("(<" + tag + ">\\s*)-?[\\d.]+(\\s*</" + tag + ">)");
+    if (re.test(block)) return block.replace(re, "$1" + val + "$2");
+    // tag missing: add it after <nominal>, on its own line with the same indent
+    var m = /(\r?\n)([ \t]*)<nominal>[^<]*<\/nominal>/.exec(block);
+    if (m) return block.replace(m[0], m[0] + m[1] + m[2] + "<" + tag + ">" + val + "</" + tag + ">");
+    return block.replace(/<\/type>/, "<" + tag + ">" + val + "</" + tag + "></type>");
+  }
+  function applyEdits(block, e) { Object.keys(e).forEach(function (f) { block = setTag(block, f, e[f]); }); return block; }
+  function tidy(blk) { return blk.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { return (/^<\/?type\b/.test(l) ? "    " : "        ") + l; }).join("\r\n"); }
+
+  $("dl").onclick = function () {
+    var ks = Object.keys(EDITS); if (!ks.length) return;
+    var out = {}, fixOld = FILES.filter(function (f) { return new RegExp(FIXDIR + "/" + FIXT + "$", "i").test(f.path); })[0], fixBlocks = {}, fixOrder = [], notes = [];
+    if (fixOld) (fixOld.text.match(/<type\s+name="[^"]+"\s*>[\s\S]*?<\/type>/g) || []).forEach(function (b) { var n = lc(/name="([^"]+)"/.exec(b)[1]); fixBlocks[n] = tidy(b); fixOrder.push(n); });
+    var word = { nominal: "on the map", min: "minimum", lifetime: "stays for", restock: "restock wait" };
+    ks.forEach(function (k) {
+      var o = ITEMS[k], e = EDITS[k], line = (NAMES[k] || o.name) + " (" + o.name + "): " + Object.keys(e).map(function (f) { var t = f === "lifetime" || f === "restock"; return word[f] + " " + (t ? dur(o[f]) + " (" + o[f] + "s)" : o[f]) + " -> " + (t ? dur(e[f]) + " (" + e[f] + "s)" : e[f]); }).join(", ");
+      if (/(^|\/)db\/types\.xml$/i.test(o.file)) {
+        if (!fixBlocks[k]) fixOrder.push(k);
+        fixBlocks[k] = tidy(applyEdits(fixBlocks[k] || o.block, e));
+        notes.push(line + "  [in " + FIXDIR + "/" + FIXT + "]");
+      } else {
+        var f = out[o.file] = out[o.file] || { path: o.file, text: FILES.filter(function (x) { return x.path === o.file; })[0].text };
+        f.text = f.text.replace(o.block, applyEdits(o.block, e));
+        notes.push(line + "  [in " + short(o.file) + "]");
+      }
+    });
+    var files = Object.keys(out).map(function (p) { return { path: "mission/" + short(p), text: out[p].text }; });
+    if (fixOrder.length && Object.keys(EDITS).some(function (k) { return /(^|\/)db\/types\.xml$/i.test(ITEMS[k].file); })) {
+      files.push({ path: "mission/" + FIXDIR + "/" + FIXT, text: '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\r\n<!-- BRAZZ changes to vanilla items. Loaded last (see cfgeconomycore.xml), so these win over db/types.xml. db/types.xml stays vanilla. -->\r\n<types>\r\n' + fixOrder.map(function (n) { return fixBlocks[n]; }).join("\r\n") + "\r\n</types>\r\n" });
+      if (!new RegExp('<ce\\s+folder="' + FIXDIR + '"', "i").test(CORE.text)) {
+        var eol = /\r\n/.test(CORE.text) ? "\r\n" : "\n", k0 = CORE.text.lastIndexOf("</economycore>");
+        files.push({ path: "mission/" + short(CORE.path), text: CORE.text.slice(0, k0) + "<!-- BRAZZ vanilla fixes: keep this block LAST so it wins over db and your mods -->" + eol + '<ce folder="' + FIXDIR + '">' + eol + '<file name="' + FIXT + '" type="types"/>' + eol + "</ce>" + eol + CORE.text.slice(k0) });
+        notes.push("cfgeconomycore.xml: " + FIXDIR + " added at the end");
+      }
+    }
+    var readme = ["BRAZZ & BLOOD - Loot & spawns changes, " + new Date().toLocaleString(), "",
+      "WHERE IT GOES", "Copy everything inside the 'mission' folder into your mission folder on the server,", "replacing the old files. Folders and file names match yours.", "Restart the server. Loot changes show up as the server respawns items.", "",
+      "WHAT CHANGED"].concat(notes.map(function (x) { return "  - " + x; })).concat(["", "db/types.xml is not changed. Changes to vanilla items are in " + FIXDIR + ", which loads last."]);
+    files.push({ path: "READ ME FIRST.txt", text: readme.join("\r\n") + "\r\n" });
+    var blob = new Blob(E.zip(files), { type: "application/zip" }), a = document.createElement("a");
+    var d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+    a.href = URL.createObjectURL(blob); a.download = "BRAZZ_loot_changes_" + stamp + ".zip"; document.body.appendChild(a); a.click(); a.remove();
+    toast("Downloaded " + (files.length - 1) + " changed file(s)");
+  };
+})();
+</script>
+</body>
+</html>

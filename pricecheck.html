@@ -593,8 +593,18 @@
     var incHidden = $("missHidden") ? $("missHidden").checked : MOPT.hidden, incSell = $("missSell") ? $("missSell").checked : MOPT.sell;
     MOPT = { hidden: incHidden, sell: incSell }; try { localStorage.setItem("brazzMissOpt", JSON.stringify(MOPT)); } catch (e) {}
     MCOUNT = { sell: 0, hidden: 0 };
+    var BUCKETS = [
+      ["Keys and keycards", /^cia_|dna|keycard|key_?card|_key\b|^key/i],
+      ["Explosives, grenades and launchers", /missile|rpg|law_|grenade|landmine|claymore|mine$|_mine|c4|explosive|ied/i],
+      ["Coins, gold, trophies and collectibles", /trophy|token|coin|gold|silver|collect/i],
+      ["Event and quest items", /event|quest/i],
+      ["Technical items (admin, wrecks, ruined, base classes)", /admin|debug|zombie|infected|dummy|static|wreck|ruined|_base$/i]
+    ];
     MISS = E.missing(S2, null).filter(function (o) {
-      if (!o.file || E.DEFAULT_SKIP.test(o.file) || NEVER.test(o.cls)) return false;
+      if (!(o.nominal > 0)) return false; // only items that actually spawn
+      o.skip = "";
+      if (NEVER.test(o.cls)) { for (var b = 0; b < BUCKETS.length; b++) if (BUCKETS[b][1].test(o.cls)) { o.skip = BUCKETS[b][0]; break; } if (!o.skip) o.skip = "Other items we never suggest selling"; }
+      else if (o.file && E.DEFAULT_SKIP.test(S.market[o.file] ? S.market[o.file].name : o.file)) o.skip = "Would go in a donor, casino, coin, exchange or event file";
       // listed itself, or as a version (Variants) of another item, like your books under BookFrankenstein
       var w = ix.items[o.lc] || (ix.variants[o.lc] && ix.items[ix.variants[o.lc]]);
       if (!ix.items[o.lc] && ix.variants[o.lc]) o.parent = ix.variants[o.lc];
@@ -638,20 +648,36 @@
     var opts0 = "<div class='row' style='margin:8px 0 0'><label class='small'><input type='checkbox' id='missSell'" + (MOPT.sell ? " checked" : "") + "> Show sell-only (:2) items (" + MCOUNT.sell + ")</label><label class='small'><input type='checkbox' id='missHidden'" + (MOPT.hidden ? " checked" : "") + "> Show hidden (:3) items (" + MCOUNT.hidden + ")</label></div>";
     if (!MISS.length) { $("missOut").innerHTML = "<p><b>All good:</b> everything that spawns can be bought somewhere" + (MCOUNT.sell + MCOUNT.hidden ? ", apart from sell-only and hidden items (tick below to see them)" : "") + ".</p>" + opts0; return; }
     var opts = S.marketOrder.filter(function (k) { return !NOTBUY[k]; }).map(function (k) { return S.market[k].name.replace(/\.json$/i, ""); }).sort();
-    var groups = {};
-    var SELLG = "Sell-only (:2): in the market, players can sell these but not buy them", HIDG = "Hidden (:3): in the market, hidden at every trader";
-    MISS.forEach(function (o, i) { var f = o.status === "sell" ? SELLG : o.status === "hidden" ? HIDG : S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : o.file; (groups[f] = groups[f] || []).push(i); });
-    var names = Object.keys(groups).sort(function (x, y) { var sx = x === SELLG || x === HIDG, sy = y === SELLG || y === HIDG; return (sx - sy) || groups[y].length - groups[x].length; });
-    $("missOut").innerHTML = "<p><b>" + MISS.length + "</b> items spawn but players can't buy them, sorted by the market file items like them are in. Open a file to see its items. Change the file or price if you want, then tick it. Keycards, keys, explosives, collectibles and event items are left out on purpose.</p>" +
-      "<div class='row' style='margin:8px 0 0'><label class='small'><input type='checkbox' id='missSell'" + (MOPT.sell ? " checked" : "") + "> Show sell-only (:2) items (" + MCOUNT.sell + ")</label><label class='small'><input type='checkbox' id='missHidden'" + (MOPT.hidden ? " checked" : "") + "> Show hidden (:3) items (" + MCOUNT.hidden + ")</label></div>" +
-      "<div class='row' style='margin:8px 0'><input type='search' id='missQ' placeholder='Filter, e.g. an item name' style='max-width:260px'><button class='btn ghost sm' id='missNone'>Untick all</button><span class='small muted'>Ticked items are added to that market file in the download (max price = min price, stock settings copied from that file). If the file isn't sold by a trader yet, add it to one.</span></div><div id='missTbl'>" +
-      names.map(function (g) {
-        var ids = groups[g], on = ids.filter(function (i) { return ADDS[MISS[i].lc]; }).length;
-        return "<details class='mgrp'><summary>" + esc(g) + " <span class='muted'>(" + ids.length + " items" + (on ? ", " + on + " ticked" : "") + ")</span> <button class='btn ghost sm' data-mall='" + esc(g) + "'>Tick all " + ids.length + "</button></summary><table><tr><th></th><th>Item</th><th>Why</th><th>Add to market file</th><th>Price</th></tr>" + ids.map(function (i) {
-          var o = MISS[i], a = ADDS[o.lc], f = a ? a.file : (S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : g);
-          return "<tr class='" + (a ? "on" : "") + "'><td><input type='checkbox' data-miss='" + i + "'" + (a ? " checked" : "") + "></td><td><b>" + esc(o.cls) + "</b></td><td class='small'>" + esc(o.reason) + (o.priceWhy ? "<div class='muted'>price: " + esc(o.priceWhy) + "</div>" : "") + "</td><td><select data-mfile='" + i + "'>" + opts.map(function (x) { return "<option" + (x === f ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></td><td><input type='number' class='pin' data-mprice='" + i + "' value='" + (a ? a.price : plain(o.price)) + "' min='1'></td></tr>";
-        }).join("") + "</table></details>";
-      }).join("") + "</div>";
+    var groups = {}, skipped = {};
+    var SELLG = "Players can only SELL these (in a sell-only :2 market file)", HIDG = "Hidden at every trader (in a hidden :3 market file)", NOFILE = "No similar items sold yet: choose a market file for each";
+    MISS.forEach(function (o, i) {
+      if (o.skip) { (skipped[o.skip] = skipped[o.skip] || []).push(i); return; }
+      var f = o.status === "sell" ? SELLG : o.status === "hidden" ? HIDG : !o.file ? NOFILE : S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : o.file;
+      (groups[f] = groups[f] || []).push(i);
+    });
+    var special = function (x) { return x === SELLG || x === HIDG ? 2 : x === NOFILE ? 1 : 0; };
+    var names = Object.keys(groups).sort(function (x, y) { return (special(x) - special(y)) || groups[y].length - groups[x].length; });
+    var nMain = names.reduce(function (a, g) { return a + groups[g].length; }, 0), nSkip = Object.keys(skipped).reduce(function (a, g) { return a + skipped[g].length; }, 0);
+    var table = function (ids, g) {
+      return "<table><tr><th></th><th>Item</th><th>Spawns</th><th>Why it's here</th><th>Add to market file</th><th>Price</th></tr>" + ids.map(function (i) {
+        var o = MISS[i], a = ADDS[o.lc], f = a ? a.file : (o.file && S.market[o.file] ? S.market[o.file].name.replace(/\.json$/i, "") : "");
+        return "<tr class='" + (a ? "on" : "") + "'><td><input type='checkbox' data-miss='" + i + "'" + (a ? " checked" : "") + "></td><td><b>" + esc(o.cls) + "</b></td><td class='small'>" + o.nominal + " on the map</td><td class='small'>" + esc(o.reason) + (o.priceWhy ? "<div class='muted'>price: " + esc(o.priceWhy) + "</div>" : "") + "</td><td><select data-mfile='" + i + "'>" + (f ? "" : "<option value='' selected>Choose a file...</option>") + opts.map(function (x) { return "<option" + (x === f ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></td><td><input type='number' class='pin' data-mprice='" + i + "' value='" + (a ? a.price : plain(o.price)) + "' min='1'></td></tr>";
+      }).join("") + "</table>";
+    };
+    var groupHtml = function (g, ids, label) {
+      var on = ids.filter(function (i) { return ADDS[MISS[i].lc]; }).length;
+      return "<details class='mgrp'><summary>" + label + " <span class='muted'>(" + ids.length + " item" + (ids.length === 1 ? "" : "s") + (on ? ", " + on + " ticked" : "") + ")</span> <button class='btn ghost sm' data-mall='" + esc(g) + "'>Tick all " + ids.length + "</button></summary>" + table(ids, g) + "</details>";
+    };
+    $("missOut").innerHTML = "<p><b>" + nMain + "</b> items spawn on the map (nominal above 0) but players can't buy them." + (nSkip ? " Another <b>" + nSkip + "</b> are left out on purpose; they're at the bottom." : "") + "</p>" +
+      "<div class='note' style='margin:8px 0'><b>How this list works:</b> each heading is the <b>market file the items would be added to</b>, picked because similar items are already in it. Open a heading to see its items. Change the file or price if you like, then tick the ones to add. Items with no similar item in your market are under <b>Choose a market file</b>, so pick one for each.</div>" +
+      "<div class='row' style='margin:8px 0 0'><label class='small'><input type='checkbox' id='missSell'" + (MOPT.sell ? " checked" : "") + "> Also show items players can only <b>sell</b>, not buy (" + MCOUNT.sell + ")</label><label class='small'><input type='checkbox' id='missHidden'" + (MOPT.hidden ? " checked" : "") + "> Also show items <b>hidden</b> at every trader (" + MCOUNT.hidden + ")</label></div>" +
+      "<div class='row' style='margin:8px 0'><input type='search' id='missQ' placeholder='Filter, e.g. an item name' style='max-width:260px'><button class='btn ghost sm' id='missNone'>Untick all</button><span class='small muted'>Ticked items are added to that market file in the download (max price = min price, stock settings copied from that file). If the file isn't sold by a trader yet, add it to one.</span></div>" +
+      "<div id='missTbl'>" +
+      (names.length ? "<h4 style='margin:12px 0 4px'>Add to market file:</h4>" : "") +
+      names.map(function (g) { return groupHtml(g, groups[g], special(g) ? "<b>" + esc(g) + "</b>" : "<b>" + esc(g) + "</b>"); }).join("") +
+      (nSkip ? "<h4 style='margin:16px 0 4px'>Left out on purpose (" + nSkip + ")</h4><p class='small muted' style='margin:0 0 6px'>We never suggest selling these, because they could give players an edge or break a system (quests, keycards, events). They're listed so you can see them. You can still tick one if you really want it sold.</p>" +
+        Object.keys(skipped).sort().map(function (g) { return groupHtml(g, skipped[g], esc(g)); }).join("") : "") +
+      "</div>";
   }
   function missRow(i) {
     var o = MISS[i], tr = $("missOut").querySelector("[data-miss='" + i + "']").closest("tr");
@@ -662,12 +688,13 @@
     var t = e.target, i = t.dataset.miss || t.dataset.mfile || t.dataset.mprice; if (i === undefined) return;
     var cb = $("missOut").querySelector("[data-miss='" + i + "']");
     if (t !== cb) cb.checked = true;
+    if (cb.checked && !missRow(i).file) { cb.checked = false; toast("Choose a market file for " + MISS[i].cls + " first"); }
     if (cb.checked) ADDS[MISS[i].lc] = missRow(i); else delete ADDS[MISS[i].lc];
     cb.closest("tr").classList.toggle("on", cb.checked); drawDl();
   });
   $("missOut").addEventListener("click", function (e) {
     var ma = e.target.closest("[data-mall]");
-    if (ma) { e.preventDefault(); var det = ma.closest("details"); det.querySelectorAll("[data-miss]").forEach(function (cb) { ADDS[MISS[+cb.dataset.miss].lc] = missRow(+cb.dataset.miss); }); drawMiss(); drawDl(); var d2 = Array.prototype.filter.call($("missTbl").querySelectorAll("details"), function (d) { return d.querySelector("[data-mall]").dataset.mall === ma.dataset.mall; })[0]; if (d2) d2.open = true; }
+    if (ma) { e.preventDefault(); var det = ma.closest("details"); det.querySelectorAll("[data-miss]").forEach(function (cb) { var r = missRow(+cb.dataset.miss); if (r.file) ADDS[MISS[+cb.dataset.miss].lc] = r; }); drawMiss(); drawDl(); var d2 = Array.prototype.filter.call($("missTbl").querySelectorAll("details"), function (d) { return d.querySelector("[data-mall]").dataset.mall === ma.dataset.mall; })[0]; if (d2) d2.open = true; }
     if (e.target.id === "missNone") { ADDS = {}; drawMiss(); drawDl(); }
   });
   function filterMiss() {
