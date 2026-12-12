@@ -3237,7 +3237,7 @@ var TIPS = [["No Jerry Can? No Problem", "Park beside any gas pump and look at y
 
   // ---------- New donor gear banner (shows for 3 days after the item database gets new donor gear) ----------
   // Compares the item list now with the one from 3 days ago (GitHub keeps every version), finds new
-  // "<Name>'s Donor Gear" groups and thanks the donor. Only downloads the old list during those 3 days,
+  // "<Name>'s Donor Gear" (or "<Name> Donor Gear") groups and thanks the donor. Only downloads the old list during those 3 days,
   // and remembers the answer, so visitors download it at most once per update.
   (function donorBanner() {
     var DAYS = 3, cut = Date.now() - DAYS * 86400000, REPO = "BRAZZBLOOD/brazz-items";
@@ -3245,7 +3245,7 @@ var TIPS = [["No Jerry Can? No Problem", "Park beside any gas pump and look at y
       var f = (d.fields || []).indexOf("Trader Category"), out = {};
       if (f < 0) return out;
       (d.items || []).forEach(function (it) {
-        var c = it.s && it.s[f]; if (!c) return; var m = /^(.+?)'s Donor Gear$/i.exec(c); if (!m) return;
+        var c = it.s && it.s[f]; if (!c) return; var m = /^(.+?)(?:['’]s)? Donor Gear$/i.exec(c); if (!m) return;
         (out[m[1]] = out[m[1]] || []).push(it.n || it.k);
       });
       return out;

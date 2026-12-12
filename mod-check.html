@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mod update checker · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .card.off { opacity: .45; pointer-events: none; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  .stat.bad .v { color: var(--blood-bright); }
+  select, input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: rgba(201,162,76,.06); }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.fix { border-color: var(--brass-dim); color: var(--brass); } .tag.warn { border-color: var(--blood); color: #f0a49e; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; } .pill input:checked + span { color: #17130a; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .gmode { width: 120px; }
+  .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+  .icard { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; position: relative; }
+  .icard:hover { border-color: var(--brass); }
+  .icard.picked { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass) inset; }
+  .icard h4 { margin: 0 0 2px; font-size: 15px; color: var(--text); padding-right: 26px; }
+  .icard .cl { font-size: 11px; color: var(--muted); word-break: break-all; }
+  .icard .tags { margin: 6px 0; display: flex; gap: 4px; flex-wrap: wrap; }
+  .icard .cmp { position: absolute; top: 8px; right: 8px; }
+  .srow { display: grid; grid-template-columns: 74px 1fr 56px; align-items: center; gap: 6px; font-size: 12px; margin-top: 3px; }
+  .srow .bar { width: 100%; } .srow b { text-align: right; font-weight: 500; }
+  .tag.sold { border-color: var(--good); color: var(--good); } .tag.loot { border-color: var(--brass-dim); color: var(--brass); } .tag.new { border-color: var(--blood); color: #f0a49e; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { background: var(--brass); color: #17130a; border-color: var(--brass); font-weight: 600; }
+  .ghead { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); margin: 16px 0 0; font-size: 15px; grid-column: 1 / -1; }
+  .ovl { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; z-index: 50; align-items: flex-start; justify-content: center; overflow: auto; padding: 30px 12px; }
+  .ovl.on { display: flex; }
+  .ovl .box { background: var(--panel); border: 1px solid var(--brass-dim); border-radius: 12px; padding: 18px 20px; width: min(900px, 100%); }
+  .ovl h3 { margin: 0; font-family: Oswald, sans-serif; color: var(--brass); font-size: 22px; letter-spacing: .03em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { background: var(--panel2); border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .chip.out { border-color: var(--line); color: var(--muted); cursor: default; }
+  a.chip.out { cursor: pointer; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 16px; font-size: 13.5px; margin-top: 10px; }
+  .kv div { border-bottom: 1px solid var(--line); padding: 4px 0; display: flex; justify-content: space-between; gap: 8px; } .kv span { color: var(--muted); }
+  .best { color: var(--good); font-weight: 600; }
+  .tray { position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--brass-dim); padding: 10px 0 2px; margin-top: 12px; display: none; }
+  .tray.on { display: block; }
+  .help { margin-top: 16px; border-color: var(--brass-dim); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
+  .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+</style>
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .drop.done { border-style: solid; border-color: var(--brass); }
+  .sec { margin-top: 14px; }
+  .sec > summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 17px; }
+  .sec.red > summary { color: var(--blood-bright); } .sec.ok > summary { color: var(--good); }
+  .cnt { display: inline-block; min-width: 26px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-left: 6px; font-family: Inter, sans-serif; font-size: 13px; color: var(--text); }
+  .what { font-size: 13.5px; color: var(--muted); margin: 6px 0 4px; }
+  .fix { font-size: 13.5px; margin: 4px 0 8px; }
+  td .x { color: var(--muted); font-size: 12.5px; }
+  textarea { width: 100%; min-height: 220px; background: #0f0e0b; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
+  .mode label { margin-right: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Mod update <span>checker</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">A mod updated? Drop its <b>addons</b> folder in and see what changed before players hit it: new items, removed or renamed items that your traders, loot or quests still use, guns and mags whose rounds changed, and whether the <b>ammo bridge</b> still matches. Only the config parts of each file are read, so big mods are fine. <b>Everything happens in your browser. Nothing is uploaded.</b></p>
+
+  <div class="card" id="c1">
+    <h2><span class="n">1</span>Drop the mod</h2>
+    <p class="small" style="margin:0 0 10px">Pick or drag the mod's <code>addons</code> folder (or the whole <code>@Mod</code> folder, or just some .pbo files). You can drop several mods at once.</p>
+    <div class="two">
+      <label class="drop" id="dNew"><b>New version</b><br><span class="small muted">the update, or the experimental version</span><input type="file" id="pNew" webkitdirectory directory multiple></label>
+      <label class="drop" id="dOld"><b>Old version <span class="muted small" style="font-family:Inter;text-transform:none;letter-spacing:0">(optional)</span></b><br><span class="small muted">the copy you run now, or the stable version</span><input type="file" id="pOld" webkitdirectory directory multiple></label>
+    </div>
+    <div class="row small" style="margin-top:8px"><button class="btn ghost sm" id="pickNewFiles">Pick .pbo files instead</button><input type="file" id="pNewFiles" multiple accept=".pbo,.cpp,.bin,.csv"><span class="muted">No old copy? That's fine: the new version is compared with <b>what your server has now</b> (your item database, loot settings and quests).</span></div>
+    <div class="grid4" id="stats"></div>
+    <div class="small" id="notes" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card off" id="cB">
+    <h2><span class="n">2</span>Browse this mod</h2>
+    <p class="small" style="margin:0 0 8px">Every item in the mod you dropped, as a card you can click. No files or numbers to dig through.</p>
+    <details open style="margin:0 0 12px"><summary class="small"><b>How to use this</b> (click to hide)</summary>
+      <ol class="small" style="margin:8px 0 4px;padding-left:20px;line-height:1.6">
+        <li><b>Pick a type</b> with the buttons: Guns, Magazines, Ammo, Weapon Attachments, Clothing and so on.</li>
+        <li><b>Click any card</b> to open it. You see all its stats, plus the rounds, mags and attachments that fit it (or the guns it fits).</li>
+        <li><b>Click a gold button</b> inside to jump straight to that item. Use <b>&larr; Back</b> to go back. Grey buttons aren't in this mod: click one to open it in your item database.</li>
+        <li><b>Tick the box</b> on 2 to 4 cards of the same type (guns with guns, vests with vests), then press <b>Compare</b> at the bottom. The best in each row turns green.</li>
+        <li><b>Narrow it down:</b> type in the search box, pick "New: not on the server yet" to see what you haven't added, or sort by damage, fire rate, protection and so on.</li>
+      </ol>
+      <div class="small muted">Tags: <span class="tag sold">Sold</span> at a trader now, <span class="tag loot">Spawns as loot</span> in your types, <span class="tag new">New</span> not on your server yet. The bars compare items of the same type in this mod: a full bar is among the best. A <b>*</b> means the number came from your item database (the item uses a round from the base game).</div>
+    </details>
+    <div class="tabs" id="bTabs"></div>
+    <div class="row" style="margin-top:10px"><input type="search" id="bFind" placeholder="find an item" style="width:220px">
+      <select id="bWhere"><option value="">On the server or not</option><option value="new">New: not on the server yet</option><option value="sold">Sold at a trader</option><option value="loot">Spawns as loot</option><option value="notsold">Not sold yet</option></select>
+      <select id="bSort"><option value="name">Sort: name</option></select>
+      <label class="small" id="bGroupL"><input type="checkbox" id="bGroup" checked> Group guns and ammo by calibre</label></div>
+    <div class="bgrid" id="bOut"></div>
+    <div class="tray" id="bTray"><div class="row"><span class="small" id="bPicked"></span><button class="btn sm" id="bCompare">Compare</button><button class="btn ghost sm" id="bClear">Clear</button></div></div>
+  </div>
+
+  <div class="card off" id="c2">
+    <h2><span class="n">3</span>What changed</h2>
+    <div class="small mode" id="modeLine"></div>
+    <div class="grid4" id="tiles"></div>
+    <div id="out"></div>
+  </div>
+
+  <div class="card off" id="c3">
+    <h2><span class="n">4</span>Copy for help</h2>
+    <p class="small" style="margin:0 0 8px">A short text version of everything above. Paste it to Claude (or anyone helping) instead of sending the mod files.</p>
+    <div class="row"><button class="btn" id="copy">Copy report</button><span class="small muted" id="copyMsg"></span></div>
+    <textarea id="report" readonly style="margin-top:10px"></textarea>
+  </div>
+
+  <div class="card off" id="c4">
+    <h2><span class="n">5</span>Everything in this mod (table)</h2>
+    <p class="small" style="margin:0 0 8px">Every item players can have in the <b>new</b> version, with its class name and stats, the same stat names as your item database. Stats a mod takes from a vanilla item it's built on aren't in the mod's files, so those show blank (the item database fills them in once the mod is on the server).</p>
+    <div class="row"><select id="xKind"></select><input type="search" id="xFind" placeholder="find a class or name" style="width:220px"><button class="btn sm" id="xCsv">Download spreadsheet (.csv)</button><button class="btn ghost sm" id="xCls">Copy class names</button><button class="btn ghost sm" id="xTxt">Copy as text</button><span class="small muted" id="xMsg"></span></div>
+    <div id="xOut" style="margin-top:10px;overflow:auto;max-height:640px"></div>
+  </div>
+
+  <details class="help card">
+    <summary>What each part means</summary>
+    <div class="gloss" style="margin-top:10px">
+      <div><b class="t">New items</b>Items players can have (scope 2) that weren't there before. Add them with the <a href="maker.html">Types &amp; Market maker</a>, or leave them out on purpose.</div>
+      <div><b class="t">Removed or renamed</b>Items that are gone from the new version. If your traders, loot or quests still use one, it shows where, so you can fix or remove it. "Maybe renamed to" is a guess from the same in-game name.</div>
+      <div><b class="t">Rounds and mags changed</b>Guns and mags that now take different rounds or mags than before. Worth a look if you sell that ammo or use the ammo bridge.</div>
+      <div><b class="t">Ammo bridge</b>Checks the BRAZZ ammo bridge against the new files: every gun and mag it patches still exists, the rounds still exist, the mods it needs are still there, and any new gun of a bridged calibre that isn't bridged yet.</div>
+      <div><b class="t">Couldn't read</b>Some mods lock (obfuscate) their files. Those parts can't be checked here; the rest still is.</div>
+      <div><b class="t">Browse this mod</b>The same items as cards with stat bars. Tags show if an item is already <b>sold</b>, <b>spawns as loot</b>, or is <b>new</b> (not on your server yet). Inside a card, gold buttons jump to that item; grey ones aren't in this mod (click them to open your item database). Stats marked * come from your item database, for rounds the mod borrows from the game.</div>
+      <div><b class="t">Everything in this mod</b>A full list of the new version's items: class names, type, weight, size, and for guns the rounds, mags, fire rate, damage and muzzle speed; for mags the capacity and rounds; for ammo the damage, speed and stack; for clothing the protection and cargo; for vehicles the fuel tank and seats. Download it as a spreadsheet or copy it.</div>
+      <div><b class="t">"Only if you dropped the whole mod"</b>A missing item can mean it moved to a file you didn't drop. Drop the whole addons folder to be sure.</div>
+    </div>
+  </details>
+</div>
+<div class="ovl" id="ovl"><div class="box" id="ovlBox"></div></div>
+<div class="toast" id="toast"></div>
+<script src="maker-engine.js?v=20261211"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.BrazzMaker;
+  var BRIDGE_BUILTIN = {"built":"2026-12-11","requiredAddons":[["DZ_Data",""],["DZ_Weapons_Firearms",""],["GCGN_M200","GCGN_Guns"],["GCGN_M82_Barret","GCGN_Guns"],["Paragon_60Rnd_300Blk","Paragon_Arsenal"],["Paragon_AR15","Paragon_Arsenal2"],["Paragon_AS50","Paragon_Arsenal"],["Paragon_AX50","Paragon_Arsenal"],["Paragon_AXMC","Paragon_Arsenal"],["Paragon_Aero","Paragon_Arsenal2"],["Paragon_Blaze","Paragon_Arsenal"],["Paragon_CDX","Paragon_Arsenal2"],["Paragon_DVL10","Paragon_Arsenal2"],["Paragon_DVL10S","Paragon_Arsenal2"],["Paragon_Delta","Paragon_Arsenal"],["Paragon_Gevar","Paragon_Arsenal"],["Paragon_HT","Paragon_Arsenal"],["Paragon_Lynx","Paragon_Arsenal"],["Paragon_M100","Paragon_Arsenal"],["Paragon_M200","Paragon_Arsenal"],["Paragon_M300","Paragon_Arsenal"],["Paragon_M82","Paragon_Arsenal"],["Paragon_MCX","Paragon_Arsenal2"],["Paragon_MRAD","Paragon_Arsenal"],["Paragon_R700","Paragon_Arsenal2"],["Paragon_Remington","Paragon_Arsenal"],["Paragon_Rogue","Paragon_Arsenal"],["Paragon_SRS","Paragon_Arsenal"],["Paragon_SV98","Paragon_Arsenal"],["Paragon_Scar","Paragon_Arsenal"],["Paragon_SnowOwl","Paragon_Arsenal2"],["Paragon_TTS","Paragon_Arsenal2"],["Paragon_VSSK","Paragon_Arsenal"],["SNAFUAR15_SPR","SNAFU_Guns_02"],["SNAFUASh12","SNAFU_Guns_06"],["SNAFUAX50","SNAFU_Guns_01"],["SNAFUDVL10M2","SNAFU_Guns_06"],["SNAFUGM6Lynx","SNAFU_Guns_06"],["SNAFUGevar","SNAFU_Guns_06"],["SNAFUHoneyBadger","SNAFU_Guns_06"],["SNAFUKivaari","SNAFU_Guns_03"],["SNAFUM24","SNAFU_Guns_01"],["SNAFUM96","SNAFU_Guns_06"],["SNAFUM98B","SNAFU_Guns_01"],["SNAFUSRSA2","SNAFU_Guns_06"],["SNAFUT5000","SNAFU_Guns_01"],["SNAFUTac21","SNAFU_Guns_06"],["SNAFUVSSK","SNAFU_Guns_02"],["SNAFU_AS50","SNAFU_Guns_01"],["SNAFU_AWM","SNAFU_Guns_01"],["SNAFU_KAC_CFG","SNAFU_Guns_01"],["SNAFU_M300","SNAFU_Guns_02"],["SNAFU_M4300AC_Modular","SNAFU_Guns_02"],["SNAFU_MAR10","SNAFU_Guns_03"],["SNAFU_Mags_SG02","SNAFU_Guns_02"]],"groups":[["338",["Paragon_Ammo_338","SNAFU_Ammo_338"]],["408",["Paragon_Ammo_408","GCGN_Ammo_408Chey"]],["50 BMG",["Paragon_Ammo_50","GCGN_Ammo_50Cal"]],["12.7x55",["Paragon_Ammo_12x55","SNAFU_Ammo_127x55mm","SNAFU_Ammo_127x55mmAP"]],["300 Blackout",["Paragon_Ammo_300BLK","SNAFU_Ammo_300ACC"]]],"patched":[["Paragon_Delta_10Rnd","a",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_Gevar_7Rnd","a",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_MRAD_10Rnd","a",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_Mag_HT_25Rnd","a",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_Mag_MCX_15Rnd","a",["SNAFU_Ammo_338"],"Paragon_Arsenal2"],["Paragon_Mag_Scar_Base","a",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["SNAFUDVL10M2_5rdMag","a",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFUGevar_10rdMag","a",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFUKivaari_Mag_Base","a",["Paragon_Ammo_338"],"SNAFU_Guns_03"],["SNAFUM24_Mag_Base","a",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFUM98B_Mag_Base","a",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFUSRSA2_10rdMag","a",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFUT5000_Mag_Base","a",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFUTac21_5rdMag","a",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFU_AWM_Mag_Base","a",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFU_MAR10_Mag_Base","a",["Paragon_Ammo_338"],"SNAFU_Guns_03"],["GCGN_M200_Mag_Base","a",["Paragon_Ammo_408"],"GCGN_Guns"],["Paragon_DVL10_10Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_M100_7Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_M200_7Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_M300_7Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_R700_7Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_Remington_10Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_Rogue_7Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_SRS_10Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_SV98_7Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_SnowOwl_10Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_TTS_10Rnd","a",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["SNAFUM96_5rdMag","a",["Paragon_Ammo_408"],"SNAFU_Guns_06"],["SNAFU_M300Mag_Base","a",["Paragon_Ammo_408"],"SNAFU_Guns_02"],["GCGN_M82_Mag_Base","a",["Paragon_Ammo_50"],"GCGN_Guns"],["Paragon_AS50_5Rnd","a",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_AX50_7Rnd","a",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_AXMC_5Rnd","a",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_CDX_5Rnd","a",["GCGN_Ammo_50Cal"],"Paragon_Arsenal2"],["Paragon_Lynx_5Rnd","a",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_M82_10Rnd","a",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["SNAFUAX50_Mag_Base","a",["Paragon_Ammo_50"],"SNAFU_Guns_01"],["SNAFUGM6Lynx_5rdMag","a",["Paragon_Ammo_50"],"SNAFU_Guns_06"],["SNAFU_AS50_Mag_Base","a",["Paragon_Ammo_50"],"SNAFU_Guns_01"],["Paragon_VSSK_5Rnd","a",["SNAFU_Ammo_127x55mm","SNAFU_Ammo_127x55mmAP"],"Paragon_Arsenal"],["SNAFUASh12_20rdMag","a",["Paragon_Ammo_12x55","SNAFU_Ammo_127x55mmAP"],"SNAFU_Guns_06"],["SNAFUVSSK_5rdMag","a",["Paragon_Ammo_12x55"],"SNAFU_Guns_02"],["Paragon_Mag_300BLK_60Rnd","a",["SNAFU_Ammo_300ACC"],"Paragon_Arsenal"],["Paragon_Mag_AR15_30Rnd","a",["SNAFU_Ammo_300ACC"],"Paragon_Arsenal2"],["SNAFUHoneyBadger_30rdMag_Black","a",["Paragon_Ammo_300BLK"],"SNAFU_Guns_06"],["SNAFU_BMAG300_Black","a",["Paragon_Ammo_300BLK"],"SNAFU_Guns_02"],["SNAFU_CMAG30300_Black","a",["Paragon_Ammo_300BLK"],"SNAFU_Guns_02"],["SNAFU_CMAG40300_Black","a",["Paragon_Ammo_300BLK"],"SNAFU_Guns_02"],["SNAFU_CMAG60300_Black","a",["Paragon_Ammo_300BLK"],"SNAFU_Guns_02"],["SNAFU_KAC_Mag_Base","a",["Paragon_Ammo_300BLK"],"SNAFU_Guns_01"],["Paragon_Delta_Base","c",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_Gevar_Base","c",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_HT_Base","c",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_MCX_Base","c",["SNAFU_Ammo_338"],"Paragon_Arsenal2"],["Paragon_MRAD_Base","c",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["Paragon_Scar_Base","c",["SNAFU_Ammo_338"],"Paragon_Arsenal"],["SNAFUDVL10M2_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFUGevar_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFUKivaari_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_03"],["SNAFUM24_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFUM98B_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFUSRSA2_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFUT5000_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFUTac21_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_06"],["SNAFU_AWM_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_01"],["SNAFU_MAR10_Base","c",["Paragon_Ammo_338"],"SNAFU_Guns_03"],["GCGN_M200_Base","c",["Paragon_Ammo_408"],"GCGN_Guns"],["Paragon_Blaze_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_DVL10S_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_DVL10_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_M100_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_M200_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_M300_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_R700_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_Remington_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_Rogue_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_SRS_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_SV98_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal"],["Paragon_SnowOwl_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["Paragon_TTS_Base","c",["GCGN_Ammo_408Chey"],"Paragon_Arsenal2"],["SNAFUM96_Base","c",["Paragon_Ammo_408"],"SNAFU_Guns_06"],["SNAFU_M300_Base","c",["Paragon_Ammo_408"],"SNAFU_Guns_02"],["GCGN_M82_Barret_Base","c",["Paragon_Ammo_50"],"GCGN_Guns"],["Paragon_AS50_Base","c",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_AX50_Base","c",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_AXMC_Base","c",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_CDX_Base","c",["GCGN_Ammo_50Cal"],"Paragon_Arsenal2"],["Paragon_Lynx_Base","c",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["Paragon_M82_Base","c",["GCGN_Ammo_50Cal"],"Paragon_Arsenal"],["SNAFUAX50_Base","c",["Paragon_Ammo_50"],"SNAFU_Guns_01"],["SNAFUGM6Lynx_Base","c",["Paragon_Ammo_50"],"SNAFU_Guns_06"],["SNAFU_AS50_Base","c",["Paragon_Ammo_50"],"SNAFU_Guns_01"],["Paragon_VSSK_Base","c",["SNAFU_Ammo_127x55mm","SNAFU_Ammo_127x55mmAP"],"Paragon_Arsenal"],["SNAFUASh12_Base","c",["Paragon_Ammo_12x55","SNAFU_Ammo_127x55mmAP"],"SNAFU_Guns_06"],["SNAFUVSSK_Base","c",["Paragon_Ammo_12x55"],"SNAFU_Guns_02"],["Paragon_AR15_Base","c",["SNAFU_Ammo_300ACC"],"Paragon_Arsenal2"],["Paragon_Aero_Base","c",["SNAFU_Ammo_300ACC"],"Paragon_Arsenal2"],["SNAFUHoneyBadger_Base","c",["Paragon_Ammo_300BLK"],"SNAFU_Guns_06"],["SNAFU_AR15SPR_Base","c",["Paragon_Ammo_300BLK"],"SNAFU_Guns_02"],["SNAFU_KAC_Base","c",["Paragon_Ammo_300BLK"],"SNAFU_Guns_01"],["SNAFU_M4300_Modular_Base","c",["Paragon_Ammo_300BLK"],"SNAFU_Guns_02"]],"roundRoots":{"Paragon_Ammo_338":"Paragon_Arsenal","Paragon_Ammo_408":"Paragon_Arsenal","Paragon_Ammo_50":"Paragon_Arsenal","Paragon_Ammo_12x55":"Paragon_Arsenal","Paragon_Ammo_300BLK":"Paragon_Arsenal","SNAFU_Ammo_338":"SNAFU_Guns_01","GCGN_Ammo_408Chey":"SNAFU_Guns_01","GCGN_Ammo_50Cal":"SNAFU_Guns_01","SNAFU_Ammo_127x55mm":"SNAFU_Guns_01","SNAFU_Ammo_127x55mmAP":"SNAFU_Guns_01","SNAFU_Ammo_300ACC":"SNAFU_Guns_01"}};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var lc = function (s) { return String(s == null ? "" : s).toLowerCase(); };
+  var fmt = function (n) { return (+n || 0).toLocaleString("en-US"); };
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
+
+  var VAN = {}, NEW = null, OLD = null, DB = null, TYPES = null, QUESTS = null, BRIDGE = null, BRIDGE_FROM = "built in (11 Dec 2026)";
+
+  // ---------- reading files: only the config parts of each .pbo ----------
+  function lzss(src, outLen) {
+    var out = new Uint8Array(outLen), o = 0, p = 0;
+    while (o < outLen && p < src.length) {
+      var flags = src[p++];
+      for (var bit = 0; bit < 8 && o < outLen && p < src.length; bit++) {
+        if (flags & (1 << bit)) out[o++] = src[p++];
+        else { var a = src[p++], b = src[p++], rel = a | ((b & 0xF0) << 4), len = (b & 0x0F) + 3, pos = o - rel; for (var k = 0; k < len && o < outLen; k++) { out[o] = pos + k < 0 ? 0x20 : out[pos + k]; o++; } }
+      }
+    }
+    return out;
+  }
+  function header(b) {
+    var p = 0, entries = [];
+    function z() { var s = ""; while (p < b.length && b[p] !== 0) s += String.fromCharCode(b[p++]); if (p >= b.length) throw "more"; p++; return s; }
+    function u32() { if (p + 4 > b.length) throw "more"; var v = (b[p] | (b[p + 1] << 8) | (b[p + 2] << 16) | (b[p + 3] << 24)) >>> 0; p += 4; return v; }
+    while (true) {
+      var name = z(), method = u32(), orig = u32(); u32(); u32(); var size = u32();
+      if (!name && method === 0x56657273) { while (true) { var k = z(); if (!k) break; z(); } continue; }
+      if (!name) break;
+      entries.push({ name: name.replace(/\\/g, "/"), method: method, orig: orig, size: size });
+      if (entries.length > 200000) throw new Error("too many entries");
+    }
+    var off = p; entries.forEach(function (e) { e.off = off; off += e.size; });
+    return entries;
+  }
+  function readPboFile(f) {
+    var n = 262144;
+    function tryRead() {
+      return f.slice(0, Math.min(n, f.size)).arrayBuffer().then(function (buf) {
+        try { return header(new Uint8Array(buf)); }
+        catch (e) { if (e === "more" && n < f.size && n < 64 * 1048576) { n *= 4; return tryRead(); } throw new Error(e === "more" ? "file list too long or damaged" : (e.message || e)); }
+      });
+    }
+    return tryRead().then(function (entries) {
+      var want = entries.filter(function (e) { return /(^|\/)(config\.(bin|cpp)|stringtable\.csv)$/i.test(e.name); });
+      return Promise.all(want.map(function (e) {
+        return f.slice(e.off, e.off + e.size).arrayBuffer().then(function (buf) {
+          var d = new Uint8Array(buf); if (e.method === 0x43707273 && e.orig) d = lzss(d, e.orig);
+          return { name: e.name, data: d };
+        });
+      })).then(function (got) { return { entries: entries.length, got: got }; });
+    });
+  }
+  var dec = new TextDecoder("utf-8");
+  function isBridgeBytes(d) { var s = dec.decode(d.subarray(0, Math.min(d.length, 4000))); return /BRAZZ_AmmoBridge/.test(s); }
+  function bridgeFromTree(tree) {
+    var b = { built: "from your file", requiredAddons: [], groups: BRIDGE_BUILTIN.groups, patched: [] };
+    (tree.classes || []).forEach(function (c) {
+      var r = lc(c.name);
+      if (r === "cfgpatches") c.classes.forEach(function (p) { if (lc(p.name) === "brazz_ammobridge") b.requiredAddons = p.props.requiredaddons || []; });
+      if (r === "cfgmagazines" || r === "cfgweapons") c.classes.forEach(function (k) {
+        if (k.external) return;
+        var a = k.props.ammoitems || k.props.chamberablefrom; if (a) b.patched.push([k.name, k.props.ammoitems ? "a" : "c", a.slice()]);
+      });
+    });
+    return b;
+  }
+  function readSet(list, label) {
+    var files = Array.prototype.slice.call(list).filter(function (f) { return /\.(pbo|cpp|bin)$/i.test(f.name) || /stringtable\.csv$/i.test(f.name); });
+    if (!files.length) { toast("No .pbo files in there. Pick the mod's addons folder."); return Promise.resolve(null); }
+    $("notes").textContent = "Reading " + files.length + " files (" + label + ")…";
+    var inputs = [], problems = [], pbos = 0, locked = [];
+    return files.reduce(function (pr, f) {
+      return pr.then(function () {
+        if (/\.pbo$/i.test(f.name)) {
+          pbos++;
+          return readPboFile(f).then(function (r) {
+            var cfg = r.got.filter(function (g) { return /config\.(bin|cpp)$/i.test(g.name); });
+            if (!cfg.length && r.entries > 3) locked.push(f.name);
+            r.got.forEach(function (g) {
+              if (/config\.(bin|cpp)$/i.test(g.name) && isBridgeBytes(g.data)) { useBridge(g, f.name); return; }
+              if (/config\.bin$/i.test(g.name)) inputs.push({ name: f.name + " > " + g.name.replace(/config\.bin$/i, "config.bin"), data: g.data, bin: 1 });
+              else if (/config\.cpp$/i.test(g.name)) inputs.push({ name: f.name + " > " + g.name, text: dec.decode(g.data) });
+              else inputs.push({ name: "stringtable.csv", text: dec.decode(g.data) });
+            });
+          }).catch(function (e) { problems.push(f.name + ": " + (e.message || e)); locked.push(f.name); });
+        }
+        return (/\.(bin)$/i.test(f.name) ? f.arrayBuffer().then(function (b) { var d = new Uint8Array(b); if (isBridgeBytes(d)) useBridge({ name: "config.bin", data: d }, f.name); else inputs.push({ name: f.name, data: d, bin: 1 }); })
+          : f.text().then(function (t) { if (/BRAZZ_AmmoBridge/.test(t.slice(0, 4000))) useBridge({ name: "config.cpp", data: new TextEncoder().encode(t) }, f.name); else inputs.push({ name: f.name, text: t }); }));
+      });
+    }, Promise.resolve()).then(function () {
+      // M.readMod reads .bin by name and everything else as config.cpp text
+      var mod = M.readMod(inputs.map(function (x) { return x.bin ? { name: x.name.replace(/\s*>\s*.*$/, "") + ".bin", data: x.data } : x; }));
+      mod.pboNames = files.filter(function (f) { return /\.pbo$/i.test(f.name); }).map(function (f) { return f.name.replace(/\.pbo$/i, "").replace(/^[0-9a-f]{8}-/i, ""); });
+      mod.inputs = inputs;
+      mod.problems = mod.problems.concat(problems); mod.pbos = pbos; mod.locked = locked; mod.files = files.length;
+      mod.found = inputs.filter(function (x) { return !/stringtable/.test(x.name); }).length;
+      return mod;
+    });
+  }
+  function useBridge(g, from) {
+    try {
+      var tree = /\.bin$/i.test(g.name) ? M.readRap(g.data) : M.readCpp(dec.decode(g.data));
+      var b = bridgeFromTree(tree); if (b.patched.length) { BRIDGE = b; BRIDGE_FROM = "from " + from; }
+    } catch (e) {}
+  }
+
+  // ---------- server side: item database, remembered loot settings, quests ----------
+  (function loadDb() {
+    var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
+    (function next(i) {
+      if (i >= urls.length) return;
+      fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { DB = indexDb(d); run(); }).catch(function () { next(i + 1); });
+    })(0);
+    fetch("vanilla-maps.json").then(function (r) { return r.json(); }).then(function (v) { (v.vanilla || []).concat(v.baseGame || []).forEach(function (n) { VAN[lc(n)] = 1; }); run(); }).catch(function () {});
+    fetch("quests.json").then(function (r) { return r.json(); }).then(function (q) { QUESTS = indexQuests(q); run(); }).catch(function () {});
+    try {
+      var r = indexedDB.open("brazzMaker", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+      r.onsuccess = function () { var g = r.result.transaction("kv", "readonly").objectStore("kv").get("types"); g.onsuccess = function () { if (g.result && g.result.types) { TYPES = {}; Object.keys(g.result.types).forEach(function (k) { TYPES[lc(k)] = g.result.types[k][0]; }); run(); } }; };
+    } catch (e) {}
+  })();
+  function indexDb(d) {
+    var F = {}; d.fields.forEach(function (f, i) { F[f] = String(i); });
+    var by = {}, names = {};
+    d.items.forEach(function (it) {
+      var rec = { cls: it.k, name: it.n, mod: d.mods[it.m] || "", cat: d.cats[it.c] || "", sold: (it.s || {})[F["Trader Category"]] || "",
+        rounds: [((it.s || {})[F["Takes Rounds"]] || ""), ((it.s || {})[F["Rounds"]] || "")].join(",").split(",").map(function (x) { return x.trim(); }).filter(Boolean) };
+      by[lc(it.k)] = rec; names[lc(it.k)] = it.n;
+    });
+    var raw = {}; d.items.forEach(function (it) { raw[lc(it.k)] = it.s || {}; });
+    return { by: by, names: names, mods: d.mods, stat: function (cls, f) { var r = raw[lc(cls)]; return r && F[f] !== undefined ? r[F[f]] : undefined; } };
+  }
+  function indexQuests(q) {
+    var out = {};
+    (q.quests || []).forEach(function (x) {
+      var add = function (cls, how) { var k = lc(cls); (out[k] = out[k] || []).push("quest " + x.id + " " + how); };
+      (x.obj || []).forEach(function (o) { (o.items || []).forEach(function (i) { add(i[0], "asks for it"); }); });
+      (x.rewards || []).forEach(function (r) { add(r[0], "gives it"); });
+    });
+    return out;
+  }
+
+  // ---------- helpers on a read mod ----------
+  function own(mod, cls) { var c = mod.classes[lc(cls)]; return c && !c.external ? c : null; }
+  function listOf(mod, cls, key) { // value of an array, following parents inside the files read; null = can't tell
+    var c = mod.classes[lc(cls)], n = 0;
+    while (c && n++ < 40) { if (key in c.props) return (c.props[key] || []).map(String).filter(function (x) { return x; }); if (!c.parent) return []; var nx = mod.classes[lc(c.parent)]; if (!nx || nx.external) return null; c = nx; }
+    return null;
+  }
+  function chainHas(mod, cls, set) { var c = mod.classes[lc(cls)], n = 0; while (c && n++ < 40) { if (set[lc(c.name)]) return c.name; c = mod.classes[lc(c.parent)]; } return ""; }
+  function scope2(mod) { var o = {}; M.items(mod).forEach(function (x) { o[lc(x.cls)] = x; }); return o; }
+  function families(mod) { var f = {}; mod.patches.forEach(function (p) { var l = lc(p); if (/^(snafu|sn_|gcgn)/.test(l)) f.snafu = 1; if (/^paragon/.test(l)) f.paragon = 1; if (/^dz_expansion|^dayzexpansion/.test(l)) f.expansion = 1; }); return f; }
+  function famOf(cls) { var l = lc(cls); return /^paragon/.test(l) ? "paragon" : /^(snafu|gcgn|sn_)/.test(l) ? "snafu" : /expansion/.test(l) ? "expansion" : ""; }
+  function bigrams(s) { s = lc(s).replace(/[^a-z0-9]/g, ""); var o = {}; for (var i = 0; i < s.length - 1; i++) o[s.substr(i, 2)] = (o[s.substr(i, 2)] || 0) + 1; return o; }
+  function sim(a, b) { var A = bigrams(a), B = bigrams(b), n = 0, t = 0, k; for (k in A) { t += A[k]; if (B[k]) n += Math.min(A[k], B[k]); } for (k in B) t += B[k]; return t ? 2 * n / t : 0; }
+
+  // ---------- compare ----------
+  function compare() {
+    var R = { mode: OLD ? "old" : "server", added: [], removed: [], hidden: [], vanilla: [], elsewhere: [], rounds: [], bridge: [], bridgeOk: 0, notes: [] };
+    var nowItems = scope2(NEW), nowAll = NEW.classes;
+    var before = {}, beforeName = {};
+    if (OLD) { var o2 = scope2(OLD); Object.keys(o2).forEach(function (k) { before[k] = o2[k].cls; beforeName[k] = o2[k].name; }); }
+    else if (DB) {
+      var mods = {}; NEW.patches.concat(NEW.pboNames).forEach(function (p) { mods[lc(p)] = 1; });
+      var inScope = DB.mods.filter(function (m) { return mods[lc(m)]; });
+      R.scopeMods = inScope;
+      var sm = {}; inScope.forEach(function (m) { sm[m] = 1; });
+      Object.keys(DB.by).forEach(function (k) { var r = DB.by[k]; if (sm[r.mod] || nowAll[k]) { before[k] = r.cls; beforeName[k] = r.name; } });
+      var tokens = {}; inScope.forEach(function (m) { tokens[lc(m).split("_")[0]] = 1; });
+      var notDropped = DB.mods.filter(function (m) { return !mods[lc(m)] && tokens[lc(m).split("_")[0]] && Object.keys(DB.by).some(function (k) { return DB.by[k].mod === m; }); });
+      if (notDropped.length) R.notes.push("Part of this mod wasn't dropped: " + notDropped.join(", ") + ". Items that live in those parts can show up as removed. Drop the whole addons folder for a clean check.");
+      R.partial = notDropped;
+      if (!inScope.length) R.notes.push("None of these files match a mod name in your item database, so removed items can't be listed. New items still can.");
+    }
+    var refs = {};
+    Object.keys(nowAll).forEach(function (k) { var c = nowAll[k]; if (c.parent) refs[lc(c.parent)] = 1; Object.keys(c.props || {}).forEach(function (p) { (function add(v) { if (Array.isArray(v)) v.forEach(add); else if (typeof v === "string") refs[lc(v)] = 1; })(c.props[p]); }); });
+    var addedKeys = Object.keys(nowItems).filter(function (k) { return !before[k] && !(R.mode === "server" && DB && DB.by[k]); });
+    R.added = addedKeys.map(function (k) { return nowItems[k]; });
+    Object.keys(before).forEach(function (k) {
+      if (nowItems[k]) return;
+      var cls = before[k], name = beforeName[k];
+      var where = usedAt(k);
+      if (own(NEW, cls)) { R.hidden.push({ cls: cls, name: name, where: where }); return; }
+      if (VAN[k]) { R.vanilla.push({ cls: cls, name: name }); return; }
+      if (R.mode === "server" && refs[k]) { R.elsewhere.push({ cls: cls, name: name, where: where }); return; }
+      var guess = "";
+      R.added.forEach(function (a) { if (!guess && name && lc(a.name) === lc(name)) guess = a.cls; });
+      if (!guess) { var best = 0; R.added.forEach(function (a) { var s = sim(a.cls, cls); if (s > best && s >= 0.82) { best = s; guess = a.cls; } }); }
+      R.removed.push({ cls: cls, name: name, where: where, guess: guess });
+    });
+    // rounds / mags
+    var bridgeAdds = {}; (BRIDGE || BRIDGE_BUILTIN).patched.forEach(function (p) { p[2].forEach(function (r) { bridgeAdds[lc(r)] = 1; }); });
+    Object.keys(nowItems).forEach(function (k) {
+      var it = nowItems[k]; if (it.root !== "CfgWeapons" && it.root !== "CfgMagazines") return;
+      if (OLD) {
+        if (!OLD.classes[k]) return;
+        [["chamberablefrom", "rounds"], ["ammoitems", "rounds"], ["magazines", "mags"]].forEach(function (pair) {
+          var a = listOf(OLD, it.cls, pair[0]), b = listOf(NEW, it.cls, pair[0]); if (!a || !b) return;
+          var A = {}, B = {}; a.forEach(function (x) { A[lc(x)] = x; }); b.forEach(function (x) { B[lc(x)] = x; });
+          var plus = b.filter(function (x) { return !A[lc(x)]; }), minus = a.filter(function (x) { return !B[lc(x)]; });
+          if (plus.length || minus.length) R.rounds.push({ cls: it.cls, name: it.name, what: pair[1], plus: plus, minus: minus });
+        });
+      } else if (DB && DB.by[k] && DB.by[k].rounds.length) {
+        var b2 = listOf(NEW, it.cls, it.root === "CfgWeapons" ? "chamberablefrom" : "ammoitems"); if (!b2) return;
+        var nm = function (c) { var x = nowItems[lc(c)]; return x ? x.name : (DB.names[lc(c)] || c); };
+        var now = {}, unknown = 0; b2.forEach(function (c) { if (lc(nm(c)) === lc(c) && !nowItems[lc(c)] && !DB.names[lc(c)]) { unknown++; return; } now[lc(nm(c))] = nm(c); });
+        var was = {}; DB.by[k].rounds.forEach(function (n) { was[lc(n)] = n; });
+        var bridgeNames = {}; Object.keys(bridgeAdds).forEach(function (c) { bridgeNames[lc(nm(c))] = 1; });
+        var plus2 = Object.keys(now).filter(function (n) { return !was[n]; }).map(function (n) { return now[n]; });
+        var minus2 = Object.keys(was).filter(function (n) { return !now[n] && !bridgeNames[n]; }).map(function (n) { return was[n]; });
+        minus2 = minus2.slice(Math.min(unknown, minus2.length)); // rounds with no name on file match names we can't see
+
+        if (plus2.length || minus2.length) R.rounds.push({ cls: it.cls, name: it.name, what: "rounds", plus: plus2, minus: minus2 });
+      }
+    });
+    bridgeCheck(R);
+    return R;
+  }
+  function usedAt(k) {
+    var w = [];
+    if (DB && DB.by[k] && DB.by[k].sold) w.push("sold in " + DB.by[k].sold);
+    if (TYPES && TYPES[k] !== undefined) w.push("in your types (nominal " + TYPES[k] + ")");
+    if (QUESTS && QUESTS[k]) w = w.concat(QUESTS[k]);
+    if ((BRIDGE || BRIDGE_BUILTIN).patched.some(function (p) { return lc(p[0]) === k || p[2].some(function (r) { return lc(r) === k; }); })) w.push("in the ammo bridge");
+    return w;
+  }
+  function bridgeCheck(R) {
+    var B = BRIDGE || BRIDGE_BUILTIN, fam = families(NEW);
+    if (!fam.snafu && !fam.paragon) { R.bridgeSkip = true; return; }
+    var have = {}; NEW.patches.concat(NEW.pboNames).forEach(function (p) { have[lc(p)] = 1; });
+    var oldHas = function (c) { return OLD && own(OLD, c); };
+    var rootOf = {}; BRIDGE_BUILTIN.patched.forEach(function (p) { rootOf[lc(p[0])] = p[3]; });
+    var reqRoot = {}; BRIDGE_BUILTIN.requiredAddons.forEach(function (a) { reqRoot[lc(a[0])] = a[1]; });
+    var rr = BRIDGE_BUILTIN.roundRoots || {}, roundRoot = {}; Object.keys(rr).forEach(function (k) { roundRoot[lc(k)] = rr[k]; });
+    // a part of the mod counts as "dropped" when its main mod name (e.g. SNAFU_Guns_02, Paragon_Arsenal) is in the files
+    var dropped = function (root, cls) { return root ? !!have[lc(root)] : !!fam[famOf(cls)]; };
+    var skipped = {};
+    var patched = {}; B.patched.forEach(function (p) { patched[lc(p[0])] = p; });
+    var groupOf = {}; B.groups.forEach(function (g) { g[1].forEach(function (r) { groupOf[lc(r)] = g; }); });
+    B.patched.forEach(function (p) {
+      var root = p[3] || rootOf[lc(p[0])];
+      if (own(NEW, p[0])) { R.bridgeOk++; return; }
+      if (dropped(root, p[0]) || oldHas(p[0])) R.bridge.push({ bad: 1, t: p[0], m: "patched by the bridge but gone from " + (root || "the new files") + " (renamed or removed?)" });
+      else if (root) skipped[root] = (skipped[root] || 0) + 1;
+    });
+    Object.keys(groupOf).forEach(function (r) {
+      var g = groupOf[r], name = g[1].filter(function (x) { return lc(x) === r; })[0];
+      if (NEW.classes[r]) return;
+      if (dropped(roundRoot[r], name) && roundRoot[r]) R.bridge.push({ bad: 1, t: name, m: g[0] + " round used by the bridge is gone from " + roundRoot[r] });
+    });
+    (B.requiredAddons || []).forEach(function (a) {
+      var name = Array.isArray(a) ? a[0] : a, root = Array.isArray(a) ? a[1] : reqRoot[lc(a)];
+      if (/^dz_/i.test(name) || have[lc(name)]) return;
+      if ((root && have[lc(root)]) || (OLD && OLD.patches.some(function (p) { return lc(p) === lc(name); })))
+        R.bridge.push({ bad: 1, t: name, m: "the bridge needs this part of " + (root || "the mod") + " and it's gone: the server would not start with the bridge" });
+    });
+    R.bridgeSkipped = skipped;
+    var items = scope2(NEW);
+    Object.keys(items).forEach(function (k) {
+      var it = items[k]; if (it.root !== "CfgWeapons" && it.root !== "CfgMagazines") return;
+      var list = listOf(NEW, it.cls, it.root === "CfgWeapons" ? "chamberablefrom" : "ammoitems"); if (!list) return;
+      var g = null; list.forEach(function (r) { if (!g && groupOf[lc(r)]) g = groupOf[lc(r)]; }); if (!g) return;
+      var missing = g[1].filter(function (r) { return !list.some(function (x) { return lc(x) === lc(r); }); });
+      if (!missing.length || chainHas(NEW, it.cls, patched)) return;
+      R.bridge.push({ bad: 0, t: it.cls, m: "new " + g[0] + " " + (it.root === "CfgWeapons" ? "gun" : "mag") + " (" + it.name + ") isn't bridged yet" });
+    });
+  }
+
+  // ---------- show ----------
+  function table(rows, cols) {
+    if (!rows.length) return '<p class="small muted">Nothing.</p>';
+    return '<div class="scroll" style="max-height:360px"><table><tr>' + cols.map(function (c) { return "<th>" + esc(c[0]) + "</th>"; }).join("") + "</tr>" +
+      rows.map(function (r) { return "<tr>" + cols.map(function (c) { return "<td>" + c[1](r) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>";
+  }
+  function sec(title, n, cls, open, what, fix, body) {
+    return '<details class="sec ' + cls + '"' + (open ? " open" : "") + '><summary>' + esc(title) + '<span class="cnt">' + n + '</span></summary>' + (what ? '<div class="what">' + what + "</div>" : "") + (fix ? '<div class="fix">' + fix + "</div>" : "") + body + "</details>";
+  }
+  function run() {
+    if (!NEW) return;
+    var R = compare(), used = R.removed.filter(function (x) { return x.where.length; }), bridgeBad = R.bridge.filter(function (b) { return b.bad; });
+    $("c2").classList.remove("off"); $("c3").classList.remove("off");
+    $("modeLine").innerHTML = R.mode === "old" ? "Comparing the <b>new</b> files with the <b>old</b> files you dropped." :
+      "Comparing the new files with <b>what your server has now</b>" + (R.scopeMods && R.scopeMods.length ? " (" + esc(R.scopeMods.join(", ")) + ")" : "") + "." +
+      (DB ? "" : " <span class='up'>Item database still loading…</span>") + (TYPES ? "" : " <span class='muted'>Loot settings not remembered on this PC (load your mission once in the Types &amp; Market maker to include them).</span>");
+    $("tiles").innerHTML = st("New items", fmt(R.added.length)) + st("Removed / renamed", fmt(R.removed.length), used.length) + st("Still used somewhere", fmt(used.length), used.length) +
+      st("Rounds / mags changed", fmt(R.rounds.length)) + st("Ammo bridge problems", R.bridgeSkip ? "n/a" : fmt(bridgeBad.length), bridgeBad.length) + st("Couldn't read", fmt(NEW.locked.length), NEW.locked.length);
+    var h = "";
+    if (R.notes.length) h += '<div class="note">' + R.notes.map(esc).join("<br>") + "</div>";
+    var fixFirst = used.length + bridgeBad.length;
+    h += fixFirst ? '<div class="note warn"><b>Fix first:</b> ' + (used.length ? used.length + " removed item(s) are still used by your traders, loot, quests or the bridge. " : "") + (bridgeBad.length ? bridgeBad.length + " ammo bridge problem(s)." : "") + "</div>"
+      : '<div class="note"><b>Nothing urgent.</b> No removed item is still in use, and the ammo bridge ' + (R.bridgeSkip ? "isn't involved." : "still matches.") + "</div>";
+    h += sec("Removed or renamed", R.removed.length, used.length ? "red" : "", used.length > 0,
+      "In the old version (or on your server) but gone from the new files." + (R.mode === "server" ? " Only if you dropped the whole mod." : ""),
+      used.length ? "Fix: rename it in the files listed (or take it out). If it says <b>maybe renamed to</b>, use that name." : "",
+      table(R.removed.sort(function (a, b) { return b.where.length - a.where.length; }), [["Item", function (r) { return "<b>" + esc(r.cls) + "</b><div class='x'>" + esc(r.name || "") + "</div>"; }],
+        ["Maybe renamed to", function (r) { return r.guess ? esc(r.guess) : "<span class='x'>-</span>"; }], ["Still used in", function (r) { return r.where.length ? "<span class='up'>" + esc(r.where.join("; ")) + "</span>" : "<span class='x'>nowhere</span>"; }]]));
+    if (R.elsewhere.length) h += sec("Not in these files, but still used by them", R.elsewhere.length, "", false, "The new files still point to these (as an attachment, mag or parent), so they're most likely in a part of the mod you didn't drop. Drop the whole addons folder to be sure.", "", table(R.elsewhere, [["Item", function (r) { return "<b>" + esc(r.cls) + "</b><div class='x'>" + esc(r.name || "") + "</div>"; }], ["Used in", function (r) { return esc(r.where.join("; ") || "nowhere"); }]]));
+    if (R.vanilla.length) h += sec("Vanilla items the mod no longer changes", R.vanilla.length, "", false, "The mod used to change these game items and doesn't any more. They're still in the game, so nothing breaks; they just act like normal again.", "", table(R.vanilla, [["Item", function (r) { return esc(r.cls); }], ["Name", function (r) { return esc(r.name || ""); }]]));
+    if (R.hidden.length) h += sec("Hidden now (scope changed)", R.hidden.length, "", false, "Still in the files but players can't have them any more (often a base class now).", "", table(R.hidden, [["Item", function (r) { return esc(r.cls); }], ["Still used in", function (r) { return esc(r.where.join("; ") || "nowhere"); }]]));
+    if (!R.bridgeSkip) h += sec("Ammo bridge", R.bridge.length, bridgeBad.length ? "red" : "ok", bridgeBad.length > 0,
+      "Bridge used: " + esc(BRIDGE_FROM) + ". " + R.bridgeOk + " patched guns/mags found and fine." + skippedText(R) + " Drop the bridge .pbo in with the mod to check your newest copy.",
+      R.bridge.length ? "Fix: send the <b>Copy for help</b> report so the bridge can be rebuilt." : "",
+      table(R.bridge, [["", function (r) { return r.bad ? "<span class='tag red'>problem</span>" : "<span class='tag'>to add</span>"; }], ["Class", function (r) { return esc(r.t); }], ["What", function (r) { return esc(r.m); }]]));
+    h += sec("Rounds and mags changed", R.rounds.length, "", false, "Guns and mags that now take different rounds or mags. Rounds the bridge adds are ignored here.", "",
+      table(R.rounds, [["Gun / mag", function (r) { return "<b>" + esc(r.cls) + "</b><div class='x'>" + esc(r.name) + "</div>"; }], ["Now also takes", function (r) { return r.plus.length ? "<span class='down'>" + esc(r.plus.join(", ")) + "</span>" : "<span class='x'>-</span>"; }], ["No longer takes", function (r) { return r.minus.length ? "<span class='up'>" + esc(r.minus.join(", ")) + "</span>" : "<span class='x'>-</span>"; }]]));
+    h += sec("New items", R.added.length, "", false, "Players can have these but your server doesn't list them yet.", R.added.length ? 'Add them with the <a href="maker.html">Types &amp; Market maker</a> (drop the same files there), or leave them out on purpose.' : "",
+      table(R.added, [["Item", function (r) { return "<b>" + esc(r.cls) + "</b>"; }], ["Name", function (r) { return esc(r.name); }], ["Kind", function (r) { return esc(r.kind); }]]));
+    if (NEW.locked.length || NEW.problems.length) h += sec("Couldn't read", NEW.locked.length, "", false, "Locked (obfuscated) or damaged files. The rest was still checked.", "", "<div class='small'>" + esc(NEW.locked.concat(NEW.problems).join("\n")).replace(/\n/g, "<br>") + "</div>");
+    $("out").innerHTML = h;
+    $("report").value = report(R);
+  }
+  // ---------- Everything in this mod: full config tree with nested classes, stats like the item database ----------
+  var XROOTS = { cfgvehicles: 1, cfgweapons: 1, cfgmagazines: 1, cfgammo: 1 }, XROWS = [], XCOLS = [];
+  function fullTree(mod) {
+    var T = { cfgvehicles: {}, cfgweapons: {}, cfgmagazines: {}, cfgammo: {} }, from = {};
+    (mod.inputs || []).forEach(function (x) {
+      if (/stringtable/i.test(x.name)) return;
+      var tree; try { tree = x.bin ? M.readRap(x.data) : M.readCpp(x.text); } catch (e) { return; }
+      var pbo = x.name.replace(/\s*>.*$/, "").replace(/\.(pbo|bin|cpp)$/i, "").replace(/^[0-9a-f]{8}-/i, "");
+      (tree.classes || []).forEach(function (r) {
+        var rk = lc(r.name); if (!XROOTS[rk]) return;
+        r.classes.forEach(function (k) {
+          var key = lc(k.name);
+          if (k.external) { if (!T[rk][key]) T[rk][key] = k; return; }
+          T[rk][key] = k; if (rk !== "cfgammo") from[key] = pbo;
+        });
+      });
+    });
+    T.from = from; return T;
+  }
+  function xchain(T, rk, cls) { var out = [], c = T[rk][lc(cls)], n = 0; while (c && !c.external && n++ < 40) { out.push(c); c = c.parent ? T[rk][lc(c.parent)] : null; } return out; }
+  // value at "Sub Sub key", following the class's parents (and each parent's own sub-classes)
+  function xget(T, rk, cls, path) {
+    var segs = lc(path).split(" "), key = segs.pop(), ch = xchain(T, rk, cls);
+    for (var i = 0; i < ch.length; i++) {
+      var n = ch[i];
+      for (var j = 0; j < segs.length && n; j++) { var want = segs[j], sub = null; n.classes.forEach(function (c) { if (lc(c.name) === want && !c.external) sub = c; }); n = sub; }
+      if (n && key in n.props) return n.props[key];
+    }
+    return undefined;
+  }
+  function xsub(T, rk, cls, path) { // names of sub-classes at a path, from the class and its parents
+    var seen = {}, out = [], segs = path ? lc(path).split(" ") : [];
+    xchain(T, rk, cls).forEach(function (n) {
+      for (var j = 0; j < segs.length && n; j++) { var want = segs[j], sub = null; n.classes.forEach(function (c) { if (lc(c.name) === want) sub = c; }); n = sub; }
+      if (n) n.classes.forEach(function (c) { if (!seen[lc(c.name)]) { seen[lc(c.name)] = 1; out.push(c.name); } });
+    });
+    return out;
+  }
+  function num(v) { var n = +v; return isFinite(n) && v !== "" && v !== undefined ? n : undefined; }
+  function nt(v) { return v === undefined ? "" : String(Math.round(v * 100) / 100); }
+  function arr(v) { return Array.isArray(v) ? v.filter(function (x) { return x !== ""; }) : []; }
+  function prot(T, cls, kind, what) { var d = num(xget(T, "cfgvehicles", cls, "DamageSystem GlobalArmor " + kind + " " + (what || "Health") + " damage")); return d === undefined ? "" : String(Math.max(0, Math.round((1 - d) * 100))); }
+  function roundStats(T, round, o) {
+    var bullet = xget(T, "cfgmagazines", round, "ammo"); if (!bullet) return;
+    o["Damage (Health)"] = nt(num(xget(T, "cfgammo", bullet, "DamageApplied Health damage")));
+    o["Damage (Blood)"] = nt(num(xget(T, "cfgammo", bullet, "DamageApplied Blood damage")));
+    o["Damage (Shock)"] = nt(num(xget(T, "cfgammo", bullet, "DamageApplied Shock damage")));
+    var sp = num(xget(T, "cfgmagazines", round, "initSpeed")); if (sp === undefined) sp = num(xget(T, "cfgammo", bullet, "initSpeed"));
+    o._speed = sp; o["Bullet Class"] = bullet;
+  }
+  function optic(T, rk, c, o) {
+    var z = arr(xget(T, rk, c, "OpticsInfo discreteDistance"));
+    if (z.length) o["Optic Zeroing (m)"] = z.length > 1 ? z[0] + " - " + z[z.length - 1] : String(z[0]);
+  }
+  var MODES = { semiauto: "Semi", fullauto: "Auto", single: "Single", singleshot: "Single" };
+  function extract() {
+    var T = fullTree(NEW), rows = [];
+    M.items(NEW).forEach(function (it) {
+      var rk = lc(it.root), c = it.cls, o = { "Class": c, "Name": it.name, "Type": it.kind, "From": T.from[lc(c)] || "", "Built On": it.chain[it.chain.length - 1] !== c ? it.chain[it.chain.length - 1] : "" };
+      o["Weight (g)"] = nt(num(it.weight));
+      o["Size"] = Array.isArray(it.size) && it.size.length === 2 ? it.size[0] + "x" + it.size[1] : "";
+      var cargo = arr(xget(T, rk, c, "Cargo itemsCargoSize")); if (cargo.length !== 2) cargo = arr(xget(T, rk, c, "itemsCargoSize"));
+      o["Cargo Slots"] = cargo.length === 2 && cargo[0] * cargo[1] > 0 ? String(cargo[0] * cargo[1]) : "";
+      o["Durability"] = nt(num(xget(T, rk, c, "DamageSystem GlobalHealth Health hitpoints")));
+      var slot = arr([].concat(xget(T, rk, c, "inventorySlot") || [])); o["Fits Slot"] = slot.join(", ");
+      o["Attachment Slots"] = arr(xget(T, rk, c, "attachments")).join(", ");
+      if (rk === "cfgweapons" && it.kind === "Guns") {
+        var rounds = arr(xget(T, rk, c, "chamberableFrom")), mags = arr(xget(T, rk, c, "magazines")), big = 0;
+        mags.forEach(function (m) { var n = num(xget(T, "cfgmagazines", m, "count")); if (n > big) big = n; });
+        o["Rounds"] = rounds.join(", "); o["Magazines"] = mags.join(", ");
+        o["Mag Capacity"] = big ? String(big) : rounds.length ? "Internal" : "";
+        var modes = arr(xget(T, rk, c, "modes")), names = [], fast = 0, tight = -1;
+        modes.forEach(function (m) {
+          var nm = MODES[lc(m)] || (/burst/i.test(m) ? "Burst" : m); if (names.indexOf(nm) < 0) names.push(nm);
+          var d = num(xget(T, rk, c, m + " dispersion")); if (d > 0 && (tight < 0 || d < tight)) tight = d;
+          var g = num(xget(T, rk, c, m + " reloadTime")); if (g > 0 && 60 / g > fast) fast = 60 / g;
+        });
+        o["Fire Modes"] = names.join(", "); o["Fire Rate (rpm)"] = fast ? String(Math.round(fast)) : ""; o["Dispersion"] = tight > 0 ? String(+tight.toPrecision(4)) : "";
+        if (rounds[0]) { roundStats(T, rounds[0], o); var mul = num(xget(T, rk, c, "initSpeedMultiplier")); if (o._speed) o["Muzzle Speed (m/s)"] = String(Math.round(o._speed * (mul > 0 ? mul : 1))); }
+        else { var mul2 = num(xget(T, rk, c, "initSpeedMultiplier")); if (mul2 > 0) o._mul = mul2; }
+        var z = arr(xget(T, rk, c, "discreteDistance")); o["Zeroing (m)"] = z.length > 1 ? z[0] + " - " + z[z.length - 1] : z.length ? String(z[0]) : "";
+      } else if (rk === "cfgweapons") {
+        optic(T, rk, c, o);
+      } else if (rk === "cfgmagazines" && it.kind === "Magazines") {
+        o["Capacity"] = nt(num(xget(T, rk, c, "count"))); o["Takes Rounds"] = arr(xget(T, rk, c, "ammoItems")).join(", ");
+      } else if (rk === "cfgmagazines") {
+        var box = xsub(T, rk, c, "Resources");
+        if (box.length) { o["Box Of"] = box[0]; o["Rounds In Box"] = nt(num(xget(T, rk, c, "Resources " + box[0] + " value"))); roundStats(T, box[0], o); }
+        else { o["Rounds Per Stack"] = nt(num(xget(T, rk, c, "count"))); roundStats(T, c, o); }
+        if (o._speed) o["Speed (m/s)"] = String(Math.round(o._speed));
+      } else {
+        optic(T, rk, c, o);
+        if (it.kind === "Clothing And Armour") {
+          o["Bullet Protection %"] = prot(T, c, "Projectile"); o["Bullet Shock Protection %"] = prot(T, c, "Projectile", "Shock");
+          o["Melee Protection %"] = prot(T, c, "Melee"); o["Infected Protection %"] = prot(T, c, "Infected"); o["Explosion Protection %"] = prot(T, c, "FragGrenade");
+          o["Heat Isolation"] = nt(num(xget(T, rk, c, "heatIsolation"))); o["Absorbency"] = nt(num(xget(T, rk, c, "absorbency")));
+        }
+        if (it.kind === "Vehicles") { o["Fuel Tank (L)"] = nt(num(xget(T, rk, c, "fuelCapacity"))); var seats = xsub(T, rk, c, "Crew").length; o["Seats"] = seats ? String(seats) : ""; }
+        var q = num(xget(T, rk, c, "varQuantityMax")); o["Quantity"] = q ? nt(q) : "";
+        var en = num(xget(T, rk, c, "Nutrition energy")), wa = num(xget(T, rk, c, "Nutrition water"));
+        if (en !== undefined || wa !== undefined) { o["Energy per 100"] = nt(en); o["Water per 100"] = nt(wa); if (q) { o["Energy (whole item)"] = nt(en === undefined ? undefined : Math.round(en * q / 100)); o["Water (whole item)"] = nt(wa === undefined ? undefined : Math.round(wa * q / 100)); } }
+      }
+      delete o._speed; rows.push(o);
+    });
+    // items in CfgVehicles that go in a gun's slot are weapon attachments
+    var gunSlots = {}; rows.forEach(function (r) { if (r.Type === "Guns") (r["Attachment Slots"] || "").split(", ").forEach(function (x) { if (x) gunSlots[lc(x)] = 1; }); });
+    rows.forEach(function (r) {
+      if (r.Type !== "Tools Medical And Other" || !r["Fits Slot"]) return;
+      if (r["Fits Slot"].split(", ").some(function (x) { return gunSlots[lc(x)] || /^(weapon|suppressor|pistol(muzzle|flashlight|optics))/i.test(x); })) r.Type = "Weapon Attachments";
+    });
+    var order = ["Class", "Name", "Type", "From", "Built On"], seen = {}; order.forEach(function (k) { seen[k] = 1; });
+    rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (k[0] !== "_" && !seen[k] && rows.some(function (x) { return x[k]; })) { seen[k] = 1; order.push(k); } }); });
+    XROWS = rows; XCOLS = order;
+    var kinds = {}; rows.forEach(function (r) { kinds[r.Type] = (kinds[r.Type] || 0) + 1; });
+    $("xKind").innerHTML = '<option value="">Every type (' + rows.length + ")</option>" + Object.keys(kinds).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + " (" + kinds[k] + ")</option>"; }).join("");
+    $("c4").classList.remove("off"); xShow(); browseInit();
+  }
+  function xPick() {
+    var k = $("xKind").value, f = lc($("xFind").value.trim());
+    var rows = XROWS.filter(function (r) { return (!k || r.Type === k) && (!f || lc(r.Class + " " + r.Name).indexOf(f) >= 0); });
+    var cols = XCOLS.filter(function (c) { return rows.some(function (r) { return r[c]; }); });
+    return { rows: rows, cols: cols };
+  }
+  function xShow() {
+    var p = xPick();
+    $("xOut").innerHTML = p.rows.length ? "<table><tr>" + p.cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" + p.rows.slice(0, 1500).map(function (r) {
+      return "<tr>" + p.cols.map(function (c, i) { return "<td" + (i ? "" : " style='white-space:nowrap'") + ">" + (i ? esc(r[c] || "") : "<b>" + esc(r[c]) + "</b>") + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" +
+      (p.rows.length > 1500 ? "<p class='small muted'>Showing the first 1500. The spreadsheet has all " + p.rows.length + ".</p>" : "") : "<p class='small muted'>Nothing matches.</p>";
+  }
+  function xCopy(t, msg) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("xMsg").textContent = msg; }).catch(function () { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); $("xMsg").textContent = msg; }); }
+  // ---------- Browse: cards, details with jump links, compare ----------
+  var BSTATS = {
+    "Guns": [["Damage (Health)", "Damage"], ["Fire Rate (rpm)", "Fire rate"], ["Muzzle Speed (m/s)", "Speed"], ["Mag Capacity", "Mag"], ["Weight (g)", "Weight"]],
+    "Magazines": [["Capacity", "Holds"], ["Weight (g)", "Weight"]],
+    "Ammo": [["Damage (Health)", "Damage"], ["Damage (Shock)", "Shock"], ["Speed (m/s)", "Speed"], ["Rounds Per Stack", "Stack"]],
+    "Clothing And Armour": [["Bullet Protection %", "Bullet"], ["Melee Protection %", "Melee"], ["Cargo Slots", "Cargo"], ["Durability", "Durability"]],
+    "Weapon Attachments": [["Durability", "Durability"], ["Weight (g)", "Weight"]],
+    "Vehicles": [["Fuel Tank (L)", "Fuel"], ["Seats", "Seats"]],
+    "": [["Weight (g)", "Weight"], ["Cargo Slots", "Cargo"], ["Durability", "Durability"]]
+  };
+  var LOWBEST = { "Weight (g)": 1, "Dispersion": 1 };
+  var NOCOMPARE = { "Class": 1, "Name": 1, "Type": 1, "From": 1, "Built On": 1, "Bullet Class": 1 };
+  var BY = {}, MAX = {}, PICK = [], BTAB = "", HIST = [];
+  function nval(v) { var n = parseFloat(v); return isFinite(n) ? n : undefined; }
+  function fillFromDb() { // a gun or box that uses a game round: take that round's damage and speed from the item database
+    if (!DB || !DB.stat) return;
+    XROWS.forEach(function (r) {
+      if (r._filled) return; r._filled = 1; r._db = {};
+      var round = r.Type === "Guns" ? (r.Rounds || "").split(", ")[0] : r["Box Of"];
+      if (!round || BY[lc(round)]) return;
+      ["Damage (Health)", "Damage (Blood)", "Damage (Shock)"].forEach(function (f) { if (!r[f]) { var v = DB.stat(round, f); if (v) { r[f] = String(v); r._db[f] = 1; } } });
+      var sp = nval(DB.stat(round, "Speed (m/s)"));
+      if (sp && r.Type === "Guns" && !r["Muzzle Speed (m/s)"]) { r["Muzzle Speed (m/s)"] = String(Math.round(sp * (r._mul || 1))); r._db["Muzzle Speed (m/s)"] = 1; }
+      if (sp && r.Type === "Ammo" && !r["Speed (m/s)"]) { r["Speed (m/s)"] = String(Math.round(sp)); r._db["Speed (m/s)"] = 1; }
+    });
+  }
+  function status(cls) {
+    var k = lc(cls), o = [];
+    if (DB && DB.by[k] && DB.by[k].sold) o.push(["sold", "Sold"]);
+    if (TYPES && +TYPES[k] > 0) o.push(["loot", "Spawns as loot"]);
+    if (!o.length) o.push(DB && DB.by[k] ? ["", "On server, not sold"] : ["new", "New"]);
+    return o;
+  }
+  function nameOf(cls) { var r = BY[lc(cls)]; return r ? r.Name : DB && DB.names[lc(cls)] || cls; }
+  function calibre(r) { var x = r.Type === "Guns" ? (r.Rounds || "").split(", ")[0] : r.Type === "Ammo" ? (r["Box Of"] || r.Class) : r.Type === "Magazines" ? (r["Takes Rounds"] || "").split(", ")[0] : ""; return x ? nameOf(x) : "No rounds"; }
+  function browseInit() {
+    BY = {}; XROWS.forEach(function (r) { BY[lc(r.Class)] = r; }); fillFromDb();
+    var vals = {}; XROWS.forEach(function (r) { Object.keys(r).forEach(function (f) { var n = nval(r[f]); if (n !== undefined && !NOCOMPARE[f] && f[0] !== "_") (vals[r.Type + "|" + f] = vals[r.Type + "|" + f] || []).push(n); }); });
+    MAX = {}; Object.keys(vals).forEach(function (k) { var v = vals[k].sort(function (a, b) { return a - b; }); MAX[k] = v[Math.min(v.length - 1, Math.floor(v.length * 0.9))] || v[v.length - 1]; }); // top 10% fill the bar
+    var kinds = {}; XROWS.forEach(function (r) { kinds[r.Type] = (kinds[r.Type] || 0) + 1; });
+    var ks = Object.keys(kinds).sort(); if (BTAB && !kinds[BTAB]) BTAB = ""; if (!BTAB) BTAB = kinds.Guns ? "Guns" : "";
+    $("bTabs").innerHTML = '<button data-k="">Everything (' + XROWS.length + ")</button>" + ks.map(function (k) { return '<button data-k="' + esc(k) + '">' + esc(k) + " (" + kinds[k] + ")</button>"; }).join("");
+    PICK = []; $("cB").classList.remove("off"); bSorts(); bShow();
+  }
+  function bStats(r) { return BSTATS[r.Type] || BSTATS[""]; }
+  function bSorts() {
+    var st = BTAB ? (BSTATS[BTAB] || BSTATS[""]) : [];
+    $("bSort").innerHTML = '<option value="name">Sort: name</option>' + st.map(function (x) { return '<option value="' + esc(x[0]) + '">Sort: ' + esc(x[1]) + (LOWBEST[x[0]] ? " (lightest first)" : " (highest first)") + "</option>"; }).join("");
+    $("bGroupL").style.display = /^(Guns|Ammo|Magazines)$/.test(BTAB) ? "" : "none";
+    [].forEach.call($("bTabs").children, function (b) { b.classList.toggle("on", b.getAttribute("data-k") === BTAB); });
+  }
+  function bar(r, f, label) {
+    var n = nval(r[f]), m = MAX[r.Type + "|" + f]; if (n === undefined) return "";
+    return "<div class='srow'><span class='muted'>" + esc(label || f) + "</span><span class='bar'><i style='width:" + (m ? Math.max(4, Math.min(100, Math.round(n / m * 100))) : 0) + "%'></i></span><b>" + esc(r[f]) + (r._db && r._db[f] ? "*" : "") + "</b></div>";
+  }
+  function bList() {
+    var f = lc($("bFind").value.trim()), w = $("bWhere").value, so = $("bSort").value;
+    var rows = XROWS.filter(function (r) {
+      if (BTAB && r.Type !== BTAB) return false;
+      if (f && lc(r.Class + " " + r.Name).indexOf(f) < 0) return false;
+      if (w) { var s = status(r.Class).map(function (x) { return x[0]; }); if (w === "notsold" ? s.indexOf("sold") >= 0 : s.indexOf(w) < 0) return false; }
+      return true;
+    });
+    rows.sort(function (a, b) {
+      if (so !== "name") { var x = nval(a[so]), y = nval(b[so]); if (x !== y) { if (x === undefined) return 1; if (y === undefined) return -1; return LOWBEST[so] ? x - y : y - x; } }
+      return lc(a.Name).localeCompare(lc(b.Name));
+    });
+    return rows;
+  }
+  function cardHtml(r) {
+    var on = PICK.indexOf(r.Class) >= 0;
+    return "<div class='icard" + (on ? " picked" : "") + "' data-c='" + esc(r.Class) + "'><input type='checkbox' class='cmp' title='Compare'" + (on ? " checked" : "") + ">" +
+      "<h4>" + esc(r.Name) + "</h4><div class='cl'>" + esc(r.Class) + "</div><div class='tags'><span class='tag'>" + esc(r.Type) + "</span>" +
+      status(r.Class).map(function (s) { return "<span class='tag " + s[0] + "'>" + esc(s[1]) + "</span>"; }).join("") + "</div>" +
+      bStats(r).map(function (x) { return bar(r, x[0], x[1]); }).join("") + "</div>";
+  }
+  function bShow() {
+    var rows = bList(), h = "", grp = $("bGroup").checked && /^(Guns|Ammo|Magazines)$/.test(BTAB);
+    if (!rows.length) h = "<p class='small muted'>Nothing matches.</p>";
+    else if (grp) {
+      var g = {}; rows.forEach(function (r) { var k = calibre(r); (g[k] = g[k] || []).push(r); });
+      Object.keys(g).sort(function (a, b) { return lc(a).localeCompare(lc(b)); }).forEach(function (k) { h += "<div class='ghead'>" + esc(k) + " <span class='cnt'>" + g[k].length + "</span></div>" + g[k].map(cardHtml).join(""); });
+    } else h = rows.slice(0, 600).map(cardHtml).join("") + (rows.length > 600 ? "<p class='small muted' style='grid-column:1/-1'>Showing 600 of " + rows.length + ". Search or pick a type to narrow it.</p>" : "");
+    $("bOut").innerHTML = h; bTray();
+  }
+  function bTray() {
+    $("bTray").classList.toggle("on", PICK.length > 0);
+    $("bPicked").innerHTML = "<b>Compare (" + PICK.length + " of 4):</b> " + PICK.map(function (c) { return esc(nameOf(c)); }).join(", ") + (PICK.length < 2 ? " <span class='muted'>(tick one more)</span>" : "");
+    $("bCompare").disabled = PICK.length < 2;
+  }
+  // what links to what
+  function rel(r) {
+    var k = lc(r.Class), L = [], list = function (v) { return (v || "").split(", ").filter(Boolean); };
+    var guns = XROWS.filter(function (g) { return g.Type === "Guns"; });
+    if (r.Type === "Guns") {
+      L.push(["Rounds it fires", list(r.Rounds)]); L.push(["Mags that fit", list(r.Magazines)]);
+      var slots = list(r["Attachment Slots"]).map(lc);
+      L.push(["Attachments in this mod that fit", XROWS.filter(function (a) { return a.Type !== "Guns" && list(a["Fits Slot"]).some(function (s) { return slots.indexOf(lc(s)) >= 0; }); }).map(function (a) { return a.Class; })]);
+    } else if (r.Type === "Magazines") {
+      L.push(["Rounds it takes", list(r["Takes Rounds"])]);
+      L.push(["Guns it fits", guns.filter(function (g) { return list(g.Magazines).map(lc).indexOf(k) >= 0; }).map(function (g) { return g.Class; })]);
+    } else if (r.Type === "Ammo") {
+      var rd = lc(r["Box Of"] || r.Class);
+      if (r["Box Of"]) L.push(["Box of", [r["Box Of"]]]);
+      L.push(["Guns that fire it", guns.filter(function (g) { return list(g.Rounds).map(lc).indexOf(rd) >= 0; }).map(function (g) { return g.Class; })]);
+      L.push(["Mags it loads into", XROWS.filter(function (m) { return m.Type === "Magazines" && list(m["Takes Rounds"]).map(lc).indexOf(rd) >= 0; }).map(function (m) { return m.Class; })]);
+      L.push(["Boxes of it", XROWS.filter(function (b) { return b["Box Of"] && lc(b["Box Of"]) === k; }).map(function (b) { return b.Class; })]);
+    } else {
+      var fits = list(r["Fits Slot"]).map(lc);
+      if (fits.length) L.push(["Goes on", XROWS.filter(function (g) { return g !== r && list(g["Attachment Slots"]).some(function (s) { return fits.indexOf(lc(s)) >= 0; }); }).map(function (g) { return g.Class; })]);
+      var own = list(r["Attachment Slots"]).map(lc);
+      if (own.length) L.push(["Takes these from this mod", XROWS.filter(function (a) { return a !== r && list(a["Fits Slot"]).some(function (s) { return own.indexOf(lc(s)) >= 0; }); }).map(function (a) { return a.Class; })]);
+    }
+    return L.filter(function (x) { return x[1].length; });
+  }
+  var DBURL = "https://brazzblood.github.io/brazz-items/#item=";
+  function chip(c) {
+    if (BY[lc(c)]) return "<span class='chip' data-go='" + esc(c) + "'>" + esc(nameOf(c)) + "</span>";
+    if (DB && DB.by[lc(c)]) return "<a class='chip out' target='_blank' rel='noopener' href='" + DBURL + encodeURIComponent(DB.by[lc(c)].cls) + "' title='Not in this mod. Opens your item database.'>" + esc(nameOf(c)) + " &#8599;</a>";
+    return "<span class='chip out' title='Not in this mod or your item database'>" + esc(c) + "</span>";
+  }
+  function openItem(cls, mode) { // mode: "new" starts fresh, "push" adds to Back, "stay" redraws
+    var r = BY[lc(cls)]; if (!r) return;
+    if (mode === "new" || !HIST.length) HIST = [r.Class]; else if (mode === "push" && HIST[HIST.length - 1] !== r.Class) HIST.push(r.Class);
+    var skip = { Class: 1, Name: 1, Type: 1, Rounds: 1, Magazines: 1, "Takes Rounds": 1, "Box Of": 1, "Attachment Slots": 1 };
+    var h = "<div class='row' style='justify-content:space-between'><div>" + (HIST.length > 1 ? "<button class='btn ghost sm' data-back='1'>&larr; Back</button> " : "") + "</div><button class='btn ghost sm' data-close='1'>Close</button></div>" +
+      "<h3>" + esc(r.Name) + "</h3><div class='small muted'>" + esc(r.Class) + "</div><div class='tags' style='margin-top:6px'><span class='tag'>" + esc(r.Type) + "</span> " +
+      status(r.Class).map(function (s) { return "<span class='tag " + s[0] + "'>" + esc(s[1]) + "</span>"; }).join(" ") + "</div>";
+    h += "<div style='margin-top:10px;max-width:420px'>" + bStats(r).map(function (x) { return bar(r, x[0], x[1]); }).join("") + "</div>";
+    h += "<div class='kv'>" + Object.keys(r).filter(function (f) { return f[0] !== "_" && !skip[f] && r[f]; }).map(function (f) { return "<div><span>" + esc(f) + "</span><b>" + esc(r[f]) + (r._db && r._db[f] ? "*" : "") + "</b></div>"; }).join("") + "</div>";
+    rel(r).forEach(function (x) { h += "<div style='margin-top:12px'><b class='small'>" + esc(x[0]) + " (" + x[1].length + ")</b><div class='chips'>" + x[1].map(chip).join("") + "</div></div>"; });
+    if (r["Attachment Slots"]) h += "<div class='small muted' style='margin-top:10px'>Attachment slots: " + esc(r["Attachment Slots"]) + "</div>";
+    if (r._db && Object.keys(r._db).length) h += "<div class='small muted' style='margin-top:8px'>* from your item database: this uses a round that isn't in the mod.</div>";
+    h += "<div class='row' style='margin-top:14px'><button class='btn ghost sm' data-pick='" + esc(r.Class) + "'>" + (PICK.indexOf(r.Class) >= 0 ? "Remove from compare" : "Add to compare") + "</button><button class='btn ghost sm' data-copy='" + esc(r.Class) + "'>Copy class name</button></div>";
+    $("ovlBox").innerHTML = h; $("ovl").classList.add("on"); $("ovl").scrollTop = 0;
+  }
+  function compareView() {
+    var rows = PICK.map(function (c) { return BY[lc(c)]; }).filter(Boolean), fields = [];
+    rows.forEach(function (r) { Object.keys(r).forEach(function (f) { if (f[0] !== "_" && !NOCOMPARE[f] && fields.indexOf(f) < 0 && rows.some(function (x) { return x[f]; })) fields.push(f); }); });
+    var h = "<div class='row' style='justify-content:space-between'><h3>Compare</h3><button class='btn ghost sm' data-close='1'>Close</button></div><div class='scroll'><table><tr><th></th>" +
+      rows.map(function (r) { return "<th><span class='chip' data-go='" + esc(r.Class) + "'>" + esc(r.Name) + "</span></th>"; }).join("") + "</tr>";
+    fields.forEach(function (f) {
+      var ns = rows.map(function (r) { return nval(r[f]); }), real = ns.filter(function (n) { return n !== undefined; }), best;
+      if (real.length > 1 && !/Slot|Modes|Zeroing|Fits|Rounds|Magazines|Size|Box Of/.test(f)) best = LOWBEST[f] ? Math.min.apply(null, real) : Math.max.apply(null, real);
+      var same = real.length > 1 && real.every(function (n) { return n === real[0]; });
+      h += "<tr><td class='muted'>" + esc(f) + "</td>" + rows.map(function (r, i) { var v = r[f] || ""; if (/^(Rounds|Magazines|Takes Rounds|Box Of)$/.test(f)) v = v.split(", ").filter(Boolean).map(nameOf).join(", "); return "<td" + (best !== undefined && !same && ns[i] === best ? " class='best'" : "") + ">" + esc(v.length > 120 ? v.slice(0, 120) + "…" : v) + (r._db && r._db[f] ? "*" : "") + "</td>"; }).join("") + "</tr>";
+    });
+    h += "</table></div><p class='small muted'>Green is the best in each row (lightest for weight, tightest for dispersion).</p>";
+    HIST = []; $("ovlBox").innerHTML = h; $("ovl").classList.add("on");
+  }
+  function togglePick(c) {
+    var i = PICK.indexOf(c); if (i >= 0) PICK.splice(i, 1); else { var t0 = PICK.length && BY[lc(PICK[0])] ? BY[lc(PICK[0])].Type : "", t1 = BY[lc(c)] ? BY[lc(c)].Type : "";
+      if (t0 && t1 !== t0) { toast("Only the same kind can be compared. You're comparing " + t0 + ": press Clear to start over."); return false; } if (PICK.length >= 4) { toast("Compare holds 4. Untick one first."); return false; } PICK.push(c); }
+    bTray(); return true;
+  }
+  function skippedText(R) {
+    var k = Object.keys(R.bridgeSkipped || {}); if (!k.length) return "";
+    return " Not checked (that part wasn't in the files you dropped): " + k.map(function (r) { return r + " (" + R.bridgeSkipped[r] + ")"; }).join(", ") + ".";
+  }
+  function report(R) {
+    var L = [], B = BRIDGE || BRIDGE_BUILTIN;
+    L.push("MOD UPDATE CHECK - " + new Date().toLocaleString());
+    L.push("Mod parts: " + NEW.patches.slice(0, 40).join(", ") + (NEW.patches.length > 40 ? " (+" + (NEW.patches.length - 40) + ")" : ""));
+    L.push("Files: " + NEW.files + " (" + NEW.pbos + " pbo), configs read: " + NEW.found + ", items: " + Object.keys(scope2(NEW)).length + (NEW.locked.length ? ", couldn't read: " + NEW.locked.join(", ") : ""));
+    if (R.partial && R.partial.length) L.push("Not dropped (other parts of the mod): " + R.partial.join(", "));
+    L.push("Compared with: " + (R.mode === "old" ? "old files (" + OLD.patches.length + " mod parts)" : "server item database" + (R.scopeMods ? " [" + R.scopeMods.join(", ") + "]" : "")));
+    L.push("");
+    L.push("REMOVED OR RENAMED (" + R.removed.length + ")");
+    R.removed.forEach(function (r) { L.push("- " + r.cls + (r.guess ? " -> maybe " + r.guess : "") + (r.where.length ? " | used: " + r.where.join("; ") : "")); });
+    if (R.elsewhere.length) { L.push(""); L.push("NOT IN THESE FILES BUT STILL POINTED TO (probably another part of the mod) (" + R.elsewhere.length + "): " + R.elsewhere.map(function (r) { return r.cls; }).join(", ")); }
+    if (R.vanilla.length) { L.push(""); L.push("VANILLA ITEMS NO LONGER CHANGED BY THE MOD (" + R.vanilla.length + "): " + R.vanilla.map(function (r) { return r.cls; }).join(", ")); }
+    if (R.hidden.length) { L.push(""); L.push("HIDDEN NOW (" + R.hidden.length + ")"); R.hidden.forEach(function (r) { L.push("- " + r.cls + (r.where.length ? " | used: " + r.where.join("; ") : "")); }); }
+    L.push("");
+    if (R.bridgeSkip) L.push("AMMO BRIDGE: not involved (no SNAFU or Paragon files)");
+    else { L.push("AMMO BRIDGE (" + BRIDGE_FROM + "): " + R.bridgeOk + " ok, " + R.bridge.filter(function (b) { return b.bad; }).length + " problems, " + R.bridge.filter(function (b) { return !b.bad; }).length + " to add");
+      R.bridge.forEach(function (b) { L.push("- " + (b.bad ? "PROBLEM " : "add ") + b.t + ": " + b.m); });
+      if (skippedText(R)) L.push(" " + skippedText(R).trim()); }
+    L.push("");
+    L.push("ROUNDS / MAGS CHANGED (" + R.rounds.length + ")");
+    R.rounds.forEach(function (r) {
+      var line = "- " + r.cls + " [" + r.what + "]";
+      if (r.plus.length) line += " +" + r.plus.join(", +");
+      if (r.minus.length) line += " -" + r.minus.join(", -");
+      L.push(line);
+    });
+    L.push("");
+    L.push("NEW ITEMS (" + R.added.length + ")");
+    R.added.slice(0, 300).forEach(function (a) {
+      var extra = "";
+      if (a.root === "CfgWeapons" || a.root === "CfgMagazines") { var l = listOf(NEW, a.cls, a.root === "CfgWeapons" ? "chamberablefrom" : "ammoitems"); if (l && l.length) extra = " rounds: " + l.join(", "); }
+      L.push("- " + a.cls + " | " + a.name + " | " + a.kind + " | parent " + (a.chain[1] || "") + extra);
+    });
+    if (R.added.length > 300) L.push("... and " + (R.added.length - 300) + " more");
+    return L.join("\n");
+  }
+
+  // ---------- inputs ----------
+  function take(which, list) {
+    readSet(list, which === "new" ? "new version" : "old version").then(function (mod) {
+      if (!mod) return;
+      if (which === "new") { NEW = mod; $("dNew").classList.add("done"); } else { OLD = mod; $("dOld").classList.add("done"); }
+      var s = st("New version", NEW ? fmt(Object.keys(scope2(NEW)).length) + " items" : "-") + (OLD ? st("Old version", fmt(Object.keys(scope2(OLD)).length) + " items") : "") +
+        (NEW ? st("Configs read", fmt(NEW.found)) + st("Couldn't read", fmt(NEW.locked.length), NEW.locked.length) : "");
+      $("stats").innerHTML = s;
+      $("notes").innerHTML = (NEW ? "<b>New:</b> " + esc(NEW.patches.slice(0, 12).join(", ")) + (NEW.patches.length > 12 ? " …" : "") : "") + (OLD ? "<br><b>Old:</b> " + esc(OLD.patches.slice(0, 12).join(", ")) + (OLD.patches.length > 12 ? " …" : "") : "") +
+        (BRIDGE ? "<br>Ammo bridge file found and used." : "");
+      if (!NEW) { $("notes").innerHTML += "<br>Now drop the <b>new</b> version."; return; }
+      run();
+      if (which === "new") { try { extract(); } catch (e) { $("xOut").textContent = "Couldn't list the items: " + (e.message || e); $("c4").classList.remove("off"); } }
+    });
+  }
+  function dropper(el, fn) {
+    ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove("over"); }); });
+    el.addEventListener("drop", function (e) {
+      e.preventDefault();
+      var items = e.dataTransfer.items, out = [], pending = 0;
+      function walk(entry, path) {
+        pending++;
+        if (entry.isFile) entry.file(function (f) { out.push(f); done(); }, done);
+        else { var r = entry.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(function (x) { walk(x, path + entry.name + "/"); }); more(); }, done); })(); }
+      }
+      function done() { if (--pending === 0) fn(out); }
+      for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+    });
+  }
+  $("pNew").addEventListener("change", function () { take("new", this.files); this.value = ""; });
+  $("pOld").addEventListener("change", function () { take("old", this.files); this.value = ""; });
+  $("pNewFiles").addEventListener("change", function () { take("new", this.files); this.value = ""; });
+  $("pickNewFiles").onclick = function () { $("pNewFiles").click(); };
+  dropper($("dNew"), function (f) { take("new", f); });
+  dropper($("dOld"), function (f) { take("old", f); });
+  $("bTabs").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; BTAB = b.getAttribute("data-k"); $("bSort").value = "name"; bSorts(); bShow(); };
+  $("bFind").oninput = bShow; $("bWhere").onchange = bShow; $("bSort").onchange = bShow; $("bGroup").onchange = bShow;
+  $("bOut").onclick = function (e) {
+    var card = e.target.closest(".icard"); if (!card) return; var c = card.getAttribute("data-c");
+    if (e.target.classList.contains("cmp")) { if (!togglePick(c)) e.target.checked = false; card.classList.toggle("picked", PICK.indexOf(c) >= 0); return; }
+    openItem(c, "new");
+  };
+  $("bCompare").onclick = compareView;
+  $("bClear").onclick = function () { PICK = []; bShow(); };
+  $("ovl").onclick = function (e) {
+    if (e.target === this || e.target.closest("[data-close]")) { this.classList.remove("on"); HIST = []; return; }
+    var go = e.target.closest("[data-go]"); if (go) { openItem(go.getAttribute("data-go"), "push"); return; }
+    if (e.target.closest("[data-back]")) { HIST.pop(); openItem(HIST[HIST.length - 1], "stay"); return; }
+    var pk = e.target.closest("[data-pick]"); if (pk) { var c = pk.getAttribute("data-pick"); togglePick(c); bShow(); openItem(c, "stay"); return; }
+    var cp = e.target.closest("[data-copy]"); if (cp) { xCopy(cp.getAttribute("data-copy"), ""); toast("Copied " + cp.getAttribute("data-copy")); }
+  };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("ovl").classList.remove("on"); HIST = []; } });
+  $("xKind").onchange = xShow; $("xFind").oninput = xShow;
+  $("xCsv").onclick = function () {
+    var p = xPick(), q = function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var t = "\ufeff" + [p.cols.map(q).join(",")].concat(p.rows.map(function (r) { return p.cols.map(function (c) { return q(r[c]); }).join(","); })).join("\r\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/csv" }));
+    a.download = ((NEW.pboNames && NEW.pboNames[0]) || "mod").replace(/[^A-Za-z0-9_-]+/g, "_") + "_items.csv"; document.body.appendChild(a); a.click(); a.remove();
+    $("xMsg").textContent = "Downloaded " + p.rows.length + " items.";
+  };
+  $("xCls").onclick = function () { var p = xPick(); xCopy(p.rows.map(function (r) { return r.Class; }).join("\n"), "Copied " + p.rows.length + " class names."); };
+  $("xTxt").onclick = function () { var p = xPick(); xCopy(p.rows.map(function (r) { return p.cols.filter(function (c) { return r[c]; }).map(function (c) { return c + ": " + r[c]; }).join(" | "); }).join("\n"), "Copied " + p.rows.length + " items."); };
+  $("copy").onclick = function () {
+    var t = $("report"); t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { $("copyMsg").textContent = "Copied."; }).catch(function () { document.execCommand("copy"); $("copyMsg").textContent = "Copied."; });
+  };
+})();
+</script>
+</body>
+</html>

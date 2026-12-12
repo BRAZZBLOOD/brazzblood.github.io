@@ -278,7 +278,7 @@
   function donorIndex(state) {
     var names = [], pieces = {}, files = [];
     state.marketOrder.forEach(function (k) {
-      var m = /^(?:db_)?(.+?)_s_donor_gear(\.json)?$/i.exec(state.market[k].name) || /^donor(?:_gear)?_(.+?)(\.json)?$/i.exec(state.market[k].name); if (!m) return;
+      var m = /^(?:db_)?(.+?)_s_donor_gear(\.json)?$/i.exec(state.market[k].name) || /^(?:db_)?(.+?)_donor_gear(\.json)?$/i.exec(state.market[k].name) || /^donor(?:_gear)?_(.+?)(\.json)?$/i.exec(state.market[k].name); if (!m) return;
       names.push(m[1]); files.push(k);
     });
     files.forEach(function (k, n) {
