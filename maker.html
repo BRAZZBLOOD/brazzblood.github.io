@@ -112,10 +112,12 @@
     <div class="row" style="margin-bottom:10px">
       <label class="small">Name for the new files <input type="text" id="modName" placeholder="e.g. MyNewMod" style="width:200px"></label>
       <label class="small">Donor gear for <input type="text" id="donor" list="donorList" placeholder="leave empty if it's not donor gear" style="width:240px"><datalist id="donorList"></datalist></label>
+      <label class="small">Name in the trader <input type="text" id="mktName" placeholder="optional, e.g. SGT. BEER" style="width:200px"></label>
     </div>
     <label class="small" style="display:block"><input type="checkbox" id="share" checked> Colour versions <b>share</b> the loot count of the item they copy (5 colours of a hoodie spawn as often as 1 hoodie did, not 5 times as much)</label>
     <label class="small" style="display:block"><input type="checkbox" id="bunch" checked> List colour versions as <b>one trader item with a colour picker</b> (Variants)</label>
-    <p class="small muted" style="margin:8px 0 0"><b>Donor gear:</b> type the donor's name and every piece gets the price that same piece has in your other donor files, never spawns as loot, and the files are named like your donor files (<code>DONOR_GEAR_Name.json</code>, <code>BRAZZ_Name.xml</code>). Even without a name, pieces that look like donor gear are spotted and priced the donor way.</p>
+    <p class="small muted" style="margin:8px 0 0"><b>Donor gear:</b> type the donor's name and every piece gets the price that same piece has in your other donor files, never spawns as loot, and the files are named like your donor files (<code>DONOR_GEAR_Name.json</code>, <code>BRAZZ_Name.xml</code>). If the pieces look like one donor's gear, the donor name is filled in for you. Each piece also copies its loot tiers from the same piece in your other donor types (load your mission folder once on this PC for that).</p>
+    <p class="small up" id="donorNote" style="margin:6px 0 0"></p>
   </div>
 
   <div class="card off" id="m4">
@@ -135,7 +137,7 @@
 </div>
 <div class="toast" id="toast"></div>
 <script src="economy-engine.js"></script>
-<script src="maker-engine.js"></script>
+<script src="maker-engine.js?v=20261211"></script>
 <script>
 (function () {
   "use strict";
@@ -243,19 +245,23 @@
       $("modNotes").innerHTML = "<b>" + fmt(n) + " items</b> found in " + MOD.found.length + " config file(s)" + (MOD.found.length ? ": " + esc(MOD.found.join(", ")) : "") +
         (MOD.problems.length ? "<div class='up'>Couldn't read: " + esc(MOD.problems.join("; ")) + "</div>" : "") +
         (!MOD.found.length ? "<div class='up'>No config found in these files. Is this the mod's addons folder?</div>" : "");
-      SEL = {}; replan();
+      SEL = {}; AUTO_DONE = false; replan();
     });
   }
   $("pickMod").addEventListener("change", function () { readMod(this.files); this.value = ""; });
   dropper($("drop2"), readMod);
 
   // ---------- 3/4. plan + review ----------
-  function opts() { return { modName: $("modName").value.trim() || "NewMod", donor: $("donor").value.trim(), shareNominal: $("share").checked, bunch: $("bunch").checked }; }
+  var AUTO_DONE = false;
+  function opts() { return { modName: $("modName").value.trim() || "NewMod", donor: $("donor").value.trim(), mktName: $("mktName").value.trim(), shareNominal: $("share").checked, bunch: $("bunch").checked }; }
   ["donor", "share", "bunch"].forEach(function (id) { $(id).addEventListener("change", function () { SEL = {}; replan(); }); });
   $("modName").addEventListener("change", function () { replan(); });
   function replan() {
     if (!S || !MOD || !S.marketOrder.length) return;
     PLAN = M.plan(MOD, S, { idx: TI }, opts());
+    if (!opts().donor && PLAN.autoDonor && !AUTO_DONE) { AUTO_DONE = true; $("donor").value = PLAN.autoDonor; SEL = {}; PLAN = M.plan(MOD, S, { idx: TI }, opts()); toast("Looks like donor gear for " + PLAN.autoDonor + ": set up as donor gear"); }
+    var noTier = opts().donor ? PLAN.items.filter(function (x) { return x.isDonor && !x.typesFrom; }).length : 0;
+    $("donorNote").textContent = noTier ? noTier + " donor piece(s) have no loot tiers to copy" + (Object.keys(TI).length ? " (no matching piece in your donor types)." : ". Load your mission folder in step 1 so they copy the tiers from your other donor types.") : "";
     PLAN.items.forEach(function (x) { if (!(x.cls in SEL)) SEL[x.cls] = x.pick; });
     ["m4", "m5"].forEach(function (id) { $(id).classList.remove("off"); });
     draw();
@@ -321,11 +327,11 @@
     if (bad.length) { $("goMsg").innerHTML = "<span class='up'><b>" + bad.length + " ticked items have no price:</b> " + esc(bad.slice(0, 8).map(function (x) { return x.cls; }).join(", ")) + ". Type a price or untick them.</span>"; return; }
     var name = o.modName.replace(/[^A-Za-z0-9_]+/g, "_");
     var donorAll = !!o.donor, dn = o.donor.replace(/[^A-Za-z0-9_]+/g, "_");
-    var folder = donorAll ? "SERVER_DONOR_TYPES_ce" : name.toUpperCase() + "_ce";
-    var tfile = "BRAZZ_" + (donorAll ? dn : name) + ".xml";
+    var folder = donorAll ? "SERVER_DONOR_TYPES_ce" : name.replace(/^BRAZZ_/i, "").toUpperCase() + "_ce";
+    var tfile = "BRAZZ_" + (donorAll ? dn : name).replace(/^BRAZZ_/i, "") + ".xml";
     var mfile = donorAll ? "DONOR_GEAR_" + dn + ".json" : name + ".json";
     var sampleKey = S.marketOrder.filter(function (k) { return S.market[k].obj.m_Version && (donorAll ? /donor/i.test(k) : !/donor/i.test(k)); })[0] || S.marketOrder[0];
-    var mtext = M.marketJson(pick, { modName: name, displayName: donorAll ? (o.donor + "'s Donor Gear") : name }, S.market[sampleKey]);
+    var mtext = M.marketJson(pick, { modName: name, displayName: o.mktName || (donorAll ? (o.donor + "'s Donor Gear") : name) }, S.market[sampleKey]);
     var xml = M.typesXml(pick, o);
     var cat = mfile.replace(/\.json$/, "");
     var readme = [

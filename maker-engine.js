@@ -309,7 +309,8 @@
       // fall back: try with any known donor name taken out (for files named differently)
       dix.names.some(function (n) { var b2 = stripName(cls, n); if (dix.pieces[b2]) { hits = dix.pieces[b2]; return true; } return false; });
     }
-    return hits ? mostCommon(hits) : null;
+    if (!hits) return null;
+    var r = mostCommon(hits); r.all = hits; return r;
   }
 
   // Similar items already sold: parents first, then items of the same kind with the closest stats
@@ -402,7 +403,12 @@
         if (dp2 && dix.pieces[stripName(x.cls, last)]) { dp = dp2; x.donorGuess = last; x.nominal = 0; x.min = 0; }
       }
       if (dp && !opts.donor) x.similar = similar(state, mi, stats, x, 8, true);
-      if (dp && ti[lc(dp.example.cls)]) { x.typesTpl = ti[lc(dp.example.cls)]; x.typesFrom = dp.example.cls; x.nominal = 0; x.min = 0; }
+      if (dp) {
+        // loot settings (tiers, usage, lifetime) copied from the same piece in another donor's types
+        var tsrc = [dp.example].concat(dp.all || []).filter(function (h) { return ti[lc(h.cls)]; })[0];
+        if (tsrc) { x.typesTpl = ti[lc(tsrc.cls)]; x.typesFrom = tsrc.cls; }
+        x.nominal = 0; x.min = 0;
+      }
       x.isDonor = !!dp;
       if (dp) { x.price = [dp.min, dp.max]; x.sell = dp.sell; x.priceWhy = "Donor setup: the same piece costs " + dp.min + (dp.max !== dp.min ? "-" + dp.max : "") + " in " + dp.count + " of " + dp.of + " donor files (e.g. " + dp.example.cls + ")"; }
       else if (x.similar.length) {
@@ -420,7 +426,11 @@
     });
     // colour versions share their main item's price (Expansion uses the main item's price for its variants)
     list.forEach(function (x) { if (x.variantOf && byLc[lc(x.variantOf)]) { var mn2 = byLc[lc(x.variantOf)]; x.price = mn2.price.slice(); x.sell = mn2.sell; x.priceWhy = "Colour version of " + mn2.cls + ": uses its price"; } });
-    return { items: list, donors: dix.names, typesCount: Object.keys(ti).length, marketCount: Object.keys(mi).length };
+    // most pieces look like gear for the same donor: say who, so the page can switch to donor mode
+    var guess = {}; list.forEach(function (x) { if (x.donorGuess) guess[x.donorGuess] = (guess[x.donorGuess] || 0) + 1; });
+    var autoDonor = Object.keys(guess).sort(function (a, b) { return guess[b] - guess[a]; })[0] || "";
+    if (autoDonor && guess[autoDonor] * 2 < list.length) autoDonor = "";
+    return { autoDonor: autoDonor, items: list, donors: dix.names, typesCount: Object.keys(ti).length, marketCount: Object.keys(mi).length };
   }
 
   // ---------------- output ----------------
