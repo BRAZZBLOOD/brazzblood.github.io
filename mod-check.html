@@ -195,7 +195,8 @@
 </div>
 <div class="ovl" id="ovl"><div class="box" id="ovlBox"></div></div>
 <div class="toast" id="toast"></div>
-<script src="maker-engine.js?v=20261211"></script>
+<script src="maker-engine.js?v=20261214"></script>
+<script src="tune-engine.js?v=20261214"></script>
 <script>
 (function () {
   "use strict";
@@ -208,7 +209,7 @@
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
   function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
 
-  var VAN = {}, NEW = null, OLD = null, DB = null, TYPES = null, QUESTS = null, BRIDGE = null, BRIDGE_FROM = "built in (11 Dec 2026)";
+  var VAN = {}, NEW = null, OLD = null, DB = null, DBRAW = null, TS = null, OLDROWS = null, OLDROWS_OF = null, TYPES = null, QUESTS = null, BRIDGE = null, BRIDGE_FROM = "built in (11 Dec 2026)";
 
   // ---------- reading files: only the config parts of each .pbo ----------
   function lzss(src, outLen) {
@@ -313,7 +314,7 @@
     var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
     (function next(i) {
       if (i >= urls.length) return;
-      fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { DB = indexDb(d); run(); }).catch(function () { next(i + 1); });
+      fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { DBRAW = d; TS = null; DB = indexDb(d); run(); }).catch(function () { next(i + 1); });
     })(0);
     fetch("vanilla-maps.json").then(function (r) { return r.json(); }).then(function (v) { (v.vanilla || []).concat(v.baseGame || []).forEach(function (n) { VAN[lc(n)] = 1; }); run(); }).catch(function () {});
     fetch("quests.json").then(function (r) { return r.json(); }).then(function (q) { QUESTS = indexQuests(q); run(); }).catch(function () {});
@@ -418,6 +419,10 @@
       }
     });
     bridgeCheck(R);
+    try { R.changed = statChanges(); } catch (e) { R.changed = []; }
+    R.changed.forEach(function (c) { c.gBefore = goalOf(c.cls, c.type, c.before); c.gAfter = goalOf(c.cls, c.type, c.row); c.now = priceNow(c.cls); });
+    var rowBy = {}; (XROWS || []).forEach(function (r) { rowBy[lc(r.Class)] = r; });
+    R.added.forEach(function (a) { var r = rowBy[lc(a.cls)]; if (r) { a.kind = r.Type; a.goal = goalOf(a.cls, r.Type, r); } });
     return R;
   }
   function usedAt(k) {
@@ -470,6 +475,71 @@
     });
   }
 
+
+  // ---------- stats that changed, and what that does to the goal price ----------
+  var STAT_FIELDS = ["Damage (Health)", "Damage (Shock)", "Speed (m/s)", "Muzzle Speed (m/s)", "Fire Modes", "Fire Rate (rpm)", "Dispersion", "Mag Capacity", "Capacity", "Rounds In Box", "Rounds Per Stack",
+    "Recoil Change %", "Sway Change %", "Noise Change %", "Spread Change (MOA)", "Zoom (x)", "Optic Zeroing (m)", "Night Vision",
+    "Bullet Protection %", "Melee Protection %", "Cargo Slots", "Heat Isolation", "Durability", "Fuel Tank (L)", "Seats", "Energy (whole item)", "Water (whole item)"];
+  function sameVal(a, b) {
+    a = String(a).trim(); b = String(b).trim();
+    if (/^-?[\d.]+(e-?\d+)?$/i.test(a) && /^-?[\d.]+(e-?\d+)?$/i.test(b)) { var x = +a, y = +b; return Math.abs(x - y) <= Math.max(0.005 * Math.abs(x), 1e-9); }
+    var norm = function (t) { return lc(t).split(/\s*,\s*/).sort().join(","); };
+    return norm(a) === norm(b);
+  }
+  function oldRowsBy() {
+    if (!OLD) return null;
+    if (OLDROWS_OF !== OLD) { try { OLDROWS = rowsFor(OLD); } catch (e) { OLDROWS = []; } OLDROWS_OF = OLD; }
+    var by = {}; OLDROWS.forEach(function (r) { by[lc(r.Class)] = r; }); return by;
+  }
+  function statChanges() {
+    var out = [], oldBy = oldRowsBy();
+    (XROWS || []).forEach(function (r) {
+      var k = lc(r.Class), ch = [], before = oldBy ? oldBy[k] : null;
+      if (oldBy && !before) return;
+      if (!oldBy && !(DB && DB.by[k])) return;
+      STAT_FIELDS.forEach(function (f) {
+        if (r._db && r._db[f]) return;
+        var a = before ? before[f] : DB.stat(r.Class, f), b = r[f];
+        var ea = a === undefined || a === "", eb = b === undefined || b === "";
+        if (ea && eb) return;
+        if (!oldBy && (ea || eb)) return; // against the server: only where both know the stat
+        if (!ea && !eb && sameVal(a, b)) return;
+        ch.push([f, ea ? "-" : String(a), eb ? "-" : String(b)]);
+      });
+      if (ch.length) out.push({ cls: r.Class, name: r.Name, type: r.Type, ch: ch, row: r, before: before });
+    });
+    return out;
+  }
+  function tuneS() { if (!TS && DBRAW && window.TuneEngine) { try { TS = TuneEngine.loadStats(DBRAW); } catch (e) { TS = null; } } return TS; }
+  // Goal price (same rules as the Goal prices page). row: stats read from the files (null = use the item database only)
+  function goalOf(cls, type, row) {
+    var E = window.TuneEngine, S = tuneS(); if (!E || !S) return null;
+    var k = lc(cls), db = S.by[k], s = {};
+    if (db) Object.keys(db.s).forEach(function (f) { s[f] = db.s[f]; });
+    if (!db && !row) return null;
+    if (row && !db && type === "Guns") { // a new gun: borrow its calibre and length from a server gun that takes the same round
+      var r0 = lc((row.Rounds || "").split(", ")[0]);
+      (S.ammoGuns[r0] || []).some(function (g) { s["Group"] = g.s["Group"]; s["Length (m)"] = g.s["Length (m)"]; return true; });
+    }
+    if (row) Object.keys(row).forEach(function (f) { if (f[0] !== "_" && STAT_FIELDS.indexOf(f) >= 0 && row[f] !== "" && row[f] !== undefined && !(row._db && row._db[f])) s[f] = row[f]; });
+    var st = { cls: db ? db.cls : cls, name: db ? db.name : (row && row.Name) || cls, cat: type, s: s, t: db ? db.t : {}, desc: db ? db.desc : "" };
+    try {
+      if (type === "Guns") return E.gunGoal(st, null);
+      if (type === "Ammo") return E.ammoGoal(S, st);
+      if (type === "Weapon Attachments") return E.attGoal(S, st, null);
+      if (type === "Magazines") {
+        var cap = +s["Capacity"], g = db ? E.magGoal(S, cls, null) : null, m = g && g.sig ? g.sig.split("|") : null;
+        if (m && m[0] === "mag" && cap > 0 && +m[2] !== cap) return E.magFrom(+m[1], cap, null, m[3] || null, [], []);
+        if (g && !g.need) return g;
+        var rd = row && (row["Takes Rounds"] || "").split(", ")[0], rs = rd && S.by[lc(rd)], dmg = rs ? +rs.s["Damage (Health)"] : 0;
+        return dmg > 0 && cap > 0 ? E.magFrom(dmg, cap, null, null, ["new mag: priced from its round"], []) : null;
+      }
+    } catch (e) { return null; }
+    return null;
+  }
+  function priceNow(cls) { var S = tuneS(), d = S && S.by[lc(cls)]; return d && d.s["Buy Price"] ? +d.s["Buy Price"] : null; }
+  function gtxt(g) { return g && g.goal ? fmt(g.goal) : g && g.keep ? "by hand" : "-"; }
+
   // ---------- show ----------
   function table(rows, cols) {
     if (!rows.length) return '<p class="small muted">Nothing.</p>';
@@ -487,7 +557,7 @@
       "Comparing the new files with <b>what your server has now</b>" + (R.scopeMods && R.scopeMods.length ? " (" + esc(R.scopeMods.join(", ")) + ")" : "") + "." +
       (DB ? "" : " <span class='up'>Item database still loading…</span>") + (TYPES ? "" : " <span class='muted'>Loot settings not remembered on this PC (load your mission once in the Types &amp; Market maker to include them).</span>");
     $("tiles").innerHTML = st("New items", fmt(R.added.length)) + st("Removed / renamed", fmt(R.removed.length), used.length) + st("Still used somewhere", fmt(used.length), used.length) +
-      st("Rounds / mags changed", fmt(R.rounds.length)) + st("Ammo bridge problems", R.bridgeSkip ? "n/a" : fmt(bridgeBad.length), bridgeBad.length) + st("Couldn't read", fmt(NEW.locked.length), NEW.locked.length);
+      st("Rounds / mags changed", fmt(R.rounds.length)) + st("Stats changed", fmt(R.changed.length)) + st("Ammo bridge problems", R.bridgeSkip ? "n/a" : fmt(bridgeBad.length), bridgeBad.length) + st("Couldn't read", fmt(NEW.locked.length), NEW.locked.length);
     var h = "";
     if (R.notes.length) h += '<div class="note">' + R.notes.map(esc).join("<br>") + "</div>";
     var fixFirst = used.length + bridgeBad.length;
@@ -507,8 +577,19 @@
       table(R.bridge, [["", function (r) { return r.bad ? "<span class='tag red'>problem</span>" : "<span class='tag'>to add</span>"; }], ["Class", function (r) { return esc(r.t); }], ["What", function (r) { return esc(r.m); }]]));
     h += sec("Rounds and mags changed", R.rounds.length, "", false, "Guns and mags that now take different rounds or mags. Rounds the bridge adds are ignored here.", "",
       table(R.rounds, [["Gun / mag", function (r) { return "<b>" + esc(r.cls) + "</b><div class='x'>" + esc(r.name) + "</div>"; }], ["Now also takes", function (r) { return r.plus.length ? "<span class='down'>" + esc(r.plus.join(", ")) + "</span>" : "<span class='x'>-</span>"; }], ["No longer takes", function (r) { return r.minus.length ? "<span class='up'>" + esc(r.minus.join(", ")) + "</span>" : "<span class='x'>-</span>"; }]]));
+    var priced = R.changed.filter(function (c) { return c.gBefore && c.gAfter && c.gBefore.goal && c.gAfter.goal && Math.abs(c.gAfter.goal - c.gBefore.goal) > Math.max(100, c.gBefore.goal * 0.04); });
+    h += sec("Stats changed", R.changed.length, "", false,
+      (R.mode === "old" ? "Items in both versions whose stats are different now." : "Items your server has whose stats in these files are different from your item database (only stats both know are compared).") +
+      " The goal price uses the same rules as the <a href='tune.html'>Goal prices</a> page" + (tuneS() ? "" : " (waiting for the item database)") + ". <b>" + priced.length + "</b> goal price" + (priced.length === 1 ? "" : "s") + " moved by more than 4%.",
+      priced.length ? "Fix: after the update is on your test server, rebuild data.json and run those market files through <a href='tune.html'>Goal prices</a>." : "",
+      table(R.changed.sort(function (a, b) { var pa = priced.indexOf(a) >= 0, pb = priced.indexOf(b) >= 0; return pb - pa; }), [
+        ["Item", function (r) { return "<b>" + esc(r.cls) + "</b><div class='x'>" + esc(r.name) + " · " + esc(r.type) + "</div>"; }],
+        ["What changed", function (r) { return r.ch.map(function (c) { return esc(c[0]) + ": " + esc(c[1]) + " &rarr; <b>" + esc(c[2]) + "</b>"; }).join("<br>"); }],
+        ["Goal price", function (r) { var a = r.gBefore, b = r.gAfter; if (!b) return "<span class='x'>-</span>"; var moved = priced.indexOf(r) >= 0; return (a && a.goal ? fmt(a.goal) + " &rarr; " : "") + (moved ? "<b class='up'>" : "<b>") + gtxt(b) + "</b>"; }],
+        ["Price now", function (r) { return r.now ? fmt(r.now) : "<span class='x'>-</span>"; }]]));
     h += sec("New items", R.added.length, "", false, "Players can have these but your server doesn't list them yet.", R.added.length ? 'Add them with the <a href="maker.html">Types &amp; Market maker</a> (drop the same files there), or leave them out on purpose.' : "",
-      table(R.added, [["Item", function (r) { return "<b>" + esc(r.cls) + "</b>"; }], ["Name", function (r) { return esc(r.name); }], ["Kind", function (r) { return esc(r.kind); }]]));
+      table(R.added, [["Item", function (r) { return "<b>" + esc(r.cls) + "</b>"; }], ["Name", function (r) { return esc(r.name); }], ["Kind", function (r) { return esc(r.kind); }],
+        ["Goal price", function (r) { return r.goal ? (r.goal.goal ? "<b>" + fmt(r.goal.goal) + "</b><div class='x'>" + esc((r.goal.why || "").slice(0, 120)) + "</div>" : "<span class='x'>" + esc(r.goal.keep || "-") + "</span>") : "<span class='x'>-</span>"; }]]));
     if (NEW.locked.length || NEW.problems.length) h += sec("Couldn't read", NEW.locked.length, "", false, "Locked (obfuscated) or damaged files. The rest was still checked.", "", "<div class='small'>" + esc(NEW.locked.concat(NEW.problems).join("\n")).replace(/\n/g, "<br>") + "</div>");
     $("out").innerHTML = h;
     $("report").value = report(R);
@@ -567,10 +648,25 @@
     var z = arr(xget(T, rk, c, "OpticsInfo discreteDistance"));
     if (z.length) o["Optic Zeroing (m)"] = z.length > 1 ? z[0] + " - " + z[z.length - 1] : String(z[0]);
   }
+  // What an attachment changes on a gun, in the same words as the item database
+  function fovNum(v) { if (typeof v === "number") return v; var t = String(v || "").replace(/\s/g, ""); if (!/^[0-9.+\-*/()]+$/.test(t)) return undefined; try { var n = Function("return (" + t + ")")(); return isFinite(n) ? n : undefined; } catch (e) { return undefined; } }
+  function attStats(T, rk, c, o) {
+    var r = arr(xget(T, rk, c, "recoilModifier")), w = arr(xget(T, rk, c, "swayModifier"));
+    if (r.length && num(r[0]) !== undefined && Math.abs(num(r[0]) - 1) > 1e-6) o["Recoil Change %"] = String(Math.round((num(r[0]) - 1) * 100));
+    if (w.length && num(w[0]) !== undefined && Math.abs(num(w[0]) - 1) > 1e-6) o["Sway Change %"] = String(Math.round((num(w[0]) - 1) * 100));
+    var nz = num(xget(T, rk, c, "noiseShootModifier")); if (nz !== undefined && Math.abs(nz - 1) > 1e-6) o["Noise Change %"] = String(Math.round((nz - 1) * 100));
+    var dm = num(xget(T, rk, c, "dispersionModifier")); if (dm !== undefined && dm !== 0) o["Spread Change (MOA)"] = String(Math.round(dm * 3437.75 * 100) / 100);
+    var z1 = fovNum(xget(T, rk, c, "OpticsInfo opticsZoomMin")), z2 = fovNum(xget(T, rk, c, "OpticsInfo opticsZoomMax"));
+    if (z1 > 0 || z2 > 0) {
+      var zz = [z1, z2].filter(function (x) { return x > 0; }).map(function (f) { var z = 0.3926 / f; return z < 1.05 ? 1 : Math.round(z * 10) / 10; });
+      var lo = Math.min.apply(null, zz), hi = Math.max.apply(null, zz); o["Zoom (x)"] = lo === hi ? String(lo) : lo + " - " + hi;
+    }
+    if (+xget(T, rk, c, "NVOptic") === 1) o["Night Vision"] = "Yes";
+  }
   var MODES = { semiauto: "Semi", fullauto: "Auto", single: "Single", singleshot: "Single" };
-  function extract() {
-    var T = fullTree(NEW), rows = [];
-    M.items(NEW).forEach(function (it) {
+  function rowsFor(MOD) {
+    var T = fullTree(MOD), rows = [];
+    M.items(MOD).forEach(function (it) {
       var rk = lc(it.root), c = it.cls, o = { "Class": c, "Name": it.name, "Type": it.kind, "From": T.from[lc(c)] || "", "Built On": it.chain[it.chain.length - 1] !== c ? it.chain[it.chain.length - 1] : "" };
       o["Weight (g)"] = nt(num(it.weight));
       o["Size"] = Array.isArray(it.size) && it.size.length === 2 ? it.size[0] + "x" + it.size[1] : "";
@@ -595,7 +691,7 @@
         else { var mul2 = num(xget(T, rk, c, "initSpeedMultiplier")); if (mul2 > 0) o._mul = mul2; }
         var z = arr(xget(T, rk, c, "discreteDistance")); o["Zeroing (m)"] = z.length > 1 ? z[0] + " - " + z[z.length - 1] : z.length ? String(z[0]) : "";
       } else if (rk === "cfgweapons") {
-        optic(T, rk, c, o);
+        optic(T, rk, c, o); attStats(T, rk, c, o);
       } else if (rk === "cfgmagazines" && it.kind === "Magazines") {
         o["Capacity"] = nt(num(xget(T, rk, c, "count"))); o["Takes Rounds"] = arr(xget(T, rk, c, "ammoItems")).join(", ");
       } else if (rk === "cfgmagazines") {
@@ -604,7 +700,7 @@
         else { o["Rounds Per Stack"] = nt(num(xget(T, rk, c, "count"))); roundStats(T, c, o); }
         if (o._speed) o["Speed (m/s)"] = String(Math.round(o._speed));
       } else {
-        optic(T, rk, c, o);
+        optic(T, rk, c, o); attStats(T, rk, c, o);
         if (it.kind === "Clothing And Armour") {
           o["Bullet Protection %"] = prot(T, c, "Projectile"); o["Bullet Shock Protection %"] = prot(T, c, "Projectile", "Shock");
           o["Melee Protection %"] = prot(T, c, "Melee"); o["Infected Protection %"] = prot(T, c, "Infected"); o["Explosion Protection %"] = prot(T, c, "FragGrenade");
@@ -623,6 +719,10 @@
       if (r.Type !== "Tools Medical And Other" || !r["Fits Slot"]) return;
       if (r["Fits Slot"].split(", ").some(function (x) { return gunSlots[lc(x)] || /^(weapon|suppressor|pistol(muzzle|flashlight|optics))/i.test(x); })) r.Type = "Weapon Attachments";
     });
+    return rows;
+  }
+  function extract() {
+    var rows = rowsFor(NEW);
     var order = ["Class", "Name", "Type", "From", "Built On"], seen = {}; order.forEach(function (k) { seen[k] = 1; });
     rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (k[0] !== "_" && !seen[k] && rows.some(function (x) { return x[k]; })) { seen[k] = 1; order.push(k); } }); });
     XROWS = rows; XCOLS = order;
@@ -829,11 +929,18 @@
       L.push(line);
     });
     L.push("");
+    L.push("STATS CHANGED (" + R.changed.length + ")" + (tuneS() ? "" : " - goal prices need the item database"));
+    R.changed.slice(0, 400).forEach(function (c) {
+      var g = c.gAfter && c.gAfter.goal ? " | goal " + (c.gBefore && c.gBefore.goal ? fmt(c.gBefore.goal) + " -> " : "") + fmt(c.gAfter.goal) + (c.now ? " (price now " + fmt(c.now) + ")" : "") : "";
+      L.push("- " + c.cls + " (" + c.type + "): " + c.ch.map(function (x) { return x[0] + " " + x[1] + " -> " + x[2]; }).join("; ") + g);
+    });
+    if (R.changed.length > 400) L.push("... and " + (R.changed.length - 400) + " more");
+    L.push("");
     L.push("NEW ITEMS (" + R.added.length + ")");
     R.added.slice(0, 300).forEach(function (a) {
       var extra = "";
       if (a.root === "CfgWeapons" || a.root === "CfgMagazines") { var l = listOf(NEW, a.cls, a.root === "CfgWeapons" ? "chamberablefrom" : "ammoitems"); if (l && l.length) extra = " rounds: " + l.join(", "); }
-      L.push("- " + a.cls + " | " + a.name + " | " + a.kind + " | parent " + (a.chain[1] || "") + extra);
+      L.push("- " + a.cls + " | " + a.name + " | " + a.kind + " | parent " + (a.chain[1] || "") + extra + (a.goal && a.goal.goal ? " | goal " + fmt(a.goal.goal) : ""));
     });
     if (R.added.length > 300) L.push("... and " + (R.added.length - 300) + " more");
     return L.join("\n");
@@ -850,8 +957,8 @@
       $("notes").innerHTML = (NEW ? "<b>New:</b> " + esc(NEW.patches.slice(0, 12).join(", ")) + (NEW.patches.length > 12 ? " …" : "") : "") + (OLD ? "<br><b>Old:</b> " + esc(OLD.patches.slice(0, 12).join(", ")) + (OLD.patches.length > 12 ? " …" : "") : "") +
         (BRIDGE ? "<br>Ammo bridge file found and used." : "");
       if (!NEW) { $("notes").innerHTML += "<br>Now drop the <b>new</b> version."; return; }
-      run();
       if (which === "new") { try { extract(); } catch (e) { $("xOut").textContent = "Couldn't list the items: " + (e.message || e); $("c4").classList.remove("off"); } }
+      run();
     });
   }
   function dropper(el, fn) {

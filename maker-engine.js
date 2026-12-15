@@ -194,6 +194,11 @@
     if (c.root === "CfgMagazines") return /ammo|round|bullet|cartridge/.test(ch) && !/mag_/.test(ch) && !/magazine_base/.test(ch) ? "Ammo" : "Magazines";
     if (c.root === "CfgWeapons") return /pistol|deagle|1911|fnx|glock|cz75|makarov/.test(ch) ? "Guns" : /optic|suppressor|bttstck|hndgrd|compensator|light|bayonet/.test(ch) ? "Weapon Attachments" : "Guns";
     if (/carscript|car_|offroad|sedan|hatchback|truck|helicopter|heli|boat|expansionvehicle/.test(ch)) return "Vehicles";
+    // weapon attachments (optics, suppressors, stocks, handguards, grips, bipods, lasers) live in CfgVehicles:
+    // spot them by what they change on a gun, or by their family name, before the clothing check
+    var sim = String(prop(mod, key, "simulation") || "").toLowerCase();
+    var mods = ["recoilmodifier", "swaymodifier", "dispersionmodifier", "noiseshootmodifier"].some(function (p) { return prop(mod, key, p) !== undefined; });
+    if (!/binocular|rangefinder/.test(ch) && (sim === "itemoptics" || /itemoptics|itemsuppressor|suppressor_base|suppressorbase|optic|suppress|silenc|muzzle|bttstck|buttstock|hndgrd|handguard|bipod|foregrip|_grip|laser|peq|anpeq|choke|compensator|_mount|scopemount|mount_base/.test(ch) || (mods && prop(mod, key, "inventoryslot") !== undefined))) return "Weapon Attachments";
     if (/clothing|_base$|top_base|pants_base|shoes_base|gloves_base|helmet|vest|backpack|bag|mask|glasses|hat|cap|jacket|shirt|hoodie|boots/.test(ch) && !/inventory_base$/.test(ch.split(" ").pop())) return "Clothing And Armour";
     if (/edible|food|drink|can_|bottle|fruit|meat/.test(ch)) return "Food And Drink";
     return "Tools Medical And Other";

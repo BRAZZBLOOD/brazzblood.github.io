@@ -43,7 +43,7 @@
 
   // ---------------- item stats (data.json) ----------------
   function loadStats(text) {
-    var d = JSON.parse(String(text).replace(/^﻿/, ""));
+    var d = typeof text === "object" && text ? text : JSON.parse(String(text).replace(/^\uFEFF/, ""));
     var F = d.fields, C = d.cats, items = d.items;
     var by = {}, guns = [], magGuns = {};
     items.forEach(function (it) {
