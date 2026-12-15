@@ -3315,7 +3315,7 @@ var TIPS = [["No Jerry Can? No Problem", "Park beside any gas pump and look at y
       $("#dtrack").innerHTML = list.map(function (d) {
         var clean = [], who = d.name.toLowerCase();
         d.items.forEach(function (n) {
-          var c = String(n).replace(/brazz\s*&\s*blood/ig, "").split(/\s+/).filter(function (w) { var l = w.toLowerCase().replace(/[^a-z0-9]/g, ""); return l && !who.split(/\s+/).some(function (p) { p = p.replace(/[^a-z0-9]/g, ""); return p.length >= 3 && l.indexOf(p) === 0; }); }).join(" ").replace(/^[\s\-\u2013(]+|[\s\-\u2013)]+$/g, "");
+          var c = String(n).replace(/brazz\s*&\s*blood/ig, "").split(/\s+/).filter(function (w) { var l = w.toLowerCase().replace(/[^a-z0-9]/g, ""); return l && !/^(custom|for|made)$/.test(l) && !who.split(/\s+/).some(function (p) { p = p.replace(/[^a-z0-9]/g, ""); return p.length >= 3 && l.indexOf(p) === 0; }); }).join(" ").replace(/^[\s\-\u2013(]+|[\s\-\u2013)]+$/g, "");
           if (c && clean.indexOf(c) < 0) clean.push(c);
         });
         var names = clean.slice(0, 10).join(", ") + (clean.length > 10 ? " and more" : "");
