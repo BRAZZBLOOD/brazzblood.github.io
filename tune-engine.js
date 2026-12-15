@@ -258,7 +258,7 @@
       else if (st && st.cat === "Weapon Attachments") r = attGoal(ctx.S, st, easyWhy);
       else if (!st) {
         var L = ctx.S && !ATTACH.test(cls) ? gunsLike(ctx.S, cls) : { guns: [] };
-        r = L.guns.length ? Object.assign(gunGoal(L.guns[0], easyWhy), { estimated: true }) : { keep: "not in the item stats" };
+        r = L.guns.length ? Object.assign(gunGoal(L.guns[0], easyWhy), { estimated: true }) : { keep: "not in the item database (a new item or retexture, or data.json needs updating)" };
         if (r.goal) r.why += "; ESTIMATED: priced like " + L.guns[0].name;
       } else r = { keep: "not a gun, mag, round or attachment (not covered yet)" };
       row.kind = r.kind || (isMag ? "Mag" : isGun ? "Gun" : "Other");

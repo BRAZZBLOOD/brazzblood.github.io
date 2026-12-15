@@ -348,7 +348,8 @@
       h += "</div></div>";
       loud.push({ w: c.change + c.need ? 1 : 0, h: h, f: f });
     });
-    $("totals").innerHTML = '<span class="chip c">' + T.change + " to change</span>" + (T.need ? '<span class="chip n">' + T.need + " need a hand</span>" : "") + '<span class="chip g">' + T.ok + " at goal</span>" + '<span class="chip">' + T.kept + " kept</span>" + '<span class="chip">' + T.skip + " left alone</span>" + '<span class="small muted">in ' + FILES.length + " files" + (GROUP ? " (" + GROUP.toLowerCase() + " only)" : "") + "</span>";
+    var nNot = 0; FILES.forEach(function (f) { if (f.rev && f.rev.rows) f.rev.rows.forEach(function (r) { if ((r.status === "skip" || r.status === "need") && !/not covered yet/.test(r.why)) nNot++; }); });
+    $("totals").innerHTML = (nNot ? '<a href="#cardChk" class="chip n" style="text-decoration:none">' + nNot + " couldn't be priced: see step 3</a>" : "") + '<span class="chip c">' + T.change + " to change</span>" + (T.need ? '<span class="chip n">' + T.need + " need a hand</span>" : "") + '<span class="chip g">' + T.ok + " at goal</span>" + '<span class="chip">' + T.kept + " kept</span>" + '<span class="chip">' + T.skip + " left alone</span>" + '<span class="small muted">in ' + FILES.length + " files" + (GROUP ? " (" + GROUP.toLowerCase() + " only)" : "") + "</span>";
     Array.prototype.forEach.call($("grp").querySelectorAll("button"), function (b) { var g = b.getAttribute("data-g"); b.classList.toggle("on", g === GROUP); b.textContent = (g || "All") + (g && G[g] ? " (" + G[g] + ")" : ""); });
     $("files").innerHTML = loud.sort(function (a, b) { return b.w - a.w; }).map(function (x) { return x.h; }).join("") || '<p class="small muted">Nothing in the loaded files for this.</p>';
     $("quietFiles").style.display = quiet.length ? "" : "none";
@@ -371,20 +372,38 @@
     ["noAmmo", "Guns sold with no ammo for sale", "No round that fits it is sold. Only means something if you loaded your whole Market folder."],
     ["unused", "Mags and rounds for guns nobody sells", "Nothing they fit is sold, so they're only useful with looted guns. Fine if that's on purpose."],
     ["loops", "Buy a box, sell the rounds", "Buying the box and selling the loose rounds pays more than the box costs. Using the goal prices for both fixes it."],
-    ["minmax", "Price problems", "Min above max, or a price of 0."]
+    ["minmax", "Price problems", "Min above max, or a price of 0."],
+    ["notPriced", "Items it couldn't price", "Guns, mags, ammo and attachments that got no goal price, with the reason: not in the item database (new retextures or mods), no stats to price on (mounts, rails, lasers, ghillie wraps), priced by hand on purpose (gold, big guns with no range, shotgun shells), hidden at the traders, or waiting for you to type the damage and rounds. Check these yourself."]
   ];
   function drawChecks() {
     if (!STATS || !FILES.length) return;
-    if (!CHK) CHK = E.fileChecks(STATS, FILES.map(function (f) { return { name: f.name, text: f.text }; }), ctx());
+    if (!CHK) {
+      CHK = E.fileChecks(STATS, FILES.map(function (f) { return { name: f.name, text: f.text }; }), ctx());
+      CHK.notPriced = [];
+      FILES.forEach(function (f) {
+        if (!f.rev || !f.rev.rows) return;
+        f.rev.rows.forEach(function (r) {
+          if ((r.status !== "skip" && r.status !== "need") || /not covered yet/.test(r.why)) return;
+          var reason = r.status === "need" ? "Needs the damage and rounds typed in" : r.why.replace(/\s*\([^)]*\)/g, "").replace(/: .*$/, "").replace(/^its gun .*$/, "Its gun is priced by hand");
+          reason = reason.charAt(0).toUpperCase() + reason.slice(1);
+          CHK.notPriced.push({ file: f.name, cls: r.cls, reason: reason, txt: r.name + " (now " + money(r.max) + ")" + (r.status === "need" ? ": " + r.why : "") });
+        });
+      });
+    }
     var h = "";
     CHECKS.forEach(function (c) {
-      var L = CHK[c[0]] || [], bad = c[0] === "broken" ? L.some(function (x) { return x.level === "bad"; }) : L.length && /odd|loops|minmax|variants/.test(c[0]);
+      var L = CHK[c[0]] || [], bad = c[0] === "broken" ? L.some(function (x) { return x.level === "bad"; }) : L.length && /odd|loops|minmax|variants|notPriced/.test(c[0]);
       h += '<details class="ck' + (bad ? " bad" : "") + '"' + (L.length && L.length < 6 && bad ? " open" : "") + '><summary><span class="cnt">' + L.length + "</span>" + esc(c[1]) + "</summary><p class=\"muted\">" + esc(c[2]) + "</p>";
       if (!L.length) h += '<p class="small"><span class="tag good">none found</span></p>';
       else if (c[0] === "broken") {
         h += '<div style="overflow-x:auto"><table><tr><th>Gun</th><th>Recoil left</th><th>Sway left</th><th>Gun on its own</th><th>Best parts</th></tr>' + L.map(function (x) {
           return "<tr><td><b>" + esc(x.name) + '</b><div class="cls">' + esc(x.cls) + "</div>" + (x.level === "bad" ? '<span class="tag warn">breaks it</span>' : '<span class="tag gold">very steady</span>') + '</td><td class="num ' + (x.recoilLeft <= 20 ? "up" : "") + '">' + x.recoilLeft + '%</td><td class="num ' + (x.swayLeft <= 20 ? "up" : "") + '">' + x.swayLeft + '%</td><td class="small">recoil x' + (x.gunRecoil === null ? "1" : x.gunRecoil) + ", sway x" + (x.gunSway === null ? "1" : x.gunSway) + (x.why.length ? "<br>" + esc(x.why.join("; ")) : "") + '</td><td class="small">' + esc(x.parts.join(", ") || "none") + "</td></tr>";
         }).join("") + "</table></div>";
+      } else if (c[0] === "notPriced") {
+        var byR = {}; L.forEach(function (x) { (byR[x.reason] = byR[x.reason] || []).push(x); });
+        Object.keys(byR).sort(function (a, b) { return byR[b].length - byR[a].length; }).forEach(function (rk) {
+          h += '<details style="margin-top:6px"><summary>' + esc(rk) + ' <span class="cnt">' + byR[rk].length + "</span></summary><ul>" + byR[rk].slice(0, 400).map(function (x) { return '<li><span class="cls">' + esc(x.file) + "</span> " + esc(x.txt) + ' <span class="cls">' + esc(x.cls) + "</span></li>"; }).join("") + (byR[rk].length > 400 ? "<li>… and " + (byR[rk].length - 400) + " more in the report</li>" : "") + "</ul></details>";
+        });
       } else h += "<ul>" + L.slice(0, 300).map(function (x) { return "<li>" + (x.file ? '<span class="cls">' + esc(x.file) + "</span> " : "") + esc(x.txt) + (x.cls && x.txt.indexOf(x.cls) < 0 ? ' <span class="cls">' + esc(x.cls) + "</span>" : "") + "</li>"; }).join("") + (L.length > 300 ? "<li>… and " + (L.length - 300) + " more in the report</li>" : "") + "</ul>";
       h += "</details>";
     });
@@ -406,7 +425,7 @@
     L.push("", "", "PROBLEMS FOUND", "--------------");
     CHECKS.forEach(function (c) {
       var X = (CHK && CHK[c[0]]) || []; L.push("", c[1] + ": " + X.length, "  " + c[2]);
-      X.forEach(function (x) { L.push(c[0] === "broken" ? "  " + (x.level === "bad" ? "[BREAKS IT] " : "[very steady] ") + x.name + " (" + x.cls + "): " + x.recoilLeft + "% recoil left, " + x.swayLeft + "% sway left. Parts: " + (x.parts.join(", ") || "none") + (x.why.length ? ". " + x.why.join("; ") : "") : "  " + (x.file ? x.file + ": " : "") + x.txt); });
+      X.forEach(function (x) { if (c[0] === "notPriced") { L.push("  [" + x.reason + "] " + x.file + ": " + x.txt + " " + x.cls); return; } L.push(c[0] === "broken" ? "  " + (x.level === "bad" ? "[BREAKS IT] " : "[very steady] ") + x.name + " (" + x.cls + "): " + x.recoilLeft + "% recoil left, " + x.swayLeft + "% sway left. Parts: " + (x.parts.join(", ") || "none") + (x.why.length ? ". " + x.why.join("; ") : "") : "  " + (x.file ? x.file + ": " : "") + x.txt); });
     });
     L.push("", "", "LEFT ALONE", "----------");
     FILES.forEach(function (f) { if (!f.rev || !f.rev.rows) return; f.rev.rows.filter(function (r) { return r.status === "skip"; }).forEach(function (r) { L.push("  " + f.name + ": " + r.name + " (" + r.cls + "): " + r.why); }); });
