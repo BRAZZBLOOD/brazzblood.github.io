@@ -155,6 +155,8 @@
     return w ? t / w : 0.5;
   }
   var GOLD = /gold/i;
+  // Names that are ammo or other gear, never guns (used when an item isn't in the item stats)
+  var NOT_GUN_NAME = /ammo|rnd|round|shell|smoke|grenade|taser|box|bolt|flare|slug|pellet|battery/i;
   // Names that are attachments, not guns (used when an item isn't in the item stats)
   var ATTACH = /bipod|stock|grip|_hg\b|_hg_|handguard|optic|scope|suppress|silenc|compensat|muzzle|rail|light|sight|bayonet|sling|cover|_mag|mag_|magazine|drum/i;
   // Goal for one gun. Returns { goal, why, kind, sig } or { keep: reason }
@@ -257,7 +259,7 @@
       else if (st && st.cat === "Ammo") r = ammoGoal(ctx.S, st);
       else if (st && st.cat === "Weapon Attachments") r = attGoal(ctx.S, st, easyWhy);
       else if (!st) {
-        var L = ctx.S && !ATTACH.test(cls) ? gunsLike(ctx.S, cls) : { guns: [] };
+        var L = ctx.S && !ATTACH.test(cls) && !NOT_GUN_NAME.test(cls) ? gunsLike(ctx.S, cls) : { guns: [] };
         r = L.guns.length ? Object.assign(gunGoal(L.guns[0], easyWhy), { estimated: true }) : { keep: "not in the item database (a new item or retexture, or data.json needs updating)" };
         if (r.goal) r.why += "; ESTIMATED: priced like " + L.guns[0].name;
       } else r = { keep: "not a gun, mag, round or attachment (not covered yet)" };
