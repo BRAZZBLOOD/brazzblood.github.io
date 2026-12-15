@@ -413,7 +413,11 @@
   function perRound(S, st, info) {
     var hd = num(st.s["Damage (Health)"]), sk = num(st.s["Damage (Shock)"]), b = ammoBand(S, st);
     var dmg = hd === null ? null : sk === null ? hd : (hd + sk) / 2;   // health and shock count the same (shock knocks out players and AI)
-    if (b) { info.push(BANDS[b].name + " round: every " + BANDS[b].name + " round costs the same (" + money(ROUND_BAND[b]) + " each), whatever mod it's from, because of the ammo bridge"); return { p: ROUND_BAND[b], sig: "band" + b }; }
+    if (b) {
+      var f = Math.min(1, (hd || BANDS[b].dmg) / BANDS[b].dmg), pb = ROUND_BAND[b] * f;
+      info.push(BANDS[b].name + " round: the strongest " + BANDS[b].name + " round (" + BANDS[b].dmg + " damage) is " + money(ROUND_BAND[b]) + " a round; this one does " + hd + ", so " + money(ROUND_BAND[b]) + " x " + hd + "/" + BANDS[b].dmg + " = " + money(pb) + ". The bridge lets guns load either round, but each round hits for its own damage.");
+      return { p: roundTo(pb, stepAmmo(pb)), sig: "band" + b + "|" + hd, band: b };
+    }
     if (dmg === null) return null;
     if (hd >= 300) return { keep: "big round with no price range (" + hd + " damage): priced by hand" };
     if (sk !== null && sk !== hd) info.push("Damage used: average of health " + hd + " and shock " + sk + " = " + dmg);
@@ -436,7 +440,7 @@
     }
     info.push("Expansion prices ammo per round, so this is the price of one round. Same damage, same price, in every mod.");
     return { goal: pr.p, kind: "Ammo", sub: "Round", sig: ["round", pr.sig].join("|"), info: info, perRound: pr.p, ammo: true,
-      why: (st.s["Damage (Health)"] || "?") + " dmg" + (st.s["Damage (Shock)"] && st.s["Damage (Shock)"] !== st.s["Damage (Health)"] ? " / " + st.s["Damage (Shock)"] + " shock" : "") + " a round" + (/^band/.test(pr.sig) ? " (big round, fixed price)" : "") };
+      why: (st.s["Damage (Health)"] || "?") + " dmg" + (st.s["Damage (Shock)"] && st.s["Damage (Shock)"] !== st.s["Damage (Health)"] ? " / " + st.s["Damage (Shock)"] + " shock" : "") + " a round" + (pr.band ? " (" + BANDS[pr.band].name + ", priced against the strongest " + BANDS[pr.band].name + " round)" : "") };
   }
   function minForAmmo(mx) { var st = stepAmmo(mx); return Math.max(0, mx - Math.max(st, Math.round(mx * 0.02 / st) * st)); }
 
