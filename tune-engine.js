@@ -411,10 +411,12 @@
     return null;
   }
   function perRound(S, st, info) {
-    var dmg = num(st.s["Damage (Health)"]), b = ammoBand(S, st);
+    var hd = num(st.s["Damage (Health)"]), sk = num(st.s["Damage (Shock)"]), b = ammoBand(S, st);
+    var dmg = hd === null ? null : sk === null ? hd : (hd + sk) / 2;   // health and shock count the same (shock knocks out players and AI)
     if (b) { info.push(BANDS[b].name + " round: every " + BANDS[b].name + " round costs the same (" + money(ROUND_BAND[b]) + " each), whatever mod it's from, because of the ammo bridge"); return { p: ROUND_BAND[b], sig: "band" + b }; }
     if (dmg === null) return null;
-    if (dmg >= 300) return { keep: "big round with no price range (" + dmg + " damage): priced by hand" };
+    if (hd >= 300) return { keep: "big round with no price range (" + hd + " damage): priced by hand" };
+    if (sk !== null && sk !== hd) info.push("Damage used: average of health " + hd + " and shock " + sk + " = " + dmg);
     var t = RULES2.ammo.c * Math.pow(dmg, RULES2.ammo.p);
     info.push("Per round: " + RULES2.ammo.c.toFixed(3) + " x " + dmg + " damage ^ " + RULES2.ammo.p.toFixed(3) + " = " + t.toFixed(1));
     return { p: roundTo(t, stepAmmo(t)), sig: "dmg" + dmg };
@@ -430,11 +432,11 @@
       var t = pr.p * box;
       info.push("Box of " + box + ": " + money(pr.p) + " x " + box + " = " + money(t) + ". A box costs the same as its rounds bought loose, so nobody can buy boxes and sell the rounds for more.");
       return { goal: roundTo(t, 100), kind: "Ammo", sub: "Box", sig: ["box", pr.sig, box].join("|"), info: info, perRound: pr.p,
-        why: "Box of " + box + " at " + money(pr.p) + " a round (" + (st.s["Damage (Health)"] || "?") + " dmg)" };
+        why: "Box of " + box + " at " + money(pr.p) + " a round (" + (st.s["Damage (Health)"] || "?") + " dmg" + (st.s["Damage (Shock)"] && st.s["Damage (Shock)"] !== st.s["Damage (Health)"] ? " / " + st.s["Damage (Shock)"] + " shock" : "") + ")" };
     }
     info.push("Expansion prices ammo per round, so this is the price of one round. Same damage, same price, in every mod.");
     return { goal: pr.p, kind: "Ammo", sub: "Round", sig: ["round", pr.sig].join("|"), info: info, perRound: pr.p, ammo: true,
-      why: (st.s["Damage (Health)"] || "?") + " dmg a round" + (/^band/.test(pr.sig) ? " (big round, fixed price)" : "") };
+      why: (st.s["Damage (Health)"] || "?") + " dmg" + (st.s["Damage (Shock)"] && st.s["Damage (Shock)"] !== st.s["Damage (Health)"] ? " / " + st.s["Damage (Shock)"] + " shock" : "") + " a round" + (/^band/.test(pr.sig) ? " (big round, fixed price)" : "") };
   }
   function minForAmmo(mx) { var st = stepAmmo(mx); return Math.max(0, mx - Math.max(st, Math.round(mx * 0.02 / st) * st)); }
 
