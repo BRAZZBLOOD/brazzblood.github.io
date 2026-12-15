@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal prices · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0; }
+  h1 span, h2 span.r { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .need3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 12px; }
+  .src { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .src .k { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); }
+  .src .v { font-size: 13.5px; margin-top: 2px; }
+  .src.ok { border-color: #3d5a2a; } .src.miss { border-color: var(--blood); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+  .ok .dot { background: var(--good); } .miss .dot { background: var(--blood-bright); }
+  input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 90px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); margin-left: 4px; }
+  .tag.warn { border-color: var(--blood); color: #f0a49e; } .tag.gold { border-color: var(--brass-dim); color: var(--brass); } .tag.good { border-color: #3d5a2a; color: var(--good); }
+  .file { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .file > .fh { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; cursor: pointer; }
+  .file > .fh b { font-family: Oswald, sans-serif; letter-spacing: .03em; font-size: 16px; }
+  .file > .fb { padding: 4px 14px 14px; border-top: 1px solid var(--line); display: none; }
+  .file.open > .fb { display: block; }
+  .file.open > .fh .arr { transform: rotate(90deg); }
+  .arr { display: inline-block; transition: transform .15s; color: var(--brass); }
+  .chip { font-size: 12px; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.c { border-color: var(--brass-dim); color: var(--brass); } .chip.n { border-color: var(--blood); color: #f0a49e; } .chip.g { border-color: #3d5a2a; color: var(--good); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; white-space: nowrap; }
+  .seg button { background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 4px 10px; cursor: pointer; }
+  .seg button.on { background: var(--brass); color: #17130a; font-weight: 600; }
+  .why { color: var(--muted); font-size: 12.5px; max-width: 420px; }
+  .cls { color: var(--muted); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .out { margin-top: 12px; background: #0f0e0b; border: 1px solid var(--brass-dim); border-radius: 10px; padding: 12px 14px; }
+  textarea { width: 100%; height: 160px; background: #0b0a08; color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 8px; }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .det td { background: #12100c; }
+  .det ul { margin: 4px 0; padding-left: 18px; } .det li { margin: 2px 0; }
+  .det .st { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .nm { cursor: pointer; } .nm:hover b { color: var(--brass); }
+  .ck { margin-top: 8px; } .ck summary { display: flex; gap: 8px; align-items: center; } .ck .cnt { font-family: Oswald, sans-serif; color: var(--brass); }
+  .ck.bad { border-color: var(--blood); } .ck.bad .cnt { color: var(--blood-bright); }
+  .ck li { margin: 3px 0; font-size: 13.5px; } .ck p { margin: 6px 0; font-size: 13.5px; }
+  .totals { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+  @media (max-width: 760px) { .why { max-width: none; } td { padding: 6px 4px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h1>Goal <span>prices</span></h1><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:4px 0 0;max-width:900px">Fine-tune guns, mags, ammo and attachments one market file at a time. Every one gets a <b>goal price</b> from its stats, using the same rules the market was balanced with. You see only what's off goal, pick <b>Use goal</b> or <b>Keep mine</b>, then copy the file text or download it. Prices you keep are remembered, so they aren't suggested again unless the item's stats or price change. <b>Everything stays in your browser. Nothing is uploaded.</b></p>
+
+  <details class="help">
+    <summary>How the goal prices are worked out (click to open)</summary>
+    <div class="helpgrid">
+      <div><b>Guns.</b> Each gun is compared only with its own kind: rifles, SMGs, pistols, snipers, machine guns, shotguns. It gets a strength from 0 to 100 from damage, fire rate, fire modes, mag size, muzzle speed and accuracy. Stronger means dearer, on one price ladder for all calibres. So a better 5.56 can cost more than a weaker .308.</div>
+      <div><b>Big guns.</b> Guns doing 300+ damage a shot have their own range per calibre: .338 around 90k, .408 around 125k, 12.7x55 around 200k, .50 BMG around 300k. Inside each range they're ranked on fire mode, mag, fire rate, speed and accuracy, not damage, because the ammo bridge lets every gun of a calibre fire the same rounds.</div>
+      <div><b>Mags.</b> Price goes up with the round's damage and the mag's size: a bigger mag of the same round always costs more. Big-gun mags use their calibre's round, so a 10-round .50 mag costs the same in every mod.</div>
+      <div><b>Common loot is 20% cheaper.</b> Guns and mags the AI carry, or that spawn a lot (nominal 20 or more), cost less. Buying should cost more than looting.</div>
+      <div><b>Min price.</b> Max is the goal. Min is set about 2% lower. Sell %, stock, variants and everything else are never touched.</div>
+      <div><b>Handguards, stocks, grips, bipods and muzzle brakes.</b> Priced on what they do: <b>100 for every 1% of recoil they cut, 50 for every 1% of sway</b>. Then times what they go on: parts for machine guns and battle rifles count up to 1.5x, parts for SMGs down to 0.75x (worked out from the goal prices of the guns each part fits). Lowest price 300. Common loot 20% off.</div>
+      <div><b>Suppressors, optics and chokes.</b> Each is compared with the others of its kind. Suppressors on quietness first, then recoil, sway and accuracy, and times what they go on (a .50 suppressor is worth more than an SMG one). Optics on zoom, range, accuracy and sway. Chokes on how much they tighten the spread. The average price of each kind stays about where it was; the good ones go up and the weak ones go down.</div>
+      <div><b>Ammo.</b> Expansion prices ammo per round. Each round is priced from its damage, so the same damage costs the same in every mod. Big rounds have a fixed price per round: .338 1,000, .408 1,500, 12.7x55 1,750, .50 BMG 2,000. A box costs exactly its rounds bought loose, so buying boxes and selling the rounds never pays. Shotgun shells, flares and bolts are left alone (their damage is per pellet).</div>
+      <div><b>Left alone.</b> Gold guns, big guns with no price range (like the Beowulf), items hidden at the traders (3), ghillie wraps, lights and anything that only has durability. Items with no stats can be priced by hand: give the damage per round and the mag size.</div>
+      <div><b>Problems found.</b> Step 3 checks all the loaded files together: builds that make a gun almost recoil-free or sway-free, attachments with odd stats, colours that aren't really the same item, items listed twice, guns with no mag or ammo for sale, mags and rounds for guns nobody sells, box-and-round money tricks, and min above max. It only tells you; it never changes stats.</div>
+      <div><b>"At goal".</b> A price within 4% (or 500) of its goal counts as done, so small differences never come back as suggestions.</div>
+      <div><b>Estimated.</b> If an item isn't in the item database (new retextures, for example), the page looks for a gun with the same name and uses that. These are tagged ESTIMATED: check them before using.</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <h2><span class="n">1</span>Load your files</h2>
+    <p class="small muted" style="margin:0 0 10px">Drop your <b>ExpansionMod folder</b> (Market, Traders and AI Loadouts are read from it) and your <b>mission folder</b> (for the types files). Or drop just a few market files: the loot and trader info you loaded before is remembered on this PC. Private folders (Logs, ATM, PlayerData, Groups) are never read.</p>
+    <label class="drop" id="drop">
+      <b>Drop folders or files here</b><br><span class="small muted">or click to pick a folder</span>
+      <input type="file" id="pick" webkitdirectory directory multiple>
+    </label>
+    <div class="row" style="margin-top:10px">
+      <label class="btn ghost sm" style="cursor:pointer">Pick single files<input type="file" id="pickFiles" multiple accept=".json,.xml"></label>
+      <button class="btn ghost sm" id="clearFiles">Clear market files</button>
+    </div>
+    <div class="need3">
+      <div class="src" id="srcStats"><div class="k"><span class="dot"></span>Item stats</div><div class="v"></div></div>
+      <div class="src" id="srcLoot"><div class="k"><span class="dot"></span>Common loot</div><div class="v"></div></div>
+      <div class="src" id="srcHid"><div class="k"><span class="dot"></span>Hidden at traders</div><div class="v"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="cardFiles" style="display:none">
+    <h2><span class="n">2</span>Pick what to change</h2>
+    <div class="totals" id="totals"></div>
+    <div class="row small" style="margin-top:10px">
+      <span class="seg" id="grp"><button data-g="" class="on">All</button><button data-g="Guns">Guns</button><button data-g="Mags">Mags</button><button data-g="Ammo">Ammo</button><button data-g="Attachments">Attachments</button></span>
+      <label><input type="checkbox" id="showDone"> Also show items already at goal, kept, or left alone</label>
+      <input type="search" id="q" placeholder="Find an item…" style="margin-left:auto;min-width:220px">
+    </div>
+    <div id="files"></div>
+    <details id="quietFiles" style="display:none"><summary></summary><div class="small muted" id="quietList" style="margin-top:6px;columns:2"></div></details>
+  </div>
+
+  <div class="card" id="cardChk" style="display:none">
+    <h2><span class="n">3</span>Problems found</h2>
+    <p class="small muted" style="margin:0">Checks across every market file you loaded. Nothing here changes your files: it tells you what to look at and why. Load your whole Market folder for the "nobody sells it" checks to mean anything.</p>
+    <div id="checks"></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="report">Download the full report (.txt)</button><span class="small muted">Every suggestion, every check and how each price was worked out.</span></div>
+  </div>
+
+  <div class="card" id="cardOut" style="display:none">
+    <h2><span class="n">4</span>Get the new files</h2>
+    <p class="small muted" style="margin:0">Each file has its own <b>Make this file</b>, then <b>Copy file text</b> and <b>Download</b> buttons in step 2. Or take every changed file at once. Only the two price lines of the items you picked change; each file is checked before you get it.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="zipAll">Download all changed files (.zip)</button><span class="small muted" id="zipNote"></span></div>
+    <h3>Putting them on the server</h3>
+    <ol class="small" style="margin:0;padding-left:20px">
+      <li>Stop the server.</li>
+      <li>Back up the files you're replacing in <code>ExpansionMod\Market</code>.</li>
+      <li>Paste or copy the new files in, with the same names.</li>
+      <li>Start the server. Do the same on each server.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">&#10003;</span>Prices you kept</h2>
+    <p class="small muted" style="margin:0">These are remembered on this PC and not suggested again. One comes back only if its stats change (a mod update) or its price in the file changes. Save the list to a file now and then, in case the browser is cleared.</p>
+    <div id="keptList" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" id="keptSave">Save list to a file</button>
+      <label class="btn ghost sm" style="cursor:pointer">Load a saved list<input type="file" id="keptLoad" accept=".json"></label>
+      <button class="btn ghost sm" id="lootForget">Forget loot and trader info</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="tune-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.TuneEngine, $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  var money = E.money;
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  // ---- remembered on this PC ----
+  function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("This browser won't remember it. Save the list to a file."); } }
+  var LOOT = get("bb_tune_loot", null);      // { spawn, ai, whenTypes, whenAI, nTypes, nAI }
+  var HID = get("bb_tune_hidden", null);     // { hidden, when, n }
+  var KEPT = get("bb_tune_kept", {});        // cls -> { max, min, sig, when, file, name }
+  var HAND = get("bb_tune_hand", {});        // cls -> { dmg, cap }
+  var STATS = null, statsNote = "";
+  var FILES = [];                            // { name, text, rev, pick: {cls: "goal"|"keep"}, open }
+
+  // ---- item stats ----
+  function loadStatsText(t, from) {
+    try { STATS = E.loadStats(t); statsNote = money(STATS.count) + " items " + from; } catch (e) { statsNote = "Couldn't read the item stats: " + e.message; }
+    reviewAll();
+  }
+  (function fetchStats() {
+    var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
+    (function next(i) {
+      if (i >= urls.length) { statsNote = "Couldn't load them. Drop a data.json in step 1."; drawSources(); return; }
+      fetch(urls[i], { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (t) { loadStatsText(t, "(from the item database)"); }).catch(function () { next(i + 1); });
+    })(0);
+    statsNote = "Loading…"; drawSources();
+  })();
+
+  // ---- reading files ----
+  function readFiles(list) {
+    var arr = Array.prototype.slice.call(list), out = [], left = arr.length;
+    if (!left) return;
+    toast("Reading " + left + " files…");
+    arr.forEach(function (f) {
+      var p = f.webkitRelativePath || f.name;
+      var keep = /\.(json|xml)$/i.test(p) && f.size < 8e6 && !/mapgrouppos|mapgroupproto|mapcluster|cfgeventspawns/i.test(p);
+      if (!keep) { if (--left === 0) ingest(out); return; }
+      f.text().then(function (t) { out.push({ path: p, text: t }); }).catch(function () {}).then(function () { if (--left === 0) ingest(out); });
+    });
+  }
+  function ingest(files) {
+    var K = { market: [], trader: [], loadout: [], types: [], stats: [] };
+    files.forEach(function (f) { var k = E.kindOf(f.path, f.text); if (k) K[k].push(f); });
+    if (K.stats.length) loadStatsText(K.stats[0].text, "(from your data.json)");
+    if (K.types.length || K.loadout.length) {
+      var L = LOOT || { spawn: {}, ai: {} };
+      if (K.types.length) { L.spawn = E.readLoot(K.types.map(function (f) { return f.text; }), []).spawn; L.whenTypes = today(); L.nTypes = K.types.length; }
+      if (K.loadout.length) { L.ai = E.readLoot([], K.loadout.map(function (f) { return f.text; })).ai; L.whenAI = today(); L.nAI = K.loadout.length; }
+      LOOT = L; put("bb_tune_loot", LOOT);
+    }
+    if (K.trader.length) { HID = { hidden: E.readHidden(K.trader.map(function (f) { return f.text; })), when: today(), n: K.trader.length }; put("bb_tune_hidden", HID); }
+    K.market.forEach(function (f) {
+      var name = f.path.split(/[\\/]/).pop();
+      FILES = FILES.filter(function (x) { return x.name !== name; });
+      FILES.push({ name: name, text: f.text, pick: {}, open: false });
+    });
+    FILES.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var bits = [];
+    if (K.market.length) bits.push(K.market.length + " market files");
+    if (K.types.length) bits.push(K.types.length + " types files");
+    if (K.loadout.length) bits.push(K.loadout.length + " AI loadouts");
+    if (K.trader.length) bits.push(K.trader.length + " trader files");
+    toast(bits.length ? "Loaded " + bits.join(", ") : "Nothing useful found in those files");
+    reviewAll();
+  }
+  $("pick").addEventListener("change", function () { readFiles(this.files); this.value = ""; });
+  $("pickFiles").addEventListener("change", function () { readFiles(this.files); this.value = ""; });
+  var drop = $("drop");
+  ["dragover", "dragenter"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault();
+    var items = e.dataTransfer.items, out = [], pending = 0;
+    function walk(entry, path) {
+      pending++;
+      if (entry.isFile) entry.file(function (f) { Object.defineProperty(f, "webkitRelativePath", { value: path + f.name }); out.push(f); done(); }, done);
+      else { var r = entry.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(function (x) { walk(x, path + entry.name + "/"); }); more(); }, done); })(); }
+    }
+    function done() { if (--pending === 0) readFiles(out); }
+    for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en, ""); }
+  });
+  $("clearFiles").onclick = function () { FILES = []; reviewAll(); };
+  window.__tuneIngest = ingest; // for testing
+
+  // ---- review ----
+  function ctx() { return { S: STATS, easy: LOOT ? E.easyFrom(LOOT.spawn, LOOT.ai) : {}, hidden: HID ? HID.hidden : {}, kept: KEPT, hand: HAND }; }
+  function reviewAll() {
+    var c = ctx(); CHK = null;
+    FILES.forEach(function (f) {
+      f.rev = STATS ? E.review(f.name, f.text, c) : null;
+      if (f.rev && f.rev.rows) f.rev.rows.forEach(function (r) { if (r.status === "change" && !f.pick[r.cls]) f.pick[r.cls] = r.estimated ? "keep" : "goal"; });
+    });
+    drawSources(); drawFiles(); drawKept();
+  }
+  function drawSources() {
+    function set(id, ok, html) { var el = $(id); el.className = "src " + (ok === true ? "ok" : ok === false ? "miss" : ""); el.querySelector(".v").innerHTML = html; }
+    set("srcStats", STATS ? true : statsNote === "Loading…" ? null : false, esc(statsNote));
+    if (LOOT && (LOOT.nTypes || LOOT.nAI)) {
+      set("srcLoot", LOOT.nTypes && LOOT.nAI ? true : null,
+        (LOOT.nTypes ? Object.keys(LOOT.spawn).length + " items spawn a lot (" + LOOT.nTypes + " types files, " + LOOT.whenTypes + ")" : "<b>Types files not loaded yet</b>: drop your mission folder") + "<br>" +
+        (LOOT.nAI ? Object.keys(LOOT.ai).length + " items carried by AI (" + LOOT.nAI + " loadouts, " + LOOT.whenAI + ")" : "<b>AI loadouts not loaded yet</b>: drop your ExpansionMod folder"));
+    } else set("srcLoot", false, "<b>Not loaded.</b> Drop your mission folder and ExpansionMod folder once. Without it, common loot isn't made 20% cheaper and many prices come out too high.");
+    set("srcHid", HID ? true : null, HID ? Object.keys(HID.hidden).length + " items hidden (" + HID.n + " trader files, " + HID.when + ")" : "Optional. Drop your ExpansionMod folder (Traders) so hidden items (3) are left alone.");
+  }
+  function pctTxt(p) { return p > 0 ? '<span class="up">+' + p + "%</span>" : '<span class="down">' + p + "%</span>"; }
+  var STATUS_TXT = { ok: '<span class="tag good">at goal</span>', kept: '<span class="tag gold">kept</span>', skip: '<span class="tag">left alone</span>' };
+  var GROUP = "", OPEN = {};
+  var STAT_KEYS = ["Group", "Damage (Health)", "Fire Modes", "Fire Rate (rpm)", "Mag Capacity", "Muzzle Speed (m/s)", "Dispersion", "Recoil Multiplier", "Sway Multiplier", "Length (m)", "Capacity", "Rounds In Box", "Rounds Per Stack", "Speed (m/s)", "Fits Slot", "Recoil Change %", "Sway Change %", "Noise Change %", "Spread Change (MOA)", "Zoom (x)", "Optic Zeroing (m)", "Durability", "Buy Price"];
+  function detailRow(r) {
+    var h = '<tr class="det"><td colspan="6"><b class="small" style="color:var(--brass)">How this price was worked out</b><ul class="small">';
+    (r.info && r.info.length ? r.info : [r.why]).forEach(function (x) { h += "<li>" + esc(x) + "</li>"; });
+    if (r.goal) h += "<li>Goal max <b>" + money(r.goal) + "</b>, min " + money(r.goalMin) + " (about 2% lower). Now " + money(r.max) + " / " + money(r.min) + (r.pct ? " (" + (r.pct > 0 ? "+" : "") + r.pct + "%)" : "") + ".</li>";
+    if (r.status === "ok") h += "<li>Within 4% of the goal, so it counts as done and isn't suggested.</li>";
+    if (r.status === "kept") h += "<li>You kept your own price on " + esc(r.keptWhen || "") + ". It comes back only if its stats or its price change.</li>";
+    if (r.variants) h += "<li>Its " + r.variants + " colour version" + (r.variants === 1 ? "" : "s") + " share this price.</li>";
+    h += "</ul>";
+    if (r.odd && r.odd.length) h += '<div class="note warn small" style="margin:6px 0">Odd stats: ' + r.odd.map(esc).join("; ") + "</div>";
+    if (r.stats) { var st = STAT_KEYS.filter(function (k) { return r.stats[k] !== undefined && r.stats[k] !== ""; }); if (st.length) h += '<div class="st">' + st.map(function (k) { return "<span>" + esc(k) + ": <b>" + esc(r.stats[k]) + "</b></span>"; }).join("") + '<span class="muted">(Buy Price is from the item database, ' + esc(STATS && STATS.built || "") + ")</span></div>"; }
+    return h + "</td></tr>";
+  }
+  function drawFiles() {
+    var on = FILES.length > 0;
+    $("cardFiles").style.display = on ? "" : "none"; $("cardOut").style.display = on ? "" : "none"; $("cardChk").style.display = on ? "" : "none";
+    if (!on) return;
+    if (!STATS) { $("files").innerHTML = '<div class="note warn">Waiting for the item stats…</div>'; return; }
+    var T = { change: 0, need: 0, ok: 0, kept: 0, skip: 0 }, G = {}, showDone = $("showDone").checked, q = $("q").value.trim().toLowerCase();
+    var loud = [], quiet = [];
+    FILES.forEach(function (f, fi) {
+      if (!f.rev || f.rev.error) { loud.push({ w: 0, h: '<div class="file"><div class="fh"><b>' + esc(f.name) + '</b><span class="chip n">' + esc(f.rev ? f.rev.error : "not read") + "</span></div></div>" }); return; }
+      Object.keys(f.rev.byGroup).forEach(function (g) { var x = G[g] = G[g] || 0; G[g] += f.rev.byGroup[g].change + f.rev.byGroup[g].need; });
+      var all = f.rev.rows.filter(function (r) { return !GROUP || r.group === GROUP; });
+      var c = { change: 0, need: 0, ok: 0, kept: 0, skip: 0 }; all.forEach(function (r) { c[r.status]++; });
+      Object.keys(T).forEach(function (k) { T[k] += c[k]; });
+      var covered = c.change + c.need + c.ok + c.kept;
+      if (!covered) { if (!GROUP) quiet.push(f.name); return; }
+      var rows = all.filter(function (r) {
+        if (q && (r.cls + " " + r.name).toLowerCase().indexOf(q) < 0) return false;
+        return showDone || r.status === "change" || r.status === "need";
+      });
+      if (q && !rows.length) return;
+      var open = f.open || (q && rows.length);
+      var gch = Object.keys(f.rev.byGroup).filter(function (g) { var x = f.rev.byGroup[g]; return x.change + x.need; }).map(function (g) { var x = f.rev.byGroup[g]; return g + " " + (x.change + x.need); });
+      var h = '<div class="file' + (open ? " open" : "") + '" data-f="' + fi + '"><div class="fh"><span class="arr">&#9654;</span><b>' + esc(f.name) + "</b>" +
+        (c.change ? '<span class="chip c">' + c.change + " to change</span>" : "") + (c.need ? '<span class="chip n">' + c.need + " need a hand</span>" : "") +
+        '<span class="chip g">' + c.ok + " at goal</span>" + (c.kept ? '<span class="chip">' + c.kept + " kept</span>" : "") + (c.skip ? '<span class="chip">' + c.skip + " left alone</span>" : "") +
+        (!GROUP && gch.length > 1 ? '<span class="small muted">(' + gch.join(", ") + ")</span>" : "") + "</div>";
+      h += '<div class="fb">';
+      if (!rows.length) h += '<p class="small muted">' + (c.change || c.need ? "Nothing matches." : "Everything here is at goal or kept. Tick the box above to see them.") + "</p>";
+      else {
+        h += '<p class="small muted" style="margin:6px 0">Click an item name to see exactly how its price was worked out.</p><div style="overflow-x:auto"><table><tr><th>Item</th><th>Now</th><th>Goal</th><th></th><th>Why</th><th>Pick</th></tr>';
+        rows.forEach(function (r) {
+          var tags = '<span class="tag">' + esc(r.sub || r.kind) + "</span>" + (r.estimated ? '<span class="tag warn">ESTIMATED</span>' : "") + (r.pct !== undefined && Math.abs(r.pct) >= 40 && r.status === "change" ? '<span class="tag warn">big change</span>' : "") + (r.odd && r.odd.length ? '<span class="tag warn">odd stats</span>' : "") + (r.variants ? '<span class="tag">+' + r.variants + " colours</span>" : "") + (r.reask ? '<span class="tag gold">' + esc(r.reask) + "</span>" : "");
+          var pick = "";
+          if (r.status === "change") {
+            var p = f.pick[r.cls];
+            pick = '<span class="seg" data-cls="' + esc(r.cls) + '"><button data-v="goal" class="' + (p === "goal" ? "on" : "") + '">Use goal</button><button data-v="keep" class="' + (p === "keep" ? "on" : "") + '">Keep mine</button></span>';
+          } else if (r.status === "need") {
+            pick = '<span class="small">Damage <input type="number" class="hDmg" data-cls="' + esc(r.cls) + '" value="' + (r.needDmg || "") + '" placeholder="e.g. 150" style="width:80px"> Rounds <input type="number" class="hCap" data-cls="' + esc(r.cls) + '" value="' + (r.needCap || "") + '" style="width:64px"> <button class="btn ghost sm hGo" data-cls="' + esc(r.cls) + '">Price it</button></span>';
+          } else if (r.status === "kept") pick = '<button class="btn ghost sm unkeep" data-cls="' + esc(r.cls) + '">Suggest again</button>';
+          else pick = STATUS_TXT[r.status] || "";
+          if (HAND[r.cls.toLowerCase()] && r.status !== "need") pick += ' <button class="btn ghost sm unhand" data-cls="' + esc(r.cls) + '" title="Forget the damage and rounds you typed">Undo hand price</button>';
+          var key = f.name + "|" + r.cls;
+          h += '<tr><td class="nm" data-k="' + esc(key) + '"><b>' + esc(r.name) + '</b><div class="cls">' + esc(r.cls) + "</div>" + tags + '</td><td class="num">' + money(r.max) + '<div class="cls">min ' + money(r.min) + "</div></td>" +
+            '<td class="num">' + (r.goal ? "<b>" + money(r.goal) + '</b><div class="cls">min ' + money(r.goalMin) + "</div>" : "") + '</td><td class="num">' + (r.goal && r.status !== "ok" ? pctTxt(r.pct) : "") + "</td>" +
+            '<td class="why">' + esc(r.why) + (r.status === "need" ? '<div class="small">Type the damage per round (9x19 40, 5.56 110, .308 150, .338 600, .408 1200, 12.7x55 1800, .50 2000) and the mag size.</div>' : "") + "</td><td>" + pick + "</td></tr>";
+          if (OPEN[key]) h += detailRow(r);
+        });
+        h += "</table></div>";
+      }
+      var nPick = f.rev.rows.filter(function (r) { return r.status === "change" && f.pick[r.cls] === "goal"; }).length;
+      h += '<div class="row" style="margin-top:10px"><button class="btn sm mk" ' + (nPick ? "" : "disabled") + ">Make this file (" + nPick + " price" + (nPick === 1 ? "" : "s") + ")</button>" +
+        (c.change ? '<button class="btn ghost sm allGoal">All to goal</button><button class="btn ghost sm allKeep">Keep all mine</button>' : "") + '</div><div class="outbox"></div>';
+      h += "</div></div>";
+      loud.push({ w: c.change + c.need ? 1 : 0, h: h, f: f });
+    });
+    $("totals").innerHTML = '<span class="chip c">' + T.change + " to change</span>" + (T.need ? '<span class="chip n">' + T.need + " need a hand</span>" : "") + '<span class="chip g">' + T.ok + " at goal</span>" + '<span class="chip">' + T.kept + " kept</span>" + '<span class="chip">' + T.skip + " left alone</span>" + '<span class="small muted">in ' + FILES.length + " files" + (GROUP ? " (" + GROUP.toLowerCase() + " only)" : "") + "</span>";
+    Array.prototype.forEach.call($("grp").querySelectorAll("button"), function (b) { var g = b.getAttribute("data-g"); b.classList.toggle("on", g === GROUP); b.textContent = (g || "All") + (g && G[g] ? " (" + G[g] + ")" : ""); });
+    $("files").innerHTML = loud.sort(function (a, b) { return b.w - a.w; }).map(function (x) { return x.h; }).join("") || '<p class="small muted">Nothing in the loaded files for this.</p>';
+    $("quietFiles").style.display = quiet.length ? "" : "none";
+    $("quietFiles").querySelector("summary").textContent = quiet.length + " files with no guns, mags, ammo or attachments (left alone)";
+    $("quietList").innerHTML = quiet.map(esc).join("<br>");
+    var nz = FILES.filter(function (f) { return f.rev && f.rev.rows && f.rev.rows.some(function (r) { return r.status === "change" && f.pick[r.cls] === "goal"; }); }).length;
+    $("zipAll").disabled = !nz; $("zipNote").textContent = nz ? nz + " file" + (nz === 1 ? "" : "s") + " with changes" : "No changes picked yet";
+    drawChecks();
+  }
+  $("grp").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; GROUP = b.getAttribute("data-g"); drawFiles(); });
+
+  // ---- problems across all files ----
+  var CHK = null;
+  var CHECKS = [
+    ["broken", "Builds that break a gun", "For each gun sold, the steadiest part of each kind (handguard, stock, grip, bipod, muzzle) is put on together. The parts multiply: -50%, -30% and -20% leave 28% of the recoil. Red: 20% or less of normal recoil or sway is left (or the gun itself is already that steady). Amber: 30% or less. This is the best possible case: if two of the parts can't go on at the same time, it's a bit less. Prices can't fix a stat. Your options: price the worst parts high, stop selling them, or change the stat in an override mod (like your NVG fix)."],
+    ["odd", "Attachments with odd stats", "A single part that cuts recoil or sway by 70% or more, makes a gun silent, or has a value far outside everything else (usually a typo in the mod)."],
+    ["variants", "Colours that aren't the same item", "A colour version shares its parent's price and trader slot. These have different stats from their parent, so they're priced wrong. Give them their own entry."],
+    ["dup", "Items listed more than once", "The same item in two files (or twice in one, or as its own entry and as a colour). Expansion uses one of them and you can't be sure which. Keep one."],
+    ["noMag", "Guns sold with no mag for sale", "Players can buy the gun but not a single mag for it. Only means something if you loaded your whole Market folder."],
+    ["noAmmo", "Guns sold with no ammo for sale", "No round that fits it is sold. Only means something if you loaded your whole Market folder."],
+    ["unused", "Mags and rounds for guns nobody sells", "Nothing they fit is sold, so they're only useful with looted guns. Fine if that's on purpose."],
+    ["loops", "Buy a box, sell the rounds", "Buying the box and selling the loose rounds pays more than the box costs. Using the goal prices for both fixes it."],
+    ["minmax", "Price problems", "Min above max, or a price of 0."]
+  ];
+  function drawChecks() {
+    if (!STATS || !FILES.length) return;
+    if (!CHK) CHK = E.fileChecks(STATS, FILES.map(function (f) { return { name: f.name, text: f.text }; }), ctx());
+    var h = "";
+    CHECKS.forEach(function (c) {
+      var L = CHK[c[0]] || [], bad = c[0] === "broken" ? L.some(function (x) { return x.level === "bad"; }) : L.length && /odd|loops|minmax|variants/.test(c[0]);
+      h += '<details class="ck' + (bad ? " bad" : "") + '"' + (L.length && L.length < 6 && bad ? " open" : "") + '><summary><span class="cnt">' + L.length + "</span>" + esc(c[1]) + "</summary><p class=\"muted\">" + esc(c[2]) + "</p>";
+      if (!L.length) h += '<p class="small"><span class="tag good">none found</span></p>';
+      else if (c[0] === "broken") {
+        h += '<div style="overflow-x:auto"><table><tr><th>Gun</th><th>Recoil left</th><th>Sway left</th><th>Gun on its own</th><th>Best parts</th></tr>' + L.map(function (x) {
+          return "<tr><td><b>" + esc(x.name) + '</b><div class="cls">' + esc(x.cls) + "</div>" + (x.level === "bad" ? '<span class="tag warn">breaks it</span>' : '<span class="tag gold">very steady</span>') + '</td><td class="num ' + (x.recoilLeft <= 20 ? "up" : "") + '">' + x.recoilLeft + '%</td><td class="num ' + (x.swayLeft <= 20 ? "up" : "") + '">' + x.swayLeft + '%</td><td class="small">recoil x' + (x.gunRecoil === null ? "1" : x.gunRecoil) + ", sway x" + (x.gunSway === null ? "1" : x.gunSway) + (x.why.length ? "<br>" + esc(x.why.join("; ")) : "") + '</td><td class="small">' + esc(x.parts.join(", ") || "none") + "</td></tr>";
+        }).join("") + "</table></div>";
+      } else h += "<ul>" + L.slice(0, 300).map(function (x) { return "<li>" + (x.file ? '<span class="cls">' + esc(x.file) + "</span> " : "") + esc(x.txt) + (x.cls && x.txt.indexOf(x.cls) < 0 ? ' <span class="cls">' + esc(x.cls) + "</span>" : "") + "</li>"; }).join("") + (L.length > 300 ? "<li>… and " + (L.length - 300) + " more in the report</li>" : "") + "</ul>";
+      h += "</details>";
+    });
+    $("checks").innerHTML = h;
+  }
+  $("report").onclick = function () {
+    var L = ["BRAZZ & BLOOD - GOAL PRICES REPORT - " + today(), "=".repeat(44), "", "Item stats: " + statsNote, "Files: " + FILES.length, ""];
+    L.push("SUGGESTED CHANGES", "-----------------");
+    FILES.forEach(function (f) {
+      if (!f.rev || !f.rev.rows) return;
+      var rows = f.rev.rows.filter(function (r) { return r.status === "change" || r.status === "need" || r.status === "kept"; }); if (!rows.length) return;
+      L.push("", f.name);
+      rows.forEach(function (r) {
+        L.push("  " + r.name + " (" + r.cls + ") [" + (r.sub || r.kind) + "]  now " + money(r.max) + " / " + money(r.min) + (r.goal ? "  goal " + money(r.goal) + " / " + money(r.goalMin) + " (" + (r.pct > 0 ? "+" : "") + r.pct + "%)" : "") + (r.status === "kept" ? "  KEPT" : r.status === "need" ? "  NEEDS A HAND PRICE" : f.pick[r.cls] === "keep" ? "  you picked: keep mine" : ""));
+        (r.info && r.info.length ? r.info : [r.why]).forEach(function (x) { L.push("      - " + x); });
+        (r.odd || []).forEach(function (x) { L.push("      ! " + x); });
+      });
+    });
+    L.push("", "", "PROBLEMS FOUND", "--------------");
+    CHECKS.forEach(function (c) {
+      var X = (CHK && CHK[c[0]]) || []; L.push("", c[1] + ": " + X.length, "  " + c[2]);
+      X.forEach(function (x) { L.push(c[0] === "broken" ? "  " + (x.level === "bad" ? "[BREAKS IT] " : "[very steady] ") + x.name + " (" + x.cls + "): " + x.recoilLeft + "% recoil left, " + x.swayLeft + "% sway left. Parts: " + (x.parts.join(", ") || "none") + (x.why.length ? ". " + x.why.join("; ") : "") : "  " + (x.file ? x.file + ": " : "") + x.txt); });
+    });
+    L.push("", "", "LEFT ALONE", "----------");
+    FILES.forEach(function (f) { if (!f.rev || !f.rev.rows) return; f.rev.rows.filter(function (r) { return r.status === "skip"; }).forEach(function (r) { L.push("  " + f.name + ": " + r.name + " (" + r.cls + "): " + r.why); }); });
+    saveBlob("BRAZZ_goal_prices_report_" + today() + ".txt", new Blob([L.join("\r\n")], { type: "text/plain" }));
+  };
+  $("showDone").onchange = drawFiles; $("q").oninput = drawFiles;
+
+  // ---- clicks in the file list ----
+  $("files").addEventListener("click", function (e) {
+    var fe = e.target.closest(".file"); if (!fe) return;
+    var f = FILES[+fe.getAttribute("data-f")];
+    if (e.target.closest(".fh")) { f.open = !fe.classList.contains("open"); fe.classList.toggle("open"); return; }
+    var nm = e.target.closest(".nm"); if (nm) { var k = nm.getAttribute("data-k"); OPEN[k] = !OPEN[k]; drawFiles(); return; }
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.parentNode.classList.contains("seg")) { setPick(f, b.parentNode.getAttribute("data-cls"), b.getAttribute("data-v")); drawFiles(); return; }
+    if (b.classList.contains("allGoal") || b.classList.contains("allKeep")) {
+      f.rev.rows.forEach(function (r) { if (r.status === "change") setPick(f, r.cls, b.classList.contains("allGoal") ? "goal" : "keep"); }); drawFiles(); return;
+    }
+    if (b.classList.contains("unkeep")) { delete KEPT[b.getAttribute("data-cls").toLowerCase()]; put("bb_tune_kept", KEPT); f.pick[b.getAttribute("data-cls")] = "goal"; reviewAll(); return; }
+    if (b.classList.contains("unhand")) { delete HAND[b.getAttribute("data-cls").toLowerCase()]; put("bb_tune_hand", HAND); reviewAll(); return; }
+    if (b.classList.contains("hGo")) {
+      var cls = b.getAttribute("data-cls"), tr = b.closest("tr");
+      var dmg = +tr.querySelector(".hDmg").value, cap = +tr.querySelector(".hCap").value;
+      if (!(dmg > 0 && cap > 0)) { toast("Type the damage per round and the mag size"); return; }
+      HAND[cls.toLowerCase()] = { dmg: dmg, cap: cap }; put("bb_tune_hand", HAND); f.pick[cls] = "goal"; reviewAll(); return;
+    }
+    if (b.classList.contains("mk")) { makeFile(f, fe.querySelector(".outbox")); return; }
+    if (b.classList.contains("cp")) { copyText(f.out.text.replace(/^﻿/, "")); return; }
+    if (b.classList.contains("dl")) { saveBlob(f.name, new Blob([f.out.text], { type: "application/json" })); return; }
+  });
+  function setPick(f, cls, v) {
+    f.pick[cls] = v;
+    var r = f.rev.rows.filter(function (x) { return x.cls === cls; })[0], k = cls.toLowerCase();
+    if (v === "keep" && r) KEPT[k] = { max: r.max, min: r.min, sig: r.sig, when: today(), file: f.name, name: r.name, goal: r.goal };
+    else if (KEPT[k] && KEPT[k].max === (r && r.max)) delete KEPT[k];
+    put("bb_tune_kept", KEPT); drawKept();
+  }
+  function changesFor(f) {
+    var ch = {}, list = [];
+    f.rev.rows.forEach(function (r) { if (r.status === "change" && f.pick[r.cls] === "goal") { ch[r.cls] = { max: r.goal, min: r.goalMin }; list.push(r); } });
+    return { ch: ch, list: list };
+  }
+  function build(f) {
+    var c = changesFor(f), res = E.applyPrices(f.text, c.ch), probs = E.verify(f.text, res.text);
+    var bad = Object.keys(res.result).filter(function (k) { return res.result[k] !== "ok"; }).map(function (k) { return k + ": " + res.result[k]; });
+    return { text: res.text, list: c.list, problems: probs.concat(bad) };
+  }
+  function makeFile(f, box) {
+    var o = build(f); f.out = o;
+    var h = '<div class="out">';
+    if (o.problems.length) h += '<div class="note warn"><b>Something didn\'t look right, so check before using:</b><br>' + o.problems.map(esc).join("<br>") + "</div>";
+    else h += '<div class="small"><span class="tag good">checked</span> Still valid, same items, only ' + o.list.length + " price" + (o.list.length === 1 ? "" : "s") + " changed, min never above max.</div>";
+    h += '<div class="small muted" style="margin:6px 0">' + o.list.map(function (r) { return esc(r.name) + ": " + money(r.max) + " &rarr; <b>" + money(r.goal) + "</b>"; }).join("<br>") + "</div>";
+    h += '<div class="row"><button class="btn sm cp">Copy file text</button><button class="btn ghost sm dl">Download ' + esc(f.name) + "</button></div>";
+    h += '<textarea readonly>' + esc(o.text.replace(/^﻿/, "")) + "</textarea></div>";
+    box.innerHTML = h;
+  }
+  function copyText(t) {
+    function fallback() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied. Paste it over the whole file."); } catch (e) { toast("Couldn't copy: select the text box and copy"); } ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("Copied. Paste it over the whole file."); }, fallback); else fallback();
+  }
+  function saveBlob(name, blob) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  $("zipAll").onclick = function () {
+    var files = [], readme = ["GOAL PRICES - " + today(), "=".repeat(28), "", "Only the Max and Min price lines of these items changed.", "Sell %, stock, variants and everything else are exactly as they were.", ""], probs = 0;
+    FILES.forEach(function (f) {
+      if (!f.rev || !f.rev.rows) return;
+      var o = build(f); if (!o.list.length) return;
+      if (o.problems.length) probs++;
+      files.push({ path: "SERVER FILES (ExpansionMod - Market)/" + f.name, text: o.text });
+      readme.push(f.name + (o.problems.length ? "   (CHECK: " + o.problems.join("; ") + ")" : ""));
+      o.list.forEach(function (r) { readme.push("  " + r.name + " (" + r.cls + "): " + money(r.max) + " / " + money(r.min) + "  ->  " + money(r.goal) + " / " + money(r.goalMin)); });
+      readme.push("");
+    });
+    if (!files.length) { toast("No changes picked"); return; }
+    readme.push("INSTALL (each server)", "1. Stop the server.", "2. Back up the files above from ExpansionMod\\Market.", "3. Copy the new files in, replacing them.", "4. Start the server.");
+    files.unshift({ path: "READ ME FIRST.txt", text: readme.join("\r\n") });
+    saveBlob("BRAZZ_goal_prices_" + today() + ".zip", new Blob(E.zip(files), { type: "application/zip" }));
+    toast(probs ? "Downloaded. " + probs + " file(s) need a check: see the READ ME" : "Downloaded " + (files.length - 1) + " files");
+  };
+
+  // ---- kept list ----
+  function drawKept() {
+    var ks = Object.keys(KEPT).sort();
+    if (!ks.length) { $("keptList").innerHTML = '<p class="small muted" style="margin:0">None yet. Pick <b>Keep mine</b> on an item to keep its price.</p>'; return; }
+    $("keptList").innerHTML = '<div style="overflow-x:auto"><table><tr><th>Item</th><th>Kept at</th><th>Goal then</th><th>File</th><th>Since</th><th></th></tr>' + ks.map(function (k) {
+      var x = KEPT[k];
+      return "<tr><td><b>" + esc(x.name || k) + '</b><div class="cls">' + esc(k) + '</div></td><td class="num">' + money(x.max) + '</td><td class="num">' + (x.goal ? money(x.goal) : "") + '</td><td class="small">' + esc(x.file || "") + '</td><td class="small">' + esc(x.when || "") + '</td><td><button class="btn ghost sm" data-k="' + esc(k) + '">Forget</button></td></tr>';
+    }).join("") + "</table></div>";
+  }
+  $("keptList").addEventListener("click", function (e) { var b = e.target.closest("button[data-k]"); if (!b) return; delete KEPT[b.getAttribute("data-k")]; put("bb_tune_kept", KEPT); reviewAll(); });
+  $("keptSave").onclick = function () { saveBlob("BRAZZ_kept_prices_" + today() + ".json", new Blob([JSON.stringify({ kept: KEPT, hand: HAND }, null, 2)], { type: "application/json" })); };
+  $("keptLoad").addEventListener("change", function () {
+    var f = this.files[0]; this.value = ""; if (!f) return;
+    f.text().then(function (t) {
+      var o = JSON.parse(t); if (!o.kept) throw 0;
+      Object.keys(o.kept).forEach(function (k) { KEPT[k] = o.kept[k]; }); Object.keys(o.hand || {}).forEach(function (k) { HAND[k] = o.hand[k]; });
+      put("bb_tune_kept", KEPT); put("bb_tune_hand", HAND); toast("Loaded " + Object.keys(o.kept).length + " kept prices"); reviewAll();
+    }).catch(function () { toast("That isn't a saved kept list"); });
+  });
+  $("lootForget").onclick = function () { LOOT = null; HID = null; try { localStorage.removeItem("bb_tune_loot"); localStorage.removeItem("bb_tune_hidden"); } catch (e) {} reviewAll(); toast("Forgot the loot and trader info"); };
+  drawSources(); drawKept();
+})();
+</script>
+</body>
+</html>
