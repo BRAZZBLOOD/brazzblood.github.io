@@ -133,7 +133,7 @@
     if (/50 ?bmg|\.50 ?cal/.test(x)) return "50";
     if (/12\.?7x55|127x55/.test(x)) return "127";
     if (/408/.test(x)) return "408";
-    if (/^338$|338 lapua/.test(x)) return "338";
+    if (/^\.?338( lm)?$|338 lapua/.test(x)) return "338";
     return null;
   }
   function vals(g) {
