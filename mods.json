@@ -1,33 +1,47 @@
 {
- "generated": 1796895822,
+ "generated": 1797400705,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1796895822,
+   "checked": 1797400705,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 1,
+   "players": 4,
    "maxPlayers": 40,
-   "modCount": 37
+   "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
-   "ok": true,
+   "ok": false,
    "checked": 1796895822,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
    "players": 0,
    "maxPlayers": 40,
-   "modCount": 38
+   "modCount": 38,
+   "lastError": "no mods in reply: Timeout has occurred",
+   "failedAt": 1797400705
   }
  },
  "mods": [
   {
+   "id": "3503947247",
+   "name": "BRAZZ & BLOOD DONOR PACK",
+   "title": "BRAZZ & BLOOD DONOR PACK",
+   "updated": 1797379594,
+   "size": 1234697904,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
    "id": "3845023915",
    "name": "BRAZZ_Theft_logger",
    "title": "BRAZZ_Theft_logger",
-   "updated": 1796523153,
-   "size": 327254,
+   "updated": 1797377698,
+   "size": 433107,
    "servers": [
+    "S1",
     "S2"
    ]
   },
@@ -37,17 +51,6 @@
    "title": "DayZ-Expansion-Bundle",
    "updated": 1796394784,
    "size": 2830181464,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "3503947247",
-   "name": "BRAZZ & BLOOD DONOR PACK",
-   "title": "BRAZZ & BLOOD DONOR PACK",
-   "updated": 1796340963,
-   "size": 1223812842,
    "servers": [
     "S1",
     "S2"
@@ -440,6 +443,26 @@
   }
  ],
  "changes": [
+  {
+   "t": 1797379594,
+   "type": "updated",
+   "id": "3503947247",
+   "name": "BRAZZ & BLOOD DONOR PACK",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "t": 1797377698,
+   "type": "updated",
+   "id": "3845023915",
+   "name": "BRAZZ_Theft_logger",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1796703979,
    "type": "added",
