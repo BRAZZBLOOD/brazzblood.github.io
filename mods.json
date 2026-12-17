@@ -1,21 +1,21 @@
 {
- "generated": 1797466169,
+ "generated": 1797536745,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1797466169,
+   "checked": 1797536745,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 3,
+   "players": 0,
    "maxPlayers": 40,
    "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1797466169,
+   "checked": 1797536745,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 1,
+   "players": 4,
    "maxPlayers": 40,
    "modCount": 38
   }
@@ -25,8 +25,8 @@
    "id": "2443122116",
    "name": "SNAFU Weapons",
    "title": "SNAFU Weapons",
-   "updated": 1797451372,
-   "size": 3661966262,
+   "updated": 1797526498,
+   "size": 3661933962,
    "servers": [
     "S1",
     "S2"
@@ -441,6 +441,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1797526498,
+   "type": "updated",
+   "id": "2443122116",
+   "name": "SNAFU Weapons",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1797451372,
    "type": "updated",
