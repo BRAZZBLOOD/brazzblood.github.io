@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead drop spots · BRAZZ &amp; BLOOD Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  input[type=text], textarea { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; width: 100%; }
+  textarea { min-height: 190px; resize: vertical; line-height: 1.5; }
+  input.num { width: 130px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--brass-dim); }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 7px 14px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .mapbox { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #1a1b17; cursor: crosshair; touch-action: none; user-select: none; }
+  .stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+  .stage img, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .mctl { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .mctl button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: rgba(13,12,10,.85); color: var(--brass); font-size: 18px; cursor: pointer; }
+  .mxy { position: absolute; left: 8px; top: 8px; background: rgba(13,12,10,.85); border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .mhint { position: absolute; left: 8px; bottom: 8px; background: rgba(13,12,10,.75); border-radius: 6px; padding: 2px 8px; font-size: 12px; color: var(--muted); }
+  .checks { list-style: none; padding: 0; margin: 8px 0 0; }
+  .checks li { padding: 6px 10px 6px 30px; position: relative; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .checks li::before { position: absolute; left: 8px; top: 6px; font-weight: 700; }
+  .checks li.ok::before { content: "\2713"; color: var(--good); }
+  .checks li.warn::before { content: "!"; color: var(--brass); left: 12px; }
+  .checks li.bad::before { content: "\2715"; color: var(--blood-bright); }
+  .checks li.bad { color: #f0a49e; }
+  .preview { background: #313338; color: #dbdee1; border-radius: 8px; padding: 12px 14px; font: 15px/1.45 "gg sans", "Noto Sans", Inter, sans-serif; white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }
+  .preview .sv { color: #949ba4; font-size: 12px; display: block; margin-bottom: 6px; }
+  .count { font-size: 12px; color: var(--muted); text-align: right; margin-top: 3px; }
+  .count.over { color: var(--blood-bright); }
+  .where { display: inline-block; background: var(--panel2); border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .scroll { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .copy { cursor: pointer; }
+  .flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--brass); color: #17130a; padding: 8px 16px; border-radius: 999px; font-weight: 600; display: none; z-index: 9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Dead drop <span>spots</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">Make a new hiding spot for the BRAZZ Dead Drop mod: click the map, write the riddle, download one folder, drop it into <code>Locations/</code>. Everything stays on your PC. This page never saves or uploads spots, so close the tab and they're gone from here.</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Your spots (optional, recommended)</h2>
+    <p class="small" style="margin:0 0 10px">Pick your <b>Locations</b> folder (in the server profile: <code>BRAZZ_DeadDrop/Locations</code>), or the whole <code>BRAZZ_DeadDrop</code> folder. The page then knows the next free number, shows your spots on the map and warns if a new spot is too close to one. Chrome asks to upload: click <b>Upload</b>. Nothing leaves your PC.</p>
+    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Numbering starts at 41 (after the 40 default spots).</span></div>
+    <div id="spotList"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Where is it?</h2>
+    <div class="two">
+      <div>
+        <div class="mapbox" id="map">
+          <div class="stage" id="stage">
+            <img src="map-poi.jpg" alt="Deer Isle map">
+            <svg id="ov" viewBox="0 0 16384 16384" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="mxy" id="mxy">X &mdash; · Z &mdash;</div>
+          <div class="mctl"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button><button id="zfit" title="Whole map" style="font-size:15px">&#x2922;</button></div>
+          <div class="mhint">Scroll to zoom · drag to move · click to set the spot</div>
+        </div>
+      </div>
+      <div>
+        <p class="small" style="margin:0">Click the map, or type the numbers. Two numbers = <b>X</b> then <b>Z</b> (iZurvive shows them like this). Three numbers from the game or an admin tool = X, height, Z, and the height is dropped. Zoom right in for the exact spot, then check it in game.</p>
+        <label class="f">Paste coordinates</label>
+        <div class="row"><input type="text" id="paste" placeholder="e.g. 5247.36 12361.9   or   5247 31 12361" style="flex:1;min-width:200px"><button class="btn sm" id="useP">Use</button></div>
+        <div class="row" style="margin-top:4px">
+          <div><label class="f">X (east)</label><input type="text" class="num" id="x"></div>
+          <div><label class="f">Z (north)</label><input type="text" class="num" id="z"></div>
+        </div>
+        <p style="margin:12px 0 4px" id="whereLine" class="small muted">No spot yet.</p>
+        <p class="small" style="margin:0" id="xamLine"></p>
+        <label class="f">Hiding style</label>
+        <div class="pill"><label><input type="radio" name="style" value="Buried" checked><span>Buried</span></label><label><input type="radio" name="style" value="Visible"><span>Visible</span></label></div>
+        <p class="small muted" style="margin:6px 0 0" id="styleNote">Buried: an underground stash, dug up with a shovel. All 40 default spots are buried.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Name and riddle</h2>
+    <div class="two">
+      <div>
+        <label class="f">Spot name (only admins see it, in logs and reports)</label>
+        <input type="text" id="name" placeholder="e.g. Swanville Crate Yard" maxlength="60">
+        <label class="f">Folder name (made from the number and name; you can edit it)</label>
+        <input type="text" id="folder" spellcheck="false">
+        <label class="f">Riddle (what players read)</label>
+        <textarea id="riddle" placeholder="Describe the place without naming it: the part of the map, a landmark nearby, what you see standing there. 4 to 10 short lines is plenty. Use **word** for bold."></textarea>
+        <div class="count" id="count">0 characters</div>
+        <div class="note small" style="margin-top:8px">Don't write "bring a shovel" (the mod adds it to buried drops) and don't write hints 2 and 3 (they're automatic map circles). No pings. Check compass words against the map: the middle of the map is X 8192, Z 8192.</div>
+      </div>
+      <div>
+        <h3 style="margin-top:12px">What players see</h3>
+        <div class="preview" id="prev"><span class="sv">Discord preview</span><span class="muted">Your riddle shows here.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Check and download</h2>
+    <ul class="checks" id="checks"></ul>
+    <div class="row" style="margin-top:14px"><button class="btn" id="dl" disabled>Download spot (.zip)</button><button class="btn ghost sm" id="newSpot">Start a new spot</button><span class="small muted" id="dlMsg"></span></div>
+    <details class="note" style="margin-top:16px">
+      <summary style="cursor:pointer;font-weight:600">Put it on the server and test it</summary>
+      <ol class="small" style="margin:8px 0 0;padding-left:20px">
+        <li>Unzip. Copy the folder <b id="tf1">(your folder)</b> into <code>BRAZZ_DeadDrop/Locations/</code> on each server (test first).</li>
+        <li>Turn on Test Mode: <code>Settings/0_Test_Mode/Test_Mode.json</code>, set <code>"Test_Mode_On": 1</code>, restart.</li>
+        <li>In the <code>BRAZZ_DeadDrop</code> folder make an empty file named <code class="copy" id="tf2" title="Click to copy">TEST_DROP_(folder).txt</code> (click to copy the name). Within about 15 seconds a test drop starts there. Test posts go to the admin channel only.</li>
+        <li>Go there and dig (or open it, if Visible). Then set <code>"Test_Mode_On": 0</code> and restart.</li>
+        <li>If it doesn't start, <code>Logs/DeadDrop.log</code> says why (typo, spot turned off, X and Z missing).</li>
+      </ol>
+    </details>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+(function () {
+  var W = 16384, MID = 8192;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function flash(t) { var f = $("flash"); f.textContent = t; f.style.display = "block"; clearTimeout(flash.t); flash.t = setTimeout(function () { f.style.display = "none"; }, 1600); }
+
+  // ---------- state ----------
+  var spots = [];          // loaded + made this session: {folder, name, x, z, on, made}
+  var cur = { x: null, z: null };
+  var folderEdited = false;
+
+  // ---------- load the Locations folder (read only, in the browser) ----------
+  $("pick").onchange = function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    var jobs = [], bad = [];
+    files.forEach(function (f) {
+      var p = (f.webkitRelativePath || f.name).split("/");
+      if (p[p.length - 1] !== "Location.json" || p.length < 2) return;
+      var folder = p[p.length - 2];
+      if (folder.charAt(0) === "_") return;
+      jobs.push(f.text().then(function (t) {
+        try {
+          var j = JSON.parse(t.replace(/^\uFEFF/, ""));
+          spots = spots.filter(function (s) { return s.folder !== folder; });
+          spots.push({ folder: folder, name: j.BB_Spot_Name || folder, x: +j.Position_X || 0, z: +j.Position_Z || 0, on: +j.BB_Spot_Enabled !== 0 });
+        } catch (e) { bad.push(folder); }
+      }));
+    });
+    this.value = "";
+    Promise.all(jobs).then(function () {
+      if (!jobs.length) { $("spotMsg").textContent = "No Location.json files found there. Pick the Locations folder inside BRAZZ_DeadDrop."; return; }
+      showSpots(bad);
+      if (!folderEdited) makeFolder();
+      update();
+    });
+  };
+  $("clearSpots").onclick = function () { spots = spots.filter(function (s) { return s.made; }); showSpots([]); if (!folderEdited) makeFolder(); update(); };
+
+  function showSpots(bad) {
+    var loaded = spots.filter(function (s) { return !s.made; });
+    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Numbering starts at 41 (after the 40 default spots)."; $("spotList").innerHTML = ""; drawOverlay(); return; }
+    var usable = loaded.filter(function (s) { return s.on && (s.x || s.z); }).length;
+    $("spotMsg").innerHTML = "<b>" + loaded.length + "</b> spots read (" + usable + " in use)" + (spots.length > loaded.length ? ", plus <b>" + (spots.length - loaded.length) + "</b> made here" : "") + ". Next number: <b>" + pad(nextNum()) + "</b>.";
+    var h = bad.length ? "<div class='note warn small'>These have a typo in Location.json, so the mod skips them too: <b>" + bad.map(esc).join(", ") + "</b></div>" : "";
+    h += "<div class='scroll'><table><tr><th>Folder</th><th>Name</th><th>X</th><th>Z</th><th></th></tr>" + spots.slice().sort(function (a, b) { return a.folder.localeCompare(b.folder); }).map(function (s) {
+      var st = s.made ? "made here" : !s.on ? "turned off" : !(s.x || s.z) ? "no X/Z" : "";
+      return "<tr><td>" + esc(s.folder) + "</td><td>" + esc(s.name) + "</td><td>" + Math.round(s.x) + "</td><td>" + Math.round(s.z) + "</td><td class='small muted'>" + st + "</td></tr>";
+    }).join("") + "</table></div>";
+    $("spotList").innerHTML = h;
+    drawOverlay();
+  }
+
+  function nextNum() {
+    var m = 40;
+    spots.forEach(function (s) { var r = /^Deer_Isle_(\d+)_/.exec(s.folder); if (r) m = Math.max(m, +r[1]); });
+    return m + 1;
+  }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function slug(t) {
+    var w = String(t).replace(/['\u2019]/g, "").replace(/&/g, " and ").normalize("NFKD").replace(/[^\w\s-]/g, " ").replace(/_/g, " ").split(/[\s-]+/).filter(Boolean);
+    var out = w.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join("_");
+    return out.slice(0, 40).replace(/_+$/, "");
+  }
+  function makeFolder() { $("folder").value = "Deer_Isle_" + pad(nextNum()) + "_" + (slug($("name").value) || "New_Spot"); }
+
+  // ---------- map: zoom, pan, click ----------
+  var map = $("map"), stage = $("stage"), v = { s: 1, x: 0, y: 0 };
+  function apply() { stage.style.transform = "translate(" + v.x + "px," + v.y + "px) scale(" + v.s + ")"; drawOverlay(); }
+  function clampV() {
+    var size = map.clientWidth;
+    v.s = Math.max(1, Math.min(32, v.s));
+    v.x = Math.min(0, Math.max(size - size * v.s, v.x));
+    v.y = Math.min(0, Math.max(size - size * v.s, v.y));
+  }
+  function zoomAt(px, py, f) { var ns = Math.max(1, Math.min(32, v.s * f)); v.x = px - (px - v.x) * ns / v.s; v.y = py - (py - v.y) * ns / v.s; v.s = ns; clampV(); apply(); }
+  function toWorld(px, py) { var size = map.clientWidth; return { x: (px - v.x) / v.s / size * W, z: W - (py - v.y) / v.s / size * W }; }
+  function rel(e) { var r = map.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  map.addEventListener("wheel", function (e) { e.preventDefault(); var p = rel(e); zoomAt(p.x, p.y, e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
+  var ptrs = {}, drag = null, pinch = null;
+  map.addEventListener("pointerdown", function (e) { map.setPointerCapture(e.pointerId); ptrs[e.pointerId] = rel(e); var k = Object.keys(ptrs);
+    if (k.length === 1) drag = { p: rel(e), vx: v.x, vy: v.y, moved: false };
+    if (k.length === 2) { var a = ptrs[k[0]], b = ptrs[k[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: v.s }; drag = null; } });
+  map.addEventListener("pointermove", function (e) {
+    var p = rel(e), w = toWorld(p.x, p.y);
+    $("mxy").textContent = "X " + Math.round(Math.max(0, Math.min(W, w.x))) + " · Z " + Math.round(Math.max(0, Math.min(W, w.z)));
+    if (!(e.pointerId in ptrs)) return;
+    ptrs[e.pointerId] = p; var k = Object.keys(ptrs);
+    if (pinch && k.length === 2) { var a = ptrs[k[0]], b = ptrs[k[1]], d = Math.hypot(a.x - b.x, a.y - b.y); zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d / v.s); return; }
+    if (drag) { var dx = p.x - drag.p.x, dy = p.y - drag.p.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) { v.x = drag.vx + dx; v.y = drag.vy + dy; clampV(); apply(); } }
+  });
+  function up(e) {
+    var wasTap = drag && !drag.moved && Object.keys(ptrs).length === 1;
+    delete ptrs[e.pointerId];
+    if (wasTap && e.type === "pointerup") { var p = rel(e), w = toWorld(p.x, p.y); setSpot(w.x, w.z); }
+    if (Object.keys(ptrs).length < 2) pinch = null;
+    if (!Object.keys(ptrs).length) drag = null;
+  }
+  map.addEventListener("pointerup", up); map.addEventListener("pointercancel", up);
+  $("zin").onclick = function (e) { e.stopPropagation(); var s = map.clientWidth / 2; zoomAt(s, s, 1.6); };
+  $("zout").onclick = function (e) { e.stopPropagation(); var s = map.clientWidth / 2; zoomAt(s, s, 0.625); };
+  $("zfit").onclick = function (e) { e.stopPropagation(); v = { s: 1, x: 0, y: 0 }; apply(); };
+  ["zin", "zout", "zfit"].forEach(function (id) { $(id).addEventListener("pointerdown", function (e) { e.stopPropagation(); }); });
+  window.addEventListener("resize", function () { clampV(); apply(); });
+
+  function focusOn(x, z) {
+    var size = map.clientWidth; if (v.s < 4) v.s = 6;
+    v.x = size / 2 - x / W * size * v.s; v.y = size / 2 - (W - z) / W * size * v.s; clampV(); apply();
+  }
+
+  function drawOverlay() {
+    var k = 1 / v.s, h = "";
+    spots.forEach(function (s) {
+      if (!(s.x || s.z)) return;
+      var col = s.made ? "#e7c35a" : s.on ? "#c9a24c" : "#777";
+      h += "<circle cx='" + s.x + "' cy='" + (W - s.z) + "' r='" + 55 * k + "' fill='" + col + "' stroke='#000' stroke-width='" + 18 * k + "'><title>" + esc(s.folder) + "</title></circle>";
+    });
+    if (cur.x !== null) {
+      var cx = cur.x, cy = W - cur.z;
+      h += "<circle cx='" + cx + "' cy='" + cy + "' r='300' fill='rgba(210,58,49,.15)' stroke='#d23a31' stroke-width='" + 14 * k + "' stroke-dasharray='" + 60 * k + " " + 40 * k + "'/>";
+      h += "<circle cx='" + cx + "' cy='" + cy + "' r='" + 80 * k + "' fill='#d23a31' stroke='#fff' stroke-width='" + 22 * k + "'/>";
+    }
+    $("ov").innerHTML = h;
+  }
+
+  // ---------- land or water (reads the map picture's colour, a hint only) ----------
+  var cv = document.createElement("canvas"), cx2 = null, mapImg = new Image();
+  mapImg.onload = function () { try { cv.width = cv.height = 1024; cx2 = cv.getContext("2d", { willReadFrequently: true }); cx2.drawImage(mapImg, 0, 0, 1024, 1024); cx2.getImageData(0, 0, 1, 1); } catch (e) { cx2 = null; } update(); };
+  mapImg.src = "map-poi.jpg";
+  function looksLikeWater(x, z) {
+    if (!cx2) return null;
+    var px = Math.round(x / W * 1023), py = Math.round((W - z) / W * 1023);
+    var d = cx2.getImageData(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3).data, r = 0, g = 0, b = 0;
+    for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    r /= 9; g /= 9; b /= 9;
+    return (r < 45 && b >= g * 0.75) || (g > r * 1.05 && b >= g * 0.85 && r < 130);
+  }
+
+  // ---------- coordinates ----------
+  function num(t) { t = String(t).trim().replace(",", "."); return t === "" ? NaN : Number(t); }
+  function setSpot(x, z, keepView) {
+    cur.x = Math.round(x * 100) / 100; cur.z = Math.round(z * 100) / 100;
+    $("x").value = cur.x; $("z").value = cur.z;
+    if (!keepView && v.s < 2) focusOn(cur.x, cur.z);
+    update();
+  }
+  $("useP").onclick = function () {
+    var n = String($("paste").value).replace(/[<>\[\]()]/g, " ").split(/[\s,;\/|]+/).filter(Boolean).map(Number).filter(function (q) { return isFinite(q); });
+    if (n.length === 3) n = [n[0], n[2]];
+    if (n.length !== 2) { flash("Type two numbers (X Z) or three (X height Z)"); return; }
+    setSpot(n[0], n[1]); focusOn(cur.x, cur.z);
+  };
+  $("paste").addEventListener("keydown", function (e) { if (e.key === "Enter") $("useP").click(); });
+  ["x", "z"].forEach(function (id) { $(id).addEventListener("input", function () { var x = num($("x").value), z = num($("z").value); cur.x = isFinite(x) ? x : null; cur.z = isFinite(z) ? z : null; if (cur.x === null || cur.z === null) cur.x = cur.z = null; update(); }); });
+
+  function region(x, z) {
+    var ns = z > 10923 ? "north" : z < 5461 ? "south" : "", ew = x > 10923 ? "east" : x < 5461 ? "west" : "";
+    if (!ns && !ew) return "the middle";
+    if (!ns) return "the " + ew;
+    if (!ew) return "the " + ns;
+    return "the " + ns + "-" + ew;
+  }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.z - b.z); }
+
+  // ---------- inputs ----------
+  $("name").addEventListener("input", function () { if (!folderEdited) makeFolder(); update(); });
+  $("folder").addEventListener("input", function () { folderEdited = $("folder").value.trim() !== ""; update(); });
+  $("riddle").addEventListener("input", update);
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=style]"), function (r) { r.onchange = update; });
+  function style() { return document.querySelector("input[name=style]:checked").value; }
+
+  // ---------- checks ----------
+  var lastOk = false;
+  function update() {
+    drawOverlay();
+    var st = style(), folder = $("folder").value.trim(), name = $("name").value.trim(), rid = $("riddle").value.replace(/\r\n?/g, "\n").trim();
+    $("styleNote").textContent = st === "Buried" ? "Buried: an underground stash, dug up with a shovel. All 40 default spots are buried. Soft ground away from roads and buildings works best." : "Visible: the crate sits on the ground at this spot.";
+    var c = [], has = cur.x !== null && cur.z !== null;
+    function add(cls, t) { c.push([cls, t]); }
+
+    if (has) {
+      $("whereLine").innerHTML = "Spot: <b>X " + cur.x + " · Z " + cur.z + "</b> &nbsp;<span class='where'>in " + region(cur.x, cur.z) + " of the map</span>";
+      $("xamLine").innerHTML = "<a href='https://dayz.xam.nu/deerisle#" + Math.round(cur.x) + ";" + Math.round(cur.z) + ";6' target='_blank' rel='noopener'>Check it on dayz.xam.nu &rarr;</a> <span class='muted'>(opens a public map site; it doesn't say what the spot is for)</span>";
+    } else { $("whereLine").textContent = "No spot yet."; $("xamLine").innerHTML = ""; }
+
+    // 1-3 position
+    if (!has) add("bad", "Set the spot: click the map or type X and Z.");
+    else if (cur.x < 0 || cur.x > W || cur.z < 0 || cur.z > W) add("bad", "X and Z must be between 0 and 16384.");
+    else if (!cur.x && !cur.z) add("bad", "X and Z are both 0. The mod skips that spot.");
+    else {
+      if (cur.x < 300 || cur.x > W - 300 || cur.z < 300 || cur.z > W - 300) add("warn", "Very close to the edge of the map. Check it's somewhere a player can reach.");
+      else add("ok", "Inside the map.");
+      var wet = looksLikeWater(cur.x, cur.z);
+      if (wet === true) add("warn", "The map picture looks like water here. Open water won't work. A beach at sea level is fine for Buried. Zoom in and check, or test it in game.");
+      else if (wet === false) add("ok", "On land (going by the map picture). Still walk it in game.");
+      var near = spots.filter(function (s) { return (s.x || s.z) && s.folder !== folder; }).map(function (s) { return { s: s, d: dist(s, cur) }; }).sort(function (a, b) { return a.d - b.d; });
+      if (!spots.length) add("warn", "No spots loaded, so the 300 m spacing wasn't checked. Load your Locations folder in step 1.");
+      else if (near.length && near[0].d < 300) add("warn", "Only " + Math.round(near[0].d) + " m from <b>" + esc(near[0].s.folder) + "</b>. You decide if you keep both.");
+      else if (near.length) add("ok", "Nearest spot is " + Math.round(near[0].d) + " m away (" + esc(near[0].s.folder) + ").");
+    }
+
+    // 4 folder
+    if (!folder) add("bad", "Folder name is empty.");
+    else if (!/^[A-Za-z0-9_]+$/.test(folder)) add("bad", "Folder name can only have letters, numbers and underscores (no spaces, &amp; or apostrophes).");
+    else if (folder.charAt(0) === "_") add("bad", "Folder name can't start with _ (the mod ignores those).");
+    else if (spots.some(function (s) { return s.folder.toLowerCase() === folder.toLowerCase() && !(s.made && s.folder === lastMade); })) add("bad", "A spot called <b>" + esc(folder) + "</b> already exists.");
+    else add("ok", "Folder name is fine: <code>" + esc(folder) + "</code>");
+    if (!name) add("warn", "No spot name. The folder name will be used in logs instead.");
+
+    // 6 riddle
+    var low = rid.toLowerCase();
+    if (!rid) add("bad", "Write the riddle.");
+    else {
+      if (/@everyone|@here|<@/i.test(rid)) add("bad", "Take out <code>@everyone</code>, <code>@here</code> and any <code>&lt;@</code> mentions. The mod only pings its own role.");
+      if (/^(write your riddle here|example riddle)/i.test(rid)) add("bad", "That's still the example text. The mod skips it.");
+      if (rid.length > 3500) add("bad", "Riddle is " + rid.length + " characters. The limit is about 3500 (the end gets cut).");
+      else if (rid.length > 1500) add("warn", "Riddle is " + rid.length + " characters. 600 to 1500 reads best on Discord.");
+      if (/shovel/.test(low) && st === "Buried") add("warn", "The riddle mentions a shovel. The mod already adds \"Bring a shovel. This one is buried.\" at the top.");
+      if (/\bhint\s*(2|3|two|three)\b/.test(low)) add("warn", "Hints 2 and 3 are automatic map circles. You don't need to write them.");
+      if (has) {
+        var bad = [];
+        function word(w) { return new RegExp("\\b" + w + "(ern|ward|wards)?\\b").test(low); }
+        if (word("north") && cur.z < MID - 1000) bad.push("<b>north</b> (the spot is in the south half)");
+        if (word("south") && cur.z > MID + 1000) bad.push("<b>south</b> (the spot is in the north half)");
+        if (word("east") && cur.x < MID - 1000) bad.push("<b>east</b> (the spot is in the west half)");
+        if (word("west") && cur.x > MID + 1000) bad.push("<b>west</b> (the spot is in the east half)");
+        if (bad.length) add("warn", "Compass check: the riddle says " + bad.join(", ") + ". Fine if it means a direction from a landmark; wrong if it means the part of the map.");
+        else if (/\b(north|south|east|west)/.test(low)) add("ok", "Compass words match where the spot is (" + region(cur.x, cur.z) + ").");
+      }
+      if (!c.some(function (q) { return q[0] === "bad" && /riddle|mentions|example/i.test(q[1]); })) add("ok", "Riddle is " + rid.length + " characters.");
+    }
+
+    $("count").textContent = rid.length + " characters" + (rid.length > 1500 ? " (aim for 600 to 1500)" : "");
+    $("count").className = "count" + (rid.length > 3500 ? " over" : "");
+    $("checks").innerHTML = c.map(function (q) { return "<li class='" + q[0] + "'>" + q[1] + "</li>"; }).join("");
+    lastOk = !c.some(function (q) { return q[0] === "bad"; });
+    $("dl").disabled = !lastOk;
+    $("tf1").textContent = folder || "(your folder)";
+    $("tf2").textContent = "TEST_DROP_" + (folder || "(folder)") + ".txt";
+
+    // preview
+    var body = esc(rid).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    $("prev").innerHTML = "<span class='sv'>Discord preview (the mod adds its own heading and timing lines)</span>" + (st === "Buried" ? "<b>Bring a shovel. This one is buried.</b>\n\n" : "") + (rid ? body : "<span class='muted'>Your riddle shows here.</span>");
+  }
+  $("tf2").onclick = function () { var t = this.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { flash("Copied " + t); }, function () { prompt("File name:", t); }); };
+
+  // ---------- files ----------
+  function jnum(n) { var s = String(Math.round(n * 100) / 100); return s.indexOf(".") < 0 ? s + ".0" : s; }
+  function locationJson() {
+    var name = $("name").value.trim() || $("folder").value.trim();
+    return "{\n" +
+      '  "BB_Spot_Enabled": 1,\n' +
+      '  "BB_Spot_Name": ' + JSON.stringify(name) + ",\n" +
+      '  "Hiding_Style": "' + style() + '",\n' +
+      '  "Position_X": ' + jnum(cur.x) + ",\n" +
+      '  "Position_Z": ' + jnum(cur.z) + ",\n" +
+      '  "Facing_Degrees": 0,\n' +
+      '  "Tier_For_This_Spot": "any",\n' +
+      '  "Use_Prizes_Folder": 0,\n' +
+      '  "Hint_2": "",\n' +
+      '  "Hint_3": "",\n' +
+      '  "Hint_2_Circle_Meters": 0,\n' +
+      '  "Hint_3_Circle_Meters": 0,\n' +
+      '  "Extra_Text_When_Found": "",\n' +
+      '  "Cooldown_Weeks": 2\n' +
+      "}\n";
+  }
+  function readme(folder) {
+    var L = [
+      "BRAZZ DEAD DROP - NEW SPOT: " + folder,
+      "Made " + new Date().toLocaleString() + " with the website's Dead drop spots tool.",
+      "",
+      "PUT IT ON THE SERVER",
+      "1. Copy the folder " + folder + " into BRAZZ_DeadDrop/Locations/ in the server profile.",
+      "   Test server first, then each live server.",
+      "2. Restart (or the next restart picks it up).",
+      "",
+      "TEST IT",
+      "1. Settings/0_Test_Mode/Test_Mode.json: set \"Test_Mode_On\": 1, restart.",
+      "2. In the BRAZZ_DeadDrop folder make an empty file named:",
+      "      TEST_DROP_" + folder + ".txt",
+      "   A test drop starts there within about 15 seconds. Test posts go to the admin channel only.",
+      "3. Go there and " + (style() === "Buried" ? "dig with a shovel." : "open the crate."),
+      "4. Set \"Test_Mode_On\": 0 and restart.",
+      "5. If it didn't start, Logs/DeadDrop.log says why.",
+      "",
+      "Keep this zip private. It shows where the spot is."
+    ];
+    return L.join("\r\n") + "\r\n";
+  }
+
+  // tiny zip writer (stored, no compression)
+  var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0, d = new Date();
+    var dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(function (f) {
+      var nm = enc.encode(f.path), data = enc.encode(f.text), crc = crc32(data);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, data);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+      c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + data.length;
+    });
+    var csize = cen.reduce(function (a, b) { return a + b.length; }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return parts.concat(cen, [new Uint8Array(e.buffer)]);
+  }
+
+  var lastMade = "";
+  $("dl").onclick = function () {
+    update(); if (!lastOk) return;
+    var folder = $("folder").value.trim(), rid = $("riddle").value.replace(/\r\n?/g, "\n").trim() + "\n";
+    var j = locationJson();
+    try { JSON.parse(j); } catch (e) { $("dlMsg").textContent = "Couldn't build a valid Location.json. Nothing downloaded."; return; }
+    var blob = new Blob(zip([
+      { path: "READ ME FIRST.txt", text: readme(folder) },
+      { path: folder + "/Location.json", text: j },
+      { path: folder + "/Riddle.txt", text: rid }
+    ]), { type: "application/zip" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = folder + ".zip"; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    spots = spots.filter(function (s) { return s.folder !== folder; });
+    spots.push({ folder: folder, name: $("name").value.trim() || folder, x: cur.x, z: cur.z, on: true, made: true });
+    lastMade = folder;
+    showSpots([]); update();
+    $("dlMsg").innerHTML = "Downloaded <b>" + esc(folder) + ".zip</b>. Press <b>Start a new spot</b> for the next one.";
+  };
+  $("newSpot").onclick = function () {
+    cur = { x: null, z: null }; lastMade = ""; folderEdited = false;
+    $("name").value = ""; $("riddle").value = ""; $("x").value = ""; $("z").value = ""; $("paste").value = ""; $("dlMsg").textContent = "";
+    makeFolder(); update(); window.scrollTo({ top: $("map").getBoundingClientRect().top + scrollY - 120, behavior: "smooth" });
+  };
+
+  makeFolder(); apply(); update();
+})();
+</script>
+</body>
+</html>
