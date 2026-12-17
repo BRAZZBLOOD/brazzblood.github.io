@@ -1,26 +1,37 @@
 {
- "generated": 1797441495,
+ "generated": 1797466169,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1797441495,
+   "checked": 1797466169,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 1,
+   "players": 3,
    "maxPlayers": 40,
    "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1797441495,
+   "checked": 1797466169,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 4,
+   "players": 1,
    "maxPlayers": 40,
    "modCount": 38
   }
  },
  "mods": [
+  {
+   "id": "2443122116",
+   "name": "SNAFU Weapons",
+   "title": "SNAFU Weapons",
+   "updated": 1797451372,
+   "size": 3661966262,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "id": "3503947247",
    "name": "BRAZZ & BLOOD DONOR PACK",
@@ -203,17 +214,6 @@
    "title": "Dabs Framework",
    "updated": 1792592577,
    "size": 34213716,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "2443122116",
-   "name": "SNAFU Weapons",
-   "title": "SNAFU Weapons",
-   "updated": 1792351053,
-   "size": 3657156576,
    "servers": [
     "S1",
     "S2"
@@ -441,6 +441,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1797451372,
+   "type": "updated",
+   "id": "2443122116",
+   "name": "SNAFU Weapons",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1797379594,
    "type": "updated",
