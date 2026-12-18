@@ -170,13 +170,69 @@
       <li><b>Upload it.</b> Go to <a href="https://github.com/BRAZZBLOOD/brazz-items" target="_blank" rel="noopener" style="color:var(--brass)">github.com/BRAZZBLOOD/brazz-items</a>, click <b>Add file</b> &gt; <b>Upload files</b>, drag in <code>data.json</code>. In the box at the bottom type <code>Item update</code> and the date, then click <b>Commit changes</b>. It replaces the old one.</li>
       <li><b>Check it.</b> Wait 2 minutes, open the <a href="https://brazzblood.github.io/brazz-items/" target="_blank" rel="noopener" style="color:var(--brass)">item database</a> and press <b>Ctrl+F5</b>. The "updated" date at the top should be today.</li>
       <li><b>Turn the mod off</b> (<code>"Turned_On": 0</code>) so it doesn't run on every restart. It only needs to run when your items change.</li>
+      <li><b>Update the market backup.</b> Optional, one click: see <a href="#marketbackup" style="color:var(--brass)">Market backup</a> just below.</li>
     </ol>
     <p class="sub">The economy tool and the home page search pick up the new file by themselves. Nothing else to upload.</p>
   </details>
 
+  <h2 id="marketbackup">Market backup (market.json)</h2>
+  <details class="how">
+    <summary>Make market.json from data.json (no folders needed)</summary>
+    <p class="sub" style="margin-top:0">The trader guide reads its prices and traders from <code>data.json</code>. <code>market.json</code> is its backup, used only if <code>data.json</code> ever has no trader data. Make it here after each item update so the backup matches.</p>
+    <ol>
+      <li><b>Make it.</b> Click <b>Use the live data.json</b> (after you've uploaded the new one to brazz-items), or <b>Pick a data.json</b> from your PC.</li>
+      <li><b>Check the line below.</b> It shows the data.json date and how many traders, menus and prices it found.</li>
+      <li><b>Download market.json</b>, then upload it to <a href="https://github.com/BRAZZBLOOD/brazzblood.github.io" target="_blank" rel="noopener" style="color:var(--brass)">brazzblood.github.io</a> (the home page, not brazz-items): <b>Add file</b> &gt; <b>Upload files</b> &gt; <b>Commit changes</b>.</li>
+    </ol>
+    <p>
+      <button class="btn" id="mbLive" type="button">Use the live data.json</button>
+      <label class="btn" for="mbPick" style="display:inline-block">Pick a data.json</label>
+      <input type="file" id="mbPick" accept=".json,application/json" style="display:none">
+      <button class="btn solid" id="mbDl" type="button" disabled style="opacity:.4">Download market.json</button>
+    </p>
+    <p class="sub" id="mbStatus">Nothing made yet.</p>
+    <p class="sub">Mod not working? The folder way still works: <a href="update-quests.html" style="color:var(--brass)">Quests, zones and traders</a> &gt; Trader guide, with your ExpansionMod and mission expansion folders.</p>
+  </details>
+
   <div class="note">This password screen keeps visitors out of the admin pages, but it isn't real security (GitHub Pages can't check passwords on a server). Never put anything private on these pages. To change the password, see README Part 11.</div>
 </div>
+<script src="market-from-data.js"></script>
 <script>
+  (function () {
+    var made = null, st = document.getElementById("mbStatus"), dl = document.getElementById("mbDl");
+    function say(t, bad) { st.textContent = t; st.style.color = bad ? "var(--blood-bright, #d23a31)" : ""; }
+    function getOld() { return fetch("market.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    function build(data) {
+      return getOld().then(function (old) {
+        var r = BrazzMarketFromData(data, old);
+        if (!r.data) { made = null; dl.disabled = true; dl.style.opacity = ".4"; say(r.report.errors.join(" "), true); return; }
+        made = r.data; dl.disabled = false; dl.style.opacity = "";
+        var rp = r.report;
+        say("Made from data.json dated " + rp.from + ": " + rp.places + " trader places, " + rp.menus + " menus, " + rp.items + " items, " + rp.prices + " prices." + (rp.errors.length ? " Check: " + rp.errors.join(" ") : " No problems found."), rp.errors.length > 0);
+      });
+    }
+    document.getElementById("mbLive").onclick = function () {
+      say("Loading the live data.json...");
+      fetch("https://brazzblood.github.io/brazz-items/data.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(build).catch(function (e) { say("Couldn't load the live data.json (" + e.message + "). Try Pick a data.json instead.", true); });
+    };
+    document.getElementById("mbPick").onchange = function (ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      say("Reading " + f.name + "...");
+      f.text().then(function (t) { return build(JSON.parse(t.replace(/^\uFEFF/, ""))); })
+        .catch(function (e) { say("That file isn't a readable data.json (" + e.message + ").", true); });
+      ev.target.value = "";
+    };
+    dl.onclick = function () {
+      if (!made) return;
+      made.generated = Math.floor(Date.now() / 1000);
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(made)], { type: "application/json" }));
+      a.download = "market.json"; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    };
+  })();
   document.getElementById("lock").onclick = function () { try { sessionStorage.removeItem("brazzAdminOK"); } catch (e) {} location.reload(); };
 </script>
 </body>
