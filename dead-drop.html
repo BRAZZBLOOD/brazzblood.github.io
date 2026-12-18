@@ -65,18 +65,22 @@
   td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
   .scroll { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
   .copy { cursor: pointer; }
+  .tchip input { display: none; }
+  .tchip span { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+  .tchip span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  .tchip input:checked + span { border-color: var(--c); background: rgba(255,255,255,.06); font-weight: 600; }
   .flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--brass); color: #17130a; padding: 8px 16px; border-radius: 999px; font-weight: 600; display: none; z-index: 9; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Dead drop <span>spots</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
-  <p class="muted" style="margin:8px 0 0">Make a new hiding spot for the BRAZZ Dead Drop mod: click the map, write the riddle, download one folder, drop it into <code>Locations/</code>. Everything stays on your PC. This page never saves or uploads spots, so close the tab and they're gone from here.</p>
+  <p class="muted" style="margin:8px 0 0">Make a new hiding spot for the BRAZZ Dead Drop mod: find the spot in game, paste its position, write the riddle, download one folder, drop it into <code>Locations/</code>. Everything stays on your PC. This page never saves or uploads spots, so close the tab and they're gone from here.</p>
 
   <div class="card">
     <h2><span class="n">1</span>Your spots (optional, recommended)</h2>
     <p class="small" style="margin:0 0 10px">Pick your <b>Locations</b> folder (in the server profile: <code>BRAZZ_DeadDrop/Locations</code>), or the whole <code>BRAZZ_DeadDrop</code> folder. The page then knows the next free number, shows your spots on the map and warns if a new spot is too close to one. Chrome asks to upload: click <b>Upload</b>. Nothing leaves your PC.</p>
-    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Numbering starts at 41 (after the 40 default spots).</span></div>
+    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Numbering starts at 48 (after the 47 default spots).</span></div>
     <div id="spotList"></div>
   </div>
 
@@ -91,22 +95,32 @@
           </div>
           <div class="mxy" id="mxy">X &mdash; · Z &mdash;</div>
           <div class="mctl"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button><button id="zfit" title="Whole map" style="font-size:15px">&#x2922;</button></div>
-          <div class="mhint">Scroll to zoom · drag to move · click to set the spot</div>
+          <div class="mhint">Scroll to zoom · drag to move · click for a rough spot</div>
         </div>
       </div>
       <div>
-        <p class="small" style="margin:0">Click the map, or type the numbers. Two numbers = <b>X</b> then <b>Z</b> (iZurvive shows them like this). Three numbers from the game or an admin tool = X, height, Z, and the height is dropped. Zoom right in for the exact spot, then check it in game.</p>
-        <label class="f">Paste coordinates</label>
-        <div class="row"><input type="text" id="paste" placeholder="e.g. 5247.36 12361.9   or   5247 31 12361" style="flex:1;min-width:200px"><button class="btn sm" id="useP">Use</button></div>
+        <div class="note warn small" style="margin-top:0"><b>Pick the spot in game, not on this map.</b> The map picture can't show rocks, hard ground, fences or what's really there. Stand on the spot, copy the position from Community Online Tools and paste it here. The map is only for a rough look and the spacing check.</div>
+        <label class="f">Paste X Y Z from Community Online Tools</label>
+        <div class="row"><input type="text" id="paste" placeholder="e.g. 5247.36 31.2 12361.9" style="flex:1;min-width:200px"><button class="btn sm" id="useP">Use</button></div>
         <div class="row" style="margin-top:4px">
           <div><label class="f">X (east)</label><input type="text" class="num" id="x"></div>
           <div><label class="f">Z (north)</label><input type="text" class="num" id="z"></div>
+          <div id="yBox"><label class="f">Y (height, Surface only)</label><input type="text" class="num" id="y" value="0"></div>
         </div>
         <p style="margin:12px 0 4px" id="whereLine" class="small muted">No spot yet.</p>
         <p class="small" style="margin:0" id="xamLine"></p>
         <label class="f">Hiding style</label>
-        <div class="pill"><label><input type="radio" name="style" value="Buried" checked><span>Buried</span></label><label><input type="radio" name="style" value="Visible"><span>Visible</span></label></div>
-        <p class="small muted" style="margin:6px 0 0" id="styleNote">Buried: an underground stash, dug up with a shovel. All 40 default spots are buried.</p>
+        <div class="pill"><label><input type="radio" name="style" value="Buried" checked><span>Buried</span></label><label><input type="radio" name="style" value="Surface"><span>Surface</span></label></div>
+        <p class="small muted" style="margin:6px 0 0" id="styleNote"></p>
+        <label class="f">Loot tiers allowed here (none ticked = any)</label>
+        <div class="row" id="tiers" style="gap:6px">
+          <label class="tchip"><input type="checkbox" value="green"><span style="--c:#6fbf4a">Green</span></label>
+          <label class="tchip"><input type="checkbox" value="yellow"><span style="--c:#e2c23a">Yellow</span></label>
+          <label class="tchip"><input type="checkbox" value="blue"><span style="--c:#4a8fe0">Blue</span></label>
+          <label class="tchip"><input type="checkbox" value="purple"><span style="--c:#a05ad6">Purple</span></label>
+          <label class="tchip"><input type="checkbox" value="red"><span style="--c:#d23a31">Red</span></label>
+        </div>
+        <div class="row small" style="margin-top:6px;gap:6px"><span class="muted">Presets:</span><button class="btn ghost sm" data-tp="">Any</button><button class="btn ghost sm" data-tp="green,yellow,blue">Ground spot</button><button class="btn ghost sm" data-tp="blue,purple,red">Military</button><button class="btn ghost sm" data-tp="purple,red">Top zone</button></div>
       </div>
     </div>
   </div>
@@ -120,9 +134,9 @@
         <label class="f">Folder name (made from the number and name; you can edit it)</label>
         <input type="text" id="folder" spellcheck="false">
         <label class="f">Riddle (what players read)</label>
-        <textarea id="riddle" placeholder="Describe the place without naming it: the part of the map, a landmark nearby, what you see standing there. 4 to 10 short lines is plenty. Use **word** for bold."></textarea>
+        <textarea id="riddle" placeholder="Describe the place without naming it. Players know the big landmarks, so use the small things: a skeleton on a ledge, a blue tarp, a faded sign. 4 to 10 short lines is plenty. Use **word** for bold."></textarea>
         <div class="count" id="count">0 characters</div>
-        <div class="note small" style="margin-top:8px">Don't write "bring a shovel" (the mod adds it to buried drops) and don't write hints 2 and 3 (they're automatic map circles). No pings. Check compass words against the map: the middle of the map is X 8192, Z 8192.</div>
+        <div class="note small" style="margin-top:8px">Don't write "bring a shovel" (the mod adds it to buried drops) and don't write hints 2 and 3 (they're automatic map circles). Never name a restricted zone, a tier or an internal name like KMUC. No pings. Check compass words: the middle of the map is X 8192, Z 8192. Surface spots get no shovel line, so say what players need (climb, a gas mask).</div>
       </div>
       <div>
         <h3 style="margin-top:12px">What players see</h3>
@@ -141,7 +155,7 @@
         <li>Unzip. Copy the folder <b id="tf1">(your folder)</b> into <code>BRAZZ_DeadDrop/Locations/</code> on each server (test first).</li>
         <li>Turn on Test Mode: <code>Settings/0_Test_Mode/Test_Mode.json</code>, set <code>"Test_Mode_On": 1</code>, restart.</li>
         <li>In the <code>BRAZZ_DeadDrop</code> folder make an empty file named <code class="copy" id="tf2" title="Click to copy">TEST_DROP_(folder).txt</code> (click to copy the name). Within about 15 seconds a test drop starts there. Test posts go to the admin channel only.</li>
-        <li>Go there and dig (or open it, if Visible). Then set <code>"Test_Mode_On": 0</code> and restart.</li>
+        <li>Go there. Buried: dig. Surface: check the crate stands on the floor, bridge or platform and didn't fall through or land on the ground below. If it's wrong, change <code>Position_Y</code> a little and test again. Then set <code>"Test_Mode_On": 0</code> and restart.</li>
         <li>If it doesn't start, <code>Logs/DeadDrop.log</code> says why (typo, spot turned off, X and Z missing).</li>
       </ol>
     </details>
@@ -158,7 +172,7 @@
 
   // ---------- state ----------
   var spots = [];          // loaded + made this session: {folder, name, x, z, on, made}
-  var cur = { x: null, z: null };
+  var cur = { x: null, z: null, src: "" };
   var folderEdited = false;
 
   // ---------- load the Locations folder (read only, in the browser) ----------
@@ -174,7 +188,7 @@
         try {
           var j = JSON.parse(t.replace(/^\uFEFF/, ""));
           spots = spots.filter(function (s) { return s.folder !== folder; });
-          spots.push({ folder: folder, name: j.BB_Spot_Name || folder, x: +j.Position_X || 0, z: +j.Position_Z || 0, on: +j.BB_Spot_Enabled !== 0 });
+          spots.push({ folder: folder, name: j.BB_Spot_Name || folder, x: +j.Position_X || 0, y: +j.Position_Y || 0, z: +j.Position_Z || 0, on: +j.BB_Spot_Enabled !== 0, style: /^bur/i.test(j.Hiding_Style || "Buried") ? "Buried" : "Surface", tiers: String(j.Tier_For_This_Spot || "any") });
         } catch (e) { bad.push(folder); }
       }));
     });
@@ -190,20 +204,20 @@
 
   function showSpots(bad) {
     var loaded = spots.filter(function (s) { return !s.made; });
-    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Numbering starts at 41 (after the 40 default spots)."; $("spotList").innerHTML = ""; drawOverlay(); return; }
+    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Numbering starts at 48 (after the 47 default spots)."; $("spotList").innerHTML = ""; drawOverlay(); return; }
     var usable = loaded.filter(function (s) { return s.on && (s.x || s.z); }).length;
     $("spotMsg").innerHTML = "<b>" + loaded.length + "</b> spots read (" + usable + " in use)" + (spots.length > loaded.length ? ", plus <b>" + (spots.length - loaded.length) + "</b> made here" : "") + ". Next number: <b>" + pad(nextNum()) + "</b>.";
     var h = bad.length ? "<div class='note warn small'>These have a typo in Location.json, so the mod skips them too: <b>" + bad.map(esc).join(", ") + "</b></div>" : "";
-    h += "<div class='scroll'><table><tr><th>Folder</th><th>Name</th><th>X</th><th>Z</th><th></th></tr>" + spots.slice().sort(function (a, b) { return a.folder.localeCompare(b.folder); }).map(function (s) {
+    h += "<div class='scroll'><table><tr><th>Folder</th><th>Name</th><th>Style</th><th>Tiers</th><th>X</th><th>Y</th><th>Z</th><th></th></tr>" + spots.slice().sort(function (a, b) { return a.folder.localeCompare(b.folder); }).map(function (s) {
       var st = s.made ? "made here" : !s.on ? "turned off" : !(s.x || s.z) ? "no X/Z" : "";
-      return "<tr><td>" + esc(s.folder) + "</td><td>" + esc(s.name) + "</td><td>" + Math.round(s.x) + "</td><td>" + Math.round(s.z) + "</td><td class='small muted'>" + st + "</td></tr>";
+      return "<tr><td>" + esc(s.folder) + "</td><td>" + esc(s.name) + "</td><td>" + esc(s.style || "") + "</td><td>" + esc(s.tiers || "") + "</td><td>" + Math.round(s.x) + "</td><td>" + (s.y ? (Math.round(s.y * 10) / 10) : "") + "</td><td>" + Math.round(s.z) + "</td><td class='small muted'>" + st + "</td></tr>";
     }).join("") + "</table></div>";
     $("spotList").innerHTML = h;
     drawOverlay();
   }
 
   function nextNum() {
-    var m = 40;
+    var m = 47;
     spots.forEach(function (s) { var r = /^Deer_Isle_(\d+)_/.exec(s.folder); if (r) m = Math.max(m, +r[1]); });
     return m + 1;
   }
@@ -243,7 +257,7 @@
   function up(e) {
     var wasTap = drag && !drag.moved && Object.keys(ptrs).length === 1;
     delete ptrs[e.pointerId];
-    if (wasTap && e.type === "pointerup") { var p = rel(e), w = toWorld(p.x, p.y); setSpot(w.x, w.z); }
+    if (wasTap && e.type === "pointerup") { var p = rel(e), w = toWorld(p.x, p.y); cur.src = "map"; setSpot(w.x, w.z); }
     if (Object.keys(ptrs).length < 2) pinch = null;
     if (!Object.keys(ptrs).length) drag = null;
   }
@@ -284,7 +298,7 @@
     var d = cx2.getImageData(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3).data, r = 0, g = 0, b = 0;
     for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
     r /= 9; g /= 9; b /= 9;
-    return (r < 45 && b >= g * 0.75) || (g > r * 1.05 && b >= g * 0.85 && r < 130);
+    return (r < 45 && g >= r * 0.95 && b >= g * 0.75) || (g > r * 1.05 && b >= g * 0.85 && r < 130);
   }
 
   // ---------- coordinates ----------
@@ -297,12 +311,12 @@
   }
   $("useP").onclick = function () {
     var n = String($("paste").value).replace(/[<>\[\]()]/g, " ").split(/[\s,;\/|]+/).filter(Boolean).map(Number).filter(function (q) { return isFinite(q); });
-    if (n.length === 3) n = [n[0], n[2]];
-    if (n.length !== 2) { flash("Type two numbers (X Z) or three (X height Z)"); return; }
-    setSpot(n[0], n[1]); focusOn(cur.x, cur.z);
+    if (n.length === 3) { $("y").value = Math.round(n[1] * 100) / 100; n = [n[0], n[2]]; }
+    if (n.length !== 2) { flash("Paste three numbers (X Y Z) or two (X Z)"); return; }
+    cur.src = "game"; setSpot(n[0], n[1]); focusOn(cur.x, cur.z);
   };
   $("paste").addEventListener("keydown", function (e) { if (e.key === "Enter") $("useP").click(); });
-  ["x", "z"].forEach(function (id) { $(id).addEventListener("input", function () { var x = num($("x").value), z = num($("z").value); cur.x = isFinite(x) ? x : null; cur.z = isFinite(z) ? z : null; if (cur.x === null || cur.z === null) cur.x = cur.z = null; update(); }); });
+  ["x", "z"].forEach(function (id) { $(id).addEventListener("input", function () { var x = num($("x").value), z = num($("z").value); cur.src = "game"; cur.x = isFinite(x) ? x : null; cur.z = isFinite(z) ? z : null; if (cur.x === null || cur.z === null) cur.x = cur.z = null; update(); }); });
 
   function region(x, z) {
     var ns = z > 10923 ? "north" : z < 5461 ? "south" : "", ew = x > 10923 ? "east" : x < 5461 ? "west" : "";
@@ -317,6 +331,11 @@
   $("name").addEventListener("input", function () { if (!folderEdited) makeFolder(); update(); });
   $("folder").addEventListener("input", function () { folderEdited = $("folder").value.trim() !== ""; update(); });
   $("riddle").addEventListener("input", update);
+  $("y").addEventListener("input", update);
+  Array.prototype.forEach.call(document.querySelectorAll("#tiers input"), function (r) { r.onchange = update; });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tp]"), function (b) { b.onclick = function () { var w = b.getAttribute("data-tp").split(","); Array.prototype.forEach.call(document.querySelectorAll("#tiers input"), function (i) { i.checked = w.indexOf(i.value) >= 0; }); update(); }; });
+  function tiers() { var t = Array.prototype.filter.call(document.querySelectorAll("#tiers input"), function (i) { return i.checked; }).map(function (i) { return i.value; }); return t.length && t.length < 5 ? t.join(",") : "any"; }
+  function yVal() { var y = num($("y").value); return style() === "Buried" ? 0 : (isFinite(y) ? Math.round(y * 100) / 100 : NaN); }
   Array.prototype.forEach.call(document.querySelectorAll("input[name=style]"), function (r) { r.onchange = update; });
   function style() { return document.querySelector("input[name=style]:checked").value; }
 
@@ -325,7 +344,8 @@
   function update() {
     drawOverlay();
     var st = style(), folder = $("folder").value.trim(), name = $("name").value.trim(), rid = $("riddle").value.replace(/\r\n?/g, "\n").trim();
-    $("styleNote").textContent = st === "Buried" ? "Buried: an underground stash, dug up with a shovel. All 40 default spots are buried. Soft ground away from roads and buildings works best." : "Visible: the crate sits on the ground at this spot.";
+    $("styleNote").textContent = st === "Buried" ? "Buried: an underground stash, dug up with a shovel. Pick diggable ground in game (not rock, road or floor). Height is always 0." : "Surface: the crate stands in the open. Leave Y at 0 for the ground. For a bridge, tower platform, bunker floor or rig deck, paste the height from Community Online Tools (the middle number).";
+    $("yBox").style.display = st === "Buried" ? "none" : "";
     var c = [], has = cur.x !== null && cur.z !== null;
     function add(cls, t) { c.push([cls, t]); }
 
@@ -335,20 +355,34 @@
     } else { $("whereLine").textContent = "No spot yet."; $("xamLine").innerHTML = ""; }
 
     // 1-3 position
-    if (!has) add("bad", "Set the spot: click the map or type X and Z.");
+    if (!has) add("bad", "Set the spot: paste the position from Community Online Tools.");
+    else if (cur.src === "map") add("warn", "This spot came from a map click, which is only rough. Go there in game, find the right ground and paste the real numbers.");
     else if (cur.x < 0 || cur.x > W || cur.z < 0 || cur.z > W) add("bad", "X and Z must be between 0 and 16384.");
     else if (!cur.x && !cur.z) add("bad", "X and Z are both 0. The mod skips that spot.");
     else {
       if (cur.x < 300 || cur.x > W - 300 || cur.z < 300 || cur.z > W - 300) add("warn", "Very close to the edge of the map. Check it's somewhere a player can reach.");
       else add("ok", "Inside the map.");
       var wet = looksLikeWater(cur.x, cur.z);
-      if (wet === true) add("warn", "The map picture looks like water here. Open water won't work. A beach at sea level is fine for Buried. Zoom in and check, or test it in game.");
-      else if (wet === false) add("ok", "On land (going by the map picture). Still walk it in game.");
+      var yv = yVal();
+      if (wet === true) {
+        if (st === "Buried") add("warn", "The map picture looks like water here. A Buried spot must be on land (a beach at sea level is fine). Check it in game.");
+        else if (yv > 0) add("warn", "Over water on the map, with a height of " + yv + " m. Fine for a rig deck or a bridge. Test it.");
+        else add("warn", "The map picture looks like water here and Y is 0, so the crate would go in the sea. Paste the deck or bridge height, or move the spot.");
+      }
+      else if (wet === false) add("ok", "Looks like land on the map picture. Only the game shows if it's rock, road or soft ground.");
       var near = spots.filter(function (s) { return (s.x || s.z) && s.folder !== folder; }).map(function (s) { return { s: s, d: dist(s, cur) }; }).sort(function (a, b) { return a.d - b.d; });
       if (!spots.length) add("warn", "No spots loaded, so the 300 m spacing wasn't checked. Load your Locations folder in step 1.");
       else if (near.length && near[0].d < 300) add("warn", "Only " + Math.round(near[0].d) + " m from <b>" + esc(near[0].s.folder) + "</b>. You decide if you keep both.");
       else if (near.length) add("ok", "Nearest spot is " + Math.round(near[0].d) + " m away (" + esc(near[0].s.folder) + ").");
     }
+
+    if (st === "Surface") {
+      var yy = yVal();
+      if (!isFinite(yy) || yy < 0 || yy > 2000) add("bad", "Y (height) must be a number from 0 up. Leave it 0 for the ground.");
+      else if (yy > 0) add("ok", "Height " + yy + " m. Test it: the crate must stand on the floor or platform, not fall through.");
+      else add("ok", "Y is 0: the crate goes on the ground.");
+    }
+    add("ok", "Loot tiers: <b>" + tiers() + "</b>.");
 
     // 4 folder
     if (!folder) add("bad", "Folder name is empty.");
@@ -367,6 +401,8 @@
       if (rid.length > 3500) add("bad", "Riddle is " + rid.length + " characters. The limit is about 3500 (the end gets cut).");
       else if (rid.length > 1500) add("warn", "Riddle is " + rid.length + " characters. 600 to 1500 reads best on Discord.");
       if (/shovel/.test(low) && st === "Buried") add("warn", "The riddle mentions a shovel. The mod already adds \"Bring a shovel. This one is buried.\" at the top.");
+      if (/\bkmuc\b|\btier\s*\d|\bt[1-9]\b|restricted/i.test(rid)) add("warn", "The riddle names a zone, a tier or an internal name (like KMUC or \"tier 4\"). Describe the place instead.");
+      if (st === "Surface" && yVal() > 0 && !/\b(gas|mask|tower|rig|roof|platform|climb|ladder|stairs|deck|bridge|bunker|underground)/.test(low)) add("warn", "This spot is off the ground. Say in the riddle what players need (climb, stairs, a gas mask).");
       if (/\bhint\s*(2|3|two|three)\b/.test(low)) add("warn", "Hints 2 and 3 are automatic map circles. You don't need to write them.");
       if (has) {
         var bad = [];
@@ -404,9 +440,10 @@
       '  "BB_Spot_Name": ' + JSON.stringify(name) + ",\n" +
       '  "Hiding_Style": "' + style() + '",\n' +
       '  "Position_X": ' + jnum(cur.x) + ",\n" +
+      '  "Position_Y": ' + (yVal() > 0 ? jnum(yVal()) : "0") + ",\n" +
       '  "Position_Z": ' + jnum(cur.z) + ",\n" +
       '  "Facing_Degrees": 0,\n' +
-      '  "Tier_For_This_Spot": "any",\n' +
+      '  "Tier_For_This_Spot": "' + tiers() + '",\n' +
       '  "Use_Prizes_Folder": 0,\n' +
       '  "Hint_2": "",\n' +
       '  "Hint_3": "",\n' +
@@ -431,7 +468,7 @@
       "2. In the BRAZZ_DeadDrop folder make an empty file named:",
       "      TEST_DROP_" + folder + ".txt",
       "   A test drop starts there within about 15 seconds. Test posts go to the admin channel only.",
-      "3. Go there and " + (style() === "Buried" ? "dig with a shovel." : "open the crate."),
+      "3. Go there and " + (style() === "Buried" ? "dig with a shovel." : "check the crate stands on the floor, bridge or platform (not fallen through). Wrong? Change Position_Y a little and test again."),
       "4. Set \"Test_Mode_On\": 0 and restart.",
       "5. If it didn't start, Logs/DeadDrop.log says why.",
       "",
@@ -480,14 +517,14 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = folder + ".zip"; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     spots = spots.filter(function (s) { return s.folder !== folder; });
-    spots.push({ folder: folder, name: $("name").value.trim() || folder, x: cur.x, z: cur.z, on: true, made: true });
+    spots.push({ folder: folder, name: $("name").value.trim() || folder, x: cur.x, y: yVal() || 0, z: cur.z, on: true, made: true, style: style(), tiers: tiers() });
     lastMade = folder;
     showSpots([]); update();
     $("dlMsg").innerHTML = "Downloaded <b>" + esc(folder) + ".zip</b>. Press <b>Start a new spot</b> for the next one.";
   };
   $("newSpot").onclick = function () {
-    cur = { x: null, z: null }; lastMade = ""; folderEdited = false;
-    $("name").value = ""; $("riddle").value = ""; $("x").value = ""; $("z").value = ""; $("paste").value = ""; $("dlMsg").textContent = "";
+    cur = { x: null, z: null, src: "" }; lastMade = ""; folderEdited = false;
+    $("name").value = ""; $("riddle").value = ""; $("x").value = ""; $("z").value = ""; $("y").value = "0"; $("paste").value = ""; $("dlMsg").textContent = "";
     makeFolder(); update(); window.scrollTo({ top: $("map").getBoundingClientRect().top + scrollY - 120, behavior: "smooth" });
   };
 
