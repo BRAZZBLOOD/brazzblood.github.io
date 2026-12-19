@@ -173,6 +173,22 @@
       it.s["Add-on Storage"] = String(extra);
     });
     state.stats = stats;
+    // how each placed trader treats each item (data.json from the mod 1.6+): 0 buy only, 1 buy & sell, 2 sell only
+    state.dbModes = null;
+    if (Array.isArray(D.traders) && Array.isArray(D.menus)) {
+      var dm = {};
+      D.traders.forEach(function (t) {
+        (t.menus || []).forEach(function (mi) {
+          var m = D.menus[mi]; if (!m) return;
+          (m.cats || []).forEach(function (cat) {
+            (cat.items || []).forEach(function (x) {
+              var c = lc(x[0]); (dm[c] = dm[c] || []).push({ trader: t.n, mode: +x[1] });
+            });
+          });
+        });
+      });
+      state.dbModes = dm;
+    }
     state.statsCount = D.items.length;
   }
 
@@ -204,7 +220,7 @@
   //  - the same item cheaper in one place than it sells for in another
   //  - things anyone can craft by hand or pick/grow for free, if traders buy them
   var HANDMADE = /^(rag|rope|longwoodenstick|woodenstick|firewood|bark_(oak|birch)|handdrillkit|splint|torch|longtorch|stoneknife|smallstone|burlapstrip|sharpwoodenstick|woodenlog|woodenplank|improvisedfishingrod|courierbag|improvisedbag|netting|fireplace|bandageimprovised|improvisedbandage|armband_?improvised|bonehook|bonebait|bone|guts)$/i;
-  var GROWN = /^(tomato|greenbellpepper|zucchini|pumpkin|slicedpumpkin|potato|apple|plum|pear|kiwi|banana|orange|caninaberry|sambucusberry|.*mushroom.*|agaricusmushroom|.*berr(y|ies))$/i;
+  var GROWN = /^(tomato|greenbellpepper|zucchini|pumpkin|slicedpumpkin|potato|apple|plum|pear|kiwi|banana|orange|caninaberry|sambucusberry|.*mushroom.*|agaricusmushroom|[a-z]*berr(y|ies))$/i;  // [a-z]* (no _ or digits) so gear like GhillieSuit_Burberry isn't counted as food
   var DRUGS = /cannabis|weed|marijuana|cocaine|meth|opium|drug|joint|bong/i;
   var DEFAULT_SELL = 75; // Expansion's usual sell percent when an item says -1
   function sellPct(it) { var v = +it.SellPricePercent; return v >= 0 ? v : DEFAULT_SELL; }
@@ -260,6 +276,13 @@
           if (!sellers.length) return;
           add({ kind: hand ? "handmade" : "grown", level: "fix", fixable: true, cls: it.ClassName, file: key, sellers: sellers,
             text: name + (hand ? " can be made by hand for free" : " can be grown or picked for free") + ", and " + sellers.length + " trader" + (sellers.length > 1 ? "s buy" : " buys") + " it. Fix: players can still buy it, but can't sell it (" + sellers.map(function (s) { return state.traders[s.trader].name; }).join(", ") + ")." });
+        } else if (state.dbModes) {
+          // no Traders folder, but data.json says how each trader treats it
+          var buyers = (state.dbModes[c] || []).filter(function (m) { return m.mode === 1 || m.mode === 2; });
+          if (!buyers.length) return;   // buy only (or not on any trader): nothing to farm
+          var tn = {}; buyers.forEach(function (b) { tn[b.trader] = 1; });
+          add({ kind: hand ? "handmade" : "grown", level: "fix", cls: it.ClassName, file: key,
+            text: name + (hand ? " can be made by hand for free" : " can be grown or picked for free") + ", and " + Object.keys(tn).length + " trader" + (Object.keys(tn).length > 1 ? "s buy" : " buys") + " it (" + Object.keys(tn).join(", ") + "). Fix: make it buy only. Load your Traders folder to fix it here." });
         } else {
           add({ kind: hand ? "handmade" : "grown", level: "warn", cls: it.ClassName, file: key,
             text: name + (hand ? " can be made by hand for free" : " can be grown or picked for free") + " and is in your market. Load your Traders folder to stop traders buying it." });
