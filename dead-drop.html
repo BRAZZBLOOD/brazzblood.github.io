@@ -30,6 +30,7 @@
   input[type=text], textarea { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; width: 100%; }
   textarea { min-height: 190px; resize: vertical; line-height: 1.5; }
   input.num { width: 130px; }
+  select { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; }
   input:focus, textarea:focus { outline: none; border-color: var(--brass-dim); }
   .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
   .note.warn { border-left-color: var(--blood-bright); }
@@ -112,6 +113,11 @@
         <label class="f">Hiding style</label>
         <div class="pill"><label><input type="radio" name="style" value="Buried" checked><span>Buried</span></label><label><input type="radio" name="style" value="Surface"><span>Surface</span></label></div>
         <p class="small muted" style="margin:6px 0 0" id="styleNote"></p>
+        <div id="lookBox">
+          <label class="f">Crate look (Surface only)</label>
+          <select id="look"><option value="">Normal wood crate</option><option value="snow">Snow (white)</option><option value="woods">Woods (forest camo)</option><option value="stone">Stone (grey)</option><option value="steel">Steel (dark metal)</option></select>
+          <p class="small muted" style="margin:6px 0 0">Pick the look that blends into the spot, never by tier, so the crate doesn't give the loot away.</p>
+        </div>
         <label class="f">Loot tiers allowed here (none ticked = any)</label>
         <div class="row" id="tiers" style="gap:6px">
           <label class="tchip"><input type="checkbox" value="green"><span style="--c:#6fbf4a">Green</span></label>
@@ -337,6 +343,8 @@
   function tiers() { var t = Array.prototype.filter.call(document.querySelectorAll("#tiers input"), function (i) { return i.checked; }).map(function (i) { return i.value; }); return t.length && t.length < 5 ? t.join(",") : "any"; }
   function yVal() { var y = num($("y").value); return style() === "Buried" ? 0 : (isFinite(y) ? Math.round(y * 100) / 100 : NaN); }
   Array.prototype.forEach.call(document.querySelectorAll("input[name=style]"), function (r) { r.onchange = update; });
+  $("look").onchange = update;
+  function crateLook() { var v = $("look").value; return style() === "Surface" && /^(snow|woods|stone|steel)$/.test(v) ? v : ""; }
   function style() { return document.querySelector("input[name=style]:checked").value; }
 
   // ---------- checks ----------
@@ -346,6 +354,7 @@
     var st = style(), folder = $("folder").value.trim(), name = $("name").value.trim(), rid = $("riddle").value.replace(/\r\n?/g, "\n").trim();
     $("styleNote").textContent = st === "Buried" ? "Buried: an underground stash, dug up with a shovel. Pick diggable ground in game (not rock, road or floor). Height is always 0." : "Surface: the crate stands in the open. Leave Y at 0 for the ground. For a bridge, tower platform, bunker floor or rig deck, paste the height from Community Online Tools (the middle number).";
     $("yBox").style.display = st === "Buried" ? "none" : "";
+    $("lookBox").style.display = st === "Buried" ? "none" : "";
     var c = [], has = cur.x !== null && cur.z !== null;
     function add(cls, t) { c.push([cls, t]); }
 
@@ -443,6 +452,7 @@
       '  "Position_Y": ' + (yVal() > 0 ? jnum(yVal()) : "0") + ",\n" +
       '  "Position_Z": ' + jnum(cur.z) + ",\n" +
       '  "Facing_Degrees": 0,\n' +
+      '  "Crate_Look": "' + crateLook() + '",\n' +
       '  "Tier_For_This_Spot": "' + tiers() + '",\n' +
       '  "Use_Prizes_Folder": 0,\n' +
       '  "Hint_2": "",\n' +
@@ -468,7 +478,7 @@
       "2. In the BRAZZ_DeadDrop folder make an empty file named:",
       "      TEST_DROP_" + folder + ".txt",
       "   A test drop starts there within about 15 seconds. Test posts go to the admin channel only.",
-      "3. Go there and " + (style() === "Buried" ? "dig with a shovel." : "check the crate stands on the floor, bridge or platform (not fallen through). Wrong? Change Position_Y a little and test again."),
+      "3. Go there and " + (style() === "Buried" ? "dig with a shovel." : "check the crate stands on the floor, bridge or platform (not fallen through)" + (crateLook() ? " and shows the " + crateLook() + " look" : "") + ". Wrong? Change Position_Y a little and test again."),
       "4. Set \"Test_Mode_On\": 0 and restart.",
       "5. If it didn't start, Logs/DeadDrop.log says why.",
       "",
