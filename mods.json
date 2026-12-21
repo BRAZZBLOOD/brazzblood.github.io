@@ -1,26 +1,37 @@
 {
- "generated": 1797682621,
+ "generated": 1797887179,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1797682621,
+   "checked": 1797887179,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 0,
+   "players": 2,
    "maxPlayers": 40,
    "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1797682621,
+   "checked": 1797887179,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 5,
+   "players": 3,
    "maxPlayers": 40,
    "modCount": 38
   }
  },
  "mods": [
+  {
+   "id": "1940425039",
+   "name": "DayZCasinoV2",
+   "title": "DayZCasinoV2",
+   "updated": 1797875483,
+   "size": 19067130,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "id": "2572331007",
    "name": "DayZ-Expansion-Bundle",
@@ -126,17 +137,6 @@
    "title": "DayZ-Expansion-Licensed",
    "updated": 1794246265,
    "size": 699678747,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "1940425039",
-   "name": "DayZCasinoV2",
-   "title": "DayZCasinoV2",
-   "updated": 1793544102,
-   "size": 14796068,
    "servers": [
     "S1",
     "S2"
@@ -441,6 +441,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1797875483,
+   "type": "updated",
+   "id": "1940425039",
+   "name": "DayZCasinoV2",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1797608437,
    "type": "updated",
