@@ -75,9 +75,16 @@
   <p class="muted" style="margin:0">Watches vehicles and base storage, works out owners by itself (Expansion keys, keychains, territories and groups first), raises numbered cases (T0001...) and posts them to Discord. Known thieves set off the horn, get a popup, and a vehicle they drive off goes back home. Owners manage their own vehicles in the My Vehicle window.</p></div>
 
   <div class="card">
+    <h3 style="margin-top:0">Staff guide (one page)</h3>
+    <p class="small muted" style="margin:0 0 8px">Tap the picture to open it full size. Staff only: don't post it in player channels.</p>
+    <a href="theft-staff-guide.jpg" target="_blank" rel="noopener"><img src="theft-staff-guide.jpg" alt="BRAZZ Theft Logger v1.1 staff guide" loading="lazy" width="1400" height="2107" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line)"></a>
+  </div>
+
+  <div class="card">
     <h3 style="margin-top:0">Install / update</h3>
     <ol>
-      <li><b>Fresh start for v1.0 and later:</b> delete the old <code>BRAZZ_Theft_logger</code> folder in the server profile before the first start. Old settings files are not read.</li>
+      <li><b>Updating from v1.0 to v1.1:</b> just load it over the old one. Nothing is deleted: settings, cases, friends, owners and logs stay. New settings add themselves, and two old defaults fix themselves once (declared teammates stop getting alerts, the case merge wait goes from 15 to 60 seconds) unless you changed them. Don't edit <code>Settings_Version_Do_Not_Change</code>. The Activity log says <b>BRAZZ_Theft_logger v1.1 started</b>.</li>
+      <li><b>Coming from a build older than v1.0:</b> delete the old <code>BRAZZ_Theft_logger</code> folder in the server profile before the first start. Old settings files are not read.</li>
       <li>Load it with <code>-mod=</code> (players download it: windows, popups, alarm and chirp). On Expansion servers put it <b>after</b> the Expansion mods. The PBO prefix must stay <code>BRAZZ_Theft_logger</code>.</li>
       <li>When packing: Addon Builder "files to copy" needs <code>*.layout</code>, <code>*.ogg</code> and <code>*.xml</code>. Without <code>*.xml</code> the keybinds don't show up.</li>
       <li>Start the server once, then stop it. <code>profiles/BRAZZ_Theft_logger/</code> is created.</li>
@@ -92,9 +99,9 @@
     <table>
       <tr><th>Folder</th><th>What's in it</th><th>Usually change</th></tr>
       <tr><td><code>1_General</code></td><td>Staff list, how long cases (30 days) and logs (14 days) are kept, activity log options</td><td><code>Steam64_IDs_Of_Staff_Never_Flagged_As_Thief</code></td></tr>
-      <tr><td><code>2_Vehicles</code></td><td>What counts as vehicle theft, ownership points, stolen vehicle return, <b>My Vehicle window</b> (release, new master key, lend)</td><td><code>Unowned_Vehicle_Action_OFF_or_LOG_ONLY_or_ALERT</code>, the three <code>Owners_Can_...</code> switches, <code>Max_Lend_Days</code> (7)</td></tr>
+      <tr><td><code>2_Vehicles</code></td><td>What counts as vehicle theft, ownership points, stolen vehicle return, <b>My Vehicle window</b> (release, new master key)</td><td><code>Unowned_Vehicle_Action_OFF_or_LOG_ONLY_or_ALERT</code>, <code>Owners_Can_Release_Their_Own_Vehicles</code>, <code>Owners_Can_Make_A_New_Master_Key</code></td></tr>
       <tr><td><code>3_Bases</code></td><td>Territory storage, prowlers, modded storage words</td><td><code>Also_Base_Storage_If_Class_Name_Contains</code> if some storage isn't watched</td></tr>
-      <tr><td><code>4_Cases_And_Players</code></td><td>Case merging, scoring LOW / MEDIUM / HIGH, high-value items, learned friends</td><td><code>High_Value_Item_Class_Name_Parts</code>, friend timers</td></tr>
+      <tr><td><code>4_Cases_And_Players</code></td><td>Case merging (one player's takes within 60 s become one case), scoring LOW / MEDIUM / HIGH, high-value items, learned friends, declared teams</td><td><code>High_Value_Item_Class_Name_Parts</code>, friend timers</td></tr>
       <tr><td><code>5_Discord</code></td><td>Theft webhook, report webhook, role ping, limits</td><td>Webhooks, <code>Server_Name_Shown_In_Discord</code></td></tr>
       <tr><td><code>6_Alarm</code></td><td>Horn for known thieves, thief popup, lock chirp</td><td>Volume, or the master switch</td></tr>
       <tr><td><code>7_Expansion</code></td><td>Use Expansion keys, keychain owners, territories and groups</td><td>Leave on</td></tr>
@@ -109,27 +116,27 @@
       <tr><th>Label</th><th>Meaning</th><th>Result</th></tr>
       <tr><td>STRANGER</td><td>No history with the vehicle or base</td><td>Case</td></tr>
       <tr><td>POTENTIAL-TRUSTED / POTENTIAL-MEMBER</td><td>Rode with the owner a little, or spent some time in the base</td><td>Case, label shown</td></tr>
-      <tr><td>TEAMMATE</td><td>Listed with the owner in <code>Declared_Teams</code></td><td>Case (can be switched off)</td></tr>
+      <tr><td>TEAMMATE</td><td>Listed with the owner in <code>Declared_Teams</code></td><td>Activity log only (v1.1 default)</td></tr>
       <tr><td>UNOWNED</td><td>Nobody owns it yet</td><td>Log only (default)</td></tr>
       <tr><td>FRIEND</td><td>Rode together 10+ min, or travelled together / at their base on foot 20+ min (traders and safe zones never count)</td><td>Activity log only</td></tr>
       <tr><td>GROUP-MEMBER, KEY-HOLDER, OWNER, MEMBER, ADMIN, OWNER-PRESENT (owner within 25 m)</td><td></td><td>Activity log only</td></tr>
-      <tr><td>Temp owner (lend)</td><td>A borrower and his friends, group, team and base mates while a lend runs</td><td>Activity log only</td></tr>
     </table>
-    <p class="small" style="margin:8px 0 0"><b>Confirmed</b> = the item went straight into the suspect's inventory. <b>Not confirmed</b> = it landed on the ground and the nearest player was named: logs and the restart report's "Double-check these" only, never Discord, never an earlier offence. A <b>known thief</b> (horn, popup, vehicle return) needs an earlier confirmed theft from a <b>different</b> owner, at least 30 minutes older.</p>
+    <p class="small" style="margin:8px 0 0"><b>Confirmed</b> = the item went straight into the suspect's inventory. <b>Not confirmed</b> = it landed on the ground and the nearest player was named: logs and the restart report's "Double-check these" only, never Discord, never an earlier offence. A <b>known thief</b> (horn, popup, vehicle return) needs an earlier confirmed theft from a <b>different</b> owner, at least 30 minutes older. Forcing an Expansion lock (lockpick or break) always sets off the horn, even on a first offence.</p>
   </div>
 
   <div class="card">
     <h3 style="margin-top:0">Day to day</h3>
     <ul>
-      <li><b>Discord alerts:</b> one message per case with suspect, Steam64 and DayZ ID, owner online or not, items, score and history. Quiet blue notes for releases, new owners and lends.</li>
+      <li><b>Discord alerts:</b> one message per case with suspect, Steam64 and DayZ ID, owner online or not, items, score and history. Quiet blue notes for releases and new owners.</li>
       <li><b>Restart report</b> (report webhook, every start): HIGH cases, repeat offenders for ban review, cases to double-check, prowler hotspots, mod health.</li>
       <li><b>Admin panel</b> <span class="kbd">Left Alt</span> + <span class="kbd">End</span>:
         <ul>
           <li><b>Cases:</b> Confirm theft, Mark reviewed, False alarm, Back to new, Look up suspect / owner, <b>Make these two friends</b> (also marks it a false alarm).</li>
           <li><b>Players:</b> names used, IDs, cases, known thief or not, friends, vehicles owned.</li>
-          <li><b>Friends &amp; Teams:</b> click Player 1, then Player 2, then Make, Remove or Block friends.</li>
+          <li><b>Friends &amp; Teams:</b> click Player 1, then Player 2, then <b>Make friends</b> (no cases between them), <b>Remove friends</b> (friendship ends, time together back to zero) or <b>Block friends</b> (never friends, everything between them is a case: use it for scammers). <b>Clear picks</b> starts again.</li>
           <li><b>Vehicle returns:</b> Send home now or Cancel.</li>
           <li><b>Live settings:</b> switch features on and off with no restart (saved to the files).</li>
+          <li><b>Refresh</b> shows the newest data, <b>Save now</b> writes every file at once.</li>
         </ul>
         Every panel action is logged with who did it (<code>PANEL</code> lines).</li>
       <li><b>Clearing a false alarm without the panel:</b> type the case number (<code>T0021</code> or <code>21</code>), one per line, into <code>Cases/Mark_As_False_Alarm.txt</code> and save. Works while the server runs, within a minute.</li>
@@ -142,10 +149,8 @@
     <table>
       <tr><th>Button</th><th>What happens</th><th>Log line</th></tr>
       <tr><td>Release this vehicle</td><td>Same as an admin unpair: old keys stop working, the vehicle is unowned, items inside stay. Whoever pairs a blank key first becomes the owner.</td><td><code>RELEASED</code>, then <code>NEW OWNER AFTER RELEASE</code> / <code>OWNER SET</code></td></tr>
-      <tr><td>Make a new master key</td><td>Owner holds a blank key: every old key goes blank and this one is the master. The owner never changes.</td><td><code>NEW MASTER KEY</code></td></tr>
-      <tr><td>Lend this vehicle</td><td>1 to 7 days to a nearby player. He becomes temp owner (no cases for him or his crew, no horn, no return). The Expansion lock still applies, so the owner leaves it unlocked or gives a key copy. <b>Stop lending</b> ends it early. The temp owner can't open the window.</td><td><code>LEND</code>, <code>LEND ENDED</code></td></tr>
+      <tr><td>Make a new master key</td><td>Owner holds a blank key: every old key goes blank and this one is the master. The owner never changes. <b>The vehicle is left unlocked</b> afterwards, so the owner should lock it again.</td><td><code>NEW MASTER KEY</code></td></tr>
     </table>
-    <div class="note warn small"><b>Not tested yet:</b> lending needs a second player on the test server. Do one lend with a helper before it goes live: the borrower takes from the trunk (should log as allowed, no case), then Stop lending.</div>
     <p class="small" style="margin:0">Only the Expansion keychain owner gets the window (checked by the server), so lockpicks, screwdrivers and stolen keys can't use it. It doesn't touch EDZ Vehicle Recovery. Check one RFFS heli in testing, since it relies on Expansion keys.</p>
   </div>
 
@@ -333,8 +338,8 @@
       <tr><th>Player says</th><th>What to check</th></tr>
       <tr><td>"I sold my car and now it's gone / someone else has it"</td><td>Theft Logger Activity log: <code>RELEASED</code> (who released it, when), then <code>NEW OWNER AFTER RELEASE</code> or <code>OWNER SET</code> (who paired it). Released vehicles go to whoever pairs a blank key first. Players should only release with the buyer standing there with his blank key, and empty it first.</td></tr>
       <tr><td>"The seller took my car back after I paid"</td><td>Look for <code>NEW MASTER KEY</code> on that vehicle after the sale. A sale done by handing over the key (not Release) leaves the seller as owner. A seller who then makes a new master key to take it back is scamming.</td></tr>
-      <tr><td>"I lost my key"</td><td>They can fix it themselves: My Vehicle &gt; Make a new master key, holding a blank key, standing by the vehicle.</td></tr>
-      <tr><td>"I lent my car and he still has a key"</td><td>A key copy outlasts the lend. The owner makes a new master key to kill every old key.</td></tr>
+      <tr><td>"I lost my key"</td><td>They can fix it themselves: My Vehicle &gt; Make a new master key, holding a blank key, standing by the vehicle. The vehicle is left unlocked after, so tell them to lock it.</td></tr>
+      <tr><td>"He rode with me just to rob me"</td><td>Riding together made them friends, so takes were only logged. Check the Activity log for proof (FRIEND lines), deal with the theft, then <b>Block friends</b> on the two of them so it can't happen again.</td></tr>
       <tr><td>"My friend got flagged"</td><td>Admin panel: Make these two friends on the case. It also marks it a false alarm.</td></tr>
       <tr><td>"My car teleported back"</td><td><code>VEHICLE RETURNED</code>: a known thief drove it off and it was put back where it was taken.</td></tr>
       <tr><td>"I didn't get my hourly pay / milestone"</td><td>Rewards <code>Logs\Payouts</code> for their Steam ID, and their <code>Players\&lt;SteamID&gt;.json</code>. AFK time doesn't count, and the daily max is $36,000.</td></tr>
@@ -348,7 +353,7 @@
     <h3 style="margin-top:0">Every mod</h3>
     <ul><li>Tested on the test server first, then S1 and S2.</li><li>New webhooks made for each live channel. Never reuse one that was pasted anywhere.</li><li>Admin and report channels are private.</li><li>Staff Steam IDs filled in (Theft Logger staff list, Rewards <code>Admin_Steam_IDs</code>).</li><li>Load order: after Expansion in <code>-mod=</code>, and in the client pack.</li></ul>
     <h3>Theft Logger</h3>
-    <ul><li>One lend tested with a helper.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
+    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
     <h3>Dead Drop</h3>
     <ul><li>A buried drop survived 24 h and restarts.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>Folders 41&ndash;50 deleted on every server.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
     <h3>Playtime Rewards</h3>
