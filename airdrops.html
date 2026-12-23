@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airdrops · BRAZZ &amp; BLOOD Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .scroll { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  ol, ul { padding-left: 22px; } li { margin: 3px 0; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-top: 10px; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--brass); }
+  .crate { margin-top: 18px; }
+  .crate h3 { margin: 0 0 4px; }
+  .stat { display: inline-block; margin: 4px 8px 4px 0; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+  td code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Air<span>drops</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">How Expansion airdrops work on our servers, what's in each crate, and how to change the loot without breaking it. Everything here is Expansion's own settings: no extra mod.</p>
+  <div class="note warn"><b>Staff only.</b> Don't share crate contents or odds with players.</div>
+
+  <div class="card">
+    <h2>How a drop happens</h2>
+    <ol>
+      <li><b>The timer</b> (<code>expansion/settings/MissionSettings.json</code>): a mission starts every <code>TimeBetweenMissions</code> (3,600,000 ms = <b>1 hour</b>), the first one 5 minutes after a restart, one at a time (<code>MaxMissions</code> 1), and only with <code>MinPlayersToStartMissions</code> players online (3 on the test server: check S1 and S2).</li>
+      <li><b>The place</b> (<code>expansion/missions/Airdrop_Random_*.json</code>): 16 drop spots. Each has a <code>Weight</code>: a higher number means that town is picked more often. Every one is set to <code>"Container": "Random"</code>.</li>
+      <li><b>The crate</b> (<code>ExpansionMod/Settings/AirdropSettings.json</code>): "Random" picks one crate type from the <code>Containers</code> list by its <code>Weight</code>. Our weights (600 / 350 / 150 / 300 / 100) are big on purpose: smaller numbers get drowned out by the town weights and every crate type comes up about equally. We only use our four crate classes. The elite drop is a second entry for <code>ExpansionAirdropContainer_Military</code> with its own loot list, which Expansion allows.</li>
+      <li><b>The loot:</b> the crate gets exactly <code>ItemCount</code> items, picked one at a time from its <code>Loot</code> list (rules below). Infected or soldiers spawn around it (<code>InfectedCount</code> from its <code>Infected</code> list).</li>
+    </ol>
+    <p class="small muted" style="margin:0">Mission files with their own <code>Loot</code> or <code>Container</code> filled in override this. Ours are all empty / Random, so <code>AirdropSettings.json</code> decides everything.</p>
+  </div>
+
+
+  <div class="card">
+    <h2>Drop locations</h2>
+    <p class="small" style="margin:0 0 8px">From your mission files (<code>mpmissions/&lt;mission&gt;/expansion/missions/</code>, the copy you sent dated January 2026). One mission runs at a time, and the server picks the town by <b>Weight</b>. The crate lands somewhere inside the radius.</p>
+    <table><tr><th>Town</th><th>X</th><th>Z</th><th>Radius</th><th>Weight</th><th>Picked</th><th>File</th></tr>
+<tr><td>Oceanville</td><td>10179</td><td>4722</td><td>100 m</td><td>1014</td><td>12%</td><td class='muted'><code>Airdrop_Random_Oceanville.json</code></td></tr><tr><td>Kushville</td><td>7377</td><td>3913</td><td>100 m</td><td>934</td><td>11%</td><td class='muted'><code>Airdrop_Random_Kushville.json</code></td></tr><tr><td>Stonington</td><td>6973</td><td>1701</td><td>100 m</td><td>854</td><td>10%</td><td class='muted'><code>Airdrop_Random_Stonington.json</code></td></tr><tr><td>Greenville</td><td>4738</td><td>1543</td><td>100 m</td><td>774</td><td>9%</td><td class='muted'><code>Airdrop_Random_Greenville.json</code></td></tr><tr><td>Sheep-Island</td><td>12984</td><td>2240</td><td>100 m</td><td>774</td><td>9%</td><td class='muted'><code>Airdrop_Random_Sheep-Island.json</code></td></tr><tr><td>Hazelands</td><td>4539</td><td>2317</td><td>100 m</td><td>694</td><td>8%</td><td class='muted'><code>Airdrop_Random_Hazelands.json</code></td></tr><tr><td>Stag-Island</td><td>10066</td><td>15029</td><td>100 m</td><td>694</td><td>8%</td><td class='muted'><code>Airdrop_Random_StagIsland.json</code></td></tr><tr><td>Georgstown</td><td>4522</td><td>4370</td><td>100 m</td><td>614</td><td>7%</td><td class='muted'><code>Airdrop_Random_Georgstown.json</code></td></tr><tr><td>Swanville</td><td>5245</td><td>12518</td><td>100 m</td><td>534</td><td>6%</td><td class='muted'><code>Airdrop_Random_Swanville.json</code></td></tr><tr><td>Oldfield</td><td>6117</td><td>7004</td><td>100 m</td><td>454</td><td>5%</td><td class='muted'><code>Airdrop_Random_Oldfield.json</code></td></tr><tr><td>Westbrook</td><td>3910</td><td>6509</td><td>100 m</td><td>374</td><td>4%</td><td class='muted'><code>Airdrop_Random_Westbrook.json</code></td></tr><tr><td>Old-Town</td><td>1849</td><td>8830</td><td>100 m</td><td>294</td><td>3%</td><td class='muted'><code>Airdrop_Random_Old-Town.json</code></td></tr><tr><td>RCFI</td><td>3724</td><td>8800</td><td>100 m</td><td>214</td><td>2%</td><td class='muted'><code>Airdrop_Random_RCFI.json</code></td></tr><tr><td>Sandy Bay</td><td>4627</td><td>7507</td><td>100 m</td><td>214</td><td>2%</td><td class='muted'><code>Airdrop_Random_Sandy-Bay.json</code></td></tr><tr><td>Mountainville</td><td>7911</td><td>8864</td><td>100 m</td><td>134</td><td>2%</td><td class='muted'><code>Airdrop_Random_Mountainville.json</code></td></tr><tr><td>Portland</td><td>6055</td><td>13429</td><td>100 m</td><td>54</td><td>1%</td><td class='muted'><code>Airdrop_Random_Portland.json</code></td></tr>
+    </table>
+    <p class="small muted" style="margin:8px 0 0">To make a town come up more or less often, change its <code>Weight</code>. To stop a town, set <code>"Enabled": 0</code>. To add one, copy a file, rename it, and change <code>MissionName</code>, <code>DropLocation</code> (x, z, Name, Radius) and <code>Weight</code>. The 20 <code>ContaminatedArea_*</code> files in the same folder are all switched off (<code>Enabled 0</code>).</p>
+  </div>
+
+  <div class="card">
+    <h2>What each mission file controls</h2>
+    <table>
+      <tr><th>Field</th><th>Ours</th><th>What it does</th></tr>
+      <tr><td><code>Enabled</code></td><td>1</td><td>0 switches that town off.</td></tr>
+      <tr><td><code>Weight</code></td><td>54&ndash;1014</td><td>How often the town is picked (table above).</td></tr>
+      <tr><td><code>MissionMaxTime</code></td><td>1200</td><td>Seconds from the start of the mission (plane flight included). At this time the crate is <b>ruined</b>. The mission then ends, and the crate is deleted, once nobody is within 1,100 m of it.</td></tr>
+      <tr><td><code>ShowNotification</code></td><td>1</td><td>Sends the "airdrop closing in" and "supplies dropped" messages with the town name.</td></tr>
+      <tr><td><code>Height</code>, <code>DropZoneHeight</code></td><td>450</td><td>Plane height. These override the settings file.</td></tr>
+      <tr><td><code>Speed</code>, <code>DropZoneSpeed</code></td><td>25</td><td>Plane speed (m/s). These override the settings file.</td></tr>
+      <tr><td><code>Container</code></td><td>Random</td><td>Picks one of the five crates from <code>AirdropSettings.json</code>. A crate class here would force that crate.</td></tr>
+      <tr><td><code>ItemCount</code>, <code>InfectedCount</code></td><td>-1</td><td>-1 = use the crate's own numbers.</td></tr>
+      <tr><td><code>Loot</code>, <code>Infected</code></td><td>empty</td><td>Empty = use the crate's lists. Filling these in overrides the crate for that town only.</td></tr>
+      <tr><td><code>FallSpeed</code></td><td>4.5</td><td>How fast the crate falls under the parachute.</td></tr>
+    </table>
+    <div class="note small"><b>Worth knowing:</b> 1200 seconds is 20 minutes counted from when the plane takes off, so players get less than that once the crate lands. If players say crates are "broken" or gone before they get there, raise <code>MissionMaxTime</code> to 1800 (30 minutes) in all 16 files.</div>
+  </div>
+
+  <div class="card">
+    <h2>The mission timer</h2>
+    <p class="small" style="margin:0 0 8px"><code>profiles/ExpansionMod/Settings/MissionSettings.json</code>. Each server has its own.</p>
+    <table>
+      <tr><th>Field</th><th>Test server</th><th>What it does</th></tr>
+      <tr><td><code>Enabled</code></td><td>1</td><td>0 = no airdrops at all.</td></tr>
+      <tr><td><code>InitialMissionStartDelay</code></td><td>300000</td><td>Milliseconds after a restart before the first drop (5 minutes).</td></tr>
+      <tr><td><code>TimeBetweenMissions</code></td><td>3600000</td><td>Milliseconds between drops (1 hour).</td></tr>
+      <tr><td><code>MinMissions</code> / <code>MaxMissions</code></td><td>0 / 1</td><td>At most one drop running at a time.</td></tr>
+      <tr><td><code>MinPlayersToStartMissions</code></td><td>3</td><td>No drops until this many players are online. Check S1 and S2: each has its own value.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Settings at the top of AirdropSettings.json</h2>
+    <p class="small" style="margin:0 0 8px">These apply to every drop. We didn't change any of them. Never change <code>m_Version</code>.</p>
+    <table><tr><th>Field</th><th>Ours</th><th>What it does</th></tr>
+<tr><td><code>ServerMarkerOnDropLocation</code></td><td>1</td><td>Puts a marker on the map where the crate lands.</td></tr><tr><td><code>Server3DMarkerOnDropLocation</code></td><td>1</td><td>Shows that marker in 3D in the world too.</td></tr><tr><td><code>ShowAirdropTypeOnMarker</code></td><td>0</td><td>0 = the marker doesn&#x27;t say which crate it is, so players can&#x27;t skip the medical ones.</td></tr><tr><td><code>HideCargoWhileParachuteIsDeployed</code></td><td>1</td><td>Nobody can open the crate while it&#x27;s still falling.</td></tr><tr><td><code>HeightIsRelativeToGroundLevel</code></td><td>1</td><td>The plane keeps its height above the ground, not sea level.</td></tr><tr><td><code>Height</code></td><td>350</td><td>Plane height in metres (each mission file sets its own: 450).</td></tr><tr><td><code>DropZoneHeight</code></td><td>350</td><td>Plane height over the drop zone (mission files: 450).</td></tr><tr><td><code>FollowTerrainFraction</code></td><td>0.5</td><td>0 to 1: how closely the plane follows hills.</td></tr><tr><td><code>Speed</code></td><td>35</td><td>Plane speed in m/s (mission files: 25).</td></tr><tr><td><code>DropZoneSpeed</code></td><td>35</td><td>Plane speed over the drop zone (mission files: 25).</td></tr><tr><td><code>Radius</code></td><td>1</td><td>Default drop radius. Each mission file sets its own (100 m).</td></tr><tr><td><code>InfectedSpawnRadius</code></td><td>50</td><td>How far from the crate the infected or soldiers spawn (m).</td></tr><tr><td><code>InfectedSpawnInterval</code></td><td>250</td><td>Milliseconds between each one spawning, so they don&#x27;t all pop at once.</td></tr><tr><td><code>ItemCount</code></td><td>15</td><td>Default item count, only used if a crate has none. Ours all have their own.</td></tr><tr><td><code>AirdropPlaneClassName</code></td><td>(empty)</td><td>Empty = Expansion&#x27;s normal plane.</td></tr><tr><td><code>DropZoneProximityDistance</code></td><td>1500</td><td>How close (m) the plane gets before the &quot;airdrop closing in&quot; message.</td></tr><tr><td><code>ExplodeAirVehiclesOnCollision</code></td><td>0</td><td>0 = a heli that hits a falling crate doesn&#x27;t explode.</td></tr>
+    </table>
+    <p class="small muted" style="margin:8px 0 0">Player-called drops (a supply signal item) would also use these crates (<code>Usage 0</code>), but no supply signal is sold on our servers, so every drop comes from the missions.</p>
+  </div>
+
+  <div class="card">
+    <h2>How Expansion picks the loot</h2>
+    <p class="small">Read from Expansion's own code (<code>ExpansionLootSpawner</code>), so these are the real rules:</p>
+    <table>
+      <tr><th>Field</th><th>What it really does</th></tr>
+      <tr><td><code>Chance</code></td><td>A <b>weight</b>, not a percent. Each pick compares every line's Chance against the total, so 1.0 is twice as likely as 0.5. Anything tiny (like 0.000005) never shows up.</td></tr>
+      <tr><td><code>Min</code></td><td>Guaranteed copies, spawned first. We use <code>Min 1</code> for the health shot so every crate has one.</td></tr>
+      <tr><td><code>Max</code></td><td>Most times that line can be picked in one crate. <code>-1</code> = no limit. We use <code>1</code> for almost everything, so crates don't repeat.</td></tr>
+      <tr><td><code>Variants</code></td><td>When a line is picked, it chooses the main item or one of its variants. This is how one "rifle" line rotates between AKM, AK-19, M70 and SKS, so crates look different every time.</td></tr>
+      <tr><td><code>Attachments</code></td><td>Spawned on the item. Every gun line has its magazine here, so guns arrive with a <b>loaded mag</b>.</td></tr>
+      <tr><td><code>QuantityPercent</code></td><td><code>-1</code> = the item's normal starting amount, <code>1</code>&ndash;<code>100</code> = that % of a full stack. Gold uses <code>1</code> = one single nugget or bar (their full stack is 100).</td></tr>
+      <tr><td><code>ItemCount</code></td><td>Exactly this many items. A negative number like <code>-15</code> means anywhere from 1 to 15.</td></tr>
+      <tr><td><code>Usage</code></td><td>0 = missions and player-called drops, 1 = missions only, 2 = player-called only.</td></tr>
+    </table>
+  </div>
+
+  <h2 style="margin-top:26px">The five crates</h2>
+  <p class="small muted">Trader value = what everything would sell for. For scale, Dead Drop crates are about $150k (green) to $360k (red), so even the elite airdrop stays below a good Dead Drop. Health shots, DNA cards and blister packs have no trader price, so they count as $0 here.</p>
+
+  <div class="card crate">
+    <h3>General supply</h3>
+    <div><span class="stat">Picked 40% of the time</span><span class="stat">18 items</span><span class="stat">10 infected</span><span class="stat">Worth about $99k at traders (most crates $74k&ndash;$125k)</span><span class="stat">About 3.3 guns per crate</span></div>
+    <p class="small muted" style="margin:6px 0">Crate class <code>ExpansionAirdropContainer</code>. The % is how often each line shows up in this crate. A line with several items picks one of them each time.</p>
+    <details><summary>What can be in it</summary>
+    <table style="margin-top:8px"><tr><th>Item (one of)</th><th>Shows up</th><th>Notes</th></tr>
+<tr><td>BRAZZ HEALTH SHOT 10</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>SN Glock19, SN M9, SN Mp443, M9</td><td>100%</td><td class='muted'>always, with a loaded mag</td></tr>
+<tr><td>Boxed 9x19mm Rounds</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>Boxed 7.62x39mm Rounds, Boxed 5.45x39mm Rounds, Boxed 5.56x45mm Rounds</td><td>85%</td><td class='muted'>up to 3</td></tr>
+<tr><td>Bandage, Morphine Auto-Injector, Epinephrine Auto-Injector</td><td>75%</td><td class='muted'>up to 3</td></tr>
+<tr><td>Boxed .45 ACP Rounds, Boxed .380 ACP Rounds, Boxed 9x19mm Rounds</td><td>74%</td><td class='muted'>up to 2</td></tr>
+<tr><td>30rd KA-M Mag, 30rd KA-74 Mag, 30rd KA-101 Mag, 30rd Mag-C Mag</td><td>74%</td><td class='muted'>up to 3</td></tr>
+<tr><td>David Ortiz, Justin Herbert, Jaylen Waddle, Alexa Bliss, Shohei Ohtani, Dalvin Cook, Jalen Green, Willie Mays, Danica Patrick NLG 9 MINT, Patrick Mahomes II, Michael Jordan, SS3 Bardock, Power Unleashed, Baby Hatchhyack,Saiyan Destroyer, Coby White, Mac Jones, Squirtle, Khabib Nurmagomedov, LaMelo Ball, Sam Ehlinger, Gavin Lux, Kobe Bryant, Cole Anthony, Mark McGwire, Carnage, Tribe-Infecting Virus, Ke&#x27;Bryan Hayes, Raichu, Randy Johnson, Britney Spears, Serena Williams, Princess Leia, Bo Jackson, The Mailman, FA Mewtwo &amp; Mew GX, Han Solo, Lori Loughlin, John Means, Trevor Lawrence, Jordan Love, Vida Blue, Ben Roethlisberger, Don Maynard, Islam Makhachev, FA Mewtwo EX, LeBron James, Ken Griffey Jr., Ronda Rousey, Chipper Jones, Pan, Time Patrol Maiden, Bryce Harper, Bill Ripken, Fernando Tatis Jr., Torturing Taylor, Charizard, Salazar Slytherin, FA Charizard EX, Tug of Death, Edinson Cavani, Tua Tagovailoa, Asuka, Ryan Stasik, Davante Adams, Mark Jackson, Distant Descendant,Son Goku Jr., Super Mira,Diabolical Fusion, Superpro, Static, Trading Lockbox, Jazz Chisholm</td><td>68%</td><td class='muted'>up to 3</td></tr>
+<tr><td>SIG Sauer MPX, KRISS Vector 9mm, PDW 9mm, UZI, MP7</td><td>67%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>KA-M, AK-19 Assault Rifle, Zastava M70, Zastava M59/66 PAP</td><td>62%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>AK-12 Assault Rifle, 5.56 ADAR 16in, AAC Honey Badger, PPSh-41</td><td>54%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>BK-133, DT11</td><td>49%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Boxed 12ga 00 Buckshots, Boxed 12ga Rifled Slugs</td><td>49%</td><td class='muted'></td></tr>
+<tr><td>Saline Bag, IV Start Kit, Tetracycline Pills, Codeine Pills</td><td>48%</td><td class='muted'></td></tr>
+<tr><td>MPX 30Rnd Mag, KRISS Vector 9mm Mag, PDW Magazine 9mm, 15rd Mlock-91 Mag</td><td>48%</td><td class='muted'></td></tr>
+<tr><td>ATOG 4x32 Scope, RVN Sights, Baraka Sights, Kobra Sights</td><td>47%</td><td class='muted'></td></tr>
+<tr><td>Pistol Suppressor, Universal Flashlight, Pistol Flashlight</td><td>43%</td><td class='muted'></td></tr>
+<tr><td>Plate Carrier, Field Vest, Tactical Vest</td><td>42%</td><td class='muted'></td></tr>
+<tr><td>Castlevania, Contra, Double Dragon II, Dragon Warrior, Friday 13, Gauntlet, Mario 3, Metal Gear, Ninja Ggaiden, Punch Out, Teenage Mutant Ninja Turtles, Tetris, Zelda II, Zelda, Game Boy Color Aqua, Game Boy Color Blue, Game Boy Color Green, Game Boy Color Indigo, Game Boy Color Orange, Game Boy Color Pink, Game Boy Color Red, Game Boy Color Yellow, Play Station One</td><td>41%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Tactical Helmet, Ballistic Helmet, Enduro Helmet</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>SkateLoot Collection No., SkateLoot Collection No.02, SkateLoot Collection No.03, SkateLoot Collection No.04, SkateLoot Collection No.05, SkateLoot Collection No.06, SkateLoot Collection No.07, SkateLoot Collection No.08, SkateLoot Collection No.09, SkateLoot Collection No.10, SkateLoot Collection No.11, SkateLoot Collection No.12, SkateLoot Collection No.13, SkateLoot Collection No.14, SkateLoot Collection No.15, SkateLoot Collection No.16, SkateLoot Collection No.17, SkateLoot Collection No.18, SkateLoot Collection No.19, SkateLoot Collection No.20, SkateLoot Collection No.21, SkateLoot Collection No.22, SkateLoot Collection No.23, SkateLoot Collection No.24, SkateLoot Collection No.25, SkateLoot Collection No.26, SkateLoot Collection No.27, SkateLoot Collection No.28, SkateLoot Collection No.29, SkateLoot Collection No.30, SkateLoot Collection No.31, SkateLoot Collection No.32, SkateLoot Collection No.33, SkateLoot Collection No.34, SkateLoot Collection No.35, SkateLoot Collection No.36, SkateLoot Collection No.37, SkateLoot Collection No.38, SkateLoot Collection No.39, SkateLoot Collection No.40</td><td>32%</td><td class='muted'></td></tr>
+<tr><td>Epoxy Putty, Duct Tape</td><td>28%</td><td class='muted'></td></tr>
+<tr><td>1-M8 Smoke Grenade</td><td>28%</td><td class='muted'></td></tr>
+<tr><td>9V Battery, 9V Long Lasting Battery</td><td>27%</td><td class='muted'></td></tr>
+<tr><td>Bella 46, Canon 310XL, Canon EOS 60D, Military Laptop, Microphone, Diablo</td><td>23%</td><td class='muted'></td></tr>
+<tr><td>Ghillie Hood, Ghillie Rifle Wrap, Ghillie Shrug</td><td>15%</td><td class='muted'></td></tr>
+<tr><td>Gold Nugget</td><td>10%</td><td class='muted'>a single one</td></tr>
+<tr><td>Fast Magazine Loader, Fast Magazine Loader Blue Camo, Fast Magazine Loader Carbon Fiber, Fast Magazine Loader Rustic, Fast Magazine Loader Lightning</td><td>7%</td><td class='muted'></td></tr>
+<tr><td>Skateboard Case</td><td>5%</td><td class='muted'></td></tr>
+<tr><td>Night Vision Goggles</td><td>5%</td><td class='muted'></td></tr>
+<tr><td>Blister pack (Green), Blister pack (Yellow), Blister pack (Blue)</td><td>3%</td><td class='muted'></td></tr>
+    </table></details>
+  </div>
+  <div class="card crate">
+    <h3>Medical</h3>
+    <div><span class="stat">Picked 23% of the time</span><span class="stat">17 items</span><span class="stat">8 infected</span><span class="stat">Worth about $56k at traders (most crates $36k&ndash;$78k)</span><span class="stat">About 1.3 guns per crate</span></div>
+    <p class="small muted" style="margin:6px 0">Crate class <code>ExpansionAirdropContainer_Medical</code>. The % is how often each line shows up in this crate. A line with several items picks one of them each time.</p>
+    <details><summary>What can be in it</summary>
+    <table style="margin-top:8px"><tr><th>Item (one of)</th><th>Shows up</th><th>Notes</th></tr>
+<tr><td>BRAZZ HEALTH SHOT 10</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>BRAZZ HEALTH SHOT 25</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>SN Glock19, SN M9, M9, SN Mp443</td><td>100%</td><td class='muted'>always, with a loaded mag</td></tr>
+<tr><td>Boxed 9x19mm Rounds</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>David Ortiz, Justin Herbert, Jaylen Waddle, Alexa Bliss, Shohei Ohtani, Dalvin Cook, Jalen Green, Willie Mays, Danica Patrick NLG 9 MINT, Patrick Mahomes II, Michael Jordan, SS3 Bardock, Power Unleashed, Baby Hatchhyack,Saiyan Destroyer, Coby White, Mac Jones, Squirtle, Khabib Nurmagomedov, LaMelo Ball, Sam Ehlinger, Gavin Lux, Kobe Bryant, Cole Anthony, Mark McGwire, Carnage, Tribe-Infecting Virus, Ke&#x27;Bryan Hayes, Raichu, Randy Johnson, Britney Spears, Serena Williams, Princess Leia, Bo Jackson, The Mailman, FA Mewtwo &amp; Mew GX, Han Solo, Lori Loughlin, John Means, Trevor Lawrence, Jordan Love, Vida Blue, Ben Roethlisberger, Don Maynard, Islam Makhachev, FA Mewtwo EX, LeBron James, Ken Griffey Jr., Ronda Rousey, Chipper Jones, Pan, Time Patrol Maiden, Bryce Harper, Bill Ripken, Fernando Tatis Jr., Torturing Taylor, Charizard, Salazar Slytherin, FA Charizard EX, Tug of Death, Edinson Cavani, Tua Tagovailoa, Asuka, Ryan Stasik, Davante Adams, Mark Jackson, Distant Descendant,Son Goku Jr., Super Mira,Diabolical Fusion, Superpro, Static, Trading Lockbox, Jazz Chisholm</td><td>63%</td><td class='muted'>up to 3</td></tr>
+<tr><td>Epinephrine Auto-Injector</td><td>58%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Saline Bag</td><td>58%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Bandage</td><td>58%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Morphine Auto-Injector</td><td>57%</td><td class='muted'>up to 2</td></tr>
+<tr><td>IV Start Kit</td><td>57%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Blood Collection Kit</td><td>47%</td><td class='muted'></td></tr>
+<tr><td>Tetracycline Pills</td><td>47%</td><td class='muted'></td></tr>
+<tr><td>Codeine Pills</td><td>46%</td><td class='muted'></td></tr>
+<tr><td>Multivitamin Pills</td><td>42%</td><td class='muted'></td></tr>
+<tr><td>Iodine Tincture, Alcoholic Tincture, Disinfectant Spray</td><td>41%</td><td class='muted'></td></tr>
+<tr><td>Blood Test Kit</td><td>41%</td><td class='muted'></td></tr>
+<tr><td>Charcoal Tablets</td><td>41%</td><td class='muted'></td></tr>
+<tr><td>Gas Mask Filter</td><td>34%</td><td class='muted'></td></tr>
+<tr><td>Castlevania, Contra, Double Dragon II, Dragon Warrior, Friday 13, Gauntlet, Mario 3, Metal Gear, Ninja Ggaiden, Punch Out, Teenage Mutant Ninja Turtles, Tetris, Zelda II, Zelda, Game Boy Color Aqua, Game Boy Color Blue, Game Boy Color Green, Game Boy Color Indigo, Game Boy Color Orange, Game Boy Color Pink, Game Boy Color Red, Game Boy Color Yellow, Play Station One</td><td>34%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Gas Mask, Combat Gas Mask</td><td>31%</td><td class='muted'></td></tr>
+<tr><td>NBC Hood</td><td>31%</td><td class='muted'></td></tr>
+<tr><td>NBC Gloves</td><td>31%</td><td class='muted'></td></tr>
+<tr><td>PO-X Antidote</td><td>30%</td><td class='muted'></td></tr>
+<tr><td>NBC Boots</td><td>30%</td><td class='muted'></td></tr>
+<tr><td>BRAZZ &amp; BLOOD COLT SPECIAL 1911, BRAZZ &amp; BLOOD SPECIAL DEAGLE, BRAZZ &amp; BLOOD SPECIAL FNX45, BRAZZ &amp; BLOOD SPECIAL P1, BRAZZ &amp; BLOOD SKULL COLT SPECIAL 1911, BRAZZ &amp; BLOOD SPECIAL SKULL FNX45</td><td>27%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>NBC Pants</td><td>27%</td><td class='muted'></td></tr>
+<tr><td>SkateLoot Collection No., SkateLoot Collection No.02, SkateLoot Collection No.03, SkateLoot Collection No.04, SkateLoot Collection No.05, SkateLoot Collection No.06, SkateLoot Collection No.07, SkateLoot Collection No.08, SkateLoot Collection No.09, SkateLoot Collection No.10, SkateLoot Collection No.11, SkateLoot Collection No.12, SkateLoot Collection No.13, SkateLoot Collection No.14, SkateLoot Collection No.15, SkateLoot Collection No.16, SkateLoot Collection No.17, SkateLoot Collection No.18, SkateLoot Collection No.19, SkateLoot Collection No.20, SkateLoot Collection No.21, SkateLoot Collection No.22, SkateLoot Collection No.23, SkateLoot Collection No.24, SkateLoot Collection No.25, SkateLoot Collection No.26, SkateLoot Collection No.27, SkateLoot Collection No.28, SkateLoot Collection No.29, SkateLoot Collection No.30, SkateLoot Collection No.31, SkateLoot Collection No.32, SkateLoot Collection No.33, SkateLoot Collection No.34, SkateLoot Collection No.35, SkateLoot Collection No.36, SkateLoot Collection No.37, SkateLoot Collection No.38, SkateLoot Collection No.39, SkateLoot Collection No.40</td><td>26%</td><td class='muted'></td></tr>
+<tr><td>Surgical Gloves</td><td>26%</td><td class='muted'></td></tr>
+<tr><td>NBC Jacket</td><td>26%</td><td class='muted'></td></tr>
+<tr><td>Bella 46, Canon 310XL, Canon EOS 60D, Military Laptop, Microphone, Diablo</td><td>19%</td><td class='muted'></td></tr>
+<tr><td>Gold Nugget</td><td>9%</td><td class='muted'>a single one</td></tr>
+<tr><td>Fast Magazine Loader, Fast Magazine Loader Blue Camo, Fast Magazine Loader Carbon Fiber, Fast Magazine Loader Rustic, Fast Magazine Loader Lightning</td><td>7%</td><td class='muted'></td></tr>
+<tr><td>Blister pack (Green), Blister pack (Yellow), Blister pack (Blue)</td><td>3%</td><td class='muted'></td></tr>
+    </table></details>
+  </div>
+  <div class="card crate">
+    <h3>Base builder</h3>
+    <div><span class="stat">Picked 10% of the time</span><span class="stat">14 items</span><span class="stat">10 infected</span><span class="stat">Worth about $79k at traders (most crates $56k&ndash;$102k)</span><span class="stat">About 1.6 guns per crate</span></div>
+    <p class="small muted" style="margin:6px 0">Crate class <code>ExpansionAirdropContainer_Basebuilding</code>. The % is how often each line shows up in this crate. A line with several items picks one of them each time.</p>
+    <details><summary>What can be in it</summary>
+    <table style="margin-top:8px"><tr><th>Item (one of)</th><th>Shows up</th><th>Notes</th></tr>
+<tr><td>BRAZZ HEALTH SHOT 10</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>SN Glock19, SN M9, M9</td><td>100%</td><td class='muted'>always, with a loaded mag</td></tr>
+<tr><td>Boxed 9x19mm Rounds</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>Boxed Nails</td><td>76%</td><td class='muted'>up to 3</td></tr>
+<tr><td>David Ortiz, Justin Herbert, Jaylen Waddle, Alexa Bliss, Shohei Ohtani, Dalvin Cook, Jalen Green, Willie Mays, Danica Patrick NLG 9 MINT, Patrick Mahomes II, Michael Jordan, SS3 Bardock, Power Unleashed, Baby Hatchhyack,Saiyan Destroyer, Coby White, Mac Jones, Squirtle, Khabib Nurmagomedov, LaMelo Ball, Sam Ehlinger, Gavin Lux, Kobe Bryant, Cole Anthony, Mark McGwire, Carnage, Tribe-Infecting Virus, Ke&#x27;Bryan Hayes, Raichu, Randy Johnson, Britney Spears, Serena Williams, Princess Leia, Bo Jackson, The Mailman, FA Mewtwo &amp; Mew GX, Han Solo, Lori Loughlin, John Means, Trevor Lawrence, Jordan Love, Vida Blue, Ben Roethlisberger, Don Maynard, Islam Makhachev, FA Mewtwo EX, LeBron James, Ken Griffey Jr., Ronda Rousey, Chipper Jones, Pan, Time Patrol Maiden, Bryce Harper, Bill Ripken, Fernando Tatis Jr., Torturing Taylor, Charizard, Salazar Slytherin, FA Charizard EX, Tug of Death, Edinson Cavani, Tua Tagovailoa, Asuka, Ryan Stasik, Davante Adams, Mark Jackson, Distant Descendant,Son Goku Jr., Super Mira,Diabolical Fusion, Superpro, Static, Trading Lockbox, Jazz Chisholm</td><td>64%</td><td class='muted'>up to 3</td></tr>
+<tr><td>Metal Wire</td><td>61%</td><td class='muted'>up to 2</td></tr>
+<tr><td>KA-M, AK-19 Assault Rifle, Zastava M70, Zastava M59/66 PAP, 5.56 ADAR 16in</td><td>59%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Rope</td><td>55%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Hatchet</td><td>50%</td><td class='muted'></td></tr>
+<tr><td>Boxed 7.62x39mm Rounds, Boxed 5.56x45mm Rounds</td><td>49%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Hammer</td><td>48%</td><td class='muted'></td></tr>
+<tr><td>Castlevania, Contra, Double Dragon II, Dragon Warrior, Friday 13, Gauntlet, Mario 3, Metal Gear, Ninja Ggaiden, Punch Out, Teenage Mutant Ninja Turtles, Tetris, Zelda II, Zelda, Game Boy Color Aqua, Game Boy Color Blue, Game Boy Color Green, Game Boy Color Indigo, Game Boy Color Orange, Game Boy Color Pink, Game Boy Color Red, Game Boy Color Yellow, Play Station One</td><td>37%</td><td class='muted'>up to 2</td></tr>
+<tr><td>Epoxy Putty, Duct Tape</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>9V Battery, 9V Long Lasting Battery</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>Pliers, Shovel</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>SkateLoot Collection No., SkateLoot Collection No.02, SkateLoot Collection No.03, SkateLoot Collection No.04, SkateLoot Collection No.05, SkateLoot Collection No.06, SkateLoot Collection No.07, SkateLoot Collection No.08, SkateLoot Collection No.09, SkateLoot Collection No.10, SkateLoot Collection No.11, SkateLoot Collection No.12, SkateLoot Collection No.13, SkateLoot Collection No.14, SkateLoot Collection No.15, SkateLoot Collection No.16, SkateLoot Collection No.17, SkateLoot Collection No.18, SkateLoot Collection No.19, SkateLoot Collection No.20, SkateLoot Collection No.21, SkateLoot Collection No.22, SkateLoot Collection No.23, SkateLoot Collection No.24, SkateLoot Collection No.25, SkateLoot Collection No.26, SkateLoot Collection No.27, SkateLoot Collection No.28, SkateLoot Collection No.29, SkateLoot Collection No.30, SkateLoot Collection No.31, SkateLoot Collection No.32, SkateLoot Collection No.33, SkateLoot Collection No.34, SkateLoot Collection No.35, SkateLoot Collection No.36, SkateLoot Collection No.37, SkateLoot Collection No.38, SkateLoot Collection No.39, SkateLoot Collection No.40</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>Sharpening Stone</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>MMG Gearstand Kit</td><td>33%</td><td class='muted'></td></tr>
+<tr><td>MMG Solo Locker Kit</td><td>31%</td><td class='muted'></td></tr>
+<tr><td>MMG Fridge Kit, MMG Planterbox Kit</td><td>24%</td><td class='muted'></td></tr>
+<tr><td>Camo Net</td><td>20%</td><td class='muted'></td></tr>
+<tr><td>Bella 46, Canon 310XL, Canon EOS 60D, Military Laptop, Microphone, Diablo</td><td>20%</td><td class='muted'></td></tr>
+<tr><td>MMG Gun Rack Kit, MMG Lockable Gunrack Kit</td><td>15%</td><td class='muted'></td></tr>
+<tr><td>CodeLock</td><td>15%</td><td class='muted'></td></tr>
+<tr><td>MMG TA-50 Locker Kit, MMG Equipment Locker Kit</td><td>12%</td><td class='muted'></td></tr>
+<tr><td>Fast Magazine Loader, Fast Magazine Loader Blue Camo, Fast Magazine Loader Carbon Fiber, Fast Magazine Loader Rustic, Fast Magazine Loader Lightning</td><td>11%</td><td class='muted'></td></tr>
+<tr><td>Gold Nugget</td><td>10%</td><td class='muted'>a single one</td></tr>
+<tr><td>Skateboard Case</td><td>5%</td><td class='muted'></td></tr>
+<tr><td>Blister pack (Green), Blister pack (Yellow), Blister pack (Blue)</td><td>3%</td><td class='muted'></td></tr>
+    </table></details>
+  </div>
+  <div class="card crate">
+    <h3>Military</h3>
+    <div><span class="stat">Picked 20% of the time</span><span class="stat">18 items</span><span class="stat">20 infected</span><span class="stat">Worth about $150k at traders (most crates $116k&ndash;$187k)</span><span class="stat">About 3.7 guns per crate</span></div>
+    <p class="small muted" style="margin:6px 0">Crate class <code>ExpansionAirdropContainer_Military</code>. The % is how often each line shows up in this crate. A line with several items picks one of them each time.</p>
+    <details><summary>What can be in it</summary>
+    <table style="margin-top:8px"><tr><th>Item (one of)</th><th>Shows up</th><th>Notes</th></tr>
+<tr><td>BRAZZ HEALTH SHOT 10</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>KA-M, Zastava M70, Zastava M59/66 PAP</td><td>100%</td><td class='muted'>always, with a loaded mag</td></tr>
+<tr><td>Boxed 7.62x39mm Rounds</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>Boxed 7.62x39mm Rounds, Boxed 5.45x39mm Rounds, Boxed 5.56x45mm Rounds, Boxed .308 WIN Rounds, Boxed 9x39mm Rounds</td><td>95%</td><td class='muted'>up to 5</td></tr>
+<tr><td>30rd KA-M Mag, 30rd KA-74 Mag, 30rd Mag-C Mag, 20rd LAR Mag, 10rd VSS Mag, 10rd VSD Mag</td><td>84%</td><td class='muted'>up to 3</td></tr>
+<tr><td>David Ortiz, Justin Herbert, Jaylen Waddle, Alexa Bliss, Shohei Ohtani, Dalvin Cook, Jalen Green, Willie Mays, Danica Patrick NLG 9 MINT, Patrick Mahomes II, Michael Jordan, SS3 Bardock, Power Unleashed, Baby Hatchhyack,Saiyan Destroyer, Coby White, Mac Jones, Squirtle, Khabib Nurmagomedov, LaMelo Ball, Sam Ehlinger, Gavin Lux, Kobe Bryant, Cole Anthony, Mark McGwire, Carnage, Tribe-Infecting Virus, Ke&#x27;Bryan Hayes, Raichu, Randy Johnson, Britney Spears, Serena Williams, Princess Leia, Bo Jackson, The Mailman, FA Mewtwo &amp; Mew GX, Han Solo, Lori Loughlin, John Means, Trevor Lawrence, Jordan Love, Vida Blue, Ben Roethlisberger, Don Maynard, Islam Makhachev, FA Mewtwo EX, LeBron James, Ken Griffey Jr., Ronda Rousey, Chipper Jones, Pan, Time Patrol Maiden, Bryce Harper, Bill Ripken, Fernando Tatis Jr., Torturing Taylor, Charizard, Salazar Slytherin, FA Charizard EX, Tug of Death, Edinson Cavani, Tua Tagovailoa, Asuka, Ryan Stasik, Davante Adams, Mark Jackson, Distant Descendant,Son Goku Jr., Super Mira,Diabolical Fusion, Superpro, Static, Trading Lockbox, Jazz Chisholm</td><td>75%</td><td class='muted'>up to 3</td></tr>
+<tr><td>Morphine Auto-Injector, Epinephrine Auto-Injector, Bandage</td><td>74%</td><td class='muted'>up to 3</td></tr>
+<tr><td>5.56 Carbine M4-10in, AUG A3 Green, LE-MAS, 5.56 ADAR 16in, KAC PDW</td><td>69%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>ATOG 4x32 Scope, ATOG 6x48 Scope, PSO-1 Scope, 1PN51 Scope, Acog Optic, Reflex Optic, Walther MRS Sight</td><td>61%</td><td class='muted'>up to 2</td></tr>
+<tr><td>LAR, SCR 17, AK-308 Assault Rifle, VSD</td><td>54%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Castlevania, Contra, Double Dragon II, Dragon Warrior, Friday 13, Gauntlet, Mario 3, Metal Gear, Ninja Ggaiden, Punch Out, Teenage Mutant Ninja Turtles, Tetris, Zelda II, Zelda, Game Boy Color Aqua, Game Boy Color Blue, Game Boy Color Green, Game Boy Color Indigo, Game Boy Color Orange, Game Boy Color Pink, Game Boy Color Red, Game Boy Color Yellow, Play Station One</td><td>49%</td><td class='muted'>up to 2</td></tr>
+<tr><td>VSS, SVAL, SR-3 Assault Rifle</td><td>48%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>PDW 45ACP, Thompson Mk2, MP7, SN USP</td><td>48%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Plate Carrier, MMG CRYE-JPC Black, MMG CRYE-JPC Olive, MMG CRYE-JPC Tan, MMG TT Plate Carrier Olive, MMG TT Plate Carrier Black</td><td>48%</td><td class='muted'></td></tr>
+<tr><td>AK-12 Assault Rifle, KAS-74U</td><td>47%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>MMG Mag Pouch Black, MMG Double MagPouch Black, Pouches, Holster</td><td>41%</td><td class='muted'></td></tr>
+<tr><td>MMG Tactical Shirt Olive, MMG Tactical Gloves Black, MMG Balaclava Black, MMG Facemask Olive</td><td>41%</td><td class='muted'></td></tr>
+<tr><td>Tactical Helmet, Ballistic Helmet</td><td>41%</td><td class='muted'></td></tr>
+<tr><td>SkateLoot Collection No., SkateLoot Collection No.02, SkateLoot Collection No.03, SkateLoot Collection No.04, SkateLoot Collection No.05, SkateLoot Collection No.06, SkateLoot Collection No.07, SkateLoot Collection No.08, SkateLoot Collection No.09, SkateLoot Collection No.10, SkateLoot Collection No.11, SkateLoot Collection No.12, SkateLoot Collection No.13, SkateLoot Collection No.14, SkateLoot Collection No.15, SkateLoot Collection No.16, SkateLoot Collection No.17, SkateLoot Collection No.18, SkateLoot Collection No.19, SkateLoot Collection No.20, SkateLoot Collection No.21, SkateLoot Collection No.22, SkateLoot Collection No.23, SkateLoot Collection No.24, SkateLoot Collection No.25, SkateLoot Collection No.26, SkateLoot Collection No.27, SkateLoot Collection No.28, SkateLoot Collection No.29, SkateLoot Collection No.30, SkateLoot Collection No.31, SkateLoot Collection No.32, SkateLoot Collection No.33, SkateLoot Collection No.34, SkateLoot Collection No.35, SkateLoot Collection No.36, SkateLoot Collection No.37, SkateLoot Collection No.38, SkateLoot Collection No.39, SkateLoot Collection No.40</td><td>36%</td><td class='muted'></td></tr>
+<tr><td>1-M8 Smoke Grenade</td><td>33%</td><td class='muted'></td></tr>
+<tr><td>Bella 46, Canon 310XL, Canon EOS 60D, Military Laptop, Microphone, Diablo</td><td>32%</td><td class='muted'></td></tr>
+<tr><td>Gold Nugget</td><td>10%</td><td class='muted'>a single one</td></tr>
+<tr><td>Fast Magazine Loader, Fast Magazine Loader Blue Camo, Fast Magazine Loader Carbon Fiber, Fast Magazine Loader Rustic, Fast Magazine Loader Lightning</td><td>9%</td><td class='muted'></td></tr>
+<tr><td>Skateboard Case</td><td>9%</td><td class='muted'></td></tr>
+<tr><td>Night Vision Goggles</td><td>8%</td><td class='muted'></td></tr>
+<tr><td>DNA keycard (Green), DNA keycard (Yellow)</td><td>7%</td><td class='muted'></td></tr>
+<tr><td>Blister pack (Green), Blister pack (Yellow), Blister pack (Blue), Blister pack (Purple)</td><td>5%</td><td class='muted'></td></tr>
+<tr><td>AWM 338, Gevar Mk-3 Black</td><td>5%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>M200 CheyTac Black, M96</td><td>1%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Black Barret M82, Black Lynx</td><td>1%</td><td class='muted'>with a loaded mag</td></tr>
+    </table></details>
+  </div>
+  <div class="card crate">
+    <h3>Elite military (same military crate, better loot)</h3>
+    <div><span class="stat">Picked 7% of the time</span><span class="stat">18 items</span><span class="stat">25 infected</span><span class="stat">Worth about $199k at traders (most crates $142k&ndash;$257k)</span><span class="stat">About 3.2 guns per crate</span></div>
+    <p class="small muted" style="margin:6px 0">Crate class <code>ExpansionAirdropContainer_Military</code>. The % is how often each line shows up in this crate. A line with several items picks one of them each time.</p>
+    <details><summary>What can be in it</summary>
+    <table style="margin-top:8px"><tr><th>Item (one of)</th><th>Shows up</th><th>Notes</th></tr>
+<tr><td>BRAZZ HEALTH SHOT 10</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>M110 Semi-Automatic Black, SNAFU Scar-H BK, SCR 17, LAR</td><td>100%</td><td class='muted'>always, with a loaded mag</td></tr>
+<tr><td>Boxed .308 WIN Rounds</td><td>100%</td><td class='muted'>always, up to 2</td></tr>
+<tr><td>.338 LM, Boxed .308 WIN Rounds, Boxed 7.62x54mmR Rounds, Boxed 5.56x45mm Rounds</td><td>95%</td><td class='muted'>up to 5</td></tr>
+<tr><td>AWM Mag, Gevar Mk-3 10rnd Mag, 20 Round M110 Semi-Automatic Magazine, M249 Magazine, 40rd Mag-C Mag</td><td>82%</td><td class='muted'>up to 3</td></tr>
+<tr><td>David Ortiz, Justin Herbert, Jaylen Waddle, Alexa Bliss, Shohei Ohtani, Dalvin Cook, Jalen Green, Willie Mays, Danica Patrick NLG 9 MINT, Patrick Mahomes II, Michael Jordan, SS3 Bardock, Power Unleashed, Baby Hatchhyack,Saiyan Destroyer, Coby White, Mac Jones, Squirtle, Khabib Nurmagomedov, LaMelo Ball, Sam Ehlinger, Gavin Lux, Kobe Bryant, Cole Anthony, Mark McGwire, Carnage, Tribe-Infecting Virus, Ke&#x27;Bryan Hayes, Raichu, Randy Johnson, Britney Spears, Serena Williams, Princess Leia, Bo Jackson, The Mailman, FA Mewtwo &amp; Mew GX, Han Solo, Lori Loughlin, John Means, Trevor Lawrence, Jordan Love, Vida Blue, Ben Roethlisberger, Don Maynard, Islam Makhachev, FA Mewtwo EX, LeBron James, Ken Griffey Jr., Ronda Rousey, Chipper Jones, Pan, Time Patrol Maiden, Bryce Harper, Bill Ripken, Fernando Tatis Jr., Torturing Taylor, Charizard, Salazar Slytherin, FA Charizard EX, Tug of Death, Edinson Cavani, Tua Tagovailoa, Asuka, Ryan Stasik, Davante Adams, Mark Jackson, Distant Descendant,Son Goku Jr., Super Mira,Diabolical Fusion, Superpro, Static, Trading Lockbox, Jazz Chisholm</td><td>75%</td><td class='muted'>up to 3</td></tr>
+<tr><td>Morphine Auto-Injector, Epinephrine Auto-Injector, Bandage</td><td>75%</td><td class='muted'>up to 3</td></tr>
+<tr><td>AK-12 Assault Rifle, 5.56 Carbine M4-10in, AUG A3 Green, VSS</td><td>65%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>M249, SNAFU PKP, RPK-16 Green</td><td>63%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Black Shortdot 6-8x, Burris optic, Vortex optic, ATOG 6x48 Scope, Acog Reddot Optic</td><td>61%</td><td class='muted'>up to 2</td></tr>
+<tr><td>BRAZZ &amp; BLOOD SPECIAL FNX45, BRAZZ &amp; BLOOD SPECIAL SKULL FNX45, BRAZZ &amp; BLOOD SPECIAL DEAGLE, PDW 45ACP, MP7</td><td>56%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Castlevania, Contra, Double Dragon II, Dragon Warrior, Friday 13, Gauntlet, Mario 3, Metal Gear, Ninja Ggaiden, Punch Out, Teenage Mutant Ninja Turtles, Tetris, Zelda II, Zelda, Game Boy Color Aqua, Game Boy Color Blue, Game Boy Color Green, Game Boy Color Indigo, Game Boy Color Orange, Game Boy Color Pink, Game Boy Color Red, Game Boy Color Yellow, Play Station One</td><td>48%</td><td class='muted'>up to 2</td></tr>
+<tr><td>MMG MK-3 Armor Black, MMG MK-3 Armor Green, MMG MK-3 Armor Tan, MMG MK-3 Armor Multicam, MMG MK-3 Armor MulticamBlack</td><td>45%</td><td class='muted'></td></tr>
+<tr><td>SkateLoot Collection No., SkateLoot Collection No.02, SkateLoot Collection No.03, SkateLoot Collection No.04, SkateLoot Collection No.05, SkateLoot Collection No.06, SkateLoot Collection No.07, SkateLoot Collection No.08, SkateLoot Collection No.09, SkateLoot Collection No.10, SkateLoot Collection No.11, SkateLoot Collection No.12, SkateLoot Collection No.13, SkateLoot Collection No.14, SkateLoot Collection No.15, SkateLoot Collection No.16, SkateLoot Collection No.17, SkateLoot Collection No.18, SkateLoot Collection No.19, SkateLoot Collection No.20, SkateLoot Collection No.21, SkateLoot Collection No.22, SkateLoot Collection No.23, SkateLoot Collection No.24, SkateLoot Collection No.25, SkateLoot Collection No.26, SkateLoot Collection No.27, SkateLoot Collection No.28, SkateLoot Collection No.29, SkateLoot Collection No.30, SkateLoot Collection No.31, SkateLoot Collection No.32, SkateLoot Collection No.33, SkateLoot Collection No.34, SkateLoot Collection No.35, SkateLoot Collection No.36, SkateLoot Collection No.37, SkateLoot Collection No.38, SkateLoot Collection No.39, SkateLoot Collection No.40</td><td>38%</td><td class='muted'></td></tr>
+<tr><td>Tactical Helmet, Ballistic Helmet</td><td>37%</td><td class='muted'></td></tr>
+<tr><td>Bella 46, Canon 310XL, Canon EOS 60D, Military Laptop, Microphone, Diablo</td><td>37%</td><td class='muted'></td></tr>
+<tr><td>BRAZZ HEALTH SHOT 25</td><td>34%</td><td class='muted'></td></tr>
+<tr><td>MMG CRYE-JPC Black, MMG TT Plate Carrier Tan, Plate Carrier</td><td>33%</td><td class='muted'></td></tr>
+<tr><td>MMG Tactical Shirt Olive, MMG Tactical Gloves Black, MMG Balaclava Black</td><td>33%</td><td class='muted'></td></tr>
+<tr><td>Universal Cordura BK SUP, Universal Mk3 Green SUP</td><td>33%</td><td class='muted'></td></tr>
+<tr><td>AWM 338, Gevar Mk-3 Black</td><td>22%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Night Vision Goggles</td><td>15%</td><td class='muted'></td></tr>
+<tr><td>Skateboard Case</td><td>12%</td><td class='muted'></td></tr>
+<tr><td>Gold Nugget</td><td>12%</td><td class='muted'>a single one</td></tr>
+<tr><td>.408 CheyTac, .50 BMG</td><td>11%</td><td class='muted'></td></tr>
+<tr><td>Fast Magazine Loader, Fast Magazine Loader Blue Camo, Fast Magazine Loader Carbon Fiber, Fast Magazine Loader Rustic, Fast Magazine Loader Lightning</td><td>10%</td><td class='muted'></td></tr>
+<tr><td>DNA keycard (Blue), DNA keycard (Purple), DNA keycard (Red)</td><td>9%</td><td class='muted'></td></tr>
+<tr><td>Blister pack (Blue), Blister pack (Purple), Blister pack (Red)</td><td>8%</td><td class='muted'></td></tr>
+<tr><td>M200 CheyTac Black, M96</td><td>8%</td><td class='muted'>with a loaded mag</td></tr>
+<tr><td>Gold Bar</td><td>6%</td><td class='muted'>a single one</td></tr>
+<tr><td>Black Barret M82, Black Lynx</td><td>3%</td><td class='muted'>with a loaded mag</td></tr>
+    </table></details>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h2>Rules we follow (don't undo these)</h2>
+    <ul>
+      <li><b>No full stacks of money items.</b> Gold and silver only as singles (<code>QuantityPercent 1</code>). A full stack of gold bars is worth millions.</li>
+      <li><b>No quest hand-ins</b> (Dacian Cup, CIA goblets, quest comics, quest console games and the 22 trading cards the sports and Pokemon quests ask for). They shortcut big quest rewards.</li>
+      <li><b>Collectibles are the "worthy junk":</b> trading cards no quest uses, SkateLoot skateboards and the skateboard case, NES games, Game Boys, the PS One, cameras, the laptop, microphone and Diablo art. They sell for $5k&ndash;27k each. If you add a quest that asks for one of these, take it out of the crates.</li>
+      <li><b>No forever batteries</b> (radioactive 9V, never-dies car battery). Normal and long-life 9V are fine.</li>
+      <li><b>No junk:</b> books, food cans, cannabis bricks, kitchen knives.</li>
+      <li><b>Every class name must exist</b> on the server (check the Item Database). A wrong name just never spawns and wastes a pick.</li>
+      <li><b>Every gun gets its magazine</b> as an attachment.</li>
+      <li><b>Every crate has a gun you can fight with straight away:</b> a guaranteed gun (9mm pistol, 7.62x39 rifle in military, .308 rifle in elite) plus a guaranteed box of the same ammo. Keep the gun line and its ammo line matched if you change one.</li>
+      <li>Keep <code>Max 1</code> on most lines so crates stay varied.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Changing it safely</h2>
+    <ol>
+      <li>Stop the server first.</li>
+      <li>Keep a copy of the old <code>AirdropSettings.json</code>.</li>
+      <li>Edit, then paste the whole file into a JSON checker (jsonlint.com). One missing comma and Expansion loads its defaults instead.</li>
+      <li>Start the test server, wait for a drop and open the crate. If no drop comes at all, check the script log for an airdrop or settings error.</li>
+      <li>Do the same on S1 and S2. Each server has its own copy.</li>
+    </ol>
+    <p class="small muted" style="margin:0">Want a drop now to test? Lower <code>TimeBetweenMissions</code> on the test server only (e.g. 300000 = 5 minutes), and put it back after.</p>
+  </div>
+</div>
+</body>
+</html>
