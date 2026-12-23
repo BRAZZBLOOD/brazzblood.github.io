@@ -51,7 +51,7 @@
 <body>
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">BRAZZ mods <span>setup</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
-  <p class="muted" style="margin:8px 0 0">Our own three mods: how to install them, what to change, how to run them day to day and how to handle the tickets they bring in. Written for Theft Logger v1.1, Dead Drop v0.42 and Playtime Rewards v1.7.1.</p>
+  <p class="muted" style="margin:8px 0 0">Our own three mods: how to install them, what to change, how to run them day to day and how to handle the tickets they bring in. Written for Theft Logger v1.1, Dead Drop v0.42 and Playtime Rewards v1.7.2, and checked against our own settings files (22 December).</p>
 
   <div class="note warn"><b>Staff only.</b> Dead Drop and Playtime Rewards are in our mod packs only and are <b>not public</b>: don't share the files. Theft Logger is public on the Workshop (no repacks, no re-uploads). <b>Never paste a webhook</b> in Discord, a chat or a ticket. If one leaks, delete it in Discord and make a new one.</div>
 
@@ -259,6 +259,7 @@
       <li>New spots: use the <a href="dead-drop.html">Dead drop spots</a> tool. The next number is 57.</li>
       <li>Each spot is a folder in <code>Locations/</code> with <code>Location.json</code> and <code>Riddle.txt</code>. Delete a folder to remove a spot. Folders starting with <code>_</code> are never used.</li>
       <li>Riddles: never name a restricted zone, a tier or an internal name. The mod adds the "bring a shovel" line itself.</li>
+      <li><b>Old template:</b> a <code>_TEMPLATE_Copy_Me</code> folder made by an older version still says <code>"Hiding_Style": "Visible"</code>. It's never used itself, but a spot copied from it would be skipped. Change it to <code>"Buried"</code>, or delete the folder and the mod makes a fresh one.</li>
     </ul>
   </div>
 
@@ -268,7 +269,7 @@
   <div class="card">
     <h3 style="margin-top:0">Install / update</h3>
     <ol>
-      <li>Delete the old <code>BRAZZ_BLOOD_REWARDS</code> .pbo and .bisign (keep the profiles folder).</li>
+      <li>Delete the old <code>BRAZZ_BLOOD_REWARDS</code> .pbo and .bisign (keep the profiles folder). v1.7.2 fixes the default Streak Board key showing as Left Ctrl only: it's Left Ctrl + Backspace.</li>
       <li>Pack <code>BRAZZ_BLOOD_REWARDS</code> with Addon Builder, prefix <code>BRAZZ_BLOOD_REWARDS</code>. Files to copy: <code>*.layout</code> <code>*.ogg</code> <code>*.xml</code> (without them: no popups, board, chime or keybind). Sign it.</li>
       <li>Server: <code>-mod=</code> <b>after</b> the Expansion mods. Players: add it to the client pack.</li>
       <li>First start makes <code>profiles\BRAZZ_Rewards\</code> with a fresh <code>Settings.json</code>. Put the admins' 17-digit Steam IDs in <code>"Admin_Steam_IDs"</code>.</li>
@@ -291,7 +292,7 @@
       <tr><td>AFK</td><td>20 min with no walking, turning, inventory moves or kills pauses the timer quietly. Sorting a locker or shopping counts as playing.</td></tr>
       <tr><td>ATM full</td><td>Money waits and pays in when there's room (<code>Respect_ATM_Max</code>, waiting up to $5,000,000).</td></tr>
     </table>
-    <p class="small muted" style="margin:8px 0 0">Popups only when someone gets paid. Milestones get a big centre popup with a chime. Each server keeps its own data, so a player can earn on both servers.</p>
+    <p class="small muted" style="margin:8px 0 0">Popups only when someone gets paid, and they stay up 15 seconds (<code>Popup_Seconds</code>). Milestones get a big centre popup with a chime. Each server keeps its own data, so a player can earn on both servers.</p>
   </div>
 
   <div class="card">
@@ -353,9 +354,9 @@
     <h3 style="margin-top:0">Every mod</h3>
     <ul><li>Tested on the test server first, then S1 and S2.</li><li>New webhooks made for each live channel. Never reuse one that was pasted anywhere.</li><li>Admin and report channels are private.</li><li>Staff Steam IDs filled in (Theft Logger staff list, Rewards <code>Admin_Steam_IDs</code>).</li><li>Load order: after Expansion in <code>-mod=</code>, and in the client pack.</li></ul>
     <h3>Theft Logger</h3>
-    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
+    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Both webhooks are filled in on each live server (<code>5_Discord/Discord.json</code>). If they're empty, cases are only logged and nothing reaches Discord. The copy checked on 22 December had both empty and a ping role set.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
     <h3>Dead Drop</h3>
-    <ul><li>A buried drop survived 24 h and restarts.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>Folders 41&ndash;50 deleted on every server.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
+    <ul><li>A buried drop survived 24 h and restarts.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>Folders 41&ndash;50 deleted on every server.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> (the test server says "BRAZZ &amp; BLOOD TEST SERVER") and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> (test server: "TEST").</li><li>Ping role: <code>Ping_When_Drop_Starts</code> and <code>Ping_When_Hint_2_Or_3_Posted</code> are on, but nothing pings until <code>Ping_Role_ID</code> is filled in.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
     <h3>Playtime Rewards</h3>
     <ul><li>Server log says Payout: Expansion ATM.</li><li>Settings.json has the final numbers and <code>Admin_Steam_IDs</code>.</li><li>Old profile folders from the old reward mod removed. Fresh start at the wipe.</li></ul>
   </div>
