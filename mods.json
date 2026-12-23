@@ -1,26 +1,37 @@
 {
- "generated": 1797887179,
+ "generated": 1797989154,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1797887179,
+   "checked": 1797989154,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 2,
+   "players": 6,
    "maxPlayers": 40,
    "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1797887179,
+   "checked": 1797989154,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 3,
+   "players": 0,
    "maxPlayers": 40,
    "modCount": 38
   }
  },
  "mods": [
+  {
+   "id": "3845023915",
+   "name": "BRAZZ_Theft_logger",
+   "title": "BRAZZ_Theft_logger",
+   "updated": 1797982046,
+   "size": 465765,
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "id": "1940425039",
    "name": "DayZCasinoV2",
@@ -60,17 +71,6 @@
    "title": "BRAZZ & BLOOD DONOR PACK",
    "updated": 1797379594,
    "size": 1234697904,
-   "servers": [
-    "S1",
-    "S2"
-   ]
-  },
-  {
-   "id": "3845023915",
-   "name": "BRAZZ_Theft_logger",
-   "title": "BRAZZ_Theft_logger",
-   "updated": 1797377698,
-   "size": 433107,
    "servers": [
     "S1",
     "S2"
@@ -441,6 +441,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1797982046,
+   "type": "updated",
+   "id": "3845023915",
+   "name": "BRAZZ_Theft_logger",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1797875483,
    "type": "updated",
