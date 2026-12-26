@@ -1140,6 +1140,20 @@
 
   <h3 style="margin-top:26px">Latest news</h3>
   <div class="grid g2 news">
+    <div class="card" id="news-rewards">
+      <div class="date">New mod</div>
+      <h4>Playtime Rewards: get paid just for surviving</h4>
+      <p>Just playing on BRAZZ &amp; BLOOD now pays. <b>Hourly pay</b> goes straight into your ATM, and every hour of a session is worth more than the last.</p>
+      <p>Play every day to build a <b>daily streak</b>. Milestone prizes start at $10,000 and climb all the way to <b>$5,000,000</b>. Press <b>Left Ctrl + Backspace</b> to open the <b>Streak Board</b> and see the top streaks, this week's best infected killers and exactly where you stand.</p>
+      <p><a href="#expansion" data-goto="x-rewards">How Playtime Rewards works &rarr;</a></p>
+    </div>
+    <div class="card" id="news-deaddrop">
+      <div class="date">New mod</div>
+      <h4>Dead Drop: the loot hunts are back</h4>
+      <p>Remember the hunts where we buried crates by hand and posted the clues ourselves? They're back, and the server runs them on its own.</p>
+      <p>A crate gets buried somewhere on Deer Isle and a <b>riddle</b> drops in Discord. Work out where it points, grab a <b>shovel</b> and get there first. Nobody cracking it? Hints follow with a <b>search circle</b> that gets tighter. The first survivor to dig it up and open it gets named in Discord. Nobody finds it in time? It's gone for good, and where it was hidden stays a secret.</p>
+      <p><a href="#expansion" data-goto="x-deaddrop">How Dead Drop works &rarr;</a></p>
+    </div>
     <div class="card">
       <div class="date">Server update</div>
       <h4>Theft protection and your own vehicle menu</h4>
@@ -1147,20 +1161,6 @@
       <p>Your vehicles and base storage are now watched by the server. If someone takes from them, staff get a report with who, what and where, so you don't have to catch them yourself. Your party, base members and the players you ride with are treated as friends and never flagged. Known thieves set off the vehicle's horn, and a car a known thief drives off goes back where he took it.</p>
       <p>New: press <b>Left Ctrl + \</b> next to your own vehicle to <b>sell it</b>, give it away or <b>replace a lost key</b>. No ticket needed.</p>
       <p><a href="#expansion" data-goto="x-myvehicle">How the My Vehicle window works &rarr;</a></p>
-    </div>
-    <div class="card" id="news-deaddrop">
-      <div class="date">Coming soon</div>
-      <h4>Dead Drop: the loot hunts are back</h4>
-      <p>Remember the hunts where we buried crates by hand and posted the clues ourselves? They're coming back, and this time the server runs them on its own.</p>
-      <p>A crate gets buried somewhere on Deer Isle and a <b>riddle</b> drops in Discord. Work out where it points, grab a <b>shovel</b> and get there first. Nobody cracking it? Hints follow with a <b>search area</b> that gets tighter. The first survivor to dig it up and open it gets named in Discord. Nobody finds it in time? It's gone for good, and where it was hidden stays a secret.</p>
-      <p class="muted small">Dead Drop is in testing right now. Keep an eye on Discord.</p>
-    </div>
-    <div class="card" id="news-rewards">
-      <div class="date">Coming soon</div>
-      <h4>Playtime Rewards: get paid just for surviving</h4>
-      <p>Soon, just playing on BRAZZ &amp; BLOOD pays. <b>Hourly pay</b> goes straight into your ATM, and the longer you play, the more each hour is worth.</p>
-      <p>Show up every day and build a <b>daily streak</b>. Keep it going for milestone prizes that start small and climb all the way into the <b>millions</b>. A new <b>Streak Board</b> shows the top streaks, the week's best infected killers and exactly where you stand.</p>
-      <p class="muted small">In testing right now. More soon.</p>
     </div>
     <div class="card">
       <div class="date">Server update</div>
@@ -2566,6 +2566,52 @@
       </ul>
       <p class="no small" style="margin-top:8px">Take your pot and food with you when you're done. Anything left on the eternal barrels is gone after a restart.</p>
     </div>
+    <div class="card" id="x-rewards">
+      <h3>Playtime Rewards</h3>
+      <p>Get paid just for playing. Everything goes <b>straight into your ATM</b>. If your ATM is full, the money waits and pays in when there's room.</p>
+      <h4 style="margin:12px 0 4px">Hourly pay</h4>
+      <p>Each hour of a session pays more than the last: <b>$1,000</b> for hour 1, <b>$2,000</b> for hour 2, and so on up to <b>$8,000</b> for hour 8. That's up to 8 paid hours and <b>$36,000 a day</b>.</p>
+      <ul class="list">
+        <li><b>Breaks are fine.</b> Log out, crash or get kicked by a restart and come back within <b>20 minutes</b>: same session, nothing lost. Restarts never count against you.</li>
+        <li><b>AFK pauses it.</b> Stand still for 20 minutes and your timer quietly pauses until you move. Shopping at a trader or sorting your gear counts as playing.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px">Daily streak</h4>
+      <p>Play <b>30 minutes</b> in a day and that day counts. A new day starts at <b>10:00 UTC</b> (5 AM Toronto in winter). The Streak Board shows a countdown, so you never have to work it out.</p>
+      <p class="no small">Miss a day and your streak goes back to day 1. If the server was down for an hour or more that day, your streak is safe.</p>
+      <div class="mats"><span>Day 3: $10,000</span><span>Day 7: $50,000</span><span>Day 14: $75,000</span><span>Day 30: $100,000</span><span>Day 45: $1,000,000</span><span>Day 60: $1,500,000</span><span>Day 90: $2,000,000</span><span>Day 120: $5,000,000</span></div>
+      <p class="muted small" style="margin:8px 0 0">After day 120 you get $100,000 every 30 days. Broke your streak? You can earn the milestones again on the way back up.</p>
+      <h4 style="margin:12px 0 4px">Bonuses</h4>
+      <ul class="list">
+        <li><b>New player:</b> $10,000 after your first 30 minutes.</li>
+        <li><b>Welcome back:</b> $10,000 after an hour back, if you've been away 14 days or more.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px">Streak Board</h4>
+      <p>Press <b>Left Ctrl + Backspace</b> anywhere to open it (Esc closes it). Change the key in <b>Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD</b>.</p>
+      <ul class="list">
+        <li><b>Everyone sees:</b> the top 10 streaks, this week's top 10 infected killers (resets every Monday) and the community kill totals.</li>
+        <li><b>Only you see:</b> your streak, rank, best streak, today's progress, your next milestone and payday, and what you've earned today.</li>
+      </ul>
+      <p class="muted small" style="margin:8px 0 0">The board is ready about a minute after you load in. There's an ADMIN button at the bottom. Go on, press it.</p>
+    </div>
+    <div class="card" id="x-deaddrop">
+      <h3>Dead Drop</h3>
+      <p>The server buries a crate full of loot somewhere on Deer Isle, and the clues go out in Discord. Each server runs its own hunt with its own Dead Drop channel.</p>
+      <h4 style="margin:12px 0 4px">How a hunt works</h4>
+      <ol class="list">
+        <li><b>The riddle</b> is posted in the Dead Drop channel when the drop starts.</li>
+        <li><b>24 hours later:</b> if nobody's found it, a hint with a wide search circle (about 2 km).</li>
+        <li><b>48 hours later:</b> a tight circle (about 500 m).</li>
+        <li><b>4 days:</b> nobody found it? It's gone for good, and where it was hidden is never revealed.</li>
+      </ol>
+      <h4 style="margin:12px 0 4px">Found it?</h4>
+      <ul class="list">
+        <li>Bring a <b>shovel</b>, dig it up and open it. The first survivor to open it gets named in Discord.</li>
+        <li><b>Grab your loot and go.</b> The crate is removed <b>30 minutes after it's opened</b>, or as soon as it's empty.</li>
+        <li>Crates come in five colours, from green up to red. Red is rare. You won't know which one it is until you open it.</li>
+      </ul>
+      <p class="no small" style="margin-top:8px">Staff will not tell you where it is. Don't ask. Working it out is the whole game.</p>
+      <p class="muted small" style="margin:8px 0 0">A new hunt starts about every 4 days, in the evening on that server's clock. Watch the Dead Drop channel.</p>
+    </div>
     <div class="card" id="x-boats">
       <h3>Boats</h3>
       <ul class="list">
@@ -3135,8 +3181,16 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     ["Helicopter damaged when parked", "Make sure the rotor blades are <b>not clipping</b> walls, ceilings or objects. Clipping blades cause damage and glitches, and bad parking is the player's responsibility.", "help", "heli helicopter rotor blades parking parked damage damaged clipping explode"],
     ["My vehicle is gone / despawned", "Vehicles left out for <b>more than 3 days despawn</b>; use a parking garage. If you think it's a real loss, make a ticket with your in-game name, server number, map location and vehicle type.", "help", "vehicle gone missing disappeared despawn despawned lost car lost heli where is my car"],
     ["Someone took my vehicle or stole from me", "Taking other players' vehicles or loot is a <b>zero-tolerance ban</b>. Someone took your key? Make a <b>new master key</b> in the My Vehicle window (<b>Left Ctrl + \\</b> next to your vehicle) so the stolen key stops working. Taking from vehicles and bases is <b>logged automatically</b> and staff are alerted, but still make a ticket with your name, the server, the location and what's missing, plus a <b>video or screenshots</b> if you have them.", "ticket", "stole stolen steal theft took my car vehicle taken someone took looted my base grave cross thief robbed missing items trunk emptied"],
-    ["Dead Drop: the loot hunts (coming soon)", "The loot hunts are coming back, run by the server. A crate gets buried somewhere on Deer Isle and a <b>riddle</b> drops in Discord. Solve it, bring a <b>shovel</b> and dig it up first. If nobody cracks it, hints follow with a search area. It's in testing now: watch Discord.", "news-deaddrop", "dead drop deaddrop loot hunt treasure hunt riddle buried crate dig shovel hidden crate scavenger hunt event coming soon"],
-    ["Playtime Rewards / daily pay (coming soon)", "Coming soon: get paid just for playing. <b>Hourly pay</b> straight to your ATM, a <b>daily streak</b> with milestone prizes that climb into the millions, and a <b>Streak Board</b>. It's in testing now.", "news-rewards", "playtime rewards daily pay hourly pay paid for playing streak daily streak milestone streak board leaderboard money for playing coming soon"],
+    ["Playtime Rewards: hourly pay for playing", "Just play. Every hour of a session pays into your <b>ATM</b>, and each hour pays more than the last: $1,000 for hour 1 up to $8,000 for hour 8, for up to <b>$36,000 a day</b>. Back within 20 minutes after a log out, crash or restart and it's the same session. <a href='#x-rewards'>More</a>", "x-rewards", "playtime rewards hourly pay hourly pay paid for playing money for playing atm pay how much do i get paid daily pay salary"],
+    ["Daily streak: how does it work? I missed a day", "Play <b>30 minutes</b> in a day and the day counts. A new day starts at <b>10:00 UTC</b> (5 AM Toronto in winter). <b>Miss a day and you're back to day 1</b>, but you can earn the milestones again on the way back up. A day the server was down for an hour or more can't break your streak. <a href='#x-rewards'>More</a>", "x-rewards", "streak daily streak missed a day lost my streak streak reset day 1 broke streak new day reset time when does the day reset"],
+    ["Streak milestones: what are the prizes?", "Day 3 $10,000, day 7 $50,000, day 14 $75,000, day 30 $100,000, day 45 <b>$1,000,000</b>, day 60 $1,500,000, day 90 $2,000,000, day 120 <b>$5,000,000</b>. After that, $100,000 every 30 days. All paid into your ATM. <a href='#x-rewards'>More</a>", "x-rewards", "milestone milestones prizes streak prizes streak rewards how much million day 30 day 120 rewards list"],
+    ["How do I open the Streak Board?", "Press <b>Left Ctrl + Backspace</b> anywhere (Esc closes it). It shows the top streaks, this week's top infected killers and your own progress. Change the key in Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD. It's ready about a minute after you load in. <a href='#x-rewards'>More</a>", "x-rewards", "streak board leaderboard open board keybind key ctrl backspace top players top killers rewards menu ui won't open"],
+    ["Didn't get my hourly pay / timer stopped", "Standing still for <b>20 minutes</b> pauses your timer until you move, so AFK time doesn't count. Check your <b>ATM</b>: if it's full, the money waits and pays in when there's room. Away more than 20 minutes starts a new session. Still missing? Make a ticket. <a href='#x-rewards'>More</a>", "x-rewards", "no pay didn't get paid hourly pay missing timer paused afk not paid atm full rewards not working money missing"],
+    ["New player or welcome back bonus", "New players get <b>$10,000</b> after their first 30 minutes. Been away 14 days or more? You get <b>$10,000</b> after an hour back. Both go into your ATM. <a href='#x-rewards'>More</a>", "x-rewards", "new player bonus welcome back bonus comeback bonus starter money first time bonus returning player"],
+    ["Dead Drop: how does it work?", "The server buries a crate somewhere on Deer Isle and posts a <b>riddle</b> in the Dead Drop channel. Work it out, bring a <b>shovel</b>, dig it up and open it first. If nobody finds it, hints with a search circle follow after 24 and 48 hours. After 4 days it's gone for good. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "dead drop deaddrop dead drop loot hunt treasure hunt riddle buried crate dig shovel hidden crate scavenger hunt event clue how does dead drop work"],
+    ["Dead Drop: I found it, now what?", "Dig it up and open it. The first survivor to open it gets named in Discord. <b>Grab your loot and go</b>: the crate is removed 30 minutes after it's opened, or as soon as it's empty. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "found the dead drop found crate opened crate crate disappeared crate gone loot what now dug it up"],
+    ["Where is the Dead Drop? Can staff tell me?", "No. Staff won't tell anyone where it is, and an unfound drop's spot is never revealed. Use the riddle and the hints in the Dead Drop channel. Working it out is the whole game. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "where is the dead drop location tell me the spot admin tell me answer riddle answer coordinates where was it"],
+    ["When is the next Dead Drop?", "A new hunt starts about <b>every 4 days</b>, in the evening on that server's clock. Each server has its own hunt and its own Dead Drop channel, so watch the one for your server. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "next dead drop when schedule how often time new hunt when does it start"],
     ["How long does an airdrop last?", "Get there fast. The crate is <b>destroyed about 20 minutes after the airdrop starts</b> (the plane's flight counts), and it's removed once nobody is nearby. Airdrops are guarded, and the loot is shared, not claimed.", "events", "airdrop air drop how long crate disappeared crate gone crate broken ruined airdrop timer airdrop despawn supply drop"],
     ["Lost my car key / lost all my keys", "If you still own the vehicle, fix it yourself: stand next to it, press <b>Left Ctrl + \\</b> to open the <b>My Vehicle window</b>, hold a <b>blank key</b> and press <b>Make a new master key</b>. Every old key stops working and the one in your hands is the new Master Key. The vehicle is left <b>unlocked</b> afterwards, so lock it again.", "x-myvehicle", "lost key lost keys lost master key no key new key replace key key gone died with key key stolen stole my key someone took my key blank key master key rekey new master heli key boat key lost heli key lost boat key where is my key make a key"],
     ["Sell or give away my vehicle", "Use the <b>My Vehicle window</b> (<b>Left Ctrl + \\</b> next to your vehicle) and press <b>Release this vehicle</b>. The buyer then pairs a <b>blank key</b> to it. Whoever pairs first owns it, so <b>empty it first</b> and only release it with the buyer standing there with his blank key. Never sell by just handing over your key.", "x-myvehicle", "sell car sell vehicle sell heli selling trade vehicle give away car give car transfer ownership unpair key buyer new owner change owner sold my car"],
@@ -3321,7 +3375,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
     if (!target) return "";
-    var names = { buildcheck: "Can I build here?", guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help" };
+    var names = { buildcheck: "Can I build here?", guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "The 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help", "x-trashcan": "Trash cans", "x-firebarrel": "Fire barrels", "x-eternalfire": "Eternal fire barrels", "x-rewards": "Playtime Rewards", "x-deaddrop": "Dead Drop" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   // ---------- Item Database results in the search ----------
