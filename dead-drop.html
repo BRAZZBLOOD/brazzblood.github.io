@@ -76,12 +76,12 @@
 <body>
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Dead drop <span>spots</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
-  <p class="muted" style="margin:8px 0 0">Make a new hiding spot for the BRAZZ Dead Drop mod: find the spot in game, paste its position, write the riddle, download one folder, drop it into <code>Locations/</code>. Everything stays on your PC. This page never saves or uploads spots, so close the tab and they're gone from here.</p>
+  <p class="muted" style="margin:8px 0 0">Make a new hiding spot for the BRAZZ Dead Drop mod: find the spot in game, paste its position, write the riddle, download one folder, drop it into <code>Locations/</code> on the server <b>and</b> into the private pack, so both stay the same. Everything stays on your PC. This page never saves or uploads spots, so close the tab and they're gone from here.</p>
 
   <div class="card">
     <h2><span class="n">1</span>Your spots (optional, recommended)</h2>
-    <p class="small" style="margin:0 0 10px">Pick your <b>Locations</b> folder (in the server profile: <code>BRAZZ_DeadDrop/Locations</code>), or the whole <code>BRAZZ_DeadDrop</code> folder. The page then knows the next free number, shows your spots on the map and warns if a new spot is too close to one. Chrome asks to upload: click <b>Upload</b>. Nothing leaves your PC.</p>
-    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Numbering starts at 57 (the default spots are 01-40 and 51-56).</span></div>
+    <p class="small" style="margin:0 0 10px">Pick your <b>Locations</b> folder (in the server profile: <code>BRAZZ_DeadDrop/Locations</code>), or the whole <code>BRAZZ_DeadDrop</code> folder (the private pack's copy works too). The page then knows the next free number, shows your spots on the map and warns if a new spot is too close to one. Chrome asks to upload: click <b>Upload</b>. Nothing leaves your PC.</p>
+    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Numbering starts at 63 (the private pack has 01-62).</span></div>
     <div id="spotList"></div>
   </div>
 
@@ -210,12 +210,12 @@
 
   function showSpots(bad) {
     var loaded = spots.filter(function (s) { return !s.made; });
-    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Numbering starts at 57 (the default spots are 01-40 and 51-56)."; $("spotList").innerHTML = ""; drawOverlay(); return; }
+    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Numbering starts at 63 (the private pack has 01-62)."; $("spotList").innerHTML = ""; drawOverlay(); return; }
     var usable = loaded.filter(function (s) { return s.on && (s.x || s.z); }).length;
     $("spotMsg").innerHTML = "<b>" + loaded.length + "</b> spots read (" + usable + " in use)" + (spots.length > loaded.length ? ", plus <b>" + (spots.length - loaded.length) + "</b> made here" : "") + ". Next number: <b>" + pad(nextNum()) + "</b>.";
     var h = bad.length ? "<div class='note warn small'>These have a typo in Location.json, so the mod skips them too: <b>" + bad.map(esc).join(", ") + "</b></div>" : "";
-    var oldS = loaded.filter(function (s) { var r = /^Deer_Isle_(\d+)_/.exec(s.folder); return s.style !== "Buried" || (r && +r[1] >= 41 && +r[1] <= 50); }).map(function (s) { return s.folder; });
-    if (oldS.length) h += "<div class='note warn small'>Delete these from Locations: since v0.41 every drop is buried, and the mod skips above-ground spots and the old folders 41-50: <b>" + oldS.map(esc).join(", ") + "</b></div>";
+    var oldS = loaded.filter(function (s) { return s.style !== "Buried"; }).map(function (s) { return s.folder; });
+    if (oldS.length) h += "<div class='note warn small'>Delete these from Locations: since v0.41 every drop is buried, and the mod skips above-ground spots: <b>" + oldS.map(esc).join(", ") + "</b></div>";
     h += "<div class='scroll'><table><tr><th>Folder</th><th>Name</th><th>Style</th><th>Tiers</th><th>X</th><th>Y</th><th>Z</th><th></th></tr>" + spots.slice().sort(function (a, b) { return a.folder.localeCompare(b.folder); }).map(function (s) {
       var st = s.made ? "made here" : !s.on ? "turned off" : !(s.x || s.z) ? "no X/Z" : "";
       return "<tr><td>" + esc(s.folder) + "</td><td>" + esc(s.name) + "</td><td>" + esc(s.style || "") + "</td><td>" + esc(s.tiers || "") + "</td><td>" + Math.round(s.x) + "</td><td>" + (s.y ? (Math.round(s.y * 10) / 10) : "") + "</td><td>" + Math.round(s.z) + "</td><td class='small muted'>" + st + "</td></tr>";
@@ -225,7 +225,7 @@
   }
 
   function nextNum() {
-    var m = 56;
+    var m = 62;
     spots.forEach(function (s) { var r = /^Deer_Isle_(\d+)_/.exec(s.folder); if (r) m = Math.max(m, +r[1]); });
     return m + 1;
   }

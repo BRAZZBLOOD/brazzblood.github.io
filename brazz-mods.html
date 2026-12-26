@@ -51,7 +51,7 @@
 <body>
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">BRAZZ mods <span>setup</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
-  <p class="muted" style="margin:8px 0 0">Our own three mods: how to install them, what to change, how to run them day to day and how to handle the tickets they bring in. Written for Theft Logger v1.1, Dead Drop v0.42 and Playtime Rewards v1.7.2, and checked against our own settings files (22 December).</p>
+  <p class="muted" style="margin:8px 0 0">Our own three mods: how to install them, what to change, how to run them day to day and how to handle the tickets they bring in. Written for Theft Logger v1.1, Dead Drop v0.44 and Playtime Rewards v1.7.2, and checked against our own settings files (22 December).</p>
 
   <div class="note warn"><b>Staff only.</b> Dead Drop and Playtime Rewards are in our mod packs only and are <b>not public</b>: don't share the files. Theft Logger is public on the Workshop (no repacks, no re-uploads). <b>Never paste a webhook</b> in Discord, a chat or a ticket. If one leaks, delete it in Discord and make a new one.</div>
 
@@ -180,13 +180,14 @@
   </details>
 
   <div class="modhead" id="drop"><h2>Dead Drop <span class="tag pack">mod pack only</span></h2>
-  <p class="muted" style="margin:0">A buried loot crate is hidden at one of 46 spots every 4 days. A riddle goes to Discord, then two search areas if nobody finds it, and the first player to dig it up and take something is named. Unfound drops vanish after 96 hours and their place is never revealed. One mod, one PBO (<code>BRAZZ_DeadDrop</code>), loaded with <code>-mod=</code> for server and players.</p></div>
+  <p class="muted" style="margin:0">A buried loot crate is hidden at one of our buried spots every 4 days. A riddle goes to Discord, then two search areas if nobody finds it, and the first player to dig it up and take something is named. Unfound drops vanish after 96 hours and their place is never revealed. One mod, one PBO (<code>BRAZZ_DeadDrop</code>), loaded with <code>-mod=</code> for server and players. Since v0.44 the mod holds <b>no real spots and no real loot</b>: those live only in the private pack and the servers' profile folders.</p></div>
 
   <div class="card">
     <h3 style="margin-top:0">Install</h3>
     <ol>
       <li>Pack <code>MOD_PACK_THIS/BRAZZ_DeadDrop</code> into <code>BRAZZ_DeadDrop.pbo</code> (prefix <code>BRAZZ_DeadDrop</code>). Server and players load it with <code>-mod=</code> (players need it to see the crate).</li>
       <li>Start the server once. <code>profiles/BRAZZ_DeadDrop/</code> appears with Settings, Loot_Pools, Locations, Logs and State. Read <code>Logs/DeadDrop.log</code>.</li>
+      <li><b>Spots and loot from the private pack.</b> Copy the <code>BRAZZ_DeadDrop</code> folder from <code>BRAZZ_Private_Pack_DO_NOT_PUBLISH.zip</code> into the server's profiles folder and let it merge. It adds the <code>Locations</code> (62 buried spots) and <code>Loot_Pools</code> (28 pools). Without it the log says "0 spots" and nothing drops. To keep some spots off a server, delete those spot folders from that server's <code>Locations</code>. Restart, then check the log for the spot and pool count.</li>
       <li>Webhooks (the mod ships with none, and posts nothing until the player one works):
         <ul><li>Players' channel: <code>Settings/4_Discord/Discord.json</code> &rarr; <code>Webhook_URL</code>. One channel per server, so S1 and S2 players never see each other's riddle.</li>
         <li>Admin report: <code>Settings/5_Admin_Report/Admin_Report.json</code> &rarr; <code>Webhook_URL</code>, and <code>Server_Name</code> = Server 1 / Server 2. <b>Private channel</b>: the report shows the real location.</li></ul></li>
@@ -205,7 +206,8 @@
       <li>Expansion: add <code>BRAZZ_DeadDrop_Crate</code> to <code>VirtualStorageExcludedContainers</code>.</li>
       <li>Check each server's clock: drops start at <code>Drop_Time_24h</code> on the <b>server clock</b>. London runs on its own time.</li>
     </ol>
-    <div class="note small"><b>Updating from v0.40 or older:</b> delete the spot folders <code>Deer_Isle_41</code> to <code>Deer_Isle_50</code> from <code>Locations</code>, plus <code>State/Installed.txt</code> and the whole <code>Loot_Pools</code> folder. Keep <code>Settings</code>, the rest of <code>Locations</code> and <code>State/State.json</code> (it holds the live drop). The mod never deletes your files and never overwrites settings, spots or pools.</div>
+    <div class="note small"><b>Updating to v0.44:</b> replace the pbo and restart. Settings, spots and pools are never overwritten or deleted, and the readmes refresh themselves. A server that still has the <b>old above-ground spot folders</b> (the v0.40 folders 41&ndash;50, not the new buried ones from the pack) should delete its whole <code>Locations</code> folder and copy in the pack's <code>Locations</code>. Always keep <code>State/State.json</code> while a drop is live.</div>
+    <div class="note warn small"><b>Never publish the private pack</b> or paste its files anywhere. It has every spot, riddle and prize. Never put a webhook, role ID or token in a spot or pool file.</div>
   </div>
 
   <div class="card">
@@ -215,11 +217,11 @@
       <tr><td>A new drop every</td><td>4 days (can't go lower), counted from the start of the last real drop</td><td><code>1_Schedule/Schedule.json</code></td></tr>
       <tr><td>Start time</td><td>18:00 server clock (<code>Drop_Time_24h</code>)</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Hint 2</td><td>24 h, search area radius 2000 m</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Hint 3</td><td>48 h, radius 1000 m</td><td><code>1_Schedule</code></td></tr>
+      <tr><td>Hint 3</td><td>48 h, radius <b>500 m</b> (our setting, the default is 1000 m)</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Unfound drop removed</td><td>96 h, players told it wasn't found (no location)</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Found crate removed</td><td>30 min after it's opened</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Spot skipped if a player built within</td><td>5 m (up to 6 other spots are tried)</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Last spot used</td><td>skipped next time</td><td><code>1_Schedule</code></td></tr>
+      <tr><td>Last spot used</td><td>skipped next time, and each spot rests for its own <code>Cooldown_Weeks</code> (2 on all our spots)</td><td><code>1_Schedule</code> / spot file</td></tr>
       <tr><td>Tier chances</td><td>green, yellow, blue, purple, red. Military spots draw the better tiers.</td><td><code>2_Loot/Loot_Tiers.json</code></td></tr>
       <tr><td>Crate</td><td><code>BRAZZ_DeadDrop_Crate</code>, 400 cells plus gun and clothing slots, can't be picked up</td><td><code>3_Crate/Crate.json</code></td></tr>
       <tr><td>Role ping</td><td>off (empty <code>Ping_Role_ID</code>)</td><td><code>4_Discord</code></td></tr>
@@ -255,8 +257,11 @@
   <div class="card">
     <h3 style="margin-top:0">Spots</h3>
     <ul>
-      <li>46 default spots on Deer Isle, folders 01&ndash;40 and 51&ndash;56. <b>Every spot is buried</b>: a spot that isn't Buried is skipped. Above-ground crates were removed in v0.41 because something kept deleting them while the server ran, and the cause wasn't found.</li>
-      <li>New spots: use the <a href="dead-drop.html">Dead drop spots</a> tool. The next number is 57.</li>
+      <li><b>62 spots</b>, folders <code>Deer_Isle_01</code> to <code>Deer_Isle_62</code>, all buried. They come from the private pack, not the mod. A spot that isn't Buried is skipped (above-ground crates were removed in v0.41 because something kept deleting them while the server ran).</li>
+      <li>Folders 41&ndash;50 in the pack are <b>new buried spots</b>, not the old above-ground ones from v0.40.</li>
+      <li>New spots: use the <a href="dead-drop.html">Dead drop spots</a> tool. <b>The next number is 63.</b> Keep every number unique, and put new spots in the private pack <b>and</b> on the live server.</li>
+      <li>One set for both servers. To give a server fewer spots, delete the folders you don't want from that server's <code>Locations</code>.</li>
+      <li>At a wipe: stop the server, swap the <code>Locations</code> folder (and <code>Loot_Pools</code> if you want), keep <code>State/State.json</code>, start the server.</li>
       <li>Each spot is a folder in <code>Locations/</code> with <code>Location.json</code> and <code>Riddle.txt</code>. Delete a folder to remove a spot. Folders starting with <code>_</code> are never used.</li>
       <li>Riddles: never name a restricted zone, a tier or an internal name. The mod adds the "bring a shovel" line itself.</li>
       <li><b>Old template:</b> a <code>_TEMPLATE_Copy_Me</code> folder made by an older version still says <code>"Hiding_Style": "Visible"</code>. It's never used itself, but a spot copied from it would be skipped. Change it to <code>"Buried"</code>, or delete the folder and the mod makes a fresh one.</li>
@@ -356,7 +361,7 @@
     <h3>Theft Logger</h3>
     <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Both webhooks are filled in on each live server (<code>5_Discord/Discord.json</code>). If they're empty, cases are only logged and nothing reaches Discord. The copy checked on 22 December had both empty and a ping role set.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
     <h3>Dead Drop</h3>
-    <ul><li>A buried drop survived 24 h and restarts.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>Folders 41&ndash;50 deleted on every server.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> (the test server says "BRAZZ &amp; BLOOD TEST SERVER") and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> (test server: "TEST").</li><li>Ping role: <code>Ping_When_Drop_Starts</code> and <code>Ping_When_Hint_2_Or_3_Posted</code> are on, but nothing pings until <code>Ping_Role_ID</code> is filled in.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
+    <ul><li>A buried drop survived 24 h and restarts.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>The private pack's <code>Locations</code> and <code>Loot_Pools</code> copied to every server, and the log shows the spot and pool count. No old above-ground folders left.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> (the test server says "BRAZZ &amp; BLOOD TEST SERVER") and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> (test server: "TEST").</li><li>Ping role: <code>Ping_When_Drop_Starts</code> and <code>Ping_When_Hint_2_Or_3_Posted</code> are on, but nothing pings until <code>Ping_Role_ID</code> is filled in.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
     <h3>Playtime Rewards</h3>
     <ul><li>Server log says Payout: Expansion ATM.</li><li>Settings.json has the final numbers and <code>Admin_Steam_IDs</code>.</li><li>Old profile folders from the old reward mod removed. Fresh start at the wipe.</li></ul>
   </div>
