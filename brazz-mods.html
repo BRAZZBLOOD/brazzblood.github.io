@@ -206,7 +206,7 @@
       <li>Expansion: add <code>BRAZZ_DeadDrop_Crate</code> to <code>VirtualStorageExcludedContainers</code>.</li>
       <li>Check each server's clock: drops start at <code>Drop_Time_24h</code> on the <b>server clock</b>. London runs on its own time.</li>
     </ol>
-    <div class="note small"><b>Updating to v0.44:</b> replace the pbo and restart. Settings, spots and pools are never overwritten or deleted, and the readmes refresh themselves. A server that still has the <b>old above-ground spot folders</b> (the v0.40 folders 41&ndash;50, not the new buried ones from the pack) should delete its whole <code>Locations</code> folder and copy in the pack's <code>Locations</code>. Always keep <code>State/State.json</code> while a drop is live.</div>
+    <div class="note small"><b>Updating to v0.44:</b> replace the pbo and restart. Settings, spots and pools are never overwritten or deleted, and the readmes refresh themselves. An old <code>Schedule.json</code> keeps its hint 3 size, so set <code>"Hint_3_Circle_Meters": 500</code> by hand there. A fresh install already has 500. A server that still has the <b>old above-ground spot folders</b> (the v0.40 folders 41&ndash;50, not the new buried ones from the pack) should delete its whole <code>Locations</code> folder and copy in the pack's <code>Locations</code>. Always keep <code>State/State.json</code> while a drop is live.</div>
     <div class="note warn small"><b>Never publish the private pack</b> or paste its files anywhere. It has every spot, riddle and prize. Never put a webhook, role ID or token in a spot or pool file.</div>
   </div>
 
@@ -216,15 +216,15 @@
       <tr><th>Setting</th><th>Default</th><th>File</th></tr>
       <tr><td>A new drop every</td><td>4 days (can't go lower), counted from the start of the last real drop</td><td><code>1_Schedule/Schedule.json</code></td></tr>
       <tr><td>Start time</td><td>18:00 server clock (<code>Drop_Time_24h</code>)</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Hint 2</td><td>24 h, search area radius 2000 m</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Hint 3</td><td>48 h, radius <b>500 m</b> (our setting, the default is 1000 m)</td><td><code>1_Schedule</code></td></tr>
+      <tr><td>Hint 2</td><td>24 h, search area radius 2000 m. The hints post a centre (X, Z) and a radius; players draw the circle themselves.</td><td><code>1_Schedule</code></td></tr>
+      <tr><td>Hint 3</td><td>48 h, radius 500 m (can never be more than half of hint 2)</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Unfound drop removed</td><td>96 h, players told it wasn't found (no location)</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Found crate removed</td><td>30 min after it's opened</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Spot skipped if a player built within</td><td>5 m (up to 6 other spots are tried)</td><td><code>1_Schedule</code></td></tr>
       <tr><td>Last spot used</td><td>skipped next time, and each spot rests for its own <code>Cooldown_Weeks</code> (2 on all our spots)</td><td><code>1_Schedule</code> / spot file</td></tr>
       <tr><td>Tier chances</td><td>green, yellow, blue, purple, red. Military spots draw the better tiers.</td><td><code>2_Loot/Loot_Tiers.json</code></td></tr>
       <tr><td>Crate</td><td><code>BRAZZ_DeadDrop_Crate</code>, 400 cells plus gun and clothing slots, can't be picked up</td><td><code>3_Crate/Crate.json</code></td></tr>
-      <tr><td>Role ping</td><td>off (empty <code>Ping_Role_ID</code>)</td><td><code>4_Discord</code></td></tr>
+      <tr><td>Role ping</td><td>off (empty <code>Ping_Role_ID</code>). Our live servers run with no ping on purpose.</td><td><code>4_Discord</code></td></tr>
     </table>
     <p class="small muted" style="margin:8px 0 0">The mod writes <code>YOUR_SETTINGS_RIGHT_NOW.txt</code> in its profile folder every start and every drop: the live settings in plain words, the next drop and a "things to check" list. README files rewrite themselves after every update.</p>
   </div>
@@ -359,9 +359,9 @@
     <h3 style="margin-top:0">Every mod</h3>
     <ul><li>Tested on the test server first, then S1 and S2.</li><li>New webhooks made for each live channel. Never reuse one that was pasted anywhere.</li><li>Admin and report channels are private.</li><li>Staff Steam IDs filled in (Theft Logger staff list, Rewards <code>Admin_Steam_IDs</code>).</li><li>Load order: after Expansion in <code>-mod=</code>, and in the client pack.</li></ul>
     <h3>Theft Logger</h3>
-    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Both webhooks are filled in on each live server (<code>5_Discord/Discord.json</code>). If they're empty, cases are only logged and nothing reaches Discord. The copy checked on 22 December had both empty and a ping role set.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
+    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Both webhooks are filled in on each live server (<code>5_Discord/Discord.json</code>). If they're empty, cases are only logged and nothing reaches Discord. Live check, 26 December: the first real player sale (Release, then a new owner) went through and reached Discord.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
     <h3>Dead Drop</h3>
-    <ul><li>A buried drop survived 24 h and restarts.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>The private pack's <code>Locations</code> and <code>Loot_Pools</code> copied to every server, and the log shows the spot and pool count. No old above-ground folders left.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> (the test server says "BRAZZ &amp; BLOOD TEST SERVER") and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> (test server: "TEST").</li><li>Ping role: <code>Ping_When_Drop_Starts</code> and <code>Ping_When_Hint_2_Or_3_Posted</code> are on, but nothing pings until <code>Ping_Role_ID</code> is filled in.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
+    <ul><li>A buried drop survived 24 h and restarts (passed on the test server, and the 96 h clean-up and next drop worked).</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>The private pack's <code>Locations</code> and <code>Loot_Pools</code> copied to every server, and the log shows the spot and pool count. No old above-ground folders left.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> = "BRAZZ &amp; BLOOD" (only the test server says TEST SERVER) and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> = "Server 1" / "Server 2".</li><li>Ping role: left empty on purpose, so nothing pings. Fill in <code>Ping_Role_ID</code> only if you want pings later.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
     <h3>Playtime Rewards</h3>
     <ul><li>Server log says Payout: Expansion ATM.</li><li>Settings.json has the final numbers and <code>Admin_Steam_IDs</code>.</li><li>Old profile folders from the old reward mod removed. Fresh start at the wipe.</li></ul>
   </div>

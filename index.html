@@ -1152,7 +1152,7 @@
       <div class="date">New mod</div>
       <h4>Dead Drop: the loot hunts are back</h4>
       <p>Remember the hunts where we buried crates by hand and posted the clues ourselves? They're back, and the server runs them on its own.</p>
-      <p>A crate gets buried somewhere on Deer Isle and a <b>riddle</b> drops in Discord. Work out where it points, grab a <b>shovel</b> and get there first. Nobody cracking it? Hints follow with a <b>search circle</b> that gets tighter. The first survivor to dig it up and open it gets named in Discord. Nobody finds it in time? It's gone for good, and where it was hidden stays a secret.</p>
+      <p>A crate gets buried somewhere on Deer Isle and a <b>riddle</b> drops in Discord. Work out where it points, grab a <b>shovel</b> and get there first. Nobody cracking it? Hints follow with a <b>search area</b> that gets tighter. The first survivor to dig it up and take something gets named in Discord. Nobody finds it in time? It's gone for good, and where it was hidden stays a secret.</p>
       <p><a href="#expansion" data-goto="x-deaddrop">How Dead Drop works &rarr;</a></p>
     </div>
     <div class="card">
@@ -2601,18 +2601,25 @@
       <h4 style="margin:12px 0 4px">How a hunt works</h4>
       <ol class="list">
         <li><b>The riddle</b> is posted in the Dead Drop channel when the drop starts.</li>
-        <li><b>24 hours later:</b> if nobody's found it, a hint with a wide search circle (about 2 km).</li>
-        <li><b>48 hours later:</b> a tight circle (about 500 m).</li>
+        <li><b>24 hours later:</b> if nobody's found it, hint 2 gives a <b>search area</b>: a centre point (X and Z) and a radius of about 2 km. The crate is somewhere inside it.</li>
+        <li><b>48 hours later:</b> hint 3 gives a tighter area, about 500 m.</li>
         <li><b>4 days:</b> nobody found it? It's gone for good, and where it was hidden is never revealed.</li>
       </ol>
+      <p class="muted small" style="margin:4px 0 0">The hints are numbers, not a circle on your map. Put the centre point and radius on <b>iZurvive</b> or any Deer Isle map and draw the circle yourself.</p>
       <h4 style="margin:12px 0 4px">Found it?</h4>
       <ul class="list">
-        <li>Bring a <b>shovel</b>, dig it up and open it. The first survivor to open it gets named in Discord.</li>
-        <li><b>Grab your loot and go.</b> The crate is removed <b>30 minutes after it's opened</b>, or as soon as it's empty.</li>
-        <li>Crates come in five colours, from green up to red. Red is rare. You won't know which one it is until you open it.</li>
+        <li>Bring a <b>shovel</b> and dig it up. The first survivor to open it and take something gets named in Discord.</li>
+        <li>The crate itself can't be carried off, but everything inside is yours to take. <b>Grab your loot and go:</b> the crate is removed <b>30 minutes after it's opened</b>, or as soon as it's empty.</li>
+        <li>The loot comes in five tiers, from green up to red, and red is rare. The riddle never says which tier it is.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px">Rules</h4>
+      <ul class="list">
+        <li>It's a <b>shared event</b>, like airdrops and heli crashes. If other teams turn up, share the loot.</li>
+        <li>No griefing or getting in other players' way.</li>
+        <li>No relogging, no exploits, no cheating.</li>
       </ul>
       <p class="no small" style="margin-top:8px">Staff will not tell you where it is. Don't ask. Working it out is the whole game.</p>
-      <p class="muted small" style="margin:8px 0 0">A new hunt starts about every 4 days, in the evening on that server's clock. Watch the Dead Drop channel.</p>
+      <p class="muted small" style="margin:8px 0 0">A new hunt starts about every 4 days, in the evening on that server's clock, and staff sometimes start one at a different time so everyone gets a shot. Watch the Dead Drop channel.</p>
     </div>
     <div class="card" id="x-boats">
       <h3>Boats</h3>
@@ -3189,10 +3196,11 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     ["How do I open the Streak Board?", "Press <b>Left Ctrl + Backspace</b> anywhere (Esc closes it). It shows the top streaks, this week's top infected killers and your own progress. Change the key in Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD. It's ready about a minute after you load in. <a href='#x-rewards'>More</a>", "x-rewards", "streak board leaderboard open board keybind key ctrl backspace top players top killers rewards menu ui won't open"],
     ["Didn't get my hourly pay / timer stopped", "Standing still for <b>20 minutes</b> pauses your timer until you move, so AFK time doesn't count. Check your <b>ATM</b>: if it's full, the money waits and pays in when there's room. Away more than 20 minutes starts a new session. Still missing? Make a ticket. <a href='#x-rewards'>More</a>", "x-rewards", "no pay didn't get paid hourly pay missing timer paused afk not paid atm full rewards not working money missing"],
     ["New player or welcome back bonus", "New players get <b>$10,000</b> after their first 30 minutes. Been away 14 days or more? You get <b>$10,000</b> after an hour back. Both go into your ATM. <a href='#x-rewards'>More</a>", "x-rewards", "new player bonus welcome back bonus comeback bonus starter money first time bonus returning player"],
-    ["Dead Drop: how does it work?", "The server buries a crate somewhere on Deer Isle and posts a <b>riddle</b> in the Dead Drop channel. Work it out, bring a <b>shovel</b>, dig it up and open it first. If nobody finds it, hints with a search circle follow after 24 and 48 hours. After 4 days it's gone for good. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "dead drop deaddrop dead drop loot hunt treasure hunt riddle buried crate dig shovel hidden crate scavenger hunt event clue how does dead drop work"],
-    ["Dead Drop: I found it, now what?", "Dig it up and open it. The first survivor to open it gets named in Discord. <b>Grab your loot and go</b>: the crate is removed 30 minutes after it's opened, or as soon as it's empty. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "found the dead drop found crate opened crate crate disappeared crate gone loot what now dug it up"],
+    ["Dead Drop: how does it work?", "The server buries a crate somewhere on Deer Isle and posts a <b>riddle</b> in the Dead Drop channel. Work it out, bring a <b>shovel</b> and dig it up. If nobody finds it, hints with a search area (a centre point and a radius) follow after 24 and 48 hours. After 4 days it's gone for good. It's a shared event: if other teams turn up, share the loot. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "dead drop deaddrop dead drop loot hunt treasure hunt riddle buried crate dig shovel hidden crate scavenger hunt event clue how does dead drop work"],
+    ["Dead Drop hints: how do I use the search area?", "Hint 2 (after 24 hours) and hint 3 (after 48 hours) give a <b>centre point (X and Z) and a radius</b>: about 2 km, then about 500 m. The crate is somewhere inside. The hints are numbers, not a circle on your map, so put them on <b>iZurvive</b> or any Deer Isle map and draw the circle yourself. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "dead drop hint dead drop hints hint hints search area circle radius coordinates centre center izurvive map draw circle hint 2 hint 3"],
+    ["Dead Drop: I found it, now what?", "Dig it up and open it. The first survivor to open it and take something gets named in Discord. <b>Grab your loot and go</b>: the crate is removed 30 minutes after it's opened, or as soon as it's empty. If other teams turn up, share the loot. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "found the dead drop found crate opened crate crate disappeared crate gone loot what now dug it up"],
     ["Where is the Dead Drop? Can staff tell me?", "No. Staff won't tell anyone where it is, and an unfound drop's spot is never revealed. Use the riddle and the hints in the Dead Drop channel. Working it out is the whole game. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "where is the dead drop location tell me the spot admin tell me answer riddle answer coordinates where was it"],
-    ["When is the next Dead Drop?", "A new hunt starts about <b>every 4 days</b>, in the evening on that server's clock. Each server has its own hunt and its own Dead Drop channel, so watch the one for your server. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "next dead drop when schedule how often time new hunt when does it start"],
+    ["When is the next Dead Drop?", "A new hunt starts about <b>every 4 days</b>, in the evening on that server's clock, and staff sometimes start one at a different time so everyone gets a shot. Each server has its own hunt and its own Dead Drop channel, so watch the one for your server. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "next dead drop when schedule how often time new hunt when does it start"],
     ["How long does an airdrop last?", "Get there fast. The crate is <b>destroyed about 20 minutes after the airdrop starts</b> (the plane's flight counts), and it's removed once nobody is nearby. Airdrops are guarded, and the loot is shared, not claimed.", "events", "airdrop air drop how long crate disappeared crate gone crate broken ruined airdrop timer airdrop despawn supply drop"],
     ["Lost my car key / lost all my keys", "If you still own the vehicle, fix it yourself: stand next to it, press <b>Left Ctrl + \\</b> to open the <b>My Vehicle window</b>, hold a <b>blank key</b> and press <b>Make a new master key</b>. Every old key stops working and the one in your hands is the new Master Key. The vehicle is left <b>unlocked</b> afterwards, so lock it again.", "x-myvehicle", "lost key lost keys lost master key no key new key replace key key gone died with key key stolen stole my key someone took my key blank key master key rekey new master heli key boat key lost heli key lost boat key where is my key make a key"],
     ["Sell or give away my vehicle", "Use the <b>My Vehicle window</b> (<b>Left Ctrl + \\</b> next to your vehicle) and press <b>Release this vehicle</b>. The buyer then pairs a <b>blank key</b> to it. Whoever pairs first owns it, so <b>empty it first</b> and only release it with the buyer standing there with his blank key. Never sell by just handing over your key.", "x-myvehicle", "sell car sell vehicle sell heli selling trade vehicle give away car give car transfer ownership unpair key buyer new owner change owner sold my car"],
