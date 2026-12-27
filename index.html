@@ -1084,7 +1084,7 @@
       <div class="lbl" id="rt-lbl">Next server restart in</div>
       <div class="when" id="rt-when">&nbsp;</div>
       <div class="daily" id="rt-list">&nbsp;</div>
-      <div class="daily" id="rt-note">USA and UK. Times are approximate. Shutdown warnings start 10 minutes before.</div>
+      <div class="daily" id="rt-note">USA and UK. Times are approximate. Shutdown warnings start 30 minutes before.</div>
       <div class="rt-warn" id="rt-warn" role="alert"><b>Server restart incoming.</b> Get somewhere safe, away from zombies and AI, and log out now. Park and lock vehicles properly. Don't start fights, crafts or trades you can't finish.</div>
     </div>
     <div class="cd"><div><b id="rt-h">-</b><span>hours</span></div><div><b id="rt-m">-</b><span>min</span></div><div><b id="rt-s">-</b><span>sec</span></div></div>
@@ -2446,7 +2446,7 @@
     </div>
     <div class="card">
       <h3>Restarts &amp; shutdown timers</h3>
-      <p>Shutdown warnings last <b>10 minutes</b>. If you ignore them and lose loot to a rollback, lose a vehicle or get vehicle glitches, those tickets are <b>not priority</b> and lost loot won't be returned. You were warned; plan ahead.</p>
+      <p>Shutdown warnings start <b>30 minutes</b> before each restart. At <b>5 minutes</b> the server locks to new players and at <b>2 minutes</b> everyone is kicked. If you ignore them and lose loot to a rollback, lose a vehicle or get vehicle glitches, those tickets are <b>not priority</b> and lost loot won't be returned. You were warned; plan ahead.</p>
     </div>
   </div>
 
@@ -3175,8 +3175,8 @@ var RESTARTS_UTC = [2, 6, 10, 14, 18, 22];
       document.getElementById("rt-h").textContent = Math.floor(rs / 3600);
       document.getElementById("rt-m").textContent = pad(Math.floor(rs % 3600 / 60));
       document.getElementById("rt-s").textContent = pad(rs % 60);
-      var soon = rs <= 600;
-      document.getElementById("rt-lbl").textContent = soon ? "Restart in under 10 minutes: log off safely" : "Next server restart in";
+      var soon = rs <= 1800;
+      document.getElementById("rt-lbl").textContent = soon ? "Restart in under 30 minutes: log off safely" : "Next server restart in";
       document.getElementById("rt-when").textContent = "About " + fmt(r, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }) + " (your time)";
       var list = [], t = r; for (var k = 0; k < RESTARTS_UTC.length; k++) { list.push(fmt(t, { hour: "numeric", minute: "2-digit" })); t = nextRestart(t); }
       document.getElementById("rt-list").textContent = "Every 4 hours, your time: " + list.join(", ");
@@ -3315,7 +3315,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     ["BRAZZ &amp; BLOOD keybinds", "Our own keys are in <b>Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD</b>. <b>Left Ctrl + \\</b> opens the My Vehicle window. Change any of them there.", "x-myvehicle", "keybind keybinds keys controls brazz blood tab shortcut hotkey ctrl backslash"],
     ["Another player shot me / PvP", "PvP is not allowed. Make a ticket with <b>evidence</b> (video or screenshots). False accusations can be penalized, so record your gameplay.", "ticket", "shot killed by player pvp kos attacked another player killed me griefing harassed"],
     ["I died and lost my loot", "Died to lag, a restart, zombies or a random DayZ moment? That's DayZ. <b>We don't do body recovery, retrievals or gear replacements</b> for glitches or crashes. Grave crosses stay for 4 hours, even through restarts, and only you can open yours.", "r-cross", "died death dead lost loot gear body retrieval corpse grave cross lost everything"],
-    ["Lost loot after a restart", "Shutdown warnings last <b>10 minutes</b>. Loot lost to a rollback after ignoring them isn't priority and won't be returned. Log off safely when the timer starts.", "help", "restart rollback shutdown timer lost loot reset server restart wipe"],
+    ["Lost loot after a restart", "Shutdown warnings start <b>30 minutes</b> before each restart, and everyone is kicked at 2 minutes. Loot lost to a rollback after ignoring them isn't priority and won't be returned. Log off safely when the timer starts.", "help", "restart rollback shutdown timer lost loot reset server restart wipe"],
     ["Kicked for high ping / lag", "High-ping kicks are on purpose. Server 1 is in the USA and Server 2 is in the UK: play on the one closest to you.", "help", "ping kicked kick high ping lag connection latency disconnect"],
     ["How do I fight the AI? AI keep killing me", "Take it slow. <b>Get the high ground, scope the area for a few minutes and look for movement</b>, then move in slowly and watch your corners. Shoot, then move: don't peek from the same spot twice. Expect them to flank. Full tips: <a href='#ai-fight'>Fighting the AI</a>.", "ai-fight", "ai bandit bandits npc red armband fight kill killing killed me tips tactics how to beat ai too hard aimbot dying to ai"],
     ["Where are the AI?", "Mostly in <b>military areas</b>, plus guards at <b>heli crashes and airdrops</b>. The south is quieter (mostly crashes and airdrops); the further north and higher the tier, the more and the tougher they get. Every AI wears a <b>red armband</b>.", "ai-fight", "where ai bandits patrol patrols military crash airdrop south north red armband zones"],
@@ -3394,7 +3394,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     ["When do quests reset?", "Weekly quests reset every <b>Wednesday</b> and daily quests every day, on the <b>first server restart after the reset time</b>. The countdown at the top of the Home page shows it in <b>your</b> time zone, plus the next restart.", "qtimer", "quest reset when reset weekly quests daily quests reset time wednesday quest cooldown timer new quests"],
     ["Grave cross: can my teammate loot it?", "Not yet. <b>Only the owner</b> can open their grave cross, and it lasts <b>4 hours</b> through restarts. It takes about 3 minutes to appear after you die. The exception is the <b>Arctic temple area and the crypt</b>, where teammates and friends can get the loot out for you. Never loot a cross that isn't yours.", "r-cross", "grave cross crosses cross loot teammate friend loot my cross body retrieve gear dead body 4 hours unlock cross locked temple crypt"],
     ["Quest item or loot not there", "Someone got there first, or it comes back after a restart. <b>Don't log out and back in to respawn it</b>: loot farming isn't allowed. Restarts are every 4 hours; the next one is shown at the top of the Home page.", "r-farm", "quest item not there missing item gone loot not there not spawning farm farming log out relog respawn loot thor hammer item missing quest object empty"],
-    ["When is the next restart?", "The server restarts <b>every 4 hours</b>. The top of the Home page shows the next restart in <b>your</b> time zone. You get warnings for 10 minutes before each one.", "qtimer", "restart next restart when restart server restart time schedule reboot shutdown 4 hours wipe"],
+    ["When is the next restart?", "The server restarts <b>every 4 hours</b>. The top of the Home page shows the next restart in <b>your</b> time zone. Warnings start 30 minutes before each one. At 5 minutes the server locks to new players and at 2 minutes everyone is kicked.", "qtimer", "restart next restart when restart server restart time schedule reboot shutdown 4 hours wipe"],
     ["Died in a vehicle or heli: where's my grave cross?", "Your cross appears where your <b>body</b> is when the 3-minute timer ends, not where you died. If you died in a car or heli that kept moving, your body went with it, so the cross is wherever the vehicle stopped or crashed. Go back along the way you were travelling.", "r-cross", "grave cross vehicle heli helicopter car died driving died flying cross moved cross somewhere else where is my cross body moved crash"],
     ["Died right before a restart / no grave cross", "A grave cross takes about <b>3 minutes</b> to appear. If the server restarted in those 3 minutes, the gear is lost and can't be returned. Watch the restart warnings.", "r-cross", "no grave cross cross didnt spawn died before restart died during restart cross missing lost gear restart cross gone body gone never showed showed up never appeared didnt appear where is my cross"],
     ["How to make rope", "Combine <b>2 full stacks of rags</b> (6 + 6), or use a <b>knife on guts</b>. Rags come from tearing clothing with a knife.", "crafting", "rope make rope craft rope how to make rope rags guts string"],
