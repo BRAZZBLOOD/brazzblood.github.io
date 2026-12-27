@@ -37,6 +37,8 @@
   button { font: inherit; color: inherit; }
   img { max-width: 100%; display: block; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+  /* WIDE SCREENS: page uses up to 1600px on big monitors. Phones are not affected. To go back, delete this one line. */
+  @media (min-width: 1240px) { .wrap, .useful { max-width: 1600px; } }
 
   /* ---------- Header ---------- */
   header.top {
