@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRAZZ Exchange settings · BRAZZ &amp; BLOOD Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .scroll { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .nav { position: sticky; top: 0; z-index: 5; background: rgba(13,12,10,.95); border-bottom: 1px solid var(--line); padding: 10px 0; margin-top: 14px; }
+  .nav a { display: inline-block; margin: 2px 4px 2px 0; padding: 5px 12px; border: 1px solid var(--brass-dim); border-radius: 999px; text-decoration: none; font-size: 13px; }
+  .modhead { margin-top: 34px; padding-top: 8px; border-top: 2px solid var(--blood); scroll-margin-top: 60px; }
+  .modhead h2 { font-size: 28px; }
+  .tag { display: inline-block; font-size: 12px; border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; font-family: Inter, sans-serif; letter-spacing: 0; text-transform: none; }
+  .tag.pub { background: #1f3a1a; color: var(--good); }
+  .tag.pack { background: #3a1a18; color: #f0a49e; }
+  ol, ul { padding-left: 22px; } li { margin: 3px 0; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-top: 10px; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--brass); }
+  td code, th code { white-space: nowrap; }
+  .kbd { display: inline-block; border: 1px solid var(--brass-dim); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: 13px; background: #0f0e0b; }
+  @media (max-width: 700px) { table { font-size: 12.5px; } }
+  td:first-child code { color: var(--brass); }
+  .now { color: var(--good); white-space: nowrap; }
+  @media (max-width: 700px) {
+    table.st thead { display: none; }
+    table.st, table.st tbody, table.st tr, table.st td { display: block; width: 100%; }
+    table.st tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    table.st td { border: 0; padding: 2px 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div>
+  <h1>The BRAZZ <span>Exchange</span></h1>
+  <p class="muted" style="margin:8px 0 0">Settings, changing things, the ADMIN page and tickets. Written for v1.6 and its own settings files. <a href="admin.html">Back to Admin</a></p>
+
+  <div class="note warn"><b>Staff only.</b> Never paste the webhook or anyone's Steam ID in Discord. Don't share the mod files.</div>
+
+  <div class="nav">
+    <a href="#change">How to change a setting</a><a href="#main">Settings.json</a><a href="#adv">Advanced</a><a href="#ingame">ADMIN page</a><a href="#live">Going live</a><a href="#tickets">Tickets</a><a href="#files">Files</a><a href="#fallback">If it breaks</a>
+  </div>
+
+  <div class="card" id="change" style="scroll-margin-top:60px">
+    <h2><span class="n">1</span>How to change a setting</h2>
+    <ol>
+      <li>On GTX, open the profile folder, then <code>BRAZZ_Exchange</code>.</li>
+      <li>Open <code>Settings.json</code> (the ones you'd change) or <code>Advanced_Settings.json</code> (leave alone unless you need to).</li>
+      <li>Change the number or text. Keep every quote and comma.</li>
+      <li>Save and restart the server.</li>
+      <li>Check the top of <code>Health_Report.txt</code>. Under <b>SETTINGS YOU CHANGED</b> it lists what it picked up. If a file has a typo it says so there.</li>
+    </ol>
+    <div class="note">Each server has its own folder, so change S1 and S2 separately. <code>SETTINGS_GUIDE.txt</code> in the same folder lists every setting with what it's set to now.</div>
+  </div>
+
+  <div class="card" id="main" style="scroll-margin-top:60px">
+    <h2><span class="n">2</span>Settings.json</h2>
+    <table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Enabled</code></td><td class="now">1</td><td>1 = on, 0 = the whole mod is off. Use 0 to keep it on one server only.</td></tr></tbody></table>
+    <h3>Staff and Discord</h3><table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Admin_Steam_IDs</code></td><td class="now">2 IDs</td><td>Staff who get the ADMIN page. 17-digit Steam IDs, in quotes, comma between them.</td></tr><tr><td><code>Server_Name</code></td><td class="now">BRAZZ &amp; BLOOD</td><td>Shown on every Discord message. <b>Change it per server</b>, like S1 USA and S2 London.</td></tr><tr><td><code>Discord_Level</code></td><td class="now">2</td><td>0 = nothing. 1 = only problems and the draw winner (<b>use 1 on live</b>). 2 = that plus a full report every restart (testing).</td></tr><tr><td><code>Discord_Webhook</code></td><td class="now">set</td><td>The staff channel link. Never paste it anywhere.</td></tr><tr><td><code>Discord_Winner_Webhook</code></td><td class="now">empty</td><td>Optional second link so the winner post goes to a player channel. Empty = same as above.</td></tr><tr><td><code>Discord_Role_To_Ping</code></td><td class="now">empty</td><td>Number of a Discord role to ping when something really needs staff. Empty = no ping.</td></tr></tbody></table>
+    <h3>The trader</h3><table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Trader_Class</code></td><td class="now">next</td><td>next = the person that goes with the outfit. Or always the same one: BRZX_Trader_Boris, Mirek, Denis, Oliver, Eva or Judy.</td></tr><tr><td><code>Trader_X / Y / Z</code></td><td class="now">5517.58 / 11.15 / 6223.82</td><td>Where he stands. Easier: use PUT TRADER WHERE I STAND in game (below).</td></tr><tr><td><code>Trader_Yaw</code></td><td class="now">58.05</td><td>Which way he faces, in degrees.</td></tr><tr><td><code>Trader_Pitch / Roll</code></td><td class="now">0 / 0</td><td>Leave at 0 for a person.</td></tr><tr><td><code>Trader_Wears</code></td><td class="now">next</td><td>next = a new outfit every restart. Or one outfit name, like Gold, to keep him in that.</td></tr></tbody></table>
+    <h3>Selling</h3><table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Max_Listings_Per_Player</code></td><td class="now">12</td><td>How many items each player can have up at once. 12 fills one page.</td></tr><tr><td><code>Max_New_Listings_Per_Day</code></td><td class="now">40</td><td>New listings per player per day. The day starts at midnight UTC. 0 = no limit.</td></tr><tr><td><code>Listing_Days</code></td><td class="now">7</td><td>Days before an unsold item is <b>deleted</b>. Server downtime isn't counted.</td></tr><tr><td><code>Lowest_Price_Percent</code></td><td class="now">50</td><td>Lowest price for things the traders have, as a percent of the recommended price. Never less than the trader pays.</td></tr><tr><td><code>Highest_Price_Percent</code></td><td class="now">200</td><td>Highest price, the same way.</td></tr><tr><td><code>Special_Items</code></td><td class="now">2 lines</td><td>Your own price limits for an item: <code>ClassName | lowest | highest</code>. Health shots are set to $1 to $50,000,000.</td></tr><tr><td><code>Server_Cut_Percent</code></td><td class="now">5</td><td>Percent of every sale that goes in the Blood Money Draw pot.</td></tr></tbody></table>
+    <h3>The Blood Money Draw</h3><table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Giveaway_On</code></td><td class="now">1</td><td>1 = the Blood Money Draw is on.</td></tr><tr><td><code>Giveaway_Every_Days</code></td><td class="now">14</td><td>Days between draws.</td></tr><tr><td><code>Giveaway_Max_Prize</code></td><td class="now">1,000,000</td><td>Most one winner gets. The rest rolls over to the next draw.</td></tr><tr><td><code>Giveaway_Minutes_Played_To_Enter</code></td><td class="now">60</td><td>Minutes of real play between draws to be in. AFK doesn't count.</td></tr></tbody></table>
+    <p class="small muted">"Now" is what the test server has on 2026-12-27.</p>
+  </div>
+
+  <div class="card" id="adv" style="scroll-margin-top:60px">
+    <h2><span class="n">3</span>Advanced_Settings.json</h2>
+    <p class="small">You can leave these alone. The useful ones:</p>
+    <table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Trade_Distance</code></td><td class="now">5</td><td>Metres from the trader to buy, sell, take back or collect.</td></tr><tr><td><code>Open_By_Standing_Near</code></td><td class="now">0</td><td>1 = opens by standing close, no aiming. Only for a machine or board.</td></tr><tr><td><code>Trader_Outfits</code></td><td class="now">28</td><td>His outfits, one line each: <code>name | person | item, item</code>. Delete a line to drop one, copy a line to add one.</td></tr><tr><td><code>Use_Expansion_ATM</code></td><td class="now">1</td><td>1 = pay through the Expansion ATM. 0 = cash only.</td></tr><tr><td><code>Lowest / Highest_Price_When_Unknown</code></td><td class="now">1 / 50,000,000</td><td>Price range for things the traders don't have. The player picks.</td></tr><tr><td><code>Worst_Condition_Allowed</code></td><td class="now">1</td><td>0 = pristine only, 1 = worn too, 2 = damaged too.</td></tr><tr><td><code>Giveaway_Smallest_Pot</code></td><td class="now">1</td><td>No draw if the pot is smaller than this.</td></tr><tr><td><code>Giveaway_Days_To_Log_In</code></td><td class="now">7</td><td>Days the winner has to log in, or someone else is drawn.</td></tr><tr><td><code>Admins_Can_Win</code></td><td class="now">0</td><td>Keep 0 on live, so staff can't win.</td></tr><tr><td><code>Not_For_Sale lists</code></td><td class="now"></td><td>What can never be sold. Add a class name to <code>Blocked_Names</code> to block one item.</td></tr><tr><td><code>Popup_Seconds</code></td><td class="now">8</td><td>How long the paid popup stays.</td></tr><tr><td><code>Watch_Same_Item_Per_Day</code></td><td class="now">15</td><td>Tells Discord when one player lists the same item this often in a day.</td></tr><tr><td><code>Keep_Log_Months</code></td><td class="now">2</td><td>Older logs are deleted.</td></tr><tr><td><code>Keep_Daily_Backups</code></td><td class="now">7</td><td>Daily copies of Player_Data that are kept.</td></tr><tr><td><code>Forget_Players_After_Days</code></td><td class="now">90</td><td>Removes old player history once they have nothing listed and no money waiting.</td></tr><tr><td><code>Settings_Version</code></td><td class="now">16</td><td><b>Never change this.</b></td></tr></tbody></table>
+  </div>
+
+  <div class="card" id="ingame" style="scroll-margin-top:60px">
+    <h2><span class="n">4</span>The ADMIN page in game</h2>
+    <p class="small">Talk to the trader, open the exchange and press <b>ADMIN</b> at the bottom right. Your Steam ID has to be in <code>Admin_Steam_IDs</code>. Anyone else gets a joke.</p>
+    <table class="st"><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody>
+      <tr><td><b>SEARCH</b></td><td>Find a listing by item, player name or Steam ID.</td></tr>
+      <tr><td><b>RETURN TO SELLER</b></td><td>Takes the listing down. The seller picks the item up in MY LISTINGS at the trader. If the mod says to press DELETE or to wait for a login instead, do what it says.</td></tr>
+      <tr><td><b>DELETE LISTING</b></td><td>Removes it for good. It asks ARE YOU SURE? first.</td></tr>
+      <tr><td><b>CLOSE THE MARKET</b></td><td>Stops all buying and selling while you sort a problem. Listings stay safe, and players can still take their own back. The button then says OPEN THE MARKET.</td></tr>
+      <tr><td><b>PUT TRADER WHERE I STAND</b></td><td>Stand where he should be, face the way he should face, press it. It saves by itself.</td></tr>
+      <tr><td><b>SEND REPORT NOW</b></td><td>Sends the health report to Discord right away. It should say <b>Adds up: yes, to the dollar</b>.</td></tr>
+      <tr><td><b>PROBLEMS ONLY</b></td><td>Shows only the listings that need staff. Each one says what to check, then press RETURN or DELETE.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card" id="live" style="scroll-margin-top:60px">
+    <h2><span class="n">5</span>Going live</h2>
+    <ol>
+      <li>Keep the mod as its own PBO in the pack. Keep a copy of the pack without it, ready in case a DayZ or Expansion update breaks it.</li>
+      <li>On each live server make a <code>BRAZZ_Exchange</code> folder in the profile folder with <b>only</b> <code>Settings.json</code> and <code>Advanced_Settings.json</code> from the test server. Not <code>Player_Data</code>, or the test listings and pot come along.</li>
+      <li>On each server: change <code>Server_Name</code>, set <code>Discord_Level</code> to 1, and check the trader spot.</li>
+      <li>Turn Expansion's own P2P market off.</li>
+      <li>After the first start, check <code>Health_Report.txt</code>: trader standing, saving fine, adds up yes.</li>
+    </ol>
+    <div class="note"><b>Wiping a server?</b> Wipe the market too: stop the server and delete <code>Player_Data</code>. Or drop an empty file named <code>WIPE_MARKET.txt</code> in the folder while it runs and wait a minute.</div>
+  </div>
+
+  <div class="card" id="tickets" style="scroll-margin-top:60px">
+    <h2><span class="n">6</span>Tickets</h2>
+    <table class="st"><thead><tr><th>Player says</th><th>Check</th></tr></thead><tbody>
+      <tr><td>"My item is gone from the exchange"</td><td>Most likely it ran out after 7 days and was deleted. Search the log for the item: <b>RAN OUT</b> means it wasn't sold in time and was deleted. Players who log in within a day of it running out get a popup.</td></tr>
+      <tr><td>"It sold but I didn't get paid"</td><td>Money is paid within about 2 minutes of logging in, with one popup. Check their ATM, then search the log for <b>SOLD</b> and their name.</td></tr>
+      <tr><td>"I bought it but didn't get it"</td><td>With no room it tells them what to clear and nobody is charged. Search the log for <b>SOLD</b> with their name to see if the buy went through.</td></tr>
+      <tr><td>"It won't let me sell this"</td><td>It's on the not-for-sale list: vehicles, keys, barrels, anything with stuff in it, money, chips, gold, quest items, damaged gear, firewood and sticks.</td></tr>
+      <tr><td>"The key doesn't let me buy"</td><td>Left Ctrl + ] is look only, and away from the trader it only shows good deals. Buying works only by talking to the trader.</td></tr>
+      <tr><td>"Why am I not in the draw?"</td><td>They need 60 minutes of real play since the last draw. AFK doesn't count. The GIVEAWAY page shows a gold ticket when they're in.</td></tr>
+    </tbody></table>
+    <p class="small muted">Every listing, sale, payment and staff action is in <code>Logs/Exchange_YYYY-MM.log</code> with names and Steam IDs.</p>
+  </div>
+
+  <div class="card" id="files" style="scroll-margin-top:60px">
+    <h2><span class="n">7</span>What's in the folder</h2>
+    <table class="st"><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
+      <tr><td><code>Settings.json</code></td><td>The settings you'd change.</td></tr>
+      <tr><td><code>Advanced_Settings.json</code></td><td>The rest.</td></tr>
+      <tr><td><code>SETTINGS_GUIDE.txt</code> / <code>README.txt</code></td><td>Written by the mod: every setting and how it works.</td></tr>
+      <tr><td><code>Health_Report.txt</code></td><td>Written every half hour: listings, sales, pot, money check, trader, saving.</td></tr>
+      <tr><td><code>What_Players_Pay.txt</code></td><td>What players really paid for things the traders don't have. Use it to price them.</td></tr>
+      <tr><td><code>Check_These_Prices.txt</code></td><td>Listed items with no trader price.</td></tr>
+      <tr><td><code>Logs</code></td><td>One log per month, kept 2 months.</td></tr>
+      <tr><td><code>Player_Data</code></td><td>The market itself. <b>Don't edit or delete it while the server runs.</b></td></tr>
+      <tr><td><code>Backups</code></td><td>Daily copies of Player_Data, made at startup, 7 kept.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card" id="fallback" style="scroll-margin-top:60px">
+    <h2><span class="n">8</span>If it breaks</h2>
+    <ol>
+      <li>Server won't start: take the mod out of the pack and use your copy without it. Leave the <code>BRAZZ_Exchange</code> folder alone. Everything players have in it stays saved.</li>
+      <li>Something looks wrong with money or items: press <b>CLOSE THE MARKET</b>, then send the newest script log, the .RPT and <code>Health_Report.txt</code>.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
