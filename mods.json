@@ -1,21 +1,21 @@
 {
- "generated": 1798322072,
+ "generated": 1798457942,
  "servers": {
   "S1": {
    "label": "Server 1 (USA)",
    "ok": true,
-   "checked": 1798322072,
+   "checked": 1798457942,
    "name": "BRAZZ & BLOOD S1 | US | AI | Paratroopers | PVE | QUESTS",
-   "players": 11,
+   "players": 0,
    "maxPlayers": 40,
    "modCount": 38
   },
   "S2": {
    "label": "Server 2 (UK)",
    "ok": true,
-   "checked": 1798322072,
+   "checked": 1798457942,
    "name": "BRAZZ & BLOOD S2 | LONDON | AI Paratroopers | PVE | QUESTS",
-   "players": 6,
+   "players": 5,
    "maxPlayers": 40,
    "modCount": 38
   }
@@ -25,8 +25,8 @@
    "id": "3503948286",
    "name": "BRAZZ & BLOOD MOD PACK",
    "title": "BRAZZ & BLOOD MOD PACK",
-   "updated": 1798314219,
-   "size": 590005405,
+   "updated": 1798424693,
+   "size": 595772180,
    "servers": [
     "S1",
     "S2"
@@ -441,6 +441,16 @@
   }
  ],
  "changes": [
+  {
+   "t": 1798424693,
+   "type": "updated",
+   "id": "3503948286",
+   "name": "BRAZZ & BLOOD MOD PACK",
+   "servers": [
+    "S1",
+    "S2"
+   ]
+  },
   {
    "t": 1798314219,
    "type": "updated",
