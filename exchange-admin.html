@@ -114,7 +114,7 @@
     <h2><span class="n">5</span>Going live</h2>
     <ol>
       <li>Keep the mod as its own PBO in the pack. Keep a copy of the pack without it, ready in case a DayZ or Expansion update breaks it.</li>
-      <li>On each live server make a <code>BRAZZ_Exchange</code> folder in the profile folder with <b>only</b> <code>Settings.json</code> and <code>Advanced_Settings.json</code> from the test server. Not <code>Player_Data</code>, or the test listings and pot come along.</li>
+      <li>On each live server make a <code>BRAZZ_Exchange</code> folder in the profile folder with <b>only</b> <code>Settings.json</code> from the test server. The mod writes <code>Advanced_Settings.json</code> by itself on the first start. Don't copy <code>Player_Data</code>, or the test listings and pot come along.</li>
       <li>On each server: change <code>Server_Name</code>, set <code>Discord_Level</code> to 1, and check the trader spot.</li>
       <li>Turn Expansion's own P2P market off.</li>
       <li>After the first start, check <code>Health_Report.txt</code>: trader standing, saving fine, adds up yes.</li>
