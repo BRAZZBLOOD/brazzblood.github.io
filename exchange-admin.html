@@ -65,7 +65,7 @@
   <div class="note warn"><b>Staff only.</b> Never paste the webhook or anyone's Steam ID in Discord. Don't share the mod files.</div>
 
   <div class="nav">
-    <a href="#change">How to change a setting</a><a href="#main">Settings.json</a><a href="#adv">Advanced</a><a href="#ingame">ADMIN page</a><a href="#live">Going live</a><a href="#tickets">Tickets</a><a href="#files">Files</a><a href="#fallback">If it breaks</a>
+    <a href="#change">How to change a setting</a><a href="#main">Settings.json</a><a href="#adv">Advanced</a><a href="#ingame">ADMIN page</a><a href="#live">Going live</a><a href="#tickets">Tickets</a><a href="#files">Files</a><a href="#fallback">If it breaks</a><a href="#bidder">BLOOD BIDDER</a>
   </div>
 
   <div class="card" id="change" style="scroll-margin-top:60px">
@@ -155,6 +155,39 @@
     <ol>
       <li>Server won't start: take the mod out of the pack and use your copy without it. Leave the <code>BRAZZ_Exchange</code> folder alone. Everything players have in it stays saved.</li>
       <li>Something looks wrong with money or items: press <b>CLOSE THE MARKET</b>, then send the newest script log, the .RPT and <code>Health_Report.txt</code>.</li>
+    </ol>
+  </div>
+  <div class="card" id="bidder" style="scroll-margin-top:60px">
+    <h2><span class="n">9</span>BLOOD BIDDER (auctions)</h2>
+    <div class="note"><b>Test server only for now.</b> Written for v2.2. Live servers stay on 1.7 until you push it. Check these numbers against the final version before you go live.</div>
+    <h3>Settings.json, the Blood_Bidder part</h3><table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Auction_On</code></td><td class="now">1</td><td>1 = on. 0 = the auctioneer is gone and running auctions stand still until you turn it back on. Nothing is lost.</td></tr><tr><td><code>Auctions_Per_Player</code></td><td class="now">2</td><td>How many a player can have up at once. Unsold ones still waiting for them count too.</td></tr><tr><td><code>Auction_Lowest_Start</code></td><td class="now">10,000</td><td>Lowest starting price, so it doesn't fill up with junk.</td></tr><tr><td><code>Auction_Fee_Percent</code></td><td class="now">1</td><td>Percent of the starting price it costs to put something up. That money is gone.</td></tr><tr><td><code>Auction_Cut_Percent</code></td><td class="now">5</td><td>Percent taken from what it sells for. The seller gets the rest.</td></tr><tr><td><code>Auction_Cut_To_Pot_Percent</code></td><td class="now">1</td><td>How much of that cut goes in the Blood Money Draw pot. The rest is gone.</td></tr><tr><td><code>Brazz_Item_On</code></td><td class="now">1</td><td>1 = the server puts up a BRAZZ item now and then. 0 = only players do.</td></tr><tr><td><code>Brazz_Item_Every_Days</code></td><td class="now">4</td><td>Days from one BRAZZ item to the next.</td></tr><tr><td><code>Brazz_Item_First_Day</code></td><td class="now">2026-12-28</td><td>The day it counts from. Pick a day between your Dead Drops and they take turns.</td></tr><tr><td><code>Brazz_Item_Hour</code></td><td class="now">19</td><td>Hour it goes up, on that server's own clock. S1 runs on UTC-6 and S2 on UTC, so they won't go up at the same moment.</td></tr><tr><td><code>Brazz_Item_Open_Days</code></td><td class="now">2</td><td>How many days people can bid on it.</td></tr><tr><td><code>Brazz_Item_Discord</code></td><td class="now">2</td><td>0 = nothing. 1 = a post when a BRAZZ item sells, in the Winner channel. 2 = also when it goes up. Player auctions are never posted.</td></tr></tbody></table>
+    <p class="small">The auctioneer's place and clothes are in there too (<code>Auctioneer_X</code>, <code>_Y</code>, <code>_Z</code>, <code>_Yaw</code>, <code>Auctioneer_Wears</code>). Easier: stand where he should be and press <b>PUT THE AUCTIONEER HERE</b>.</p>
+    <h3>Advanced_Settings.json</h3><table class="st"><thead><tr><th>Setting</th><th>Now</th><th>What it does</th></tr></thead><tbody><tr><td><code>Auction_Deposit_Percent</code></td><td class="now">25</td><td>Percent of a bid taken right away, given back when someone goes higher.</td></tr><tr><td><code>Auction_Next_Bid_Percent</code></td><td class="now">5</td><td>How much higher the next bid has to be, at least.</td></tr><tr><td><code>Auction_Last_Minutes</code></td><td class="now">5</td><td>A bid in the last minutes puts this many minutes back on the clock.</td></tr><tr><td><code>Auction_Pick_Up_Days</code></td><td class="now">7</td><td>Days a winner has to pay and pick up, and days an unsold item waits for its owner.</td></tr><tr><td><code>Auction_Lost_Deposit_To_Seller_Percent</code></td><td class="now">50</td><td>How much of a lost deposit goes to the seller. The rest is gone.</td></tr><tr><td><code>Brazz_Items</code></td><td class="now">31 lines</td><td>What the server puts up. One line each: <code>name | normal, big or last | gun | mag | starting price | ammo</code>. A "last" one only comes once everything else has been up, once per wipe.</td></tr></tbody></table>
+    <p class="small">Don't share the <code>Brazz_Items</code> list with players. The BRAZZ item is meant to be a surprise.</p>
+    <h3>Staff buttons</h3>
+    <p class="small">Exchange trader, <b>ADMIN</b>, then <b>BLOOD BIDDER</b> and <b>STAFF</b>. Buttons that can't be undone ask twice.</p>
+    <table class="st"><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody>
+      <tr><td><b>START A BRAZZ ITEM NOW</b></td><td>Puts the next BRAZZ item up right away.</td></tr>
+      <tr><td><b>END THIS ONE IN 60 SECONDS</b></td><td>For testing or a problem. A bid in the last minutes still puts the clock back.</td></tr>
+      <tr><td><b>STOP THIS AUCTION</b></td><td>Stops it. The top bidder gets the deposit back.</td></tr>
+      <tr><td><b>CLOSE THE AUCTION</b></td><td>Stops all bidding while you sort a problem. Every clock stands still until you open it again.</td></tr>
+      <tr><td><b>PUT THE AUCTIONEER HERE</b></td><td>Moves him to where you stand, facing your way.</td></tr>
+    </tbody></table>
+    <h3>Tickets</h3>
+    <table class="st"><thead><tr><th>Player says</th><th>Check</th></tr></thead><tbody>
+      <tr><td>"I won but can't get it"</td><td>They pay the rest and pick up at the auctioneer within 7 days, with the full amount in the ATM. Search the log for <b>HAMMER</b> and the item.</td></tr>
+      <tr><td>"My deposit is gone"</td><td>Outbid: it comes straight back, look for a higher <b>BID</b> on the same item. Won and never came: it's lost on purpose, look for <b>NEVER CAME</b>.</td></tr>
+      <tr><td>"My item is gone from the auction"</td><td>No bids, or the winner never came: it waited 7 days for its owner. Look for <b>NO BIDS</b>, then <b>DELETED</b>.</td></tr>
+      <tr><td>"I didn't get the outbid popup"</td><td>It only comes with a BLOOD BIDDER on them, switched on with a charged 9V battery.</td></tr>
+      <tr><td>"Somebody sniped me"</td><td>They can't. Any bid in the last 5 minutes puts 5 minutes back on the clock.</td></tr>
+    </tbody></table>
+    <p class="small muted">Everything is in the same <code>Logs/Exchange_YYYY-MM.log</code>: BID, HAMMER, PICKING UP, NO BIDS, NEVER CAME, DELETED, BRAZZ ITEM, STAFF.</p>
+    <h3>If the auction breaks</h3>
+    <ol>
+      <li>Something wrong with bids or money: press <b>CLOSE THE AUCTION</b>, then send the newest script log, the .RPT and <code>Health_Report.txt</code>.</li>
+      <li>Want the Exchange without the auction: set <code>Auction_On</code> to 0 and restart.</li>
+      <li>Going back to 1.7: running auctions show as LOCKED for staff and nothing is lost. Put 2.2 back and they carry on.</li>
+      <li>Wiping: stop the running auctions first, so everybody gets their deposit back. A wipe clears held deposits.</li>
     </ol>
   </div>
 </div>

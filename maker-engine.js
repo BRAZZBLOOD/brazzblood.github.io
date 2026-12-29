@@ -471,6 +471,6 @@
     return sample && sample.eol === "\r\n" ? t.replace(/\n/g, "\r\n") : t;
   }
 
-  var api = { compactTypes: compactTypes, typesIndexFromCompact: typesIndexFromCompact, readPbo: readPbo, readRap: readRap, readCpp: readCpp, readMod: readMod, items: items, plan: plan, typesXml: typesXml, marketJson: marketJson, donorIndex: donorIndex, donorPrice: donorPrice, typesIndex: typesIndex, stripName: stripName };
+  var api = { marketIndex: marketIndex, similar: similar, estimate: estimate, compactTypes: compactTypes, typesIndexFromCompact: typesIndexFromCompact, readPbo: readPbo, readRap: readRap, readCpp: readCpp, readMod: readMod, items: items, plan: plan, typesXml: typesXml, marketJson: marketJson, donorIndex: donorIndex, donorPrice: donorPrice, typesIndex: typesIndex, stripName: stripName };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BrazzMaker = api;
 })(this);

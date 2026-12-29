@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market file from types · BRAZZ &amp; BLOOD</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="admin-gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --panel2:#1d1a14; --line:#2c271d; --text:#e9e4d8; --muted:#9a917f; --brass:#c9a24c; --brass-dim:#8a6e30; --blood:#a3201c; --blood-bright:#d23a31; --good:#8fd16a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 80px; }
+  h1 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 36px; margin: 0 0 4px; }
+  h1 span, h2 span { color: var(--blood-bright); }
+  h2 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: var(--blood); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 16px; color: var(--brass); margin: 16px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+  .card.off { opacity: .45; pointer-events: none; }
+  .drop { display: block; border: 2px dashed var(--brass-dim); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .drop:hover, .drop.over { border-color: var(--brass); background: rgba(201,162,76,.08); }
+  .drop b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; color: var(--brass); }
+  input[type=file] { display: none; }
+  .btn { display: inline-block; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brass); border: 1px solid var(--brass-dim); }
+  .btn.red { background: var(--blood); color: #fff; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-family: Oswald, sans-serif; font-size: 22px; color: var(--brass); }
+  .stat.bad .v { color: var(--blood-bright); }
+  select, input[type=text], input[type=number], input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: rgba(201,162,76,.06); }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .up { color: #f0a49e; } .down { color: var(--good); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.fix { border-color: var(--brass-dim); color: var(--brass); } .tag.warn { border-color: var(--blood); color: #f0a49e; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { background: var(--panel2); border-left: 3px solid var(--brass-dim); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--blood-bright); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); }
+  code { background: #0f0e0b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  a { color: var(--brass); }
+  .pill { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .pill label { padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .pill input { display: none; } .pill input:checked + span { color: #17130a; }
+  .pill label:has(input:checked) { background: var(--brass); color: #17130a; font-weight: 600; }
+  .gmode { width: 120px; }
+  .help { margin-top: 16px; border-color: var(--brass-dim); }
+  .help summary { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 17px; }
+  .helpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+  .helpgrid div, .gloss div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; font-size: 13.5px; }
+  .gloss b.t { display: block; color: var(--brass); }
+  .start { border-color: var(--brass-dim); }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choose .opt { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .choose .opt b { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--brass); font-size: 18px; }
+  .choose .opt p { margin: 6px 0; font-size: 14px; }
+  @media (max-width: 760px) { .choose { grid-template-columns: 1fr; } }
+  .easy { background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .easy h3 { margin-top: 0; }
+  .veh { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .veh .bad { color: #f0a49e; } .veh .warn { color: var(--brass); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #17130a; font-weight: 600; padding: 10px 18px; border-radius: 999px; display: none; z-index: 50; }
+</style>
+<style>
+  .sim { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .sim button:hover { border-color: var(--brass); }
+  .sim button b { color: var(--brass); }
+  td input[type=number] { width: 84px; }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .tag.red { border-color: var(--blood); color: var(--blood-bright); }
+  pre.peek { background: #0f0e0b; border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 260px; overflow: auto; font-size: 12px; white-space: pre; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">Market file <span>from types</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
+  <p class="muted" style="margin:8px 0 0">Already have a <b>types.xml</b> for a mod? Drop it in and get an <b>Expansion Market file</b> for every item in it. Items you already sell keep their price. The rest are priced from similar items you sell, and you check every one before you download. <b>Everything happens in your browser. Nothing is uploaded.</b></p>
+  <div class="note warn small"><b>Always keep a backup</b> of your Market folder before adding a new file. Don't have a types file yet? Use <a href="maker.html">Add a new mod or donor gear</a>, which makes both from the mod's .pbo.</div>
+
+  <div class="card" id="m1">
+    <h2><span class="n">1</span>Your prices</h2>
+    <p class="small" style="margin:0 0 10px">Prices come from your <b>item database</b> by themselves. Want the exact numbers from your files instead (sell percents, attachments)? Load your <code>ExpansionMod/Market</code> folder. That's optional.</p>
+    <label class="drop" id="drop"><b>Load Market folder (optional)</b><br><span class="small muted">Click and pick <code>profiles/ExpansionMod/Market</code>, or drag it here.</span><input type="file" id="pick" webkitdirectory directory multiple></label>
+    <div class="grid4" id="loadStats"></div>
+    <div class="small muted" id="loadNotes" style="margin-top:6px">Loading your item database…</div>
+  </div>
+
+  <div class="card off" id="m2">
+    <h2><span class="n">2</span>The types file</h2>
+    <p class="small" style="margin:0 0 10px">Pick one types file, or a few to put in one Market file.</p>
+    <label class="drop" id="drop2"><b>Pick the types file</b><br><span class="small muted">.xml with &lt;types&gt; in it</span><input type="file" id="pickTypes" multiple accept=".xml"></label>
+    <div class="small" id="typesNotes" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card off" id="m3">
+    <h2><span class="n">3</span>Name it</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="small">File name <input type="text" id="fileName" placeholder="e.g. Paragon_Guns" style="width:220px"></label>
+      <label class="small">Name in the trader <input type="text" id="mktName" placeholder="e.g. Guns - Paragon" style="width:240px"></label>
+    </div>
+    <label class="small" style="display:block"><input type="checkbox" id="bunch"> List colour versions as <b>one trader item with a colour picker</b> (Variants). Only for names that end in a colour, like <code>_Black</code> or <code>_Camo</code>, and they all get the same price. Leave it off when the colours are different things, like keycards.</label>
+  </div>
+
+  <div class="card off" id="m4">
+    <h2><span class="n">4</span>Check every item</h2>
+    <p class="muted small" style="margin:0">Each item says why it got its price. Under <b>Similar items you sell</b>, click one to use its price. Items you already sell somewhere else are not ticked, so you don't list them twice.</p>
+    <div class="row" style="margin-top:10px"><input type="search" id="q" placeholder="Filter…"><button class="btn ghost sm" id="all">Tick all shown</button><button class="btn ghost sm" id="none">Untick all</button><button class="btn ghost sm" id="onlyEst">Show only guesses</button><span class="small muted" id="count"></span></div>
+    <div class="scroll" id="items" style="max-height:700px"></div>
+  </div>
+
+  <div class="card off" id="m5">
+    <h2><span class="n">5</span>Download</h2>
+    <button class="btn" id="go">Download the Market file</button> <button class="btn ghost sm" id="peekBtn">Show it first</button>
+    <div class="small" id="goMsg" style="margin-top:8px"></div>
+    <pre class="peek" id="peek" hidden></pre>
+    <ol class="small" style="margin:12px 0 0;padding-left:20px">
+      <li>Put the file in <code>profiles/ExpansionMod/Market/</code> on the test server first.</li>
+      <li>Add its name to a trader's <code>Categories</code> list, with <code>:1</code> for buy and sell or <code>:0</code> for buy only. The line is shown above after you download.</li>
+      <li>Restart and check the prices at the trader.</li>
+    </ol>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="economy-engine.js"></script>
+<script src="maker-engine.js?v=20261228"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.BrazzEconomy, M = window.BrazzMaker;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var lc = function (s) { return String(s == null ? "" : s).toLowerCase(); };
+  var fmt = function (n) { return (+n || 0).toLocaleString("en-US"); };
+  function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+  function st(k, v, bad) { return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>"; }
+
+  var RAW = [], S = null, MI = {}, TYPES = [], LIST = [], SEL = {}, ONLY_EST = false;
+  var COLOURS = /^(black|white|green|red|blue|tan|camo|woodland|desert|snow|winter|grey|gray|olive|pink|yellow|orange|brown|beige|khaki|purple|violet|navy|darkblue|lightblue|darkgreen|lightgreen|dark|light|multicam|flecktarn|ttsko|digital|urban|wood|sand|coyote|ranger|forest|autumn|summer|gold|silver|chrome|carbon|toxic|bloody|rust|rusty|ghillie|tiger|marpat|atacs|ucp|acu|emr|kryptek|hunter|realtree|mossy|pixel|arctic|jungle|night|neon|cyan|teal|lime|maroon|cream)$/i;
+
+  // ---------- 1. prices ----------
+  function rebuild() {
+    S = E.addFiles(E.emptyState(), RAW);
+    var fromFiles = S.marketOrder.length > 0;
+    if (!fromFiles && S.statsCount) E.marketFromStats(S);
+    MI = M.marketIndex(S);
+    var nm = Object.keys(MI).length;
+    $("loadStats").innerHTML = st(fromFiles ? "Items in your Market files" : "Items sold (item database)", fmt(nm), !nm) + st("Item stats", S.statsCount ? fmt(S.statsCount) : "loading…", !S.statsCount);
+    if (nm) { $("loadNotes").textContent = fromFiles ? "Using your Market files." : "Using your item database. Sell percents come from it too."; $("m2").classList.remove("off"); }
+    if (TYPES.length) plan();
+  }
+  function readMarket(list) {
+    var files = Array.prototype.slice.call(list).filter(function (f) { return /\.json$/i.test(f.name); });
+    if (!files.length) { toast("No Market files in there"); return; }
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { path: "Market/" + f.name, text: t }; }); })).then(function (got) {
+      RAW = RAW.filter(function (r) { return !/^Market\//.test(r.path); }).concat(got); rebuild(); toast(got.length + " Market files loaded");
+    });
+  }
+  $("pick").addEventListener("change", function () { readMarket(this.files); this.value = ""; });
+  function dropper(el, fn) {
+    ["dragover", "dragenter"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove("over"); }); });
+    el.addEventListener("drop", function (e) {
+      e.preventDefault();
+      var items = e.dataTransfer.items, out = [], pending = 0;
+      function walk(entry) {
+        pending++;
+        if (entry.isFile) entry.file(function (f) { out.push(f); done(); }, done);
+        else { var r = entry.createReader(); (function more() { r.readEntries(function (es) { if (!es.length) return done(); es.forEach(walk); more(); }, done); })(); }
+      }
+      function done() { if (--pending === 0) fn(out); }
+      for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) walk(en); }
+    });
+  }
+  dropper($("drop"), readMarket);
+  (function loadStats() {
+    var urls = ["brazz-items/data.json", "https://brazzblood.github.io/brazz-items/data.json"];
+    (function tryNext(i) {
+      if (i >= urls.length) { $("loadNotes").textContent = "Your item database couldn't load. Load your Market folder instead."; return; }
+      fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        RAW = RAW.filter(function (r) { return r.path !== "BRAZZ-item-stats/data.json"; }); RAW.push({ path: "BRAZZ-item-stats/data.json", text: t }); rebuild();
+      }).catch(function () { tryNext(i + 1); });
+    })(0);
+  })();
+
+  // ---------- 2. types ----------
+  function parseTypes(text, file) {
+    var out = [], re = /<type\s+name\s*=\s*"([^"]+)"\s*(\/>|>([\s\S]*?)<\/type>)/g, m;
+    var clean = text.replace(/<!--[\s\S]*?-->/g, "");
+    while ((m = re.exec(clean))) {
+      var b = m[3] || "", cat = /<category\s+name\s*=\s*"([^"]+)"/.exec(b), nom = /<nominal>\s*(-?\d+)/.exec(b);
+      out.push({ cls: m[1].trim(), tcat: cat ? lc(cat[1]) : "", nominal: nom ? +nom[1] : null, file: file });
+    }
+    return out;
+  }
+  function readTypes(list) {
+    var files = Array.prototype.slice.call(list).filter(function (f) { return /\.xml$/i.test(f.name); });
+    if (!files.length) { toast("Pick a types .xml file"); return; }
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { name: f.name, text: t }; }); })).then(function (got) {
+      var seen = {}, all = [], notes = [];
+      got.forEach(function (g) {
+        if (!/<types[\s>]/i.test(g.text)) { notes.push(g.name + " has no &lt;types&gt; in it (a spawnabletypes file?), skipped"); return; }
+        var t = parseTypes(g.text, g.name), dup = 0;
+        t.forEach(function (x) { if (seen[lc(x.cls)]) { dup++; return; } seen[lc(x.cls)] = 1; all.push(x); });
+        notes.push("<b>" + esc(g.name) + "</b>: " + fmt(t.length) + " items" + (dup ? " (" + dup + " listed twice, used once)" : ""));
+      });
+      TYPES = all;
+      if (!$("fileName").value && got[0]) $("fileName").value = got[0].name.replace(/\.xml$/i, "").replace(/[_ -]*(spawnable_?)?types?$/i, "").replace(/[^A-Za-z0-9_]+/g, "_") || "New_Market";
+      $("typesNotes").innerHTML = notes.join("<br>") + (all.length ? "" : "<div class='up'>No items found.</div>");
+      SEL = {}; plan();
+    });
+  }
+  $("pickTypes").addEventListener("change", function () { readTypes(this.files); this.value = ""; });
+  dropper($("drop2"), readTypes);
+
+  // ---------- 3/4. prices for each item ----------
+  function guessKind(x, stt) {
+    if (stt && stt.cat) return stt.cat;
+    var c = lc(x.cls);
+    if (x.tcat === "clothes") return "Clothing And Armour";
+    if (x.tcat === "food") return "Food And Drink";
+    if (x.tcat === "weapons") {
+      if (/mag(azine)?(_|\d|$)|_mag|drum|clip/.test(c)) return "Magazines";
+      if (/^ammo|_ammo|ammobox|rnd|round|cartridge/.test(c)) return "Ammo";
+      if (/suppressor|silencer|optic|scope|sight|hndgrd|handguard|buttstock|bttstck|stock|muzzle|compensator|bayonet|light|rail|bipod|grip|laser|mount/.test(c)) return "Weapon Attachments";
+      return "Guns";
+    }
+    if (/^ammo|_ammo|ammobox/.test(c)) return "Ammo";
+    return "Tools Medical And Other";
+  }
+  // the words in a class name that say what it is: not the mod name in front, no colours, no tiny bits
+  function words(cls) { var t = lc(cls).split(/[_\s]+/); if (t.length > 1) t = t.slice(1); return t.filter(function (w) { return w.length >= 3 && !COLOURS.test(w) && !/^(base|colorbase|mag|rnd|\d+rnd|\d+)$/.test(w); }); }
+  function sellOf(rec) {
+    if (rec.sell !== -1 && rec.sell !== undefined) return rec.sell;
+    var stt = S.stats && S.stats[lc(rec.cls)], v = stt && stt.s["Sell Price Percent"];
+    return v !== undefined && v !== "" && !isNaN(+v) ? +v : -1;
+  }
+  function plan() {
+    if (!S || !Object.keys(MI).length || !TYPES.length) return;
+    var stats = S.stats || {}, byLc = {};
+    LIST = TYPES.map(function (t) {
+      var stt = stats[lc(t.cls)], parts = t.cls.split("_"), last = parts[parts.length - 1];
+      var x = { cls: t.cls, tcat: t.tcat, name: stt ? stt.name : t.cls, kind: guessKind(t, stt), cargo: stt ? (+stt.s["Cargo Slots"] || 0) : 0, chain: [t.cls], own: [], variantOf: "", attach: [] };
+      x.colourBase = parts.length > 1 && COLOURS.test(last) ? parts.slice(0, -1).join("_") : "";
+      if (x.colourBase) x.chain.push(x.colourBase);
+      byLc[lc(x.cls)] = x;
+      var rec = MI[lc(x.cls)];
+      if (rec) {
+        x.inMarket = /^db_/i.test(rec.file) ? (rec.display || rec.fileName) : rec.fileName; x.price = [rec.min, rec.max]; x.sell = sellOf(rec); x.attach = (rec.item && rec.item.SpawnAttachments) || [];
+        x.priceWhy = "You already sell it in " + x.inMarket + ": same price";
+        x.similar = [];
+      } else {
+        var mine = words(x.cls);
+        x.similar = M.similar(S, MI, stats, x, 40, false).filter(function (s) {
+          if (/base item|parent/.test(s.why)) return true;
+          var cs = stats[lc(s.cls)];
+          if (cs && cs.cat && cs.cat !== x.kind) return false; // a gun is never priced like its magazine
+          var theirs = words(s.cls);
+          return mine.some(function (w) { return theirs.indexOf(w) >= 0; }); // must share a real word, not just a colour
+        }).slice(0, 8).map(function (s) { if (/base item|parent/.test(s.why)) s.why = "same item, other colour"; s.sell = sellOf(s); return s; });
+        if (x.similar.length) { var s0 = x.similar[0]; x.price = [s0.min, s0.max]; x.sell = s0.sell; x.priceWhy = "Same as " + s0.cls + " (" + s0.why + ")"; }
+        else { var est = M.estimate(MI, stats, x); x.price = [est.price, est.price]; x.sell = -1; x.priceWhy = est.why; x.estimated = true; }
+      }
+      return x;
+    });
+    // colour versions: one main item per family, the rest as its Variants
+    if ($("bunch").checked) {
+      var fam = {};
+      LIST.forEach(function (x) { if (x.colourBase) (fam[lc(x.colourBase)] = fam[lc(x.colourBase)] || []).push(x); });
+      Object.keys(fam).forEach(function (k) {
+        var g = fam[k], base = byLc[k];
+        if (!base && g.length < 2) return;
+        var main = base || g.filter(function (x) { return !x.inMarket; }).concat(g)[0];
+        g.forEach(function (x) { if (x !== main && !x.inMarket && !main.inMarket) x.variantOf = main.cls; });
+      });
+      LIST.forEach(function (x) { if (x.variantOf) { var mn = byLc[lc(x.variantOf)]; x.price = mn.price.slice(); x.sell = mn.sell; x.priceWhy = "Colour version of " + mn.cls + ": uses its price"; x.estimated = false; } });
+    }
+    LIST.forEach(function (x) { if (!(x.cls in SEL)) SEL[x.cls] = !x.inMarket; });
+    ["m3", "m4", "m5"].forEach(function (id) { $(id).classList.remove("off"); });
+    draw();
+  }
+  $("bunch").addEventListener("change", plan);
+  function draw() {
+    var q = lc($("q").value), n = 0, shown = 0;
+    $("items").innerHTML = "<table><tr><th></th><th>Item</th><th>Price</th><th title='-1 = your normal sell percent'>Sell % <span style='text-transform:none'>(-1 = normal)</span></th><th>Why this price</th></tr>" + LIST.map(function (x, i) {
+      var hay = lc(x.cls + " " + x.name + " " + x.kind + " " + x.priceWhy), hide = (q && hay.indexOf(q) < 0) || (ONLY_EST && !x.estimated);
+      if (SEL[x.cls]) n++; if (!hide) shown++;
+      var tags = (x.variantOf ? "<span class='tag'>colour of " + esc(x.variantOf) + "</span>" : "") + (x.inMarket ? "<span class='tag red'>already sold (" + esc(x.inMarket) + ")</span>" : "") + (x.estimated ? "<span class='tag red'>guess</span>" : "");
+      var sim = x.similar.length ? "<div class='small muted' style='margin-top:6px'>Similar items you sell:</div><div class='sim'>" + x.similar.map(function (s, j) { return "<button data-sim='" + i + "|" + j + "' title='" + esc(s.why) + "'>" + esc(s.cls) + " <b>" + fmt(s.min) + (s.max !== s.min ? "-" + fmt(s.max) : "") + "</b></button>"; }).join("") + "</div>" : "";
+      return "<tr" + (hide ? " hidden" : "") + (SEL[x.cls] ? " class='sel'" : "") + "><td><input type='checkbox' data-sel='" + i + "'" + (SEL[x.cls] ? " checked" : "") + "></td>" +
+        "<td><b>" + esc(x.name) + "</b>" + tags + "<div class='small muted'>" + esc(x.cls) + " · " + esc(x.kind) + "</div></td>" +
+        "<td class='small'>" + (x.variantOf ? fmt(x.price[0]) + "<div class='muted'>uses its main item's price</div>" : "<div class='row' style='gap:6px;flex-wrap:nowrap'><input type='number' min='0' data-pmin='" + i + "' value='" + x.price[0] + "' title='lowest price'> to <input type='number' min='0' data-pmax='" + i + "' value='" + x.price[1] + "' title='highest price'></div>") + "</td>" +
+        "<td class='small'>" + (x.variantOf ? (x.sell === -1 ? "normal" : x.sell) : "<input type='number' min='-1' max='100' data-sell='" + i + "' value='" + x.sell + "' style='width:64px' title='-1 = your normal sell percent'>") + "</td>" +
+        "<td class='small'>" + esc(x.priceWhy) + sim + "</td></tr>";
+    }).join("") + "</table>";
+    $("count").textContent = n + " of " + LIST.length + " ticked" + (shown !== LIST.length ? ", " + shown + " shown" : "");
+  }
+  function setPrice(x, a, b, why) {
+    x.price = [a, b]; if (why) { x.priceWhy = why; x.estimated = false; }
+    LIST.forEach(function (y) { if (lc(y.variantOf) === lc(x.cls)) { y.price = x.price.slice(); y.sell = x.sell; } });
+  }
+  function redraw() { clearTimeout(redraw.t); redraw.t = setTimeout(draw, 0); } // after the browser is done with the box you typed in
+  $("items").addEventListener("change", function (e) {
+    var t = e.target, d = t.dataset, x;
+    if (d.sel !== undefined) { x = LIST[d.sel]; SEL[x.cls] = t.checked; redraw(); return; }
+    var v = Math.max(0, Math.round(+t.value || 0));
+    if (d.pmin !== undefined) { x = LIST[d.pmin]; setPrice(x, v, Math.max(v, x.price[1]), "Your price"); redraw(); }
+    if (d.pmax !== undefined) { x = LIST[d.pmax]; setPrice(x, Math.min(v, x.price[0]), v, "Your price"); redraw(); }
+    if (d.sell !== undefined) { x = LIST[d.sell]; x.sell = Math.max(-1, Math.min(100, Math.round(+t.value))); if (isNaN(x.sell)) x.sell = -1; setPrice(x, x.price[0], x.price[1]); redraw(); }
+  });
+  $("items").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sim]"); if (!b) return;
+    var p = b.dataset.sim.split("|"), x = LIST[p[0]], s = x.similar[p[1]];
+    x.sell = s.sell; setPrice(x, s.min, s.max, "Same as " + s.cls + " (you picked it)"); draw(); toast("Price set from " + s.cls);
+  });
+  $("q").addEventListener("input", draw);
+  $("onlyEst").onclick = function () { ONLY_EST = !ONLY_EST; this.textContent = ONLY_EST ? "Show all" : "Show only guesses"; draw(); };
+  $("all").onclick = function () { var q = lc($("q").value); LIST.forEach(function (x) { if ((!q || lc(x.cls + " " + x.name + " " + x.kind).indexOf(q) >= 0) && (!ONLY_EST || x.estimated)) SEL[x.cls] = true; }); draw(); };
+  $("none").onclick = function () { LIST.forEach(function (x) { SEL[x.cls] = false; }); draw(); };
+
+  // ---------- 5. download ----------
+  function build() {
+    var pick = LIST.filter(function (x) { return SEL[x.cls]; });
+    // a colour version needs its main item ticked, otherwise it goes in as its own item
+    pick.forEach(function (x) { x.outVar = x.variantOf && pick.some(function (y) { return lc(y.cls) === lc(x.variantOf); }) ? x.variantOf : ""; });
+    if (!pick.length) { toast("Tick at least one item"); return null; }
+    var bad = pick.filter(function (x) { return !x.outVar && !(x.price[0] > 0); });
+    if (bad.length) { $("goMsg").innerHTML = "<span class='up'><b>" + bad.length + " ticked items have no price:</b> " + esc(bad.slice(0, 8).map(function (x) { return x.cls; }).join(", ")) + ". Type a price or untick them.</span>"; return null; }
+    var name = ($("fileName").value.trim() || "New_Market").replace(/[^A-Za-z0-9_]+/g, "_");
+    var head = { m_Version: 12, DisplayName: $("mktName").value.trim() || name.replace(/_/g, " "), Icon: "Deliver", Color: "FBFCFEFF", IsExchange: 0, InitStockPercent: 75, Items: [] };
+    var sk = S.marketOrder.filter(function (k) { return S.market[k].obj.m_Version && !/donor/i.test(k) && !/^db_/i.test(k); })[0];
+    if (sk) { var o = S.market[sk].obj; ["m_Version", "Icon", "Color", "IsExchange", "InitStockPercent"].forEach(function (f) { if (o[f] !== undefined) head[f] = o[f]; }); }
+    head.Items = pick.filter(function (x) { return !x.outVar; }).map(function (x) {
+      return { ClassName: x.cls, MaxPriceThreshold: Math.max(x.price[0], x.price[1]), MinPriceThreshold: Math.min(x.price[0], x.price[1]), SellPricePercent: x.sell === undefined ? -1 : x.sell,
+        MaxStockThreshold: 1, MinStockThreshold: 1, QuantityPercent: -1, SpawnAttachments: x.attach || [],
+        Variants: pick.filter(function (y) { return lc(y.outVar) === lc(x.cls); }).map(function (y) { return y.cls; }) };
+    });
+    var text = JSON.stringify(head, null, 4);
+    JSON.parse(text);
+    return { name: name, text: text, count: pick.length, main: head.Items.length };
+  }
+  $("peekBtn").onclick = function () { var r = build(); if (!r) return; $("peek").hidden = false; $("peek").textContent = r.text; };
+  $("go").onclick = function () {
+    var r = build(); if (!r) return;
+    var blob = new Blob([r.text], { type: "application/json" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = r.name + ".json"; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    $("goMsg").innerHTML = "Done: <b>" + r.name + ".json</b> with " + r.main + " trader items" + (r.count > r.main ? " (" + (r.count - r.main) + " more as colours)" : "") + ". The trader line is <code>\"" + esc(r.name) + ":1\"</code>.";
+  };
+})();
+</script>
+</body>
+</html>
