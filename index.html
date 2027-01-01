@@ -221,6 +221,51 @@
   nav.tabs::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath fill='%238e1412' d='M0,0H240V2.5C228,2.5 226,3.5 225.5,6C225,9 222.6,9 222.2,6C221.8,3.5 214,3 196,3C178,3 176.5,4 176,9C175.5,14.5 172,14.5 171.6,9C171.2,4 166,3 140,3C116,3 114.5,4 114,6.5C113.6,9 111.6,9 111.2,6.5C110.8,4 104,2.8 80,2.8C60,2.8 58.6,4 58.2,10.5C57.8,15.5 54.4,15.5 54,10.5C53.6,4 50,2.5 30,2.5C14,2.5 12.4,3.4 12,5.5C11.6,7.6 9.6,7.6 9.2,5.5C8.8,3.4 6,2.5 0,2.5Z'/%3E%3C/svg%3E") left top / 240px 12px repeat-x; pointer-events: none; opacity: .9; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
   @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::before, .stab::before, .tab::after, .stab::after { animation: none !important; transition: none; } }
 
+  /* ---------- Cool Features tab and page ---------- */
+  .tab.ti-feat { --acc: #ffd36a; --accr: 230,180,70; border-color: #e0b45a; color: #fff3d6; background: linear-gradient(110deg, rgba(130,22,18,.55), rgba(214,170,80,.38) 50%, rgba(130,22,18,.55)); background-size: 240% 100%; animation: ftBg 6s ease-in-out infinite; }
+  .tab.ti-feat .ft-ico { animation: ftSpin 7s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(255,210,110,.8)); }
+  .ft-shine { position: absolute; top: -30%; bottom: -30%; width: 34%; left: -45%; background: linear-gradient(100deg, transparent, rgba(255,226,150,.55), transparent); transform: skewX(-20deg); animation: ftSweep 4.2s ease-in-out infinite; }
+  .ft-sp { position: absolute; width: 7px; height: 7px; background: #ffe7a3; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: ftTwinkle 3.6s var(--d, 0s) ease-in-out infinite; }
+  .tab.ti-feat.on .ft-sp { background: #7a1410; }
+  @keyframes ftBg { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes ftSpin { 0%, 70%, 100% { transform: rotate(0) scale(1); } 80% { transform: rotate(144deg) scale(1.25); } 90% { transform: rotate(216deg) scale(1.1); } }
+  @keyframes ftSweep { 0%, 55% { left: -45%; } 85%, 100% { left: 120%; } }
+  @keyframes ftTwinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 40% { opacity: 1; transform: scale(1.2) rotate(45deg); } 70% { opacity: 0; transform: scale(.5) rotate(90deg); } }
+  .ft-hero { position: relative; overflow: hidden; border: 1px solid rgba(224,180,90,.45); border-radius: var(--radius); padding: 38px 28px 30px; margin-bottom: 22px; background: radial-gradient(ellipse at 20% 0%, rgba(214,170,80,.22), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(170,28,22,.35), transparent 60%), linear-gradient(180deg, #1a1210, #0f0b0a); }
+  .ft-hero .kick { font: 600 12px/1 Oswald, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #e0b45a; }
+  .ft-hero h2 { position: relative; z-index: 2; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(32px, 6vw, 58px); line-height: 1; margin: 10px 0 12px; background: linear-gradient(100deg, #f6e7c4 0%, #e0b45a 30%, #fff6dc 45%, #e0b45a 60%, #c23a2e 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ftText 7s ease-in-out infinite; }
+  .ft-hero p { position: relative; z-index: 2; max-width: 720px; margin: 0; color: #e8dccb; font-size: 16px; }
+  .ft-stats { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .ft-stats span { border: 1px solid rgba(224,180,90,.4); background: rgba(0,0,0,.35); border-radius: 999px; padding: 6px 13px; font: 500 13px/1 Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #f3e3bd; }
+  .ft-stats b { color: #ffd36a; }
+  @keyframes ftText { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .ft-coins { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .ft-coin { position: absolute; bottom: -40px; width: var(--s, 22px); height: var(--s, 22px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e0b45a 45%, #8a6322 80%); box-shadow: 0 0 10px rgba(255,200,90,.45), inset 0 0 0 2px rgba(120,80,20,.6); opacity: 0; animation: ftRise var(--t, 9s) var(--d, 0s) linear infinite; }
+  .ft-coin.red { background: radial-gradient(circle at 35% 30%, #ffb3a8, #c23a2e 45%, #5a0c09 80%); box-shadow: 0 0 10px rgba(210,58,49,.5), inset 0 0 0 2px rgba(80,10,8,.6); }
+  @keyframes ftRise { 0% { opacity: 0; transform: translateY(0) rotateY(0); } 10% { opacity: .85; } 80% { opacity: .6; } 100% { opacity: 0; transform: translateY(-420px) rotateY(720deg); } }
+  .ft-sec { display: flex; align-items: center; gap: 12px; margin: 30px 0 12px; }
+  .ft-sec h3 { margin: 0; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .07em; font-size: 24px; }
+  .ft-sec .ln { flex: 1; height: 2px; background: linear-gradient(90deg, rgba(224,180,90,.7), transparent); }
+  .ft-sec svg { width: 26px; height: 26px; color: #e0b45a; flex: none; }
+  .ft-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ft-card { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; transition: transform .25s, border-color .25s, box-shadow .25s; }
+  .ft-card:hover { transform: translateY(-3px); border-color: rgba(224,180,90,.6); box-shadow: 0 10px 26px rgba(0,0,0,.45), 0 0 0 1px rgba(224,180,90,.2); }
+  .ft-card h4 { margin: 0 0 6px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: 18px; color: #f3e3bd; }
+  .ft-card p { margin: 0 0 8px; font-size: 14.5px; }
+  .ft-card ul { margin: 0 0 10px; padding-left: 18px; font-size: 14px; color: #d8cfc2; } .ft-card li { margin: 3px 0; }
+  .ft-card .go { margin-top: auto; font: 500 13px/1 Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .ft-new { position: absolute; top: 12px; right: 12px; background: var(--blood-bright); color: #fff; font: 700 10.5px/1 Inter, sans-serif; letter-spacing: .06em; padding: 3px 7px; border-radius: 999px; animation: tnewPulse 1.8s ease-in-out infinite; }
+  .ft-spot { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ft-spot .ft-card { padding: 0; overflow: hidden; border-color: rgba(224,180,90,.45); }
+  .ft-spot .ft-card img { display: block; width: 100%; height: 190px; object-fit: cover; border-bottom: 1px solid rgba(224,180,90,.35); transition: transform .5s; }
+  .ft-spot .ft-card:hover img { transform: scale(1.04); }
+  .ft-spot .body { display: flex; flex-direction: column; flex: 1; padding: 14px 18px 16px; }
+  .ft-rv { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .ft-rv.in { opacity: 1; transform: none; }
+  @media (max-width: 900px) { .ft-grid, .ft-spot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .ft-grid, .ft-spot { grid-template-columns: 1fr; } .ft-hero { padding: 28px 18px 22px; } }
+  @media (prefers-reduced-motion: reduce) { .tab.ti-feat, .tab.ti-feat .ft-ico, .ft-hero h2, .ft-coin, .ft-new { animation: none !important; } .ft-coin { display: none; } .ft-rv { opacity: 1; transform: none; transition: none; } }
+
   /* ---------- Layout ---------- */
   main .wrap { padding-top: 22px; padding-bottom: 60px; }
   .page { display: none; animation: fade .25s ease; }
@@ -1047,6 +1092,7 @@
 <nav class="tabs">
   <div class="wrap" id="tabs">
     <a class="tab ti ti-home" data-p="home" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0c0-1.5.8-2.5 1.6-3.4.2 1.4.9 2.2 1.9 2.4C11 8 11 5.5 12 3z"/><path d="M5 21l14-4M19 21L5 17"/></svg>Home</a>
+    <a class="tab ti ti-feat has-fx" data-p="features" href="#features"><span class="fx" aria-hidden="true"><span class="ft-shine"></span><i class="ft-sp" style="left:9%;top:22%;--d:0s"></i><i class="ft-sp" style="left:30%;top:68%;--d:.9s"></i><i class="ft-sp" style="left:62%;top:18%;--d:1.8s"></i><i class="ft-sp" style="left:86%;top:62%;--d:2.7s"></i></span><svg class="ft-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7l-5.7 3.4 1.5-6.5-5-4.4 6.6-.6z"/></svg>Cool Features</a>
     <a class="tab ti ti-search has-fx" data-p="search" href="#search"><span class="fx" aria-hidden="true"><span class="sr-beam"></span><span class="sr-lens"></span><span class="sr-ping"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
     <a class="tab t-rules has-fx" data-p="rules" href="#rules"><span class="fx" aria-hidden="true"><span class="rl-flash"></span><span class="rl-sweep"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Rules</a>
     <a class="tab ti ti-new has-fx" data-p="new" href="#new"><span class="fx" aria-hidden="true"><span class="lost"><span class="q">?</span><span class="ex">!</span><span class="fig"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="2.6" r="2" fill="currentColor" stroke="none"/><path d="M5 5v5.2"/><path d="M5 6.4l-2.4 2.6M5 6.4l2.2 2.4"/><rect x="5.6" y="5.2" width="2.6" height="3.6" rx=".6" fill="currentColor" stroke="none" opacity=".8"/><path class="lg1" d="M5 10l-.2 5"/><path class="lg2" d="M5 10l.2 5"/></svg></span></span><span class="zb"><svg viewBox="0 0 11 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.4" cy="2.8" r="2" fill="currentColor" stroke="none"/><path d="M5.4 5l-.4 5.2"/><path d="M5.6 6.2l4.6 .6M5.4 7.6l4.4 1"/><path class="zl1" d="M5 10l-.6 5"/><path class="zl2" d="M5 10l.8 5"/></svg></span><span class="zb z2"><svg viewBox="0 0 11 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.4" cy="2.8" r="2" fill="currentColor" stroke="none"/><path d="M5.4 5l-.4 5.2"/><path d="M5.6 6.2l4.6 .6M5.4 7.6l4.4 1"/><path class="zl1" d="M5 10l-.6 5"/><path class="zl2" d="M5 10l.8 5"/></svg></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><ellipse cx="12" cy="6" rx="6" ry="2"/><path d="M6 10h12M6 16h12"/></svg>New Here</a>
@@ -1205,12 +1251,27 @@
 
   <h3 style="margin-top:26px">Latest news</h3>
   <div class="grid g2 news">
+    <div class="card" id="news-collect">
+      <div class="date">Server update</div>
+      <h4>Collect them all: the Gold Collection and the Token Frame</h4>
+      <img src="feat-goldcase.jpg" alt="The GOLD COLLECTION display case with all 9 gold coins" loading="lazy" width="615" height="472" style="width:100%;height:auto;border-radius:10px;margin:4px 0 8px">
+      <p>Two new gold coins are out there: the <b>1787 Brasher Doubloon</b> and the <b>1714 Spanish 8 Escudos</b>. That makes nine. Show them all off in the new <b>GOLD COLLECTION display case</b> at your base, with a little light to make them shine.</p>
+      <p>Got the <b>Rex</b>, <b>BRAZZ &amp; BLOOD</b> and <b>Frank</b> tokens? Hang them in the new <b>Token Frame</b>. Both kits are at the Main Trader, and the <b>BLOOD COIN CASES</b> are at the Blood Coin Trader.</p>
+      <p><a href="#features">See every cool feature &rarr;</a> &nbsp;·&nbsp; <a href="#expansion" data-goto="x-collectibles">How the collectibles work &rarr;</a></p>
+    </div>
+    <div class="card" id="news-exchange3">
+      <div class="date">Server update</div>
+      <h4>BLOOD BIDDER auctions and vehicle sales are live</h4>
+      <p>The BRAZZ Exchange just got bigger. Put your gear up for <b>auction</b> at the auctioneer by the Main Trader, bid from anywhere with a <b>BLOOD BIDDER</b> device, and watch for the <b>BRAZZ item</b> the server puts up every 4 days.</p>
+      <p>You can now <b>sell your car, boat or heli</b> to other players too. Park it by the <b>Car, Boat or Heli Clerk</b>, put it on the Exchange or up for auction, and the buyer collects it from the clerk with a new key. The clerks are on the map.</p>
+      <p><a href="#expansion" data-goto="x-bloodbidder">How the auctions work &rarr;</a> &nbsp;·&nbsp; <a href="#expansion" data-goto="x-vehicleclerks">Selling vehicles &rarr;</a></p>
+    </div>
     <div class="card" id="news-rewards">
       <div class="date">New mod</div>
       <h4>Playtime Rewards: get paid just for surviving</h4>
       <img src="playtime-rewards.jpg" alt="Playtime Rewards: hourly pay $1K to $8K, streak milestones up to $5M, Streak Board on Left Ctrl + Backspace" loading="lazy" width="1024" height="512" style="width:100%;height:auto;border-radius:10px;margin:4px 0 8px">
       <p>Just playing on BRAZZ &amp; BLOOD now pays. <b>Hourly pay</b> goes straight into your ATM, and every hour of a session is worth more than the last.</p>
-      <p>Play every day to build a <b>daily streak</b>. Milestone prizes start at $10,000 and climb all the way to <b>$5,000,000</b>. Press <b>Left Ctrl + Backspace</b> to open the <b>Streak Board</b> and see the top streaks, this week's best infected killers and exactly where you stand.</p>
+      <p>Play every day to build a <b>daily streak</b>. Milestone prizes start at $10,000 and climb all the way to <b>$5,000,000</b>. Press <b>Left Ctrl + Backspace</b> to open the <b>Streak Board</b> and see the top streaks, this week's best infected and AI killers and exactly where you stand.</p>
       <p><a href="#expansion" data-goto="x-rewards">How Playtime Rewards works &rarr;</a></p>
     </div>
     <div class="card" id="news-deaddrop">
@@ -1263,6 +1324,61 @@
 </section>
 
 <!-- ======================= SITE GUIDE ======================= -->
+<!-- ======================= COOL FEATURES ======================= -->
+<section class="page" id="p-features">
+  <div class="ft-hero">
+    <div class="ft-coins" aria-hidden="true"><i class="ft-coin" style="left:4%;--s:18px;--t:9.0s;--d:0.0s"></i><i class="ft-coin" style="left:12%;--s:26px;--t:11.0s;--d:2.5s"></i><i class="ft-coin" style="left:22%;--s:14px;--t:8.0s;--d:5.0s"></i><i class="ft-coin red" style="left:33%;--s:22px;--t:10.0s;--d:1.2s"></i><i class="ft-coin" style="left:45%;--s:16px;--t:9.5s;--d:3.8s"></i><i class="ft-coin" style="left:56%;--s:28px;--t:12.0s;--d:0.6s"></i><i class="ft-coin" style="left:66%;--s:18px;--t:8.5s;--d:4.4s"></i><i class="ft-coin red" style="left:75%;--s:24px;--t:10.5s;--d:2.0s"></i><i class="ft-coin" style="left:84%;--s:15px;--t:9.0s;--d:6.0s"></i><i class="ft-coin" style="left:93%;--s:21px;--t:11.0s;--d:3.0s"></i></div>
+    <div class="kick">Only on BRAZZ &amp; BLOOD</div>
+    <h2>Cool Features</h2>
+    <p>A lot of what you can do here you won't find on other servers. Many of these mods were made just for BRAZZ &amp; BLOOD. Here's the quick tour: what each one is, what you can do with it, and a link to the full how-to.</p>
+    <div class="ft-stats"><span>Player market &amp; <b>auctions</b></span><span>Up to <b>$1,000,000</b> draw every 2 weeks</span><span>Get <b>paid to play</b></span><span><b>Collect</b> &amp; show off</span></div>
+  </div>
+  <div class="ft-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/></svg><h3>New: collect &amp; show off</h3><span class="ln"></span></div>
+  <div class="ft-spot">
+    <div class="ft-card ft-rv"><span class="ft-new">NEW</span><img src="feat-goldcase.jpg" alt="The GOLD COLLECTION display case with all 9 gold coins" loading="lazy" width="615" height="472"><div class="body"><h4>GOLD COLLECTION display case</h4><p>A walnut and brass case for your base that shows off all <b>9 BRAZZ gold coins</b>, from a Roman Aureus to the new <b>1787 Brasher Doubloon</b> and <b>1714 Spanish 8 Escudos</b>.</p><ul><li>Empty spots show which coin you're still missing</li><li>A small light you can switch on and off</li><li>Kit at the Main Trader: Building Supplies &rarr; Storage / Furnishings</li></ul><a class="go" href="#expansion" data-goto="x-collectibles">How it works &rarr;</a></div></div>
+    <div class="ft-card ft-rv"><span class="ft-new">NEW</span><img src="feat-tokenframe.jpg" alt="The BRAZZ &amp; BLOOD Token Frame with Rex, the BRAZZ &amp; BLOOD token and Frank" loading="lazy" width="720" height="405"><div class="body"><h4>The Token Frame</h4><p>A wall frame for the three gold tokens: <b>Rex</b>, the <b>BRAZZ &amp; BLOOD</b> token and <b>Frank</b>. Yes, the cats are real, and yes, they run the place.</p><ul><li>Hang the full set at your base</li><li>Empty spots show which token is missing</li><li>Kit at the Main Trader: Building Supplies &rarr; Storage / Furnishings</li></ul><a class="go" href="#expansion" data-goto="x-collectibles">How it works &rarr;</a></div></div>
+    <div class="ft-card ft-rv"><span class="ft-new">NEW</span><img src="feat-coincase.jpg" alt="The Gold Standard BLOOD COIN CASE" loading="lazy" width="592" height="272"><div class="body"><h4>BLOOD COIN CASES</h4><p>Hard cases made just for <b>BLOOD COINs</b>, so your coins stop eating your bag space. Ten styles, from the plain red case to the <b>Gold Standard</b>.</p><ul><li>Holds 100, 150 or 200 coins, depending on the style</li><li>Nothing else fits, so nothing gets mixed in</li><li>Sold at the Blood Coin Trader</li></ul><a class="go" href="#expansion" data-goto="x-collectibles">How it works &rarr;</a></div></div>
+  </div>
+  <div class="ft-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg><h3>Money &amp; trading</h3><span class="ln"></span></div>
+  <div class="ft-grid">
+      <div class="ft-card ft-rv"><h4>The BRAZZ Exchange</h4><p>Our own <b>player market</b>. Sell your gear to other survivors at your price, and buy theirs.</p><ul><li>Sold while you're offline? The money lands in your ATM</li><li>See every attachment and round before you buy</li><li>Check the best deals from anywhere</li></ul><a class="go" href="#expansion" data-goto="x-exchange">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>BLOOD BIDDER auctions</h4><p>Put your gear up for <b>auction</b> and bid on everyone else's. Highest bid takes it home.</p><ul><li>Bid from anywhere with a BLOOD BIDDER device</li><li>Every 4 days the server auctions something no trader sells</li><li>Get a heads-up when you're outbid</li></ul><a class="go" href="#expansion" data-goto="x-bloodbidder">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>The Blood Money Draw</h4><p>5% of every Exchange and auction sale goes into a pot. Every 2 weeks one random player wins it, up to <b>$1,000,000</b>.</p><ul><li>Play 1 hour between draws and you're in</li><li>You don't have to buy or sell anything</li><li>Staff can't win</li></ul><a class="go" href="#expansion" data-goto="x-exchange">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Sell your vehicles</h4><p>Sell your <b>car, boat or heli</b> to other players on the Exchange or at auction, through the vehicle clerks.</p><ul><li>The buyer collects it with a brand new key</li><li>Clerks at the Main Trader, south Boat Trader and Heli Trader</li><li>They're on the map</li></ul><a class="go" href="#expansion" data-goto="x-vehicleclerks">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>The Arcade</h4><p>Definitely not a casino. Just some innocent machines and a blackjack table on the 2nd floor of the Main Trader.</p><ul><li>Lucky Wheel and Blackjack 21</li><li>Buy chips at the Main Trader</li><li>Chips sell back at full value</li></ul><a class="go" href="#expansion" data-goto="x-casino">How it works &rarr;</a></div>
+  </div>
+  <div class="ft-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Get paid to play</h3><span class="ln"></span></div>
+  <div class="ft-grid">
+      <div class="ft-card ft-rv"><h4>Playtime Rewards</h4><p>Just playing pays. <b>Hourly pay</b> goes straight into your ATM, and every hour of a session is worth more than the last.</p><ul><li>$1,000 for hour 1, up to $8,000 for hour 8</li><li>Up to $36,000 a day</li><li>Short breaks and restarts don't reset it</li></ul><a class="go" href="#expansion" data-goto="x-rewards">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Daily streaks</h4><p>Play 30 minutes a day to build a <b>streak</b>. Milestone prizes start at $10,000 and climb to <b>$5,000,000</b>.</p><ul><li>Milestones at day 3, 7, 14, 30, 45, 60, 90 and 120</li><li>A countdown shows when the new day starts</li><li>Server down for an hour or more? Your streak is safe</li></ul><a class="go" href="#expansion" data-goto="x-rewards">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>The Streak Board</h4><p>Press <b>Left Ctrl + Backspace</b> anywhere to see where you stand.</p><ul><li>Top streaks and this week's top infected and AI killers</li><li>Community kill totals</li><li>Your own streak, next milestone and today's pay</li></ul><a class="go" href="#expansion" data-goto="x-rewards">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Quests &amp; secrets</h4><p>Server quests with rewards, a quest line near the Drug Trader, and a hidden warp door.</p><ul><li>Start at the Main Trader Quest Board</li><li>Finish the 100 AI Kill Quest to unlock more</li><li>The warp door clues are riddles in Discord</li></ul><a class="go" href="#quests">Quests &amp; secrets &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Dead Drop hunts</h4><p>The server buries a crate of loot somewhere on Deer Isle and posts a <b>riddle</b> in Discord. Get there first.</p><ul><li>Hints with a search area follow if nobody finds it</li><li>First to dig it up gets named in Discord</li><li>Each server runs its own hunt</li></ul><a class="go" href="#expansion" data-goto="x-deaddrop">How it works &rarr;</a></div>
+  </div>
+  <div class="ft-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg><h3>Vehicles</h3><span class="ln"></span></div>
+  <div class="ft-grid">
+      <div class="ft-card ft-rv"><h4>Fuel at any pump</h4><p>No jerry can needed. Park beside a gas pump and fill straight into the tank.</p><ul><li>Works on any vehicle</li><li>Just park with the fuel cap close to the pump</li><li>Boats can use a jerry can filled at a pump</li></ul><a class="go" href="#expansion" data-goto="x-fuel">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>The My Vehicle window</h4><p>Stand next to a vehicle you own and press <b>Left Ctrl + \</b>. Only the real owner can open it.</p><ul><li>Lost every key? Make a new master key from a blank one</li><li>Release a vehicle to sell or give it away</li><li>Every button asks "Are you sure?" first</li></ul><a class="go" href="#expansion" data-goto="x-myvehicle">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Helis &amp; parachutes</h4><p>Two kinds of helicopters to fly, and parachutes for the brave.</p><ul><li>RFFS and Expansion helis, each with its own controls</li><li>Open a chute from a heli or pick a parachute spawn</li><li>Garages store up to 10 vehicles</li></ul><a class="go" href="#expansion" data-goto="x-heli">How it works &rarr;</a></div>
+  </div>
+  <div class="ft-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><h3>Base life</h3><span class="ln"></span></div>
+  <div class="ft-grid">
+      <div class="ft-card ft-rv"><h4>Auto mag loader</h4><p>Stop thumbing rounds in one by one. Add a battery, an empty mag and the ammo, and it loads the mag for you.</p><ul><li>The Fast Magazine Loader fits the canteen slot on your belt</li><li>Desktop versions for your base; the 3x loads three mags</li><li>Lots of skins</li></ul><a class="go" href="#expansion" data-goto="x-magloader">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Mining rig</h4><p>Bitcoin mining after the end of the world. Why not.</p><ul><li>Set it up at your base and it slowly mines Bitcoin</li><li>Earned through a quest, you can't buy it</li><li>Parts turn up out in the wild</li></ul><a class="go" href="#expansion" data-goto="x-miningrig">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Growing &amp; Cannabis Plus</h4><p>Grow your own food, or grow, dry and press bricks to sell at the Drug Trader.</p><ul><li>Dig a plot, plant, water and harvest</li><li>Eight strains of cannabis</li><li>Bricks are pressed at a Cannabis Workbench</li></ul><a class="go" href="#expansion" data-goto="x-cannabis">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>BRAZZ barrels &amp; fire barrels</h4><p>BRAZZ barrels in five colours. Poke holes in one and you have a fire barrel to cook and keep warm.</p><ul><li>Cook on top or hang food on the hooks</li><li>Two eternal fire barrels at the Main Trader never go out</li><li>Warm up and dry off before heading back out</li></ul><a class="go" href="#expansion" data-goto="x-firebarrel">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Trash cans: TOSS THAT SHIT</h4><p>Junk you don't want? Put it in a trash can and it's gone for good. Less junk keeps the server running smoother.</p><ul><li>Free cans at the traders</li><li>Buy your own for your base, including the glowing BRAZZ Neon</li><li>Deleted means deleted, so check twice</li></ul><a class="go" href="#expansion" data-goto="x-trashcan">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Base Building Plus</h4><p>Build a real base with the Base Building Plus mod, protected by your own territory flag.</p><ul><li>Flag guide and video on this site</li><li>Base size limits and rules explained</li><li>Code locks for doors, gates and storage</li></ul><a class="go" href="#building">Building guide &rarr;</a></div>
+  </div>
+  <div class="ft-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg><h3>Just for fun</h3><span class="ln"></span></div>
+  <div class="ft-grid">
+      <div class="ft-card ft-rv"><h4>Paintball Arena</h4><p>A self-running arena for quick team battles, away from the main map. Pick it on the loading screen.</p><ul><li>Everything is free: suits, masks, weapons and ammo</li><li>Get hit and you teleport back to your corner, nothing lost</li><li>Join when you first log in or after death (F11)</li></ul><a class="go" href="#paintball">Paintball &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>Parties</h4><p>Team up with up to 10 friends. Party members show on your map and HUD.</p><ul><li>Press B, then Party, to make one</li><li>You need a party for a territory flag</li><li>Share your code lock codes only with your party</li></ul><a class="go" href="#expansion" data-goto="x-party">How it works &rarr;</a></div>
+      <div class="ft-card ft-rv"><h4>DNA SafeRooms</h4><p>Rooms and crates hidden around Deer Isle, locked with DNA key cards.</p><ul><li>You need a matching DNA key card</li><li>Only some are active each restart</li><li>There's no map: finding them is the hunt</li></ul><a class="go" href="#maps">Maps &amp; DNA &rarr;</a></div>
+  </div>
+  <p class="muted small" style="margin-top:22px">Something missing or not working the way it says here? Make a ticket in our Discord.</p>
+</section>
+
 <!-- ======================= SEARCH ======================= -->
 <section class="page" id="p-search">
   <div class="srch-hero">
@@ -2602,17 +2718,17 @@
       <p style="margin:0">Press <b>Left Ctrl + ]</b> anywhere to see the <b>good deals</b>: items at least 15% under the recommended price. It's look only, so buying, selling and taking things back only work at the trader. Change the key in <b>Settings &gt; Controls &gt; Keybindings &gt; BRAZZ &amp; BLOOD</b>.</p>
       <h4 style="margin:12px 0 4px">The Blood Money Draw</h4>
       <ul class="list">
-        <li><b>5% of every sale</b> goes in the pot.</li>
+        <li><b>5% of every sale</b> goes in the pot, auctions included.</li>
         <li>Every <b>2 weeks</b> one random player wins it, up to <b>$1,000,000</b>. Anything over that rolls into the next draw.</li>
         <li><b>Play 1 hour</b> between draws and you're in. AFK doesn't count, and you don't have to buy or sell anything.</li>
         <li>Won? Log in within <b>7 days</b> to get it, or someone else is drawn. Staff can't win, and the last winner sits out the next draw.</li>
       </ul>
       <h4 style="margin:12px 0 4px">Can't be sold</h4>
-      <p style="margin:0">Vehicles and car keys, tents, <b>barrels</b>, bags or crates with anything in them, money, casino chips, gold, Deer Isle quest items, firewood and sticks, set-up lockers and safes, and anything damaged or ruined. Base and locker <b>kits</b> are fine.</p>
-      <p class="muted small" style="margin:8px 0 0">Barrels still go through the trade channels in our Discord. Something look off? Make a ticket.</p>
+      <p style="margin:0">Car keys, tents, <b>barrels</b>, bags or crates with anything in them, money, casino chips, gold, Deer Isle quest items, firewood and sticks, set-up lockers and safes, and anything damaged or ruined. Base and locker <b>kits</b> are fine.</p>
+      <p class="muted small" style="margin:8px 0 0">Vehicles are sold through the <a href="#x-vehicleclerks">vehicle clerks</a>. Barrels still go through the trade channels in our Discord. Something look off? Make a ticket.</p>
     </div>
     <div class="card" id="x-bloodbidder">
-      <h3>BLOOD BIDDER auctions <span class="badge red">Coming soon</span></h3>
+      <h3>BLOOD BIDDER auctions <span class="badge brass">New</span></h3>
       <p>The auction side of the BRAZZ Exchange. Put your gear up for auction, bid on other players' gear, and every few days the server puts up something <b>no trader sells</b>. Find the <b>auctioneer</b> at the <b>Main Trader</b>. Highest bid takes it home.</p>
       <h4 style="margin:12px 0 4px">Putting something up</h4>
       <ol class="list">
@@ -2637,6 +2753,27 @@
       <p style="margin:8px 0 0">Buy one at the <b>Main Trader</b> (Tools). Ten colors, all work the same. Tap one to see it in the Item Database.</p>
       <div class="bbgrid"><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER.jpg" alt="BLOOD BIDDER" width="296" height="272" loading="lazy"><b>BLOOD BIDDER</b><span>$25,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_BLACK_BLUE"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_BLACK_BLUE.jpg" alt="Out Of The Blue" width="296" height="272" loading="lazy"><b>Out Of The Blue</b><span>$40,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_BLACK_PINK"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_BLACK_PINK.jpg" alt="Pretty Penny" width="296" height="272" loading="lazy"><b>Pretty Penny</b><span>$40,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_CAMO"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_CAMO.jpg" alt="Backwoods" width="296" height="272" loading="lazy"><b>Backwoods</b><span>$60,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_DESERT"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_DESERT.jpg" alt="Dust Devil" width="296" height="272" loading="lazy"><b>Dust Devil</b><span>$60,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_SNOW"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_SNOW.jpg" alt="Cold Cash" width="296" height="272" loading="lazy"><b>Cold Cash</b><span>$60,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_TOXIC"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_TOXIC.jpg" alt="Toxic Asset" width="296" height="272" loading="lazy"><b>Toxic Asset</b><span>$100,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_CARBON"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_CARBON.jpg" alt="Black Market" width="296" height="272" loading="lazy"><b>Black Market</b><span>$100,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_BLOODY"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_BLOODY.jpg" alt="Final Offer" width="296" height="272" loading="lazy"><b>Final Offer</b><span>$100,000</span></a><a href="https://brazzblood.github.io/brazz-items/#item=BRAZZ_BLOODBIDDER_GOLD"><img src="https://brazzblood.github.io/brazz-items/BRAZZ_BLOODBIDDER_GOLD.jpg" alt="High Roller" width="296" height="272" loading="lazy"><b>High Roller</b><span>$250,000</span></a></div>
       <p class="muted small" style="margin:8px 0 0">Selling one back pays 10%. Without the device you can still bid at the auctioneer, you just won't get the outbid popup.</p>
+    </div>
+    <div class="card" id="x-vehicleclerks">
+      <h3>Selling and buying vehicles <span class="badge brass">New</span></h3>
+      <p>Cars, boats and helis go on the BRAZZ Exchange and the BLOOD BIDDER auctions through the <b>vehicle clerks</b>. They're not the regular vehicle traders. Find them on the <a href="#maps">map</a>: the <b>Car Clerk</b> at the Main Trader, the <b>Boat Clerk</b> at the south Boat Trader and the <b>Heli Clerk</b> at the Heli Trader.</p>
+      <h4 style="margin:12px 0 4px">Selling yours</h4>
+      <ol class="list">
+        <li><b>Park it within 300 m</b> of the clerk for that type. Engine off, nobody inside.</li>
+        <li><b>Empty it completely.</b> Only the parts in their slots stay on.</li>
+        <li>It needs a <b>paired key</b>, and only the owner can sell it. Lost your key? <a href="#expansion" data-goto="x-myvehicle">Make a new master key</a> first.</li>
+        <li>Talk to the clerk: <b>SELL OR COLLECT A VEHICLE</b>. It checks everything and tells you what to fix.</li>
+        <li>Pick the <b>Exchange</b> or an <b>auction</b> and set the price: from 25% up to 200% of the trader price. It warns you if that's less than the trader would pay you.</li>
+        <li>Confirm, and the clerk keeps it. Your old keys stop working.</li>
+      </ol>
+      <h4 style="margin:12px 0 4px">Collecting one</h4>
+      <ul class="list">
+        <li>You see the <b>missing and damaged parts</b> before you pay. Sold as is: missing parts stay missing.</li>
+        <li>Go to the clerk for that type and pick <b>SELL OR COLLECT A VEHICLE</b>. It appears on a parking spot next to him, with a <b>new key</b> for you.</li>
+        <li>If the spot is blocked it tells you, and nothing is lost. Move off the spot once you have it.</li>
+      </ul>
+      <div class="fix"><span>How long the clerk holds it</span><span class="a">Exchange: 14 days. Auction win: 7 days</span></div>
+      <p class="muted small" style="margin:8px 0 0">Gebs jon boats and boat trailers can't be sold. Neither can a vehicle that's being towed or covered.</p>
     </div>
     <div class="card" id="x-magloader">
       <h3>Auto mag loader</h3>
@@ -2757,10 +2894,29 @@
       <h4 style="margin:12px 0 4px">Streak Board</h4>
       <p>Press <b>Left Ctrl + Backspace</b> anywhere to open it (Esc closes it). Change the key in <b>Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD</b>.</p>
       <ul class="list">
-        <li><b>Everyone sees:</b> the top 10 streaks, this week's top 10 infected killers (resets every Monday) and the community kill totals.</li>
+        <li><b>Everyone sees:</b> the top 10 streaks, this week's top 10 infected killers and top 10 AI killers (two tabs, reset every Monday), the community totals for infected, AI and animal kills and player deaths, and the longest streak this wipe.</li>
         <li><b>Only you see:</b> your streak, rank, best streak, today's progress, your next milestone and payday, and what you've earned today.</li>
       </ul>
       <p class="muted small" style="margin:8px 0 0">The board is ready about a minute after you load in. There's an ADMIN button at the bottom. Go on, press it.</p>
+    </div>
+    <div class="card" id="x-collectibles">
+      <h3>Collectibles: Gold Collection, Token Frame and coin cases <span class="tnew">NEW</span></h3>
+      <p>Show off what you've found at your base, and keep your BLOOD COINs tidy.</p>
+      <h4 style="margin:12px 0 4px">GOLD COLLECTION display case</h4>
+      <p>Holds one of each of the <b>9 BRAZZ gold coins</b>: the Roman Gold Aureus, English Gold Noble, 1714 Spanish 8 Escudos, 2007 Big Maple Leaf, 1787 Fugio, 1907 Double Eagle, 1916 Gold Sovereign, Lady in the Clouds and the 1787 Brasher Doubloon. An empty spot shows the coin you're still missing.</p>
+      <ol class="list">
+        <li>Buy the <b>GOLD COLLECTION Display Case Kit</b> at the Main Trader: Building Supplies &rarr; Storage / Furnishings. It's heavy, so you carry it in both hands.</li>
+        <li>Hold it and place it like any kit. Scroll to turn it.</li>
+        <li>Open it and put the coins in their spots. A coin from a stack works too.</li>
+        <li>Use the case to switch its small light on or off.</li>
+      </ol>
+      <h4 style="margin:12px 0 4px">BRAZZ &amp; BLOOD Token Frame</h4>
+      <p>A wall frame for the three gold tokens: <b>Rex</b>, the <b>BRAZZ &amp; BLOOD</b> token and <b>Frank</b>. Same kit menu at the Main Trader. Place it the same way.</p>
+      <p><b>Leave a little gap between the frame and the wall.</b> Pushed flat against the wall, you won't be able to open it.</p>
+      <h4 style="margin:12px 0 4px">Packing them up</h4>
+      <p>Take everything out first. Then use a <b>wrench, hammer, hatchet or crowbar</b> on the empty case or frame and it goes back into its kit. Neither can be picked up or carried once it's built.</p>
+      <h4 style="margin:12px 0 4px">BLOOD COIN CASES</h4>
+      <p>Hard cases that hold <b>BLOOD COINs and nothing else</b>. Sold at the <b>Blood Coin Trader</b> in ten styles. Most hold 100 coins, Black Box, Blood Money and Hazard Pay hold 150, and Gold Standard holds 200.</p>
     </div>
     <div class="card" id="x-deaddrop">
       <h3>Dead Drop</h3>
@@ -3254,7 +3410,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var pages = ["home", "search", "guide", "new", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "loadout", "shop", "terms"];
+  var pages = ["home", "features", "search", "guide", "new", "rules", "building", "maps", "quests", "paintball", "mods", "help", "support", "loadout", "shop", "terms"];
 
   // Anchors inside a page (e.g. #r-base) map to the page that contains them
   function pageFor(id) {
@@ -3287,6 +3443,13 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     get("mods.json").then(function (m) { if (m && m.mods) put("sg-mods", m.mods.length); });
     get("brazz-items/data.json").then(function (d) { if (!d) return; put("sg-items", (d.meta && d.meta.count) || (d.items && d.items.length)); if (d.traders && d.traders.length) put("sg-traders", d.traders.length); });
   };
+  // Cool Features: cards slide in as you scroll
+  (function () {
+    var els = document.querySelectorAll(".ft-rv");
+    if (!("IntersectionObserver" in window) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (list) { list.forEach(function (en) { if (en.isIntersecting) { var d = Array.prototype.indexOf.call(en.target.parentNode.children, en.target) * 70; setTimeout(function () { en.target.classList.add("in"); }, d); io.unobserve(en.target); } }); }, { threshold: 0.12 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
   window.addEventListener("hashchange", function () { show(location.hash, true); });
 
   // Links like <a href="#rules" data-goto="r-base"> jump to a section inside a page
@@ -3361,7 +3524,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     ["Playtime Rewards: hourly pay for playing", "Just play. Every hour of a session pays into your <b>ATM</b>, and each hour pays more than the last: $1,000 for hour 1 up to $8,000 for hour 8, for up to <b>$36,000 a day</b>. Back within 20 minutes after a log out, crash or restart and it's the same session. <a href='#x-rewards'>More</a>", "x-rewards", "playtime rewards hourly pay hourly pay paid for playing money for playing atm pay how much do i get paid daily pay salary"],
     ["Daily streak: how does it work? I missed a day", "Play <b>30 minutes</b> in a day and the day counts. A new day starts at <b>10:00 UTC</b> (5 AM Toronto in winter). <b>Miss a day and you're back to day 1</b>, but you can earn the milestones again on the way back up. A day the server was down for an hour or more can't break your streak. <a href='#x-rewards'>More</a>", "x-rewards", "streak daily streak missed a day lost my streak streak reset day 1 broke streak new day reset time when does the day reset"],
     ["Streak milestones: what are the prizes?", "Day 3 $10,000, day 7 $50,000, day 14 $75,000, day 30 $100,000, day 45 <b>$1,000,000</b>, day 60 $1,500,000, day 90 $2,000,000, day 120 <b>$5,000,000</b>. After that, $100,000 every 30 days. All paid into your ATM. <a href='#x-rewards'>More</a>", "x-rewards", "milestone milestones prizes streak prizes streak rewards how much million day 30 day 120 rewards list"],
-    ["How do I open the Streak Board?", "Press <b>Left Ctrl + Backspace</b> anywhere (Esc closes it). It shows the top streaks, this week's top infected killers and your own progress. Change the key in Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD. It's ready about a minute after you load in. <a href='#x-rewards'>More</a>", "x-rewards", "streak board leaderboard open board keybind key ctrl backspace top players top killers rewards menu ui won't open"],
+    ["How do I open the Streak Board?", "Press <b>Left Ctrl + Backspace</b> anywhere (Esc closes it). It shows the top streaks, this week's top infected and AI killers and your own progress. Change the key in Settings &rarr; Controls &rarr; Keybindings &rarr; BRAZZ &amp; BLOOD. It's ready about a minute after you load in. <a href='#x-rewards'>More</a>", "x-rewards", "streak board leaderboard open board keybind key ctrl backspace top players top killers rewards menu ui won't open"],
     ["Didn't get my hourly pay / timer stopped", "Standing still for <b>20 minutes</b> pauses your timer until you move, so AFK time doesn't count. Check your <b>ATM</b>: if it's full, the money waits and pays in when there's room. Away more than 20 minutes starts a new session. Still missing? Make a ticket. <a href='#x-rewards'>More</a>", "x-rewards", "no pay didn't get paid hourly pay missing timer paused afk not paid atm full rewards not working money missing"],
     ["New player or welcome back bonus", "New players get <b>$10,000</b> after their first 30 minutes. Been away 14 days or more? You get <b>$10,000</b> after an hour back. Both go into your ATM. <a href='#x-rewards'>More</a>", "x-rewards", "new player bonus welcome back bonus comeback bonus starter money first time bonus returning player"],
     ["Dead Drop: how does it work?", "The server buries a crate somewhere on Deer Isle and posts a <b>riddle</b> in the Dead Drop channel. Work it out, bring a <b>shovel</b> and dig it up. If nobody finds it, hints with a search area (a centre point and a radius) follow after 24 and 48 hours. After 4 days it's gone for good. It's a shared event: if other teams turn up, share the loot. <a href='#x-deaddrop'>More</a>", "x-deaddrop", "dead drop deaddrop dead drop loot hunt treasure hunt riddle buried crate dig shovel hidden crate scavenger hunt event clue how does dead drop work"],
@@ -3394,14 +3557,20 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     ["BRAZZ Exchange: sell to other players / player market", "<b>The BRAZZ Exchange</b> is our own player market. Talk to the <b>Exchange trader</b> at the <b>Main Trader</b> to sell your gear at your price, buy from other players, or take your things back. Up to 12 items at once, and they last 7 days. <a href='#x-exchange'>More</a>", "x-exchange", "exchange brazz exchange player market p2p sell to players buy from players trade trading marketplace auction listing list item sell my gear"],
     ["Exchange: my item disappeared / didn't sell", "Items on the Exchange last <b>7 days</b>. If it hasn't sold by then, <b>it's deleted for good</b>, and staff can't bring it back. Take it back at the trader in time. If you log in within a day of it running out, you'll get a popup. <a href='#x-exchange'>More</a>", "x-exchange", "exchange item gone disappeared deleted expired didn't sell not sold 7 days lost my listing where is my item"],
     ["Exchange: it sold while I was offline, where's my money?", "It goes in your <b>ATM</b> next time you log in, and you get a popup to say so. <a href='#x-exchange'>More</a>", "x-exchange", "exchange paid money offline sold while offline didn't get paid atm payment where is my money"],
-    ["Exchange: why can't I sell this?", "Some things can't go on the Exchange: vehicles and keys, tents, <b>barrels</b>, anything with stuff in it, money, casino chips, gold, quest items, firewood and sticks, and damaged gear. Empty bags and crates first. <b>Barrels still go through the Discord trade channels.</b> <a href='#x-exchange'>More</a>", "x-exchange", "exchange can't sell won't let me sell blocked refused barrel tent car key money chips gold quest item damaged ruined full bag"],
+    ["Exchange: why can't I sell this?", "Some things can't go on the Exchange: car keys, tents, <b>barrels</b>, anything with stuff in it, money, casino chips, gold, quest items, firewood and sticks, and damaged gear. Empty bags and crates first. <b>Barrels still go through the Discord trade channels.</b> <a href='#x-exchange'>More</a>", "x-exchange", "exchange can't sell won't let me sell blocked refused barrel tent car key money chips gold quest item damaged ruined full bag"],
     ["Exchange: Left Ctrl + ] won't let me buy", "That window is <b>look only</b> and shows the good deals: items at least 15% under the recommended price. To buy, sell or take something back, talk to the Exchange trader at the Main Trader. <a href='#x-exchange'>More</a>", "x-exchange", "exchange key keybind ctrl ] left ctrl bracket good deals can't buy look only window"],
-    ["BLOOD BIDDER: auctions / how do I bid?", "<b>BLOOD BIDDER</b> is the auction, coming with a mod update. Bid at the <b>auctioneer</b> at the Main Trader, or from anywhere with a switched-on BLOOD BIDDER device. You need the whole bid in your ATM, and 25% is held until someone goes higher. <a href='#x-bloodbidder'>More</a>", "x-bloodbidder", "blood bidder bloodbidder auction auctions auctioneer bid bidding outbid how do i bid"],
+    ["BLOOD BIDDER: auctions / how do I bid?", "<b>BLOOD BIDDER</b> is the auction. Bid at the <b>auctioneer</b> at the Main Trader, or from anywhere with a switched-on BLOOD BIDDER device. You need the whole bid in your ATM, and 25% is held until someone goes higher. <a href='#x-bloodbidder'>More</a>", "x-bloodbidder", "blood bidder bloodbidder auction auctions auctioneer bid bidding outbid how do i bid"],
     ["BLOOD BIDDER: I won, how do I get it?", "Go to the <b>auctioneer</b> at the Main Trader within <b>7 days</b>, pay the rest and pick it up. Miss that and you lose your 25% deposit, and the item goes back to its owner. <a href='#x-bloodbidder'>More</a>", "x-bloodbidder", "blood bidder won auction pick up collect pay rest deposit lost 7 days where is my item"],
     ["BLOOD BIDDER: putting my gear up for auction", "Talk to the <b>auctioneer</b>. Start at $10,000 or more, for 12, 24 or 48 hours. It costs 1% of the starting price, and you get 95% of what it sells for. Up to 2 at once. <a href='#x-bloodbidder'>More</a>", "x-bloodbidder", "blood bidder sell auction put up list my gear starting price fee cut how much do i get"],
     ["BLOOD BIDDER: the device / colors / battery", "The device lets you bid from anywhere and tells you when you're outbid. It needs a <b>9V battery</b> and has to be switched on. Ten colors at the Main Trader (Tools), from $25,000. <a href='#x-bloodbidder'>More</a>", "x-bloodbidder", "blood bidder device gps radio battery 9v colors colours gold camo toxic carbon bloody snow desert pink blue switch on outbid popup"],
     ["BLOOD BIDDER: what's the BRAZZ item?", "Every <b>4 days</b> the server auctions something no trader sells, open for 2 days. There's a countdown, but it's a surprise until it goes up. <a href='#x-bloodbidder'>More</a>", "x-bloodbidder", "brazz item blood bidder server auction rare gun special countdown every 4 days"],
-    ["Blood Money Draw: how do I win?", "5% of every Exchange sale goes in a pot. Every <b>2 weeks</b> one random player wins it, up to <b>$1,000,000</b>. Play <b>1 hour</b> between draws to be in (AFK doesn't count), and log in within 7 days if you win. <a href='#x-exchange'>More</a>", "x-exchange", "blood money draw giveaway pot win prize million lottery raffle draw entry how do i enter"],
+    ["Vehicles: how do I sell my car, boat or heli to players?", "Park it within <b>300 m</b> of the clerk for that type (Car Clerk at the Main Trader, Boat Clerk at the south Boat Trader, Heli Clerk at the Heli Trader). Empty it, engine off, nobody inside, and you need a paired key. Talk to the clerk and pick the Exchange or an auction. <a href='#x-vehicleclerks'>More</a>", "x-vehicleclerks", "sell vehicle sell car sell boat sell heli helicopter clerk exchange auction player vehicle market 300 m"],
+    ["Vehicles: I bought or won a vehicle, where is it?", "Go to the <b>clerk for that type</b> and pick SELL OR COLLECT A VEHICLE. It appears on a parking spot next to him with a new key. Exchange buys wait 14 days, auction wins 7 days. <a href='#x-vehicleclerks'>More</a>", "x-vehicleclerks", "collect vehicle pick up car boat heli bought won where is my vehicle clerk new key"],
+    ["Gold Collection: how do I show my gold coins?", "Buy the GOLD COLLECTION Display Case Kit at the Main Trader (Building Supplies &rarr; Storage / Furnishings), place it like any kit, then put your 9 gold coins in it. Empty spots show what you're missing, and it has a small light. More ", "x-collectibles", "gold collection display case gold coins show off base brasher doubloon escudos aureus noble maple fugio double eagle sovereign lady kit light"],
+    ["Token Frame: why can't I open it?", "It's pushed flat against the wall. Pack it up with a wrench, hammer, hatchet or crowbar (empty it first) and place it again with a little gap from the wall. More ", "x-collectibles", "token frame rex frank brazz blood token wall frame can't open interact stuck wall"],
+    ["How do I pack up the display case or token frame?", "Empty it, then use a wrench, hammer, hatchet or crowbar on it. It goes back into its kit. More ", "x-collectibles", "pack up display case token frame kit dismantle move wrench hammer hatchet crowbar"],
+    ["BLOOD COIN CASE: how many coins does it hold?", "Most styles hold 100 BLOOD COINs. Black Box, Blood Money and Hazard Pay hold 150, and Gold Standard holds 200. Nothing else fits. Sold at the Blood Coin Trader. More ", "x-collectibles", "blood coin case coin case how many hold capacity 100 150 200 gold standard black box hazard pay blood money"],
+    ["Blood Money Draw: how do I win?", "5% of every Exchange and auction sale goes in a pot. Every <b>2 weeks</b> one random player wins it, up to <b>$1,000,000</b>. Play <b>1 hour</b> between draws to be in (AFK doesn't count), and log in within 7 days if you win. <a href='#x-exchange'>More</a>", "x-exchange", "blood money draw giveaway pot win prize million lottery raffle draw entry how do i enter"],
     ["Auto mag loader: how does it work?", "Put a <b>9V battery</b> in it, add an empty mag and the matching ammo, and it loads the mag by itself. The <b>Fast Magazine Loader</b> fits the canteen slot on your belt, and the <b>Desktop</b> versions are base kits (3x holds three mags). <a href='#x-magloader'>More</a>", "x-magloader", "mag loader magazine loader auto load mags ammo fast magazine loader desktop belt canteen battery"],
     ["Trash can: how do I throw away junk?", "Open a trash can, put your junk inside, then use <b>TOSS THAT SHIT</b>. Everything inside is <b>deleted for good</b> and the can stays. Trader trash cans are free to use and come back empty after every restart. <a href='#x-trashcan'>More</a>", "x-trashcan", "trash can trashcan bin garbage junk delete items throw away toss that shit empty that shit dispose rubbish get rid of"],
     ["Can I get my stuff back from a trash can?", "No. <b>TOSS THAT SHIT</b> deletes everything inside, and admins can't bring it back. Trader trash cans also empty on every restart. Check before you toss.", "x-trashcan", "trash can deleted my items lost items trash refund get back tossed by accident restore trash bin emptied"],
@@ -3565,7 +3734,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
   function linkFor(target) {
     if (target === "ticket") return "<a class='more' href='" + TICKET + "' target='_blank' rel='noopener'>Make a ticket →</a>";
     if (!target) return "";
-    var names = { search: "the Search page", buildcheck:"Can I build here?", guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "the 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help", "x-trashcan": "Trash cans", "x-firebarrel": "Fire barrels", "x-eternalfire": "Eternal fire barrels", "x-rewards": "Playtime Rewards", "x-exchange": "the BRAZZ Exchange", "x-bloodbidder": "BLOOD BIDDER auctions", "x-deaddrop": "Dead Drop" };
+    var names = { search: "the Search page", buildcheck:"Can I build here?", guide: "the Site Guide", "x-para": "How to parachute", "starter-kit": "Your starter kit", "starter-money": "Starting money", mylo: "My saved loadouts", loadout: "the Loadout Builder", shop: "the Shop", "new": "Your first 24 hours", mtiers: "the loot tier map", "first-day": "Your first day", crafting: "Crafting cheat sheet", "r-cross": "Grave crosses", "r-farm": "No loot farming", qtimer: "Quest reset timer", "x-heli": "Flying helicopters", territory: "Your territory", "t-bubble": "the 150 m bubble", "t-team": "Teammates building", "t-move": "Moving your base", "t-delete": "Deleting a territory", "x-bigbuy": "Buying an expensive vehicle", medical: "Sickness guide", "med-items": "Medical items", "med-prevent": "Staying healthy", expansion: "Expansion how-tos", "x-party": "Parties", "x-codelock": "Code locks", "x-keys": "Vehicle keys", "x-garage": "Garages & covers", imap: "Deer Isle map", "t-first": "Troubleshooting", "t-direct": "Direct connect", "t-name": "Changing your name", "t-signature": "Mod kicks", "t-battleye": "BattlEye kicks", "t-drivers": "Graphics drivers", "t-codes": "Error codes", fishing: "Fishing", "trader-guide": "the Trader guide", "h-f9": "the F9 item report", "quest-list": "the quest list", mods: "Mod Updates", help: "Help & Tickets", recovery: "Vehicle recovery", quests: "Quests & Secrets", building: "Base Building", maps: "Maps & DNA", paintball: "Paintball Arena", home: "Home", support: "Support", "r-base": "Base building rules", "r-pve": "PvE rules", "r-community": "Community rules", "h-channels": "Discord channels help", "x-trashcan": "Trash cans", "x-firebarrel": "Fire barrels", "x-eternalfire": "Eternal fire barrels", "x-rewards": "Playtime Rewards", "x-exchange": "the BRAZZ Exchange", "x-bloodbidder": "BLOOD BIDDER auctions", "x-vehicleclerks": "vehicle clerks", "x-deaddrop": "Dead Drop" };
     return "<a class='more' href='#" + target + "'>More on " + (names[target] || target) + " →</a>";
   }
   // ---------- Item Database results in the search ----------
@@ -4019,7 +4188,7 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
   // Trader spots from the server files. r = no-build radius in metres (server rules)
   // From the server's map markers (the same ones players see on the in-game map) and trader files
   var TRADERS = [
-    { n: "Main Trader", d: "Peter and the Quest Board. Personal Storage and a parking garage nearby.", s: "Clothing, food, cooking, medical, weapons, attachments, ammo, vehicles, military vehicles, vehicle parts, building supplies, tools, books, retextured items, ghillies, casino chips, donor gear", p: [5522, 6226] },
+    { n: "Main Trader", d: "Peter and the Quest Board. The BRAZZ Exchange trader and the BLOOD BIDDER auctioneer. Personal Storage and a parking garage nearby.", s: "Clothing, food, cooking, medical, weapons, attachments, ammo, vehicles, military vehicles, vehicle parts, building supplies, tools, books, retextured items, ghillies, casino chips, donor gear", p: [5522, 6226] },
     { n: "Personal Storage", d: "Keep your vehicle Master Key here.", s: "", p: [5470, 6322] },
     { n: "Car Trader & Steve (race track)", d: "Steve starts the Peter & Steve quest line. Parking garage here.", s: "Vehicles, vehicle parts", p: [9959, 10964] },
     { n: "Hunting Trader", d: "Hunter Joe's hunting quests. Fishing gear here too (see Fishing below the map). Parking garage here.", s: "Hunting, fishing gear, fish", p: [6222, 9598] },
@@ -4031,7 +4200,10 @@ var TIPS = [["Trade With Room in Your Bags", "Full inventory at a trader? What d
     { n: "Black Market (North Haven)", d: "Off-limits for building. Parking garage here.", s: "Black market, black market ammo, NBC, armour, BM gear, special collectables, crypto, DNA cards, donor gear", p: [257, 15438] },
     { n: "Shooting Range", d: "", s: "Shooting range trader", p: [3054, 4254] },
     { n: "Parachute Trader", d: "", s: "Parachute gear", p: [7412, 11402] },
-    { n: "Blood Coin Trader", d: "Trade the Blood Coins AI bandits carry.", s: "Blood Coin trades", p: [11184, 3782] }
+    { n: "Blood Coin Trader", d: "Trade the Blood Coins AI bandits carry.", s: "Blood Coin trades", p: [11184, 3782] },
+    { n: "Car Clerk (BRAZZ Exchange)", d: "Sell your car or truck on the Exchange or at auction, and collect one you bought or won. Not the regular car trader.", s: "Player vehicle sales and pick-ups", p: [5500, 6313] },
+    { n: "Boat Clerk (BRAZZ Exchange)", d: "Sell your boat on the Exchange or at auction, and collect one you bought or won. Not the regular boat trader.", s: "Player boat sales and pick-ups", p: [6469, 1146] },
+    { n: "Heli Clerk (BRAZZ Exchange)", d: "Sell your heli on the Exchange or at auction, and collect one you bought or won. Not the regular heli trader.", s: "Player heli sales and pick-ups", p: [9389, 8843] }
   ];
   var GARAGES = [[5510, 6247], [6467, 1151], [9343, 8832], [9954, 10953], [5661, 15099], [225, 15429], [13275, 12640], [6240, 9599], [1456, 13716]];
 

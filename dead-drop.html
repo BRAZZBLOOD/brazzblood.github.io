@@ -81,7 +81,7 @@
   <div class="card">
     <h2><span class="n">1</span>Your spots (optional, recommended)</h2>
     <p class="small" style="margin:0 0 10px">Pick your <b>Locations</b> folder (in the server profile: <code>BRAZZ_DeadDrop/Locations</code>), or the whole <code>BRAZZ_DeadDrop</code> folder (the private pack's copy works too). The page then knows the next free number, shows your spots on the map and warns if a new spot is too close to one. Chrome asks to upload: click <b>Upload</b>. Nothing leaves your PC.</p>
-    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Numbering starts at 63 (the private pack has 01-62).</span></div>
+    <div class="row"><label class="btn"><input type="file" id="pick" webkitdirectory directory multiple>Pick a folder</label><button class="btn ghost sm" id="clearSpots">Forget spots</button><span class="small muted" id="spotMsg">No spots loaded. Pick your Locations folder to get the next free number.</span></div>
     <div id="spotList"></div>
   </div>
 
@@ -210,7 +210,7 @@
 
   function showSpots(bad) {
     var loaded = spots.filter(function (s) { return !s.made; });
-    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Numbering starts at 63 (the private pack has 01-62)."; $("spotList").innerHTML = ""; drawOverlay(); return; }
+    if (!spots.length) { $("spotMsg").textContent = "No spots loaded. Pick your Locations folder to get the next free number."; $("spotList").innerHTML = ""; drawOverlay(); return; }
     var usable = loaded.filter(function (s) { return s.on && (s.x || s.z); }).length;
     $("spotMsg").innerHTML = "<b>" + loaded.length + "</b> spots read (" + usable + " in use)" + (spots.length > loaded.length ? ", plus <b>" + (spots.length - loaded.length) + "</b> made here" : "") + ". Next number: <b>" + pad(nextNum()) + "</b>.";
     var h = bad.length ? "<div class='note warn small'>These have a typo in Location.json, so the mod skips them too: <b>" + bad.map(esc).join(", ") + "</b></div>" : "";

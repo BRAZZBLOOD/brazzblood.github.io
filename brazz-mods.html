@@ -51,12 +51,12 @@
 <body>
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><div class="muted" style="font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:13px">BRAZZ &amp; BLOOD ADMIN</div><h1 style="margin:0">BRAZZ mods <span>setup</span></h1></div><a class="btn ghost sm" href="admin.html">&larr; Admin area</a></div>
-  <p class="muted" style="margin:8px 0 0">Our own three mods: how to install them, what to change, how to run them day to day and how to handle the tickets they bring in. Written for Theft Logger v1.1, Dead Drop v0.44 and Playtime Rewards v1.7.2, and checked against our own settings files (22 December).</p>
+  <p class="muted" style="margin:8px 0 0">Our own three mods: setup only. How to install them, where the settings are and what to fill in. Written for Theft Logger v1.1, Dead Drop v0.44 and Playtime Rewards v1.7.2, and checked against our own settings files (22 December).</p>
 
   <div class="note warn"><b>Staff only.</b> Dead Drop and Playtime Rewards are in our mod packs only and are <b>not public</b>: don't share the files. Theft Logger is public on the Workshop (no repacks, no re-uploads). <b>Never paste a webhook</b> in Discord, a chat or a ticket. If one leaks, delete it in Discord and make a new one.</div>
 
   <div class="nav">
-    <a href="#keys">Keybinds</a><a href="#theft">Theft Logger</a><a href="#drop">Dead Drop</a><a href="#rewards">Playtime Rewards</a><a href="#tickets">Tickets</a><a href="#launch">Launch checklist</a>
+    <a href="#keys">Keybinds</a><a href="#theft">Theft Logger</a><a href="#drop">Dead Drop</a><a href="#rewards">Playtime Rewards</a><a href="#launch">Launch checklist</a>
   </div>
 
   <div class="card" id="keys" style="scroll-margin-top:60px">
@@ -72,13 +72,7 @@
   </div>
 
   <div class="modhead" id="theft"><h2>Theft Logger <span class="tag pub">public on Workshop</span></h2>
-  <p class="muted" style="margin:0">Watches vehicles and base storage, works out owners by itself (Expansion keys, keychains, territories and groups first), raises numbered cases (T0001...) and posts them to Discord. Known thieves set off the horn, get a popup, and a vehicle they drive off goes back home. Owners manage their own vehicles in the My Vehicle window.</p></div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Staff guide (one page)</h3>
-    <p class="small muted" style="margin:0 0 8px">Tap the picture to open it full size. Staff only: don't post it in player channels.</p>
-    <a href="theft-staff-guide.jpg" target="_blank" rel="noopener"><img src="theft-staff-guide.jpg" alt="BRAZZ Theft Logger v1.1 staff guide" loading="lazy" width="1400" height="2107" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line)"></a>
-  </div>
+  <p class="muted" style="margin:0">Logs vehicle and base storage theft and posts cases to Discord. Owners manage their own vehicles in the My Vehicle window.</p></div>
 
   <div class="card">
     <h3 style="margin-top:0">Install / update</h3>
@@ -98,73 +92,22 @@
     <h3 style="margin-top:0">The settings folders</h3>
     <table>
       <tr><th>Folder</th><th>What's in it</th><th>Usually change</th></tr>
-      <tr><td><code>1_General</code></td><td>Staff list, how long cases (30 days) and logs (14 days) are kept, activity log options</td><td><code>Steam64_IDs_Of_Staff_Never_Flagged_As_Thief</code></td></tr>
-      <tr><td><code>2_Vehicles</code></td><td>What counts as vehicle theft, ownership points, stolen vehicle return, <b>My Vehicle window</b> (release, new master key)</td><td><code>Unowned_Vehicle_Action_OFF_or_LOG_ONLY_or_ALERT</code>, <code>Owners_Can_Release_Their_Own_Vehicles</code>, <code>Owners_Can_Make_A_New_Master_Key</code></td></tr>
-      <tr><td><code>3_Bases</code></td><td>Territory storage, prowlers, modded storage words</td><td><code>Also_Base_Storage_If_Class_Name_Contains</code> if some storage isn't watched</td></tr>
-      <tr><td><code>4_Cases_And_Players</code></td><td>Case merging (one player's takes within 60 s become one case), scoring LOW / MEDIUM / HIGH, high-value items, learned friends, declared teams</td><td><code>High_Value_Item_Class_Name_Parts</code>, friend timers</td></tr>
+      <tr><td><code>1_General</code></td><td>Staff list, how long cases and logs are kept, activity log options</td><td><code>Steam64_IDs_Of_Staff_Never_Flagged_As_Thief</code></td></tr>
+      <tr><td><code>2_Vehicles</code></td><td>Vehicle settings and the <b>My Vehicle window</b> (release, new master key)</td><td><code>Unowned_Vehicle_Action_OFF_or_LOG_ONLY_or_ALERT</code>, <code>Owners_Can_Release_Their_Own_Vehicles</code>, <code>Owners_Can_Make_A_New_Master_Key</code></td></tr>
+      <tr><td><code>3_Bases</code></td><td>Base storage settings, modded storage words</td><td><code>Also_Base_Storage_If_Class_Name_Contains</code> if some storage isn't watched</td></tr>
+      <tr><td><code>4_Cases_And_Players</code></td><td>Case, friend and team settings</td><td><code>High_Value_Item_Class_Name_Parts</code></td></tr>
       <tr><td><code>5_Discord</code></td><td>Theft webhook, report webhook, role ping, limits</td><td>Webhooks, <code>Server_Name_Shown_In_Discord</code></td></tr>
-      <tr><td><code>6_Alarm</code></td><td>Horn for known thieves, thief popup, lock chirp</td><td>Volume, or the master switch</td></tr>
+      <tr><td><code>6_Alarm</code></td><td>Alarm, popup and lock chirp</td><td>Volume, or the master switch</td></tr>
       <tr><td><code>7_Expansion</code></td><td>Use Expansion keys, keychain owners, territories and groups</td><td>Leave on</td></tr>
-      <tr><td><code>8_Admin_Panel</code></td><td>Which staff may view, confirm cases, manage returns, edit friends, change live settings</td><td>Only if some staff should have less access</td></tr>
+      <tr><td><code>8_Admin_Panel</code></td><td>What each staff member can do in the admin panel</td><td>Only if some staff should have less access</td></tr>
     </table>
     <p class="small muted" style="margin:8px 0 0">A typo in a settings file: the mod keeps a <code>.json.broken</code> copy, runs on defaults and lists it under mod health in the restart report. Edit files with the server <b>stopped</b>, except <code>Cases/Mark_As_False_Alarm.txt</code>.</p>
   </div>
 
-  <div class="card">
-    <h3 style="margin-top:0">Who gets a case</h3>
-    <table>
-      <tr><th>Label</th><th>Meaning</th><th>Result</th></tr>
-      <tr><td>STRANGER</td><td>No history with the vehicle or base</td><td>Case</td></tr>
-      <tr><td>POTENTIAL-TRUSTED / POTENTIAL-MEMBER</td><td>Rode with the owner a little, or spent some time in the base</td><td>Case, label shown</td></tr>
-      <tr><td>TEAMMATE</td><td>Listed with the owner in <code>Declared_Teams</code></td><td>Activity log only (v1.1 default)</td></tr>
-      <tr><td>UNOWNED</td><td>Nobody owns it yet</td><td>Log only (default)</td></tr>
-      <tr><td>FRIEND</td><td>Rode together 10+ min, or travelled together / at their base on foot 20+ min (traders and safe zones never count)</td><td>Activity log only</td></tr>
-      <tr><td>GROUP-MEMBER, KEY-HOLDER, OWNER, MEMBER, ADMIN, OWNER-PRESENT (owner within 25 m)</td><td></td><td>Activity log only</td></tr>
-    </table>
-    <p class="small" style="margin:8px 0 0"><b>Confirmed</b> = the item went straight into the suspect's inventory. <b>Not confirmed</b> = it landed on the ground and the nearest player was named: logs and the restart report's "Double-check these" only, never Discord, never an earlier offence. A <b>known thief</b> (horn, popup, vehicle return) needs an earlier confirmed theft from a <b>different</b> owner, at least 30 minutes older. Forcing an Expansion lock (lockpick or break) always sets off the horn, even on a first offence.</p>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Day to day</h3>
-    <ul>
-      <li><b>Discord alerts:</b> one message per case with suspect, Steam64 and DayZ ID, owner online or not, items, score and history. Quiet blue notes for releases and new owners.</li>
-      <li><b>Restart report</b> (report webhook, every start): HIGH cases, repeat offenders for ban review, cases to double-check, prowler hotspots, mod health.</li>
-      <li><b>Admin panel</b> <span class="kbd">Left Alt</span> + <span class="kbd">End</span>:
-        <ul>
-          <li><b>Cases:</b> Confirm theft, Mark reviewed, False alarm, Back to new, Look up suspect / owner, <b>Make these two friends</b> (also marks it a false alarm).</li>
-          <li><b>Players:</b> names used, IDs, cases, known thief or not, friends, vehicles owned.</li>
-          <li><b>Friends &amp; Teams:</b> click Player 1, then Player 2, then <b>Make friends</b> (no cases between them), <b>Remove friends</b> (friendship ends, time together back to zero) or <b>Block friends</b> (never friends, everything between them is a case: use it for scammers). <b>Clear picks</b> starts again.</li>
-          <li><b>Vehicle returns:</b> Send home now or Cancel.</li>
-          <li><b>Live settings:</b> switch features on and off with no restart (saved to the files).</li>
-          <li><b>Refresh</b> shows the newest data, <b>Save now</b> writes every file at once.</li>
-        </ul>
-        Every panel action is logged with who did it (<code>PANEL</code> lines).</li>
-      <li><b>Clearing a false alarm without the panel:</b> type the case number (<code>T0021</code> or <code>21</code>), one per line, into <code>Cases/Mark_As_False_Alarm.txt</code> and save. Works while the server runs, within a minute.</li>
-      <li>Cases between two players who become friends within 24 hours clear themselves (not cases where keys were taken).</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">My Vehicle window (what players can do on their own)</h3>
-    <table>
-      <tr><th>Button</th><th>What happens</th><th>Log line</th></tr>
-      <tr><td>Release this vehicle</td><td>Same as an admin unpair: old keys stop working, the vehicle is unowned, items inside stay. Whoever pairs a blank key first becomes the owner.</td><td><code>RELEASED</code>, then <code>NEW OWNER AFTER RELEASE</code> / <code>OWNER SET</code></td></tr>
-      <tr><td>Make a new master key</td><td>Owner holds a blank key: every old key goes blank and this one is the master. The owner never changes. <b>The vehicle is left unlocked</b> afterwards, so the owner should lock it again.</td><td><code>NEW MASTER KEY</code></td></tr>
-    </table>
-    <p class="small" style="margin:0">Only the Expansion keychain owner gets the window (checked by the server), so lockpicks, screwdrivers and stolen keys can't use it. It doesn't touch EDZ Vehicle Recovery. Check one RFFS heli in testing, since it relies on Expansion keys.</p>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Fixes by hand (server stopped)</h3>
-    <table>
-      <tr><th>File</th><th>What you can change</th></tr>
-      <tr><td><code>Cases/Cases.json</code></td><td><code>TL_Review</code>: 0 new, 1 reviewed, 2 confirmed thief, 3 false alarm</td></tr>
-      <tr><td><code>Tracking/Friends.json</code></td><td><code>"TL_Set_By_Admin": 1</code> on a pair makes them friends for good (the panel's Make friends does the same)</td></tr>
-      <tr><td><code>Tracking/Territories.json</code></td><td><code>TL_Trust</code> 1 = always a member, -1 = never, 0 = automatic</td></tr>
-      <tr><td><code>Tracking/Vehicle_Ownership.json</code></td><td>Delete a vehicle's whole entry to make the mod forget it (on Expansion the keychain decides anyway)</td></tr>
-    </table>
-  </div>
-
+  
+  
+  
+  
   <details>
     <summary>Theft Logger troubleshooting</summary>
     <table style="margin-top:8px">
@@ -172,22 +115,20 @@
       <tr><td>Server won't start, <code>Can't compile</code></td><td>The crash log line names the file and line. Send it in.</td></tr>
       <tr><td>A modded vehicle isn't watched</td><td><code>2_Vehicles</code>: turn on <code>Test_Mode_Log_Every_Container_Items_Leave_To_Find_Missing_Vehicle_Classes</code>, take an item out, copy the script class from the TEST line into <code>Extra_Vehicle_Script_Class_Names_For_Mods_That_Are_Not_Transport</code>, turn test mode off.</td></tr>
       <tr><td>Modded storage isn't watched</td><td><code>3_Bases</code>: same idea with <code>Test_Mode_Log_Every_Storage_Items_Leave_...</code>, then add a word to <code>Also_Base_Storage_If_Class_Name_Contains</code>.</td></tr>
-      <tr><td>Friends get flagged</td><td>Make them friends in the panel, or put them in the same Expansion group / territory.</td></tr>
-      <tr><td>Too many alerts</td><td>Keep <code>Unowned_*</code> on LOG_ONLY, prowlers and not-confirmed out of Discord, role ping only for HIGH.</td></tr>
       <tr><td>No alarm sound</td><td>Players must load the mod with <code>-mod=</code>. Check the master switch and sound name in <code>6_Alarm</code>.</td></tr>
       <tr><td>Discord silent</td><td>Check the URL and <code>Pause_Discord_Alerts_...</code>, and look for <code>DISCORD</code> lines in the Activity log.</td></tr>
     </table>
   </details>
 
   <div class="modhead" id="drop"><h2>Dead Drop <span class="tag pack">mod pack only</span></h2>
-  <p class="muted" style="margin:0">A buried loot crate is hidden at one of our buried spots every 4 days. A riddle goes to Discord, then two search areas if nobody finds it, and the first player to dig it up and take something is named. Unfound drops vanish after 96 hours and their place is never revealed. One mod, one PBO (<code>BRAZZ_DeadDrop</code>), loaded with <code>-mod=</code> for server and players. Since v0.44 the mod holds <b>no real spots and no real loot</b>: those live only in the private pack and the servers' profile folders.</p></div>
+  <p class="muted" style="margin:0">Buried loot crate events with riddles posted to Discord. One mod, one PBO (<code>BRAZZ_DeadDrop</code>), loaded with <code>-mod=</code> for server and players. Since v0.44 the mod holds <b>no real spots and no real loot</b>: those live only in the private pack and the servers' profile folders.</p></div>
 
   <div class="card">
     <h3 style="margin-top:0">Install</h3>
     <ol>
       <li>Pack <code>MOD_PACK_THIS/BRAZZ_DeadDrop</code> into <code>BRAZZ_DeadDrop.pbo</code> (prefix <code>BRAZZ_DeadDrop</code>). Server and players load it with <code>-mod=</code> (players need it to see the crate).</li>
       <li>Start the server once. <code>profiles/BRAZZ_DeadDrop/</code> appears with Settings, Loot_Pools, Locations, Logs and State. Read <code>Logs/DeadDrop.log</code>.</li>
-      <li><b>Spots and loot from the private pack.</b> Copy the <code>BRAZZ_DeadDrop</code> folder from <code>BRAZZ_Private_Pack_DO_NOT_PUBLISH.zip</code> into the server's profiles folder and let it merge. It adds the <code>Locations</code> (62 buried spots) and <code>Loot_Pools</code> (28 pools). Without it the log says "0 spots" and nothing drops. To keep some spots off a server, delete those spot folders from that server's <code>Locations</code>. Restart, then check the log for the spot and pool count.</li>
+      <li><b>Spots and loot from the private pack.</b> Copy the <code>BRAZZ_DeadDrop</code> folder from <code>BRAZZ_Private_Pack_DO_NOT_PUBLISH.zip</code> into the server's profiles folder and let it merge. It adds the <code>Locations</code> and <code>Loot_Pools</code>. Without it the log says "0 spots" and nothing drops. To keep some spots off a server, delete those spot folders from that server's <code>Locations</code>. Restart, then check the log for the spot and pool count.</li>
       <li>Webhooks (the mod ships with none, and posts nothing until the player one works):
         <ul><li>Players' channel: <code>Settings/4_Discord/Discord.json</code> &rarr; <code>Webhook_URL</code>. One channel per server, so S1 and S2 players never see each other's riddle.</li>
         <li>Admin report: <code>Settings/5_Admin_Report/Admin_Report.json</code> &rarr; <code>Webhook_URL</code>, and <code>Server_Name</code> = Server 1 / Server 2. <b>Private channel</b>: the report shows the real location.</li></ul></li>
@@ -206,27 +147,8 @@
       <li>Expansion: add <code>BRAZZ_DeadDrop_Crate</code> to <code>VirtualStorageExcludedContainers</code>.</li>
       <li>Check each server's clock: drops start at <code>Drop_Time_24h</code> on the <b>server clock</b>. London runs on its own time.</li>
     </ol>
-    <div class="note small"><b>Updating to v0.44:</b> replace the pbo and restart. Settings, spots and pools are never overwritten or deleted, and the readmes refresh themselves. An old <code>Schedule.json</code> keeps its hint 3 size, so set <code>"Hint_3_Circle_Meters": 500</code> by hand there. A fresh install already has 500. A server that still has the <b>old above-ground spot folders</b> (the v0.40 folders 41&ndash;50, not the new buried ones from the pack) should delete its whole <code>Locations</code> folder and copy in the pack's <code>Locations</code>. Always keep <code>State/State.json</code> while a drop is live.</div>
+    <div class="note small"><b>Updating to v0.44:</b> replace the pbo and restart. Settings, spots and pools are never overwritten or deleted, and the readmes refresh themselves. An old <code>Schedule.json</code> keeps its hint 3 size, so set <code>"Hint_3_Circle_Meters": 500</code> by hand there. A fresh install already has 500. Always keep <code>State/State.json</code> while a drop is live.</div>
     <div class="note warn small"><b>Never publish the private pack</b> or paste its files anywhere. It has every spot, riddle and prize. Never put a webhook, role ID or token in a spot or pool file.</div>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">How a drop runs (defaults)</h3>
-    <table>
-      <tr><th>Setting</th><th>Default</th><th>File</th></tr>
-      <tr><td>A new drop every</td><td>4 days (can't go lower), counted from the start of the last real drop</td><td><code>1_Schedule/Schedule.json</code></td></tr>
-      <tr><td>Start time</td><td>18:00 server clock (<code>Drop_Time_24h</code>)</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Hint 2</td><td>24 h, search area radius 2000 m. The hints post a centre (X, Z) and a radius; players draw the circle themselves.</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Hint 3</td><td>48 h, radius 500 m (can never be more than half of hint 2)</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Unfound drop removed</td><td>96 h, players told it wasn't found (no location)</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Found crate removed</td><td>30 min after it's opened</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Spot skipped if a player built within</td><td>5 m (up to 6 other spots are tried)</td><td><code>1_Schedule</code></td></tr>
-      <tr><td>Last spot used</td><td>skipped next time, and each spot rests for its own <code>Cooldown_Weeks</code> (2 on all our spots)</td><td><code>1_Schedule</code> / spot file</td></tr>
-      <tr><td>Tier chances</td><td>green, yellow, blue, purple, red. Military spots draw the better tiers.</td><td><code>2_Loot/Loot_Tiers.json</code></td></tr>
-      <tr><td>Crate</td><td><code>BRAZZ_DeadDrop_Crate</code>, 400 cells plus gun and clothing slots, can't be picked up</td><td><code>3_Crate/Crate.json</code></td></tr>
-      <tr><td>Role ping</td><td>off (empty <code>Ping_Role_ID</code>). Our live servers run with no ping on purpose.</td><td><code>4_Discord</code></td></tr>
-    </table>
-    <p class="small muted" style="margin:8px 0 0">The mod writes <code>YOUR_SETTINGS_RIGHT_NOW.txt</code> in its profile folder every start and every drop: the live settings in plain words, the next drop and a "things to check" list. README files rewrite themselves after every update.</p>
   </div>
 
   <div class="card">
@@ -248,8 +170,8 @@
     <h3 style="margin-top:0">Test mode</h3>
     <ul>
       <li>Turn on: <code>TEST_MODE_ON.txt</code>, or <code>Settings/0_Test_Mode/Test_Mode.json</code> &rarr; <code>"Test_Mode_On": 1</code> and restart.</li>
-      <li>While on: no scheduled drops, a live real drop is removed, every post goes to the <b>admin</b> webhook only and says (TEST), hint 2 after 5 min, hint 3 after 10, a test drop lasts up to 7 days.</li>
-      <li>Turn off: any test drop is removed and one real drop starts, and the 4-day count runs from it.</li>
+      <li>While on, every post goes to the <b>admin</b> webhook only and says (TEST).</li>
+      <li>Turn off: <code>TEST_MODE_OFF.txt</code>, or set it back to 0 and restart.</li>
       <li>Loot check: one <code>TEST_POOL_</code> file at a time, then <code>ADMIN_REPORT_NOW.txt</code>. Items that won't spawn are listed under <b>ITEMS THAT DO NOT WORK</b> with the game's real size. The drop still goes out without them.</li>
     </ul>
   </div>
@@ -257,9 +179,8 @@
   <div class="card">
     <h3 style="margin-top:0">Spots</h3>
     <ul>
-      <li><b>62 spots</b>, folders <code>Deer_Isle_01</code> to <code>Deer_Isle_62</code>, all buried. They come from the private pack, not the mod. A spot that isn't Buried is skipped (above-ground crates were removed in v0.41 because something kept deleting them while the server ran).</li>
-      <li>Folders 41&ndash;50 in the pack are <b>new buried spots</b>, not the old above-ground ones from v0.40.</li>
-      <li>New spots: use the <a href="dead-drop.html">Dead drop spots</a> tool. <b>The next number is 63.</b> Keep every number unique, and put new spots in the private pack <b>and</b> on the live server.</li>
+      <li>Spots come from the private pack, not the mod. Every spot must be <code>Buried</code>.</li>
+      <li>New spots: use the <a href="dead-drop.html">Dead drop spots</a> tool (load your folder and it finds the next free number). Keep every number unique, and put new spots in the private pack <b>and</b> on the live server.</li>
       <li>One set for both servers. To give a server fewer spots, delete the folders you don't want from that server's <code>Locations</code>.</li>
       <li>At a wipe: stop the server, swap the <code>Locations</code> folder (and <code>Loot_Pools</code> if you want), keep <code>State/State.json</code>, start the server.</li>
       <li>Each spot is a folder in <code>Locations/</code> with <code>Location.json</code> and <code>Riddle.txt</code>. Delete a folder to remove a spot. Folders starting with <code>_</code> are never used.</li>
@@ -269,7 +190,7 @@
   </div>
 
   <div class="modhead" id="rewards"><h2>Playtime Rewards <span class="tag pack">mod pack only</span></h2>
-  <p class="muted" style="margin:0">Pays players for playing: hourly pay per session, milestone prizes for a daily streak, new player and comeback bonuses, and the Streak Board. Everything goes straight into the Expansion ATM. Crashes, freezes and restarts never cost anyone their session.</p></div>
+  <p class="muted" style="margin:0">Playtime pay and the Streak Board. Payments go into the Expansion ATM.</p></div>
 
   <div class="card">
     <h3 style="margin-top:0">Install / update</h3>
@@ -284,28 +205,11 @@
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0">What it pays (our Settings.json)</h3>
-    <table>
-      <tr><th>What</th><th>Amount</th></tr>
-      <tr><td>Hourly pay (per session)</td><td>hour 1 $1,000, then +$1,000 each hour up to $8,000 at hour 8. Max 8 paid hours and $36,000 a day.</td></tr>
-      <tr><td>Streak day</td><td>30 min of real play in a day. Miss a day and the streak restarts at day 1.</td></tr>
-      <tr><td>Milestones</td><td>day 3 $10,000 &middot; 7 $50,000 &middot; 14 $75,000 &middot; 30 $100,000 &middot; 45 $1,000,000 &middot; 60 $1,500,000 &middot; 90 $2,000,000 &middot; 120 $5,000,000, then $100,000 every 30 days. A full wipe without missing a day is $9,735,000. A broken streak can earn them again on the way back up (<code>Milestones_Pay_Once_Per_Wipe</code> 0).</td></tr>
-      <tr><td>New player bonus</td><td>$10,000 after their first 30 min</td></tr>
-      <tr><td>Comeback bonus</td><td>$10,000 after 1 h back, for players away 14+ days</td></tr>
-      <tr><td>New day</td><td>10:00 UTC on every server (5 AM Toronto in winter, 6 AM in summer). The board shows a countdown.</td></tr>
-      <tr><td>Breaks</td><td>Back within 20 min = same session. Crashes, freezes, restarts and the first 10 min after a start never count. A day with 60+ min of downtime can't break a streak.</td></tr>
-      <tr><td>AFK</td><td>20 min with no walking, turning, inventory moves or kills pauses the timer quietly. Sorting a locker or shopping counts as playing.</td></tr>
-      <tr><td>ATM full</td><td>Money waits and pays in when there's room (<code>Respect_ATM_Max</code>, waiting up to $5,000,000).</td></tr>
-    </table>
-    <p class="small muted" style="margin:8px 0 0">Popups only when someone gets paid, and they stay up 15 seconds (<code>Popup_Seconds</code>). Milestones get a big centre popup with a chime. Each server keeps its own data, so a player can earn on both servers.</p>
-  </div>
-
-  <div class="card">
     <h3 style="margin-top:0">Admin pay (refunds after a rollback or crash)</h3>
     <ul>
       <li><b>In game:</b> open the Streak Board, click <b>ADMIN</b> at the bottom, pick an online player (or type a Steam ID for someone offline), amount, reason, <b>PAY</b>, check it, <b>CONFIRM</b>. Only Steam IDs in <code>Admin_Steam_IDs</code> get this; everyone else gets a joke. The box lists the last 10 payments.</li>
       <li><b>From GTX:</b> in <code>profiles\BRAZZ_Rewards\Admin_Pay\</code> make <code>&lt;SteamID&gt;.txt</code>. Line 1 = amount, line 2 = the reason the player sees. Save and <b>close</b> the file.</li>
-      <li>Either way it pays into the ATM once the player has been on 2 min and is moving, even past the ATM max, and doesn't count toward the daily max. Max $50,000,000 per payment. The file moves to <code>Done\</code> (can't pay twice) or <code>Rejected\</code> if the amount is wrong (like "50k"), with the reason in the Payouts log.</li>
+      <li>Either way it pays into the ATM shortly after the player is in game. Max $50,000,000 per payment. The file moves to <code>Done\</code> (can't pay twice) or <code>Rejected\</code> if the amount is wrong (like "50k"), with the reason in the Payouts log.</li>
       <li>One waiting payment per player. To change one that hasn't paid yet, edit the number in its file.</li>
       <li>Steam IDs: each file in <code>Players\</code> lists every name that player has used.</li>
     </ul>
@@ -324,44 +228,15 @@
     <p class="small" style="margin:8px 0 0"><b>Wipe:</b> stop the server, delete <code>Players\</code> and <code>Server_State.json</code> (and its <code>.bak</code>). Keep <code>Settings.json</code> and <code>Admin_Pay\</code>. Logs older than last month delete themselves. About 3 KB per player.</p>
   </div>
 
-  <details>
-    <summary>Rewards test list (test server)</summary>
-    <p class="small">For a quick test set <code>"Streak_Minutes_Needed": 2</code> and <code>"New_Player_Bonus_After_Minutes": 2</code>, and put them back after.</p>
-    <ol class="small">
-      <li>Start: Server log says <b>Payout: Expansion ATM</b>.</li>
-      <li>Play about 3 min: NEW PLAYER BONUS popup, money in the ATM.</li>
-      <li>About 1 min after loading in, <span class="kbd">Left Ctrl</span> + <span class="kbd">Backspace</span>: the board opens.</li>
-      <li>Kill some infected, reopen: your kills and the weekly top 10 update.</li>
-      <li>Log out 5 min and back, and restart the server while on: session time kept.</li>
-      <li>After 1 h: PLAYTIME REWARD popup, $1,000.</li>
-      <li>Admin pay to yourself, in game and with a file.</li>
-    </ol>
-  </details>
-
-  <div class="modhead" id="tickets"><h2>Tickets these mods bring in</h2></div>
-  <div class="card">
-    <table>
-      <tr><th>Player says</th><th>What to check</th></tr>
-      <tr><td>"I sold my car and now it's gone / someone else has it"</td><td>Theft Logger Activity log: <code>RELEASED</code> (who released it, when), then <code>NEW OWNER AFTER RELEASE</code> or <code>OWNER SET</code> (who paired it). Released vehicles go to whoever pairs a blank key first. Players should only release with the buyer standing there with his blank key, and empty it first.</td></tr>
-      <tr><td>"The seller took my car back after I paid"</td><td>Look for <code>NEW MASTER KEY</code> on that vehicle after the sale. A sale done by handing over the key (not Release) leaves the seller as owner. A seller who then makes a new master key to take it back is scamming.</td></tr>
-      <tr><td>"I lost my key"</td><td>They can fix it themselves: My Vehicle &gt; Make a new master key, holding a blank key, standing by the vehicle. The vehicle is left unlocked after, so tell them to lock it.</td></tr>
-      <tr><td>"He rode with me just to rob me"</td><td>Riding together made them friends, so takes were only logged. Check the Activity log for proof (FRIEND lines), deal with the theft, then <b>Block friends</b> on the two of them so it can't happen again.</td></tr>
-      <tr><td>"My friend got flagged"</td><td>Admin panel: Make these two friends on the case. It also marks it a false alarm.</td></tr>
-      <tr><td>"My car teleported back"</td><td><code>VEHICLE RETURNED</code>: a known thief drove it off and it was put back where it was taken.</td></tr>
-      <tr><td>"I didn't get my hourly pay / milestone"</td><td>Rewards <code>Logs\Payouts</code> for their Steam ID, and their <code>Players\&lt;SteamID&gt;.json</code>. AFK time doesn't count, and the daily max is $36,000.</td></tr>
-      <tr><td>"My streak reset"</td><td>A day under 30 min of real play resets it. Days with 60+ min of server downtime can't. Check their player file and the Server log for outages.</td></tr>
-      <tr><td>"Where's the dead drop?" / "Was it found?"</td><td>Never give a location. Unfound drops are removed at 96 h and never revealed.</td></tr>
-    </table>
-  </div>
 
   <div class="modhead" id="launch"><h2>Launch checklist</h2></div>
   <div class="card">
     <h3 style="margin-top:0">Every mod</h3>
     <ul><li>Tested on the test server first, then S1 and S2.</li><li>New webhooks made for each live channel. Never reuse one that was pasted anywhere.</li><li>Admin and report channels are private.</li><li>Staff Steam IDs filled in (Theft Logger staff list, Rewards <code>Admin_Steam_IDs</code>).</li><li>Load order: after Expansion in <code>-mod=</code>, and in the client pack.</li></ul>
     <h3>Theft Logger</h3>
-    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Both webhooks are filled in on each live server (<code>5_Discord/Discord.json</code>). If they're empty, cases are only logged and nothing reaches Discord. Live check, 26 December: the first real player sale (Release, then a new owner) went through and reached Discord.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
+    <ul><li>Activity log says <b>BRAZZ_Theft_logger v1.1 started</b> on S1 and S2.</li><li>Both webhooks are filled in on each live server (<code>5_Discord/Discord.json</code>). If they're empty, cases are only logged and nothing reaches Discord.</li><li>Release and new master key tested on an RFFS heli too.</li><li>Player help on the website updated (selling, lost keys).</li></ul>
     <h3>Dead Drop</h3>
-    <ul><li>A buried drop survived 24 h and restarts (passed on the test server, and the 96 h clean-up and next drop worked).</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>The private pack's <code>Locations</code> and <code>Loot_Pools</code> copied to every server, and the log shows the spot and pool count. No old above-ground folders left.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> = "BRAZZ &amp; BLOOD" (only the test server says TEST SERVER) and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> = "Server 1" / "Server 2".</li><li>Ping role: left empty on purpose, so nothing pings. Fill in <code>Ping_Role_ID</code> only if you want pings later.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
+    <ul><li>A test drop worked on the test server.</li><li>Every loot pool tested with <code>TEST_POOL_</code> and the admin report shows no bad items.</li><li>types.xml entry in on both servers, Expansion exclude added.</li><li>The private pack's <code>Locations</code> and <code>Loot_Pools</code> copied to every server, and the log shows the spot and pool count.</li><li>Test mode <b>off</b> (check <code>YOUR_SETTINGS_RIGHT_NOW.txt</code>).</li><li>The post text says the right server: <code>4_Discord/Discord.json</code> &rarr; <code>BB_Post_Footer</code> = "BRAZZ &amp; BLOOD" (only the test server says TEST SERVER) and <code>5_Admin_Report/Admin_Report.json</code> &rarr; <code>Server_Name</code> = "Server 1" / "Server 2".</li><li>Ping role: left empty on purpose, so nothing pings. Fill in <code>Ping_Role_ID</code> only if you want pings later.</li><li>Each server's clock checked against <code>Drop_Time_24h</code>.</li></ul>
     <h3>Playtime Rewards</h3>
     <ul><li>Server log says Payout: Expansion ATM.</li><li>Settings.json has the final numbers and <code>Admin_Steam_IDs</code>.</li><li>Old profile folders from the old reward mod removed. Fresh start at the wipe.</li></ul>
   </div>
